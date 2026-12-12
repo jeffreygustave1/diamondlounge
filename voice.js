@@ -621,6 +621,30 @@ function ensureScreenShareExpandControl(tile) {
         // classes consumed by the laptop layout and Watch sizing code.
         tile.classList.toggle("dl-screen-share-expanded", expanded);
         tile.classList.toggle("dl-media-expanded", expanded);
+        // The legacy screen-share CSS applies fixed 100vw x 100vh dimensions.
+        // On laptop widths, override those dimensions at the element itself so
+        // the expanded share stays compact beside Watch instead of taking over
+        // the entire viewport. Mobile and wide desktop retain their own layouts.
+        const laptopCompact = window.matchMedia("(min-width: 901px) and (max-width: 1440px)").matches;
+        const laptopTileStyles = {
+            position: "relative",
+            inset: "auto",
+            zIndex: "2",
+            boxSizing: "border-box",
+            flex: "0 0 300px",
+            width: "300px",
+            minWidth: "300px",
+            maxWidth: "300px",
+            height: "220px",
+            minHeight: "220px",
+            maxHeight: "220px",
+            aspectRatio: "auto",
+            borderRadius: "12px"
+        };
+        Object.entries(laptopTileStyles).forEach(([property, value]) => {
+            if (laptopCompact && expanded) tile.style.setProperty(property.replace(/[A-Z]/g, match => "-" + match.toLowerCase()), value, "important");
+            else tile.style.removeProperty(property.replace(/[A-Z]/g, match => "-" + match.toLowerCase()));
+        });
         if (stage) {
             stage.classList.toggle("dl-media-stage-expanded", expanded);
             stage.querySelectorAll(":scope > .created-server-screen-share-tile").forEach(other => {
