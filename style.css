@@ -14205,6 +14205,9 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
 }
 
 
+/* The expand affordance is opt-in on wide desktop only; keep laptop/mobile unchanged. */
+.dl-watch-expand-button { display: none !important; }
+
 /* WIDE DESKTOP FINAL MATCH — expanded participant cards use the exact
    293px Watch Lounge card height. Keep all rules isolated above 1440px. */
 @media (min-width: 1441px) {
