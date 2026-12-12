@@ -218,7 +218,20 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
     const icon = document.createElement("span"); icon.textContent = "▶";
     const title = document.createElement("strong"); title.textContent = name || "Member's Watch";
     const sub = document.createElement("small"); sub.textContent = personal ? "Only visible to you" : "Shared with voice channel";
-    heading.append(icon, title, sub);
+    const expand = document.createElement("button");
+    expand.type = "button";
+    expand.className = "dl-watch-expand-button";
+    expand.textContent = "+";
+    expand.setAttribute("aria-label", "Expand video card");
+    expand.title = "Expand video card";
+    expand.addEventListener("click", event => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (window.matchMedia("(min-width: 1441px)").matches) {
+        window.diamondToggleMediaExpanded?.(tile);
+      }
+    });
+    heading.append(icon, title, sub, expand);
     const screen = document.createElement("div");
     screen.className = "dl-watch-video-screen";
     tile.append(heading, screen);
