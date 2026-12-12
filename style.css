@@ -13629,3 +13629,47 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     max-height: 220px !important;
   }
 }
+
+
+/* =========================================================
+   MOBILE ONLY — DISCORD-STYLE SQUARE VOICE MEMBER GRID
+   Keep normal participant cards compact and square on phones.
+   Expanded media, screen-share tiles, Watch cards, and all desktop
+   layouts retain their existing dimensions and behavior.
+========================================================= */
+@media (max-width: 900px) {
+  #loungeVoiceStage,
+  #createdServerVoiceStage,
+  .created-server-voice-call > .created-server-voice-stage,
+  .created-server-voice-call > .created-server-voice-stage-mobile {
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)) !important;
+    grid-auto-rows: max-content !important;
+    justify-items: stretch !important;
+    align-items: start !important;
+    column-gap: 10px !important;
+    row-gap: 10px !important;
+    padding: 8px 8px 28px !important;
+  }
+
+  #loungeVoiceStage > .created-server-voice-tile:not(.dl-media-expanded):not(.dl-watch-voice-tile):not(.created-server-screen-share-tile),
+  #createdServerVoiceStage > .created-server-voice-tile:not(.dl-media-expanded):not(.dl-watch-voice-tile):not(.created-server-screen-share-tile),
+  .created-server-voice-call > .created-server-voice-stage > .created-server-voice-tile:not(.dl-media-expanded):not(.dl-watch-voice-tile):not(.created-server-screen-share-tile),
+  .created-server-voice-call > .created-server-voice-stage-mobile > .created-server-voice-tile:not(.dl-media-expanded):not(.dl-watch-voice-tile):not(.created-server-screen-share-tile) {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    justify-self: stretch !important;
+    align-self: start !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    aspect-ratio: 1 / 1 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+}
