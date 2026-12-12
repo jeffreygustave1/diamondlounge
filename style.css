@@ -14048,3 +14048,56 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     overflow: hidden !important;
   }
 }
+
+/* LAPTOP VOICE STAGE FINAL CLEANUP — keep empty media plumbing out of the participant grid. */
+@media (min-width: 901px) {
+  .created-server-voice-call > .created-server-voice-stage,
+  .created-server-voice-call > .created-server-voice-stage:not(.created-server-voice-stage-mobile) {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, 160px) !important;
+    grid-auto-columns: 160px !important;
+    grid-auto-rows: 120px !important;
+    grid-auto-flow: row !important;
+    align-content: start !important;
+    align-items: start !important;
+    justify-content: start !important;
+    justify-items: start !important;
+    gap: 10px !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow-x: hidden !important;
+    overflow-y: hidden !important;
+  }
+
+  .created-server-voice-call > .created-server-voice-stage > .created-server-voice-remote-media:not(.has-screen-share):not(.dl-media-expanded):not(:has(#screenShareStage:not([hidden]))) {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+  }
+
+  .created-server-voice-call > .created-server-voice-stage > .created-server-voice-tile:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile),
+  .created-server-voice-call > .created-server-voice-stage > .created-server-voice-tile.dl-media-expanded:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile) {
+    box-sizing: border-box !important;
+    position: relative !important;
+    inset: auto !important;
+    flex: 0 0 160px !important;
+    grid-column: auto !important;
+    grid-row: auto !important;
+    width: 160px !important;
+    min-width: 160px !important;
+    max-width: 160px !important;
+    height: 120px !important;
+    min-height: 120px !important;
+    max-height: 120px !important;
+    aspect-ratio: auto !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+  }
+}
+
