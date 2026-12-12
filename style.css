@@ -14109,7 +14109,8 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
 @media (min-width: 1441px) {
   #loungeVoiceStage.dl-media-stage-expanded,
   #createdServerVoiceStage.dl-media-stage-expanded,
-  .created-server-voice-stage.dl-media-stage-expanded:not(.created-server-voice-stage-mobile) {
+  .created-server-voice-stage.dl-media-stage-expanded:not(.created-server-voice-stage-mobile),
+  .created-server-voice-stage-mobile.dl-media-stage-expanded {
     display: grid !important;
     grid-template-columns: minmax(0, 1fr) !important;
     grid-auto-rows: max-content !important;
@@ -14127,10 +14128,12 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
 
   #loungeVoiceStage.dl-media-stage-expanded > .created-server-voice-tile.dl-media-expanded:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile),
   #createdServerVoiceStage.dl-media-stage-expanded > .created-server-voice-tile.dl-media-expanded:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile),
-  .created-server-voice-stage.dl-media-stage-expanded:not(.created-server-voice-stage-mobile) > .created-server-voice-tile.dl-media-expanded:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile),
+  .created-server-voice-stage.dl-media-stage-expanded:not(.created-server-voice-stage-mobile),
+  .created-server-voice-stage-mobile.dl-media-stage-expanded > .created-server-voice-tile.dl-media-expanded:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile),
   #loungeVoiceStage.dl-media-stage-expanded > * > .created-server-voice-tile.dl-media-expanded:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile),
   #createdServerVoiceStage.dl-media-stage-expanded > * > .created-server-voice-tile.dl-media-expanded:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile),
-  .created-server-voice-stage.dl-media-stage-expanded:not(.created-server-voice-stage-mobile) > * > .created-server-voice-tile.dl-media-expanded:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile) {
+  .created-server-voice-stage.dl-media-stage-expanded:not(.created-server-voice-stage-mobile),
+  .created-server-voice-stage-mobile.dl-media-stage-expanded > * > .created-server-voice-tile.dl-media-expanded:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile) {
     box-sizing: border-box !important;
     display: flex !important;
     position: relative !important;
@@ -14154,7 +14157,8 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
   /* Center the avatar in the expanded canvas and anchor the name at bottom-center. */
   #loungeVoiceStage.dl-media-stage-expanded .created-server-voice-tile.dl-media-expanded:not(.dl-watch-voice-tile) > .created-server-voice-avatar,
   #createdServerVoiceStage.dl-media-stage-expanded .created-server-voice-tile.dl-media-expanded:not(.dl-watch-voice-tile) > .created-server-voice-avatar,
-  .created-server-voice-stage.dl-media-stage-expanded:not(.created-server-voice-stage-mobile) .created-server-voice-tile.dl-media-expanded:not(.dl-watch-voice-tile) > .created-server-voice-avatar {
+  .created-server-voice-stage.dl-media-stage-expanded:not(.created-server-voice-stage-mobile),
+  .created-server-voice-stage-mobile.dl-media-stage-expanded .created-server-voice-tile.dl-media-expanded:not(.dl-watch-voice-tile) > .created-server-voice-avatar {
     position: absolute !important;
     top: 50% !important;
     left: 50% !important;
@@ -14164,7 +14168,8 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
 
   #loungeVoiceStage.dl-media-stage-expanded .created-server-voice-tile.dl-media-expanded:not(.dl-watch-voice-tile) > .created-server-voice-tile-footer,
   #createdServerVoiceStage.dl-media-stage-expanded .created-server-voice-tile.dl-media-expanded:not(.dl-watch-voice-tile) > .created-server-voice-tile-footer,
-  .created-server-voice-stage.dl-media-stage-expanded:not(.created-server-voice-stage-mobile) .created-server-voice-tile.dl-media-expanded:not(.dl-watch-voice-tile) > .created-server-voice-tile-footer {
+  .created-server-voice-stage.dl-media-stage-expanded:not(.created-server-voice-stage-mobile),
+  .created-server-voice-stage-mobile.dl-media-stage-expanded .created-server-voice-tile.dl-media-expanded:not(.dl-watch-voice-tile) > .created-server-voice-tile-footer {
     position: absolute !important;
     left: 50% !important;
     right: auto !important;
@@ -14179,7 +14184,8 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
   }
   #loungeVoiceStage.dl-media-stage-expanded .created-server-voice-tile.dl-media-expanded .created-server-voice-name-pill,
   #createdServerVoiceStage.dl-media-stage-expanded .created-server-voice-tile.dl-media-expanded .created-server-voice-name-pill,
-  .created-server-voice-stage.dl-media-stage-expanded:not(.created-server-voice-stage-mobile) .created-server-voice-tile.dl-media-expanded .created-server-voice-name-pill {
+  .created-server-voice-stage.dl-media-stage-expanded:not(.created-server-voice-stage-mobile),
+  .created-server-voice-stage-mobile.dl-media-stage-expanded .created-server-voice-tile.dl-media-expanded .created-server-voice-name-pill {
     max-width: 100% !important;
     text-align: center !important;
   }
@@ -14187,7 +14193,8 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
   /* Keep the three-dot action pinned to the bottom-right corner. */
   #loungeVoiceStage.dl-media-stage-expanded .created-server-voice-tile.dl-media-expanded > .dl-card-menu,
   #createdServerVoiceStage.dl-media-stage-expanded .created-server-voice-tile.dl-media-expanded > .dl-card-menu,
-  .created-server-voice-stage.dl-media-stage-expanded:not(.created-server-voice-stage-mobile) .created-server-voice-tile.dl-media-expanded > .dl-card-menu {
+  .created-server-voice-stage.dl-media-stage-expanded:not(.created-server-voice-stage-mobile),
+  .created-server-voice-stage-mobile.dl-media-stage-expanded .created-server-voice-tile.dl-media-expanded > .dl-card-menu {
     position: absolute !important;
     right: 12px !important;
     bottom: 12px !important;
