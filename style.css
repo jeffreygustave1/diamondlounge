@@ -9380,7 +9380,7 @@ body.dl-diamond-owner .profile-card::before{display:block!important;content:"";p
     box-sizing: border-box !important;
   }
 
-  .created-server-voice-stage:not(.created-server-voice-stage-mobile).dl-media-stage-expanded > .dl-media-expanded {
+  .created-server-voice-stage:not(.created-server-voice-stage-mobile).dl-media-stage-expanded > .dl-media-expanded:is(.dl-watch-voice-tile, .remote-video-screen) {
     order: -1 !important;
     flex: 0 0 100% !important;
     width: 100% !important;
@@ -13934,7 +13934,7 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
 /* LAPTOP FINAL OVERRIDE — expanded participant cards must never become a
    full-stage panel. Keep every participant in the same compact grid track,
    and prevent a tall stage/vertical scrollbar from hiding the other cards. */
-@media (min-width: 901px) and (max-width: 1440px) {
+@media (min-width: 901px) {
   #loungeVoiceStage,
   #createdServerVoiceStage,
   #createdServerMessages.is-voice-call-view .created-server-voice-stage,
