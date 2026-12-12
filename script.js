@@ -9448,6 +9448,7 @@ document.addEventListener("pointerdown", (event) => {
 /* Shared voice media interactions: single-click/single-tap expansion in the third column. */
 (() => {
     const expandedTiles = new Set();
+    const wideDesktopInlineSnapshots = new WeakMap();
 
     function mediaTileFrom(target) {
         if (!(target instanceof Element)) return null;
@@ -9505,8 +9506,14 @@ document.addEventListener("pointerdown", (event) => {
                 const laptop = window.matchMedia("(min-width: 901px) and (max-width: 1440px)").matches;
                 const isParticipant = tile.matches(".created-server-voice-tile:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile)");
                 if (wideDesktop && isParticipant) {
-                    // Wide desktop: participant cards expand into the same full-width,
-                    // tall media area used by Watch Lounge in every voice-call surface.
+                    // Preserve the exact pre-expansion inline layout so collapsing a
+                    // participant restores the original multi-column voice stage.
+                    const stageTargets = stageItem === tile ? [tile] : [stageItem, tile];
+                    wideDesktopInlineSnapshots.set(tile, {
+                        stageStyle: stage.getAttribute("style"),
+                        targetStyles: stageTargets.map(target => [target, target.getAttribute("style")])
+                    });
+                    // Wide desktop: participant cards expand into the shared media area.
                     stage.style.setProperty("display", "grid", "important");
                     stage.style.setProperty("grid-template-columns", "minmax(0, 1fr)", "important");
                     stage.style.setProperty("grid-auto-rows", "max-content", "important");
@@ -9521,7 +9528,6 @@ document.addEventListener("pointerdown", (event) => {
                     stage.style.setProperty("overflow-x", "hidden", "important");
                     stage.style.setProperty("overflow-y", "auto", "important");
                     const expandedHeight = "min(58vh, 520px)";
-                    const stageTargets = stageItem === tile ? [tile] : [stageItem, tile];
                     stageTargets.forEach(target => {
                         [["box-sizing","border-box"],["position","relative"],["inset","auto"],
                          ["display","flex"],["flex","0 0 100%"],["width","100%"],
@@ -9575,6 +9581,19 @@ document.addEventListener("pointerdown", (event) => {
             }
             if (stage && !stage.querySelector(".dl-media-expanded")) {
                 stage.classList.remove("dl-media-stage-expanded");
+                if (window.matchMedia("(min-width: 1441px)").matches) {
+                    const snapshot = wideDesktopInlineSnapshots.get(tile);
+                    if (snapshot) {
+                        if (snapshot.stageStyle === null) stage.removeAttribute("style");
+                        else stage.setAttribute("style", snapshot.stageStyle);
+                        snapshot.targetStyles.forEach(([target, style]) => {
+                            if (!target?.isConnected) return;
+                            if (style === null) target.removeAttribute("style");
+                            else target.setAttribute("style", style);
+                        });
+                        wideDesktopInlineSnapshots.delete(tile);
+                    }
+                }
                 Array.from(stage.children).forEach(child => child.style.removeProperty("order"));
             }
         }
