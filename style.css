@@ -13360,7 +13360,7 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
   #createdServerVoiceStage.dl-media-stage-expanded,
   .created-server-voice-stage:not(.created-server-voice-stage-mobile).dl-media-stage-expanded {
     grid-template-columns: minmax(0, 1fr) 180px !important;
-    grid-auto-rows: minmax(400px, auto) !important;
+    grid-auto-rows: minmax(300px, auto) !important;
     align-content: start !important;
     justify-items: stretch !important;
   }
@@ -13383,9 +13383,9 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     width: 180px !important;
     min-width: 180px !important;
     max-width: 180px !important;
-    height: 400px !important;
-    min-height: 400px !important;
-    max-height: 400px !important;
+    height: 300px !important;
+    min-height: 300px !important;
+    max-height: 300px !important;
     grid-column: 2 !important;
     grid-row: 1 !important;
     justify-self: start !important;
