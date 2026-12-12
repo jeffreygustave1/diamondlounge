@@ -9513,28 +9513,16 @@ document.addEventListener("pointerdown", (event) => {
                         stageStyle: stage.getAttribute("style"),
                         targetStyles: stageTargets.map(target => [target, target.getAttribute("style")])
                     });
-                    // Wide desktop: participant cards expand into the shared media area.
-                    stage.style.setProperty("display", "grid", "important");
-                    stage.style.setProperty("grid-template-columns", "minmax(0, 1fr)", "important");
-                    stage.style.setProperty("grid-auto-rows", "max-content", "important");
-                    stage.style.setProperty("align-content", "start", "important");
-                    stage.style.setProperty("align-items", "stretch", "important");
-                    stage.style.setProperty("justify-content", "stretch", "important");
-                    stage.style.setProperty("justify-items", "stretch", "important");
-                    stage.style.setProperty("gap", "12px", "important");
-                    stage.style.setProperty("height", "auto", "important");
-                    stage.style.setProperty("min-height", "0", "important");
-                    stage.style.setProperty("max-height", "none", "important");
-                    stage.style.setProperty("overflow-x", "hidden", "important");
-                    stage.style.setProperty("overflow-y", "auto", "important");
-                    const expandedHeight = "min(58vh, 520px)";
+                    // Wide desktop: keep the normal multi-column grid and size the
+                    // expanded participant to exactly one Watch Lounge card footprint.
+                    const expandedHeight = "293px";
                     stageTargets.forEach(target => {
                         [["box-sizing","border-box"],["position","relative"],["inset","auto"],
                          ["display","flex"],["flex","0 0 100%"],["width","100%"],
                          ["min-width","0"],["max-width","100%"],["height",expandedHeight],
-                         ["min-height",expandedHeight],["max-height","min(64vh, 620px)"],
-                         ["aspect-ratio","auto"],["grid-column","1 / -1"],["grid-row","1"],
-                         ["order","-100"],["margin","0"],["overflow","hidden"]]
+                         ["min-height",expandedHeight],["max-height",expandedHeight],
+                         ["aspect-ratio","auto"],["grid-column","auto"],["grid-row","auto"],
+                         ["order","0"],["margin","0"],["overflow","hidden"]]
                         .forEach(([property,value]) => target.style.setProperty(property,value,"important"));
                     });
                 } else if (laptop && isParticipant) {
