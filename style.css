@@ -13874,3 +13874,60 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     max-width: 100% !important;
   }
 }
+
+
+/* LAPTOP ONLY — fixed, compact Discord-style participant tiles.
+   Keep participant cards at a consistent 160 × 120px size; media and
+   Watch tiles retain their own sizing, and mobile/wide desktop are untouched. */
+@media (min-width: 901px) and (max-width: 1440px) {
+  #loungeVoiceStage,
+  #createdServerVoiceStage,
+  .created-server-voice-call > .created-server-voice-stage,
+  .created-server-voice-call > .created-server-voice-stage-mobile,
+  .created-server-voice-stage:not(.created-server-voice-stage-mobile) {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, 160px) !important;
+    grid-auto-columns: 160px !important;
+    grid-auto-rows: 120px !important;
+    grid-auto-flow: row !important;
+    justify-content: start !important;
+    align-content: start !important;
+    align-items: start !important;
+    justify-items: start !important;
+    gap: 10px !important;
+    overflow-x: auto !important;
+  }
+
+  #loungeVoiceStage > .created-server-voice-tile:not(.dl-media-expanded):not(.dl-watch-voice-tile):not(.created-server-screen-share-tile),
+  #createdServerVoiceStage > .created-server-voice-tile:not(.dl-media-expanded):not(.dl-watch-voice-tile):not(.created-server-screen-share-tile),
+  .created-server-voice-call > .created-server-voice-stage > .created-server-voice-tile:not(.dl-media-expanded):not(.dl-watch-voice-tile):not(.created-server-screen-share-tile),
+  .created-server-voice-call > .created-server-voice-stage-mobile > .created-server-voice-tile:not(.dl-media-expanded):not(.dl-watch-voice-tile):not(.created-server-screen-share-tile),
+  .created-server-voice-stage:not(.created-server-voice-stage-mobile) > .created-server-voice-tile:not(.dl-media-expanded):not(.dl-watch-voice-tile):not(.created-server-screen-share-tile) {
+    box-sizing: border-box !important;
+    position: relative !important;
+    inset: auto !important;
+    flex: 0 0 160px !important;
+    grid-column: auto !important;
+    grid-row: auto !important;
+    width: 160px !important;
+    min-width: 160px !important;
+    max-width: 160px !important;
+    height: 120px !important;
+    min-height: 120px !important;
+    max-height: 120px !important;
+    aspect-ratio: auto !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+  }
+
+  #loungeVoiceStage > .created-server-voice-tile:not(.dl-media-expanded) .created-server-voice-avatar,
+  #createdServerVoiceStage > .created-server-voice-tile:not(.dl-media-expanded) .created-server-voice-avatar,
+  .created-server-voice-stage:not(.created-server-voice-stage-mobile) > .created-server-voice-tile:not(.dl-media-expanded) .created-server-voice-avatar {
+    width: 52px !important;
+    height: 52px !important;
+    min-width: 52px !important;
+    min-height: 52px !important;
+    max-width: 52px !important;
+    max-height: 52px !important;
+  }
+}
