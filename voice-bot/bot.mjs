@@ -157,7 +157,7 @@ async function joinRoom() {
     const status = document.getElementById("voiceStatus")?.textContent || "";
     const leave = document.getElementById("leaveVoiceButton");
     return Boolean(leave && !leave.hidden) || /connected/i.test(status);
-  }, { timeout: 90000 });
+  }, null, { timeout: 90000 });
   console.log("Voice join requested for", roomName);
 }
 
