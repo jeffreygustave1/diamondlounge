@@ -9501,11 +9501,37 @@ document.addEventListener("pointerdown", (event) => {
                 stageItem.style.setProperty("min-height", "min(440px, 48dvh)", "important");
                 stageItem.style.setProperty("flex", "0 0 min(560px, 54dvh)", "important");
             } else {
-                // Laptop/desktop participant expansion is intentionally compact.
-                // Apply dimensions directly to the live tile so legacy 600/900px
-                // expansion rules cannot override the Discord-style participant size.
+                const wideDesktop = window.matchMedia("(min-width: 1441px)").matches;
                 const laptop = window.matchMedia("(min-width: 901px) and (max-width: 1440px)").matches;
-                if (laptop && tile.matches(".created-server-voice-tile:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile)")) {
+                const isParticipant = tile.matches(".created-server-voice-tile:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile)");
+                if (wideDesktop && isParticipant) {
+                    // Wide desktop: participant cards expand into the same full-width,
+                    // tall media area used by Watch Lounge in every voice-call surface.
+                    stage.style.setProperty("display", "grid", "important");
+                    stage.style.setProperty("grid-template-columns", "minmax(0, 1fr)", "important");
+                    stage.style.setProperty("grid-auto-rows", "max-content", "important");
+                    stage.style.setProperty("align-content", "start", "important");
+                    stage.style.setProperty("align-items", "stretch", "important");
+                    stage.style.setProperty("justify-content", "stretch", "important");
+                    stage.style.setProperty("justify-items", "stretch", "important");
+                    stage.style.setProperty("gap", "12px", "important");
+                    stage.style.setProperty("height", "auto", "important");
+                    stage.style.setProperty("min-height", "0", "important");
+                    stage.style.setProperty("max-height", "none", "important");
+                    stage.style.setProperty("overflow-x", "hidden", "important");
+                    stage.style.setProperty("overflow-y", "auto", "important");
+                    const expandedHeight = "min(58vh, 520px)";
+                    const stageTargets = stageItem === tile ? [tile] : [stageItem, tile];
+                    stageTargets.forEach(target => {
+                        [["box-sizing","border-box"],["position","relative"],["inset","auto"],
+                         ["display","flex"],["flex","0 0 100%"],["width","100%"],
+                         ["min-width","0"],["max-width","100%"],["height",expandedHeight],
+                         ["min-height",expandedHeight],["max-height","min(64vh, 620px)"],
+                         ["aspect-ratio","auto"],["grid-column","1 / -1"],["grid-row","1"],
+                         ["order","-100"],["margin","0"],["overflow","hidden"]]
+                        .forEach(([property,value]) => target.style.setProperty(property,value,"important"));
+                    });
+                } else if (laptop && isParticipant) {
                     stage.style.setProperty("display", "grid", "important");
                     stage.style.setProperty("grid-template-columns", "repeat(auto-fill, 160px)", "important");
                     stage.style.setProperty("grid-auto-rows", "120px", "important");
@@ -9529,7 +9555,7 @@ document.addEventListener("pointerdown", (event) => {
                         };
                         tile.style.setProperty(property, values[property], "important");
                     });
-                } else {
+                } else if (!(wideDesktop && isParticipant)) {
                     Array.from(stage.children).forEach(child => {
                         child.style.setProperty("order", child === tile ? "-100" : "0", "important");
                     });
