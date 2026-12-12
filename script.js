@@ -9520,7 +9520,7 @@ document.addEventListener("pointerdown", (event) => {
                     stage.style.setProperty("max-height", "none", "important");
                     stage.style.setProperty("overflow-x", "hidden", "important");
                     stage.style.setProperty("overflow-y", "auto", "important");
-                    const expandedHeight = "min(58vh, 520px)";
+                    const expandedHeight = "293px";
                     const stageTargets = stageItem === tile ? [tile] : [stageItem, tile];
                     stageTargets.forEach(target => {
                         [["box-sizing","border-box"],["position","relative"],["inset","auto"],
