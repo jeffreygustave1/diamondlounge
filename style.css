@@ -13804,3 +13804,73 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     grid-column: 1 / -1 !important;
   }
 }
+
+
+/* MOBILE ONLY — compact Discord-scale voice participant tiles. */
+@media (max-width: 900px) {
+  #createdServerMessages.is-voice-call-view .created-server-voice-stage,
+  #createdServerMessages.is-voice-call-view .created-server-voice-stage-mobile,
+  .created-server-voice-stage,
+  .created-server-voice-stage-mobile,
+  #loungeVoiceStage,
+  #createdServerVoiceStage {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, 84px) !important;
+    grid-auto-columns: 84px !important;
+    grid-auto-rows: 84px !important;
+    grid-auto-flow: row !important;
+    justify-content: start !important;
+    align-content: start !important;
+    align-items: start !important;
+    justify-items: start !important;
+    gap: 8px !important;
+  }
+
+  #createdServerMessages.is-voice-call-view .created-server-voice-stage > .created-server-voice-tile:not(.dl-media-expanded):not(.dl-watch-voice-tile):not(.created-server-screen-share-tile),
+  #createdServerMessages.is-voice-call-view .created-server-voice-stage-mobile > .created-server-voice-tile:not(.dl-media-expanded):not(.dl-watch-voice-tile):not(.created-server-screen-share-tile),
+  .created-server-voice-stage > .created-server-voice-tile:not(.dl-media-expanded):not(.dl-watch-voice-tile):not(.created-server-screen-share-tile),
+  .created-server-voice-stage-mobile > .created-server-voice-tile:not(.dl-media-expanded):not(.dl-watch-voice-tile):not(.created-server-screen-share-tile),
+  #loungeVoiceStage > .created-server-voice-tile:not(.dl-media-expanded):not(.dl-watch-voice-tile):not(.created-server-screen-share-tile),
+  #createdServerVoiceStage > .created-server-voice-tile:not(.dl-media-expanded):not(.dl-watch-voice-tile):not(.created-server-screen-share-tile) {
+    grid-column: auto !important;
+    grid-row: auto !important;
+    flex: none !important;
+    justify-self: start !important;
+    align-self: start !important;
+    width: 84px !important;
+    min-width: 84px !important;
+    max-width: 84px !important;
+    height: 84px !important;
+    min-height: 84px !important;
+    max-height: 84px !important;
+    aspect-ratio: 1 / 1 !important;
+    padding: 5px !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+  }
+
+  #createdServerMessages.is-voice-call-view .created-server-voice-stage > .created-server-voice-tile:not(.dl-media-expanded):not(.dl-watch-voice-tile) .created-server-voice-avatar,
+  #createdServerMessages.is-voice-call-view .created-server-voice-stage-mobile > .created-server-voice-tile:not(.dl-media-expanded):not(.dl-watch-voice-tile) .created-server-voice-avatar,
+  .created-server-voice-stage > .created-server-voice-tile:not(.dl-media-expanded):not(.dl-watch-voice-tile) .created-server-voice-avatar,
+  .created-server-voice-stage-mobile > .created-server-voice-tile:not(.dl-media-expanded):not(.dl-watch-voice-tile) .created-server-voice-avatar {
+    width: 42px !important;
+    height: 42px !important;
+    min-width: 42px !important;
+    min-height: 42px !important;
+    max-width: 42px !important;
+    max-height: 42px !important;
+    flex: 0 0 42px !important;
+  }
+
+  .created-server-voice-stage > .created-server-voice-tile.dl-media-expanded,
+  .created-server-voice-stage-mobile > .created-server-voice-tile.dl-media-expanded,
+  .created-server-voice-stage > .created-server-screen-share-tile,
+  .created-server-voice-stage-mobile > .created-server-screen-share-tile,
+  .created-server-voice-stage > .dl-watch-voice-tile,
+  .created-server-voice-stage-mobile > .dl-watch-voice-tile {
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+}
