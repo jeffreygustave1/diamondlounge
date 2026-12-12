@@ -13353,13 +13353,13 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
   }
 }
 
-/* LAPTOP ONLY — reserve a real 220px grid track for Watch beside the
+/* LAPTOP ONLY — reserve a real 180px grid track for Watch beside the
    expanded member card. The 901–1440px scope excludes mobile and wide desktop. */
 @media (min-width: 901px) and (max-width: 1440px) {
   #loungeVoiceStage.dl-media-stage-expanded,
   #createdServerVoiceStage.dl-media-stage-expanded,
   .created-server-voice-stage:not(.created-server-voice-stage-mobile).dl-media-stage-expanded {
-    grid-template-columns: minmax(0, 1fr) 220px !important;
+    grid-template-columns: minmax(0, 1fr) 180px !important;
     grid-auto-rows: minmax(400px, auto) !important;
     align-content: start !important;
     justify-items: stretch !important;
@@ -13379,10 +13379,10 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
   .created-server-voice-stage:not(.created-server-voice-stage-mobile).dl-media-stage-expanded > .dl-watch-voice-tile {
     box-sizing: border-box !important;
     display: flex !important;
-    flex: 0 0 220px !important;
-    width: 220px !important;
-    min-width: 220px !important;
-    max-width: 220px !important;
+    flex: 0 0 180px !important;
+    width: 180px !important;
+    min-width: 180px !important;
+    max-width: 180px !important;
     height: 400px !important;
     min-height: 400px !important;
     max-height: 400px !important;
