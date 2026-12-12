@@ -14203,3 +14203,65 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     z-index: 20 !important;
   }
 }
+
+
+/* WIDE DESKTOP FINAL MATCH — expanded participant cards use the exact
+   293px Watch Lounge card height. Keep all rules isolated above 1440px. */
+@media (min-width: 1441px) {
+  #loungeVoiceStage.dl-media-stage-expanded > .created-server-voice-tile.dl-media-expanded:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile),
+  #createdServerVoiceStage.dl-media-stage-expanded > .created-server-voice-tile.dl-media-expanded:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile),
+  .created-server-voice-stage.dl-media-stage-expanded > .created-server-voice-tile.dl-media-expanded:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile),
+  #loungeVoiceStage.dl-media-stage-expanded > * > .created-server-voice-tile.dl-media-expanded:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile),
+  #createdServerVoiceStage.dl-media-stage-expanded > * > .created-server-voice-tile.dl-media-expanded:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile),
+  .created-server-voice-stage.dl-media-stage-expanded > * > .created-server-voice-tile.dl-media-expanded:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile) {
+    height: 293px !important;
+    min-height: 293px !important;
+    max-height: 293px !important;
+  }
+
+  .created-server-voice-stage.dl-media-stage-expanded > .dl-watch-voice-tile.dl-media-expanded,
+  .created-server-voice-stage.dl-media-stage-expanded > * > .dl-watch-voice-tile.dl-media-expanded {
+    height: 293px !important;
+    min-height: 293px !important;
+    max-height: 293px !important;
+  }
+
+  .dl-watch-voice-tile { position: relative !important; }
+  .dl-watch-voice-title { position: relative !important; min-height: 30px !important; padding-right: 38px !important; }
+  .dl-watch-expand-button {
+    position: absolute !important;
+    top: 0 !important;
+    right: 0 !important;
+    display: grid !important;
+    place-items: center !important;
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+    min-height: 28px !important;
+    padding: 0 !important;
+    border: 1px solid rgba(225,201,143,.78) !important;
+    border-radius: 8px !important;
+    background: rgba(18,19,22,.88) !important;
+    color: #f5e8c8 !important;
+    font: 700 22px/1 Arial,sans-serif !important;
+    cursor: pointer !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    transform: scale(.92) !important;
+    transition: opacity .14s ease, transform .14s ease, visibility .14s ease !important;
+    z-index: 30 !important;
+  }
+  .dl-watch-voice-tile:hover .dl-watch-expand-button,
+  .dl-watch-voice-tile:focus-within .dl-watch-expand-button,
+  .dl-watch-expand-button:focus-visible {
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: scale(1) !important;
+  }
+  .dl-watch-expand-button:hover,
+  .dl-watch-expand-button:focus-visible {
+    background: rgba(225,201,143,.2) !important;
+    outline: 1px solid rgba(225,201,143,.8) !important;
+    outline-offset: 1px !important;
+  }
+}
