@@ -14112,8 +14112,8 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
   .created-server-voice-stage.dl-media-stage-expanded:not(.created-server-voice-stage-mobile),
   .created-server-voice-stage-mobile.dl-media-stage-expanded {
     display: grid !important;
-    grid-template-columns: minmax(0, 1fr) !important;
-    grid-auto-rows: max-content !important;
+    grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)) !important;
+    grid-auto-rows: 293px !important;
     align-content: start !important;
     align-items: stretch !important;
     justify-content: stretch !important;
@@ -14142,13 +14142,13 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     width: 100% !important;
     min-width: 0 !important;
     max-width: 100% !important;
-    height: min(58vh, 520px) !important;
-    min-height: min(58vh, 520px) !important;
-    max-height: min(64vh, 620px) !important;
+    height: 293px !important;
+    min-height: 293px !important;
+    max-height: 293px !important;
     aspect-ratio: auto !important;
-    grid-column: 1 / -1 !important;
-    grid-row: 1 !important;
-    order: -100 !important;
+    grid-column: auto !important;
+    grid-row: auto !important;
+    order: 0 !important;
     margin: 0 !important;
     overflow: hidden !important;
     z-index: 6 !important;
