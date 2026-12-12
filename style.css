@@ -13673,3 +13673,23 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     box-sizing: border-box !important;
   }
 }
+
+
+/* Preserve the former full-row footprint of media tiles after the member
+   grid becomes multi-column. This keeps expanded cards and Watch untouched. */
+@media (max-width: 900px) {
+  #loungeVoiceStage > .created-server-voice-tile.dl-media-expanded,
+  #createdServerVoiceStage > .created-server-voice-tile.dl-media-expanded,
+  .created-server-voice-stage > .created-server-voice-tile.dl-media-expanded,
+  .created-server-voice-stage-mobile > .created-server-voice-tile.dl-media-expanded,
+  #loungeVoiceStage > .created-server-screen-share-tile,
+  #createdServerVoiceStage > .created-server-screen-share-tile,
+  .created-server-voice-stage > .created-server-screen-share-tile,
+  .created-server-voice-stage-mobile > .created-server-screen-share-tile,
+  #loungeVoiceStage > .dl-watch-voice-tile,
+  #createdServerVoiceStage > .dl-watch-voice-tile,
+  .created-server-voice-stage > .dl-watch-voice-tile,
+  .created-server-voice-stage-mobile > .dl-watch-voice-tile {
+    grid-column: 1 / -1 !important;
+  }
+}
