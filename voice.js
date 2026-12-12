@@ -3545,19 +3545,20 @@ window.diamondWatchCreatedVoiceRoom = (customRoomId, stage, audience, context = 
             className.startsWith("dl-aura-") || className.startsWith("dl-frame-")
         ).forEach(className => parts.avatar.classList.remove(className));
 
-        // Use the member's uploaded/custom image when present. Otherwise,
-        // use the animated Diamond brand GIF instead of a preset letter/glyph.
-        const isDiamondBrandCard =
-            member.uid === "diamond-lounge-member-bot" ||
-            String(name).trim().toLowerCase() === "guest";
+        // Custom profile photos stay in the portrait slot. Members without
+        // a photo get the animated Diamond mark as a full-card background layer.
+        parts.tile.querySelector(":scope > .dl-voice-brand-card-image")?.remove();
+        parts.tile.classList.remove("dl-has-brand-card-image");
         if (picture) {
             parts.avatar.append(createVoiceAvatarImage(picture, name + " avatar"));
             parts.avatar.classList.remove("is-diamond-brand-avatar");
+            parts.avatar.style.background = "";
         } else {
-            const image = createVoiceAvatarImage("/diamond.gif", isDiamondBrandCard ? "DIAMOND" : name + " avatar");
-            image.classList.add("dl-voice-brand-avatar");
-            parts.avatar.append(image);
-            parts.avatar.classList.add("is-diamond-brand-avatar");
+            const image = createVoiceAvatarImage("/diamond.gif", name + " Diamond background");
+            image.classList.add("dl-voice-brand-card-image");
+            parts.tile.insertBefore(image, parts.tile.firstChild);
+            parts.tile.classList.add("dl-has-brand-card-image");
+            parts.avatar.classList.remove("is-diamond-brand-avatar");
             parts.avatar.style.background = "transparent";
         }
 
