@@ -9216,8 +9216,8 @@ body.dl-diamond-owner .profile-card::before{display:block!important;content:"";p
 
   /* One expansion geometry for every direct stage tile: Watch, member,
      camera/member card, and remote screen share. Never inherit fullscreen sizing. */
-  #loungeVoiceStage.created-server-voice-stage.dl-media-stage-expanded > .dl-media-expanded,
-  #createdServerVoiceStage.created-server-voice-stage.dl-media-stage-expanded > .dl-media-expanded {
+  #loungeVoiceStage.created-server-voice-stage.dl-media-stage-expanded > .dl-media-expanded:is(.dl-watch-voice-tile, .remote-video-screen),
+  #createdServerVoiceStage.created-server-voice-stage.dl-media-stage-expanded > .dl-media-expanded:is(.dl-watch-voice-tile, .remote-video-screen) {
     order: -1 !important;
     flex: 0 0 100% !important;
     width: 100% !important;
@@ -9317,9 +9317,7 @@ body.dl-diamond-owner .profile-card::before{display:block!important;content:"";p
   }
 
   #loungeVoiceStage.created-server-voice-stage.dl-media-stage-expanded > .dl-media-expanded.dl-watch-voice-tile,
-  #createdServerVoiceStage.created-server-voice-stage.dl-media-stage-expanded > .dl-media-expanded.dl-watch-voice-tile,
-  #loungeVoiceStage.created-server-voice-stage.dl-media-stage-expanded > .dl-media-expanded.created-server-voice-tile,
-  #createdServerVoiceStage.created-server-voice-stage.dl-media-stage-expanded > .dl-media-expanded.created-server-voice-tile {
+  #createdServerVoiceStage.created-server-voice-stage.dl-media-stage-expanded > .dl-media-expanded.dl-watch-voice-tile {
     flex-basis: 100% !important;
     width: 100% !important;
     max-width: 100% !important;
@@ -13879,7 +13877,7 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
 /* LAPTOP ONLY — fixed, compact Discord-style participant tiles.
    Keep participant cards at a consistent 160 × 120px size; media and
    Watch tiles retain their own sizing, and mobile/wide desktop are untouched. */
-@media (min-width: 901px) and (max-width: 1440px) {
+@media (min-width: 901px) {
   #loungeVoiceStage,
   #createdServerVoiceStage,
   .created-server-voice-call > .created-server-voice-stage,
@@ -13990,7 +13988,7 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
 /* LAPTOP WRAPPED PARTICIPANT FIX — expanded member cards are nested one level
    inside a stage item. Direct-child selectors miss the real card, so size both
    the wrapper and the nested participant tile. */
-@media (min-width: 901px) and (max-width: 1440px) {
+@media (min-width: 901px) {
   #loungeVoiceStage.dl-media-stage-expanded,
   #createdServerVoiceStage.dl-media-stage-expanded,
   .created-server-voice-stage.dl-media-stage-expanded:not(.created-server-voice-stage-mobile) {
