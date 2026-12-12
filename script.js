@@ -9504,7 +9504,7 @@ document.addEventListener("pointerdown", (event) => {
                 // Laptop/desktop participant expansion is intentionally compact.
                 // Apply dimensions directly to the live tile so legacy 600/900px
                 // expansion rules cannot override the Discord-style participant size.
-                const laptop = window.matchMedia("(min-width: 901px) and (max-width: 1440px)").matches;
+                const laptop = window.matchMedia("(min-width: 901px)").matches;
                 if (laptop && tile.matches(".created-server-voice-tile:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile)")) {
                     stage.style.setProperty("display", "grid", "important");
                     stage.style.setProperty("grid-template-columns", "repeat(auto-fill, 160px)", "important");
