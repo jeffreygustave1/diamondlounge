@@ -13490,3 +13490,36 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     transform: scale(8) !important;
     transform-origin: center center !important;
 }
+
+
+/* Full-card animated Diamond fallback for members without a profile photo.
+   The GIF is a card layer, not constrained by the 66px portrait element. */
+.created-server-voice-tile.dl-has-brand-card-image {
+    position: relative !important;
+    isolation: isolate !important;
+    overflow: hidden !important;
+}
+.created-server-voice-tile.dl-has-brand-card-image > .dl-voice-brand-card-image {
+    position: absolute !important;
+    inset: 0 !important;
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    object-fit: contain !important;
+    object-position: center !important;
+    border-radius: 0 !important;
+    transform: scale(8) !important;
+    transform-origin: center center !important;
+    z-index: 0 !important;
+    pointer-events: none !important;
+}
+.created-server-voice-tile.dl-has-brand-card-image > .created-server-voice-avatar {
+    visibility: hidden !important;
+}
+.created-server-voice-tile.dl-has-brand-card-image > .created-server-voice-tile-footer,
+.created-server-voice-tile.dl-has-brand-card-image > .dl-card-menu {
+    position: relative !important;
+    z-index: 2 !important;
+}
