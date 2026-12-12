@@ -3413,9 +3413,8 @@ window.diamondWatchCreatedVoiceRoom = (customRoomId, stage, audience, context = 
     };
 
     // Mobile layout is enforced at the point cards enter the live stage.
-    // This deliberately uses inline !important declarations so legacy desktop,
-    // expanded-media, and older mobile grid rules cannot position cards on top
-    // of one another. Desktop is never modified.
+    // Ordinary member tiles use fixed Discord-like squares; media tiles remain wide.
+    // This runs only below 901px and never changes desktop layout.
     const applyMobileVoiceFlow = () => {
         if (window.innerWidth > 900 || !stage?.isConnected) return;
         const call = stage.closest(".created-server-voice-call");
@@ -3427,16 +3426,21 @@ window.diamondWatchCreatedVoiceRoom = (customRoomId, stage, audience, context = 
             call.style.setProperty("max-height", "100%", "important");
             call.style.setProperty("overflow", "hidden", "important");
         }
-        stage.style.setProperty("display", "flex", "important");
+
+        stage.style.setProperty("display", "grid", "important");
         stage.style.setProperty("position", "relative", "important");
         stage.style.setProperty("inset", "auto", "important");
         stage.style.setProperty("transform", "none", "important");
         stage.style.setProperty("translate", "none", "important");
-        stage.style.setProperty("flex-direction", "column", "important");
-        stage.style.setProperty("flex-wrap", "nowrap", "important");
-        stage.style.setProperty("align-items", "stretch", "important");
-        stage.style.setProperty("justify-content", "flex-start", "important");
-        stage.style.setProperty("gap", "14px", "important");
+        stage.style.setProperty("grid-template-columns", "repeat(auto-fill, 84px)", "important");
+        stage.style.setProperty("grid-auto-columns", "84px", "important");
+        stage.style.setProperty("grid-auto-rows", "84px", "important");
+        stage.style.setProperty("grid-auto-flow", "row", "important");
+        stage.style.setProperty("align-items", "start", "important");
+        stage.style.setProperty("justify-items", "start", "important");
+        stage.style.setProperty("justify-content", "start", "important");
+        stage.style.setProperty("align-content", "start", "important");
+        stage.style.setProperty("gap", "8px", "important");
         stage.style.setProperty("width", "100%", "important");
         stage.style.setProperty("height", "auto", "important");
         stage.style.setProperty("max-height", "68dvh", "important");
@@ -3446,7 +3450,9 @@ window.diamondWatchCreatedVoiceRoom = (customRoomId, stage, audience, context = 
         stage.style.setProperty("padding", "8px 4px 120px", "important");
         stage.style.setProperty("box-sizing", "border-box", "important");
         stage.style.setProperty("-webkit-overflow-scrolling", "touch", "important");
+
         stage.querySelectorAll(":scope > .created-server-voice-tile, :scope > .dl-watch-voice-tile, :scope > .created-server-screen-share-tile").forEach(card => {
+            const isExpanded = card.classList.contains("dl-media-expanded") || card.classList.contains("created-server-screen-share-tile") || card.classList.contains("dl-watch-voice-tile");
             card.style.setProperty("position", "relative", "important");
             card.style.setProperty("inset", "auto", "important");
             card.style.setProperty("top", "auto", "important");
@@ -3457,21 +3463,25 @@ window.diamondWatchCreatedVoiceRoom = (customRoomId, stage, audience, context = 
             card.style.setProperty("translate", "none", "important");
             card.style.setProperty("float", "none", "important");
             card.style.setProperty("order", "0", "important");
-            card.style.setProperty("align-self", "stretch", "important");
-            card.style.setProperty("flex", "0 0 auto", "important");
+            card.style.setProperty("flex", "none", "important");
             card.style.setProperty("flex-shrink", "0", "important");
-            card.style.setProperty("width", "100%", "important");
-            card.style.setProperty("min-width", "0", "important");
-            card.style.setProperty("max-width", "100%", "important");
-            card.style.setProperty("height", card.classList.contains("dl-media-expanded") ? "min(54dvh, 560px)" : (card.classList.contains("dl-watch-voice-tile") ? "auto" : "min(88vw, 420px)"), "important");
-            card.style.setProperty("min-height", "0", "important");
-            card.style.setProperty("max-height", "none", "important");
-            card.style.setProperty("aspect-ratio", card.classList.contains("dl-media-expanded") ? "auto" : (card.classList.contains("dl-watch-voice-tile") ? "16 / 9" : "1 / 1"), "important");
-            card.style.setProperty("margin", "0", "important");
-            card.style.setProperty("grid-column", "auto", "important");
+            card.style.setProperty("width", isExpanded ? "100%" : "84px", "important");
+            card.style.setProperty("min-width", isExpanded ? "0" : "84px", "important");
+            card.style.setProperty("max-width", isExpanded ? "100%" : "84px", "important");
+            card.style.setProperty("height", isExpanded ? "auto" : "84px", "important");
+            card.style.setProperty("min-height", isExpanded ? "0" : "84px", "important");
+            card.style.setProperty("max-height", isExpanded ? "none" : "84px", "important");
+            card.style.setProperty("aspect-ratio", isExpanded ? "auto" : "1 / 1", "important");
+            card.style.setProperty("align-self", "start", "important");
+            card.style.setProperty("justify-self", isExpanded ? "stretch" : "start", "important");
+            card.style.setProperty("grid-column", isExpanded ? "1 / -1" : "auto", "important");
             card.style.setProperty("grid-row", "auto", "important");
-            card.style.setProperty("z-index", "auto", "important");
+            card.style.setProperty("margin", "0", "important");
             card.style.setProperty("box-sizing", "border-box", "important");
+            if (!isExpanded) {
+                card.style.setProperty("padding", "5px", "important");
+                card.style.setProperty("overflow", "hidden", "important");
+            }
         });
         const mediaLayer = stage.querySelector(":scope > .created-server-voice-remote-media");
         if (mediaLayer) mediaLayer.style.setProperty("display", "none", "important");
