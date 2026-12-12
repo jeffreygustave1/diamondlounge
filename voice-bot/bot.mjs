@@ -91,7 +91,7 @@ async function loginIfNeeded() {
 }
 
 async function claimGlobalLease() {
-  const result = await page.evaluate(async ({ roomId, instanceId, displayName, leaseMs }) => {
+  const result = await page.evaluate(async ({ roomId, instanceId, displayName, leaseMs, expectedEmail }) => {
     const [{ auth, db }, fs] = await Promise.all([
       import("/firebase.js"),
       import("https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js")
@@ -120,7 +120,7 @@ async function claimGlobalLease() {
       }, { merge: true });
     });
     return { uid: current.uid, path: ref.path };
-  }, { roomId, instanceId, displayName, leaseMs });
+  }, { roomId, instanceId, displayName, leaseMs, expectedEmail: email });
   participantRef = result.path;
   leaseClaimed = true;
   console.log("Global bot lease claimed for", result.uid, "in", roomId);
