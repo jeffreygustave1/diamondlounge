@@ -13492,8 +13492,8 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
 }
 
 
-/* Full-card animated Diamond fallback for members without a profile photo.
-   The GIF is a card layer, not constrained by the 66px portrait element. */
+/* Full-card animated Diamond fallback: show the complete GIF across the card.
+   Do not zoom the image itself; scale 8 previously cropped the artwork. */
 .created-server-voice-tile.dl-has-brand-card-image {
     position: relative !important;
     isolation: isolate !important;
@@ -13508,9 +13508,9 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     max-width: none !important;
     max-height: none !important;
     object-fit: contain !important;
-    object-position: center !important;
+    object-position: center center !important;
     border-radius: 0 !important;
-    transform: scale(8) !important;
+    transform: none !important;
     transform-origin: center center !important;
     z-index: 0 !important;
     pointer-events: none !important;
