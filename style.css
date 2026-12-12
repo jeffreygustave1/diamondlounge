@@ -14101,3 +14101,98 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
   }
 }
 
+
+
+/* WIDE DESKTOP VOICE EXPANSION — one shared rule for default voice, every
+   created server, and private calls. Laptop (901–1440px) and mobile (<=900px)
+   retain their independent layouts and existing sizing. */
+@media (min-width: 1441px) {
+  #loungeVoiceStage.dl-media-stage-expanded,
+  #createdServerVoiceStage.dl-media-stage-expanded,
+  .created-server-voice-stage.dl-media-stage-expanded:not(.created-server-voice-stage-mobile) {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-auto-rows: max-content !important;
+    align-content: start !important;
+    align-items: stretch !important;
+    justify-content: stretch !important;
+    justify-items: stretch !important;
+    gap: 12px !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+  }
+
+  #loungeVoiceStage.dl-media-stage-expanded > .created-server-voice-tile.dl-media-expanded:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile),
+  #createdServerVoiceStage.dl-media-stage-expanded > .created-server-voice-tile.dl-media-expanded:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile),
+  .created-server-voice-stage.dl-media-stage-expanded:not(.created-server-voice-stage-mobile) > .created-server-voice-tile.dl-media-expanded:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile),
+  #loungeVoiceStage.dl-media-stage-expanded > * > .created-server-voice-tile.dl-media-expanded:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile),
+  #createdServerVoiceStage.dl-media-stage-expanded > * > .created-server-voice-tile.dl-media-expanded:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile),
+  .created-server-voice-stage.dl-media-stage-expanded:not(.created-server-voice-stage-mobile) > * > .created-server-voice-tile.dl-media-expanded:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile) {
+    box-sizing: border-box !important;
+    display: flex !important;
+    position: relative !important;
+    inset: auto !important;
+    flex: 0 0 100% !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: min(58vh, 520px) !important;
+    min-height: min(58vh, 520px) !important;
+    max-height: min(64vh, 620px) !important;
+    aspect-ratio: auto !important;
+    grid-column: 1 / -1 !important;
+    grid-row: 1 !important;
+    order: -100 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    z-index: 6 !important;
+  }
+
+  /* Center the avatar in the expanded canvas and anchor the name at bottom-center. */
+  #loungeVoiceStage.dl-media-stage-expanded .created-server-voice-tile.dl-media-expanded:not(.dl-watch-voice-tile) > .created-server-voice-avatar,
+  #createdServerVoiceStage.dl-media-stage-expanded .created-server-voice-tile.dl-media-expanded:not(.dl-watch-voice-tile) > .created-server-voice-avatar,
+  .created-server-voice-stage.dl-media-stage-expanded:not(.created-server-voice-stage-mobile) .created-server-voice-tile.dl-media-expanded:not(.dl-watch-voice-tile) > .created-server-voice-avatar {
+    position: absolute !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    z-index: 2 !important;
+  }
+
+  #loungeVoiceStage.dl-media-stage-expanded .created-server-voice-tile.dl-media-expanded:not(.dl-watch-voice-tile) > .created-server-voice-tile-footer,
+  #createdServerVoiceStage.dl-media-stage-expanded .created-server-voice-tile.dl-media-expanded:not(.dl-watch-voice-tile) > .created-server-voice-tile-footer,
+  .created-server-voice-stage.dl-media-stage-expanded:not(.created-server-voice-stage-mobile) .created-server-voice-tile.dl-media-expanded:not(.dl-watch-voice-tile) > .created-server-voice-tile-footer {
+    position: absolute !important;
+    left: 50% !important;
+    right: auto !important;
+    bottom: 12px !important;
+    width: min(100% - 24px, 720px) !important;
+    transform: translateX(-50%) !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    z-index: 8 !important;
+    pointer-events: none !important;
+  }
+  #loungeVoiceStage.dl-media-stage-expanded .created-server-voice-tile.dl-media-expanded .created-server-voice-name-pill,
+  #createdServerVoiceStage.dl-media-stage-expanded .created-server-voice-tile.dl-media-expanded .created-server-voice-name-pill,
+  .created-server-voice-stage.dl-media-stage-expanded:not(.created-server-voice-stage-mobile) .created-server-voice-tile.dl-media-expanded .created-server-voice-name-pill {
+    max-width: 100% !important;
+    text-align: center !important;
+  }
+
+  /* Keep the three-dot action pinned to the bottom-right corner. */
+  #loungeVoiceStage.dl-media-stage-expanded .created-server-voice-tile.dl-media-expanded > .dl-card-menu,
+  #createdServerVoiceStage.dl-media-stage-expanded .created-server-voice-tile.dl-media-expanded > .dl-card-menu,
+  .created-server-voice-stage.dl-media-stage-expanded:not(.created-server-voice-stage-mobile) .created-server-voice-tile.dl-media-expanded > .dl-card-menu {
+    position: absolute !important;
+    right: 12px !important;
+    bottom: 12px !important;
+    top: auto !important;
+    left: auto !important;
+    z-index: 20 !important;
+  }
+}
