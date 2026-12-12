@@ -1,0 +1,19 @@
+{
+  "name": "diamond-lounge-voice-bot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A real authenticated browser participant for Diamond Lounge voice rooms.",
+  "type": "module",
+  "scripts": {
+    "local": "cross-env BOT_MODE=local node bot.mjs",
+    "remote": "cross-env BOT_MODE=remote node bot.mjs",
+    "start": "node bot.mjs"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "playwright": "^1.57.0"
+  },
+  "devDependencies": {
+    "cross-env": "^7.0.3"
+  }
+}
