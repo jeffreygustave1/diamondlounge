@@ -64,3 +64,104 @@
 .dl-incoming-call-actions .dl-incoming-call-accept{background:linear-gradient(135deg,rgba(199,169,107,.24),rgba(199,169,107,.10))}
 .dl-incoming-call-actions .dl-incoming-call-decline{border-color:rgba(190,110,110,.38);color:#e8c4c4;background:rgba(120,55,55,.18)}
 .dl-incoming-call-actions button:focus-visible{outline:2px solid var(--gold-bright,#e1c98f);outline-offset:3px}
+
+
+/* MOBILE GLOBAL VOICE CARD STANDARD — all servers, camera/video tiles,
+   screen-share tiles, Watch tiles, and private DM call video feeds. */
+@media (max-width: 900px) {
+  .created-server-voice-stage,
+  .created-server-voice-stage-mobile,
+  #loungeVoiceStage,
+  #createdServerVoiceStage,
+  .created-server-voice-call .created-server-voice-stage,
+  .created-server-voice-call .created-server-voice-stage-mobile {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, 165px) !important;
+    grid-auto-columns: 165px !important;
+    grid-auto-rows: 165px !important;
+    grid-auto-flow: row !important;
+    justify-content: start !important;
+    align-content: start !important;
+    align-items: start !important;
+    justify-items: start !important;
+    gap: 8px !important;
+  }
+
+  .created-server-voice-stage > .created-server-voice-tile,
+  .created-server-voice-stage-mobile > .created-server-voice-tile,
+  .created-server-voice-stage > .created-server-screen-share-tile,
+  .created-server-voice-stage-mobile > .created-server-screen-share-tile,
+  .created-server-voice-stage > .dl-watch-voice-tile,
+  .created-server-voice-stage-mobile > .dl-watch-voice-tile,
+  #loungeVoiceStage > .created-server-voice-tile,
+  #loungeVoiceStage > .created-server-screen-share-tile,
+  #loungeVoiceStage > .dl-watch-voice-tile,
+  #createdServerVoiceStage > .created-server-voice-tile,
+  #createdServerVoiceStage > .created-server-screen-share-tile,
+  #createdServerVoiceStage > .dl-watch-voice-tile {
+    box-sizing: border-box !important;
+    width: 165px !important;
+    min-width: 165px !important;
+    max-width: 165px !important;
+    height: 165px !important;
+    min-height: 165px !important;
+    max-height: 165px !important;
+    aspect-ratio: 1 / 1 !important;
+    grid-column: auto !important;
+    grid-row: auto !important;
+    flex: none !important;
+    justify-self: start !important;
+    align-self: start !important;
+    overflow: hidden !important;
+  }
+
+  .created-server-voice-stage > .created-server-screen-share-tile video,
+  .created-server-voice-stage-mobile > .created-server-screen-share-tile video,
+  .created-server-voice-stage > .dl-watch-voice-tile video,
+  .created-server-voice-stage-mobile > .dl-watch-voice-tile video {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    object-fit: cover !important;
+  }
+
+  #dmCallVideos,
+  .dm-call-main-stage {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, 165px) !important;
+    grid-auto-rows: 165px !important;
+    justify-content: start !important;
+    align-content: start !important;
+    gap: 8px !important;
+    width: 100% !important;
+    min-height: 0 !important;
+  }
+
+  #dmCallVideos video,
+  .dm-call-main-stage video {
+    box-sizing: border-box !important;
+    display: block !important;
+    width: 165px !important;
+    min-width: 165px !important;
+    max-width: 165px !important;
+    height: 165px !important;
+    min-height: 165px !important;
+    max-height: 165px !important;
+    aspect-ratio: 1 / 1 !important;
+    object-fit: cover !important;
+  }
+
+  /* Intentional expand action remains available for any card. */
+  .created-server-voice-stage > .dl-media-expanded,
+  .created-server-voice-stage-mobile > .dl-media-expanded,
+  #loungeVoiceStage > .dl-media-expanded,
+  #createdServerVoiceStage > .dl-media-expanded {
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    aspect-ratio: auto !important;
+  }
+}
