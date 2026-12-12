@@ -3452,7 +3452,7 @@ window.diamondWatchCreatedVoiceRoom = (customRoomId, stage, audience, context = 
         stage.style.setProperty("-webkit-overflow-scrolling", "touch", "important");
 
         stage.querySelectorAll(":scope > .created-server-voice-tile, :scope > .dl-watch-voice-tile, :scope > .created-server-screen-share-tile").forEach(card => {
-            const isExpanded = card.classList.contains("dl-media-expanded") || card.classList.contains("created-server-screen-share-tile") || card.classList.contains("dl-watch-voice-tile");
+            const isExpanded = card.classList.contains("dl-media-expanded");
             card.style.setProperty("position", "relative", "important");
             card.style.setProperty("inset", "auto", "important");
             card.style.setProperty("top", "auto", "important");
