@@ -13985,3 +13985,68 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     overflow: hidden !important;
   }
 }
+
+
+/* LAPTOP WRAPPED PARTICIPANT FIX — expanded member cards are nested one level
+   inside a stage item. Direct-child selectors miss the real card, so size both
+   the wrapper and the nested participant tile. */
+@media (min-width: 901px) and (max-width: 1440px) {
+  #loungeVoiceStage.dl-media-stage-expanded,
+  #createdServerVoiceStage.dl-media-stage-expanded,
+  .created-server-voice-stage.dl-media-stage-expanded:not(.created-server-voice-stage-mobile) {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, 160px) !important;
+    grid-auto-columns: 160px !important;
+    grid-auto-rows: 120px !important;
+    grid-auto-flow: row !important;
+    align-content: start !important;
+    align-items: start !important;
+    justify-content: start !important;
+    justify-items: start !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+  }
+
+  #loungeVoiceStage.dl-media-stage-expanded > *:has(> .created-server-voice-tile.dl-media-expanded:not(.dl-watch-voice-tile)),
+  #createdServerVoiceStage.dl-media-stage-expanded > *:has(> .created-server-voice-tile.dl-media-expanded:not(.dl-watch-voice-tile)),
+  .created-server-voice-stage.dl-media-stage-expanded:not(.created-server-voice-stage-mobile) > *:has(> .created-server-voice-tile.dl-media-expanded:not(.dl-watch-voice-tile)) {
+    box-sizing: border-box !important;
+    position: relative !important;
+    inset: auto !important;
+    grid-column: auto !important;
+    grid-row: auto !important;
+    order: 0 !important;
+    flex: 0 0 160px !important;
+    width: 160px !important;
+    min-width: 160px !important;
+    max-width: 160px !important;
+    height: 120px !important;
+    min-height: 120px !important;
+    max-height: 120px !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+  }
+
+  #loungeVoiceStage.dl-media-stage-expanded .created-server-voice-tile.dl-media-expanded:not(.dl-watch-voice-tile),
+  #createdServerVoiceStage.dl-media-stage-expanded .created-server-voice-tile.dl-media-expanded:not(.dl-watch-voice-tile),
+  .created-server-voice-stage.dl-media-stage-expanded:not(.created-server-voice-stage-mobile) .created-server-voice-tile.dl-media-expanded:not(.dl-watch-voice-tile) {
+    box-sizing: border-box !important;
+    position: relative !important;
+    inset: auto !important;
+    flex: 0 0 160px !important;
+    grid-column: auto !important;
+    grid-row: auto !important;
+    width: 160px !important;
+    min-width: 160px !important;
+    max-width: 160px !important;
+    height: 120px !important;
+    min-height: 120px !important;
+    max-height: 120px !important;
+    aspect-ratio: auto !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+  }
+}
