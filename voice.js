@@ -615,9 +615,28 @@ function ensureScreenShareExpandControl(tile) {
     button.textContent = "Expand";
     button.setAttribute("aria-label", "Expand shared screen");
     button.addEventListener("click", () => {
-        const expanded = tile.classList.toggle("dl-screen-share-expanded");
+        const expanded = !tile.classList.contains("dl-screen-share-expanded");
+        const stage = tile.closest("#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile");
+        // Keep the screen-share class, but also apply the shared expanded-media
+        // classes consumed by the laptop layout and Watch sizing code.
+        tile.classList.toggle("dl-screen-share-expanded", expanded);
+        tile.classList.toggle("dl-media-expanded", expanded);
+        if (stage) {
+            stage.classList.toggle("dl-media-stage-expanded", expanded);
+            stage.querySelectorAll(":scope > .created-server-screen-share-tile").forEach(other => {
+                if (other !== tile) {
+                    other.classList.remove("dl-screen-share-expanded", "dl-media-expanded");
+                    const otherButton = other.querySelector(".dl-screen-share-expand");
+                    if (otherButton) {
+                        otherButton.textContent = "Expand";
+                        otherButton.setAttribute("aria-label", "Expand shared screen");
+                    }
+                }
+            });
+        }
         button.textContent = expanded ? "Minimize" : "Expand";
         button.setAttribute("aria-label", expanded ? "Minimize shared screen" : "Expand shared screen");
+        window.dispatchEvent(new CustomEvent("diamond-media-expanded-change"));
     });
     tile.append(button);
 }
