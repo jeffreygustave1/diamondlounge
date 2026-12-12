@@ -13877,7 +13877,7 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
 /* LAPTOP ONLY — fixed, compact Discord-style participant tiles.
    Keep participant cards at a consistent 160 × 120px size; media and
    Watch tiles retain their own sizing, and mobile/wide desktop are untouched. */
-@media (min-width: 901px) {
+@media (min-width: 901px) and (max-width: 1440px) {
   #loungeVoiceStage,
   #createdServerVoiceStage,
   .created-server-voice-call > .created-server-voice-stage,
@@ -13934,7 +13934,7 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
 /* LAPTOP FINAL OVERRIDE — expanded participant cards must never become a
    full-stage panel. Keep every participant in the same compact grid track,
    and prevent a tall stage/vertical scrollbar from hiding the other cards. */
-@media (min-width: 901px) {
+@media (min-width: 901px) and (max-width: 1440px) {
   #loungeVoiceStage,
   #createdServerVoiceStage,
   #createdServerMessages.is-voice-call-view .created-server-voice-stage,
@@ -13988,7 +13988,7 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
 /* LAPTOP WRAPPED PARTICIPANT FIX — expanded member cards are nested one level
    inside a stage item. Direct-child selectors miss the real card, so size both
    the wrapper and the nested participant tile. */
-@media (min-width: 901px) {
+@media (min-width: 901px) and (max-width: 1440px) {
   #loungeVoiceStage.dl-media-stage-expanded,
   #createdServerVoiceStage.dl-media-stage-expanded,
   .created-server-voice-stage.dl-media-stage-expanded:not(.created-server-voice-stage-mobile) {
@@ -14050,7 +14050,7 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
 }
 
 /* LAPTOP VOICE STAGE FINAL CLEANUP — keep empty media plumbing out of the participant grid. */
-@media (min-width: 901px) {
+@media (min-width: 901px) and (max-width: 1440px) {
   .created-server-voice-call > .created-server-voice-stage,
   .created-server-voice-call > .created-server-voice-stage:not(.created-server-voice-stage-mobile) {
     display: grid !important;
