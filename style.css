@@ -13588,3 +13588,44 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     order: 1 !important;
   }
 }
+
+
+/* LAPTOP — compact expanded-screen layout; override previous oversized sizing. */
+@media (min-width: 901px) and (max-width: 1440px) {
+  #loungeVoiceStage.dl-media-stage-expanded,
+  #createdServerVoiceStage.dl-media-stage-expanded,
+  .created-server-voice-stage:not(.created-server-voice-stage-mobile).dl-media-stage-expanded {
+    flex-wrap: nowrap !important;
+    align-items: flex-start !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+  }
+
+  #loungeVoiceStage.dl-media-stage-expanded > .created-server-screen-share-tile.dl-media-expanded,
+  #createdServerVoiceStage.dl-media-stage-expanded > .created-server-screen-share-tile.dl-media-expanded,
+  .created-server-voice-stage:not(.created-server-voice-stage-mobile).dl-media-stage-expanded > .created-server-screen-share-tile.dl-media-expanded,
+  #loungeVoiceStage.dl-media-stage-expanded > .created-server-voice-tile.dl-media-expanded:not(.dl-watch-voice-tile),
+  #createdServerVoiceStage.dl-media-stage-expanded > .created-server-voice-tile.dl-media-expanded:not(.dl-watch-voice-tile),
+  .created-server-voice-stage:not(.created-server-voice-stage-mobile).dl-media-stage-expanded > .created-server-voice-tile.dl-media-expanded:not(.dl-watch-voice-tile) {
+    box-sizing: border-box !important;
+    flex: 0 0 300px !important;
+    width: 300px !important;
+    min-width: 300px !important;
+    max-width: 300px !important;
+    height: 220px !important;
+    min-height: 220px !important;
+    max-height: 220px !important;
+  }
+
+  #loungeVoiceStage.dl-media-stage-expanded > .dl-watch-voice-tile,
+  #createdServerVoiceStage.dl-media-stage-expanded > .dl-watch-voice-tile,
+  .created-server-voice-stage:not(.created-server-voice-stage-mobile).dl-media-stage-expanded > .dl-watch-voice-tile {
+    flex: 0 0 140px !important;
+    width: 140px !important;
+    min-width: 140px !important;
+    max-width: 140px !important;
+    height: 220px !important;
+    min-height: 220px !important;
+    max-height: 220px !important;
+  }
+}
