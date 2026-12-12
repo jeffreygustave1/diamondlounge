@@ -9501,9 +9501,39 @@ document.addEventListener("pointerdown", (event) => {
                 stageItem.style.setProperty("min-height", "min(440px, 48dvh)", "important");
                 stageItem.style.setProperty("flex", "0 0 min(560px, 54dvh)", "important");
             } else {
-                Array.from(stage.children).forEach(child => {
-                    child.style.setProperty("order", child === tile ? "-100" : "0", "important");
-                });
+                // Laptop/desktop participant expansion is intentionally compact.
+                // Apply dimensions directly to the live tile so legacy 600/900px
+                // expansion rules cannot override the Discord-style participant size.
+                const laptop = window.matchMedia("(min-width: 901px) and (max-width: 1440px)").matches;
+                if (laptop && tile.matches(".created-server-voice-tile:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile)")) {
+                    stage.style.setProperty("display", "grid", "important");
+                    stage.style.setProperty("grid-template-columns", "repeat(auto-fill, 160px)", "important");
+                    stage.style.setProperty("grid-auto-rows", "120px", "important");
+                    stage.style.setProperty("grid-auto-flow", "row", "important");
+                    stage.style.setProperty("align-content", "start", "important");
+                    stage.style.setProperty("align-items", "start", "important");
+                    stage.style.setProperty("justify-content", "start", "important");
+                    stage.style.setProperty("justify-items", "start", "important");
+                    stage.style.setProperty("gap", "10px", "important");
+                    stage.style.setProperty("height", "auto", "important");
+                    stage.style.setProperty("min-height", "0", "important");
+                    stage.style.setProperty("max-height", "none", "important");
+                    stage.style.setProperty("overflow-x", "auto", "important");
+                    stage.style.setProperty("overflow-y", "hidden", "important");
+                    ["box-sizing","position","inset","display","flex","width","min-width","max-width","height","min-height","max-height","aspect-ratio","grid-column","grid-row","order","margin","overflow"].forEach((property, index) => {
+                        const values = {
+                            "box-sizing":"border-box","position":"relative","inset":"auto","display":"flex",
+                            "flex":"0 0 160px","width":"160px","min-width":"160px","max-width":"160px",
+                            "height":"120px","min-height":"120px","max-height":"120px","aspect-ratio":"auto",
+                            "grid-column":"auto","grid-row":"auto","order":"0","margin":"0","overflow":"hidden"
+                        };
+                        tile.style.setProperty(property, values[property], "important");
+                    });
+                } else {
+                    Array.from(stage.children).forEach(child => {
+                        child.style.setProperty("order", child === tile ? "-100" : "0", "important");
+                    });
+                }
                 tile.querySelector(".dl-media-minimize")?.remove();
             }
             stage.scrollTop = 0;
