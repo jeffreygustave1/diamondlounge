@@ -11458,8 +11458,7 @@ body.dl-diamond-owner .profile-card::before{display:block!important;content:"";p
 /* Laptop expanded member card: enforce the tested 600px height.
    Higher specificity overrides legacy desktop sizing; mobile is untouched. */
 @media (min-width: 901px) and (max-width: 1440px) {
-  #loungeVoiceStage.created-server-voice-stage.dl-media-stage-expanded > .created-server-voice-tile.dl-media-expanded[aria-expanded="true"],
-  #loungeVoiceStage.created-server-voice-stage.dl-media-stage-expanded > .dl-watch-voice-tile.created-server-voice-tile.dl-media-expanded[aria-expanded="true"] {
+  #loungeVoiceStage.created-server-voice-stage.dl-media-stage-expanded > .created-server-voice-tile:not(.dl-watch-voice-tile).dl-media-expanded[aria-expanded="true"] {
     box-sizing: border-box !important;
     height: 600px !important;
     min-height: 600px !important;
@@ -13344,9 +13343,9 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
    Apply to the expanded tile itself (without relying on aria-expanded, which
    is not consistently present). Keep width and mobile (<=900px) unchanged. */
 @media (min-width: 901px) and (max-width: 1440px) {
-  #loungeVoiceStage.dl-media-stage-expanded .created-server-voice-tile.dl-media-expanded,
-  #createdServerVoiceStage.dl-media-stage-expanded .created-server-voice-tile.dl-media-expanded,
-  .created-server-voice-stage:not(.created-server-voice-stage-mobile).dl-media-stage-expanded .created-server-voice-tile.dl-media-expanded {
+  #loungeVoiceStage.dl-media-stage-expanded .created-server-voice-tile:not(.dl-watch-voice-tile).dl-media-expanded,
+  #createdServerVoiceStage.dl-media-stage-expanded .created-server-voice-tile:not(.dl-watch-voice-tile).dl-media-expanded,
+  .created-server-voice-stage:not(.created-server-voice-stage-mobile).dl-media-stage-expanded .created-server-voice-tile:not(.dl-watch-voice-tile).dl-media-expanded {
     box-sizing: border-box !important;
     height: 600px !important;
     min-height: 600px !important;
