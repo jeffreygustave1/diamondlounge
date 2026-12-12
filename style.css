@@ -13931,3 +13931,57 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     max-height: 52px !important;
   }
 }
+
+
+/* LAPTOP FINAL OVERRIDE — expanded participant cards must never become a
+   full-stage panel. Keep every participant in the same compact grid track,
+   and prevent a tall stage/vertical scrollbar from hiding the other cards. */
+@media (min-width: 901px) and (max-width: 1440px) {
+  #loungeVoiceStage,
+  #createdServerVoiceStage,
+  #createdServerMessages.is-voice-call-view .created-server-voice-stage,
+  #createdServerMessages.is-voice-call-view .created-server-voice-stage-mobile,
+  .created-server-voice-call > .created-server-voice-stage,
+  .created-server-voice-call > .created-server-voice-stage-mobile,
+  .created-server-voice-stage:not(.created-server-voice-stage-mobile) {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, 160px) !important;
+    grid-auto-columns: 160px !important;
+    grid-auto-rows: 120px !important;
+    grid-auto-flow: row !important;
+    justify-content: start !important;
+    align-content: start !important;
+    align-items: start !important;
+    justify-items: start !important;
+    gap: 10px !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+  }
+
+  #loungeVoiceStage > .created-server-voice-tile.dl-media-expanded:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile),
+  #createdServerVoiceStage > .created-server-voice-tile.dl-media-expanded:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile),
+  #createdServerMessages.is-voice-call-view .created-server-voice-stage > .created-server-voice-tile.dl-media-expanded:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile),
+  #createdServerMessages.is-voice-call-view .created-server-voice-stage-mobile > .created-server-voice-tile.dl-media-expanded:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile),
+  .created-server-voice-stage:not(.created-server-voice-stage-mobile) > .created-server-voice-tile.dl-media-expanded:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile) {
+    box-sizing: border-box !important;
+    position: relative !important;
+    inset: auto !important;
+    grid-column: auto !important;
+    grid-row: auto !important;
+    justify-self: start !important;
+    align-self: start !important;
+    flex: 0 0 160px !important;
+    width: 160px !important;
+    min-width: 160px !important;
+    max-width: 160px !important;
+    height: 120px !important;
+    min-height: 120px !important;
+    max-height: 120px !important;
+    aspect-ratio: auto !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+  }
+}
