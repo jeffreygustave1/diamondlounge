@@ -789,27 +789,39 @@
   }
 }
 
-/* MOBILE WATCH TILE — match the full-width square Guest card. */
-   The watch tile uses the same available width and 1:1 outer geometry as
-   the Guest/member cards. Player content remains clipped inside the square.
-   Only mobile normal tiles are affected. */
+/* FINAL MOBILE NORMAL-TILE OVERRIDE — 165px square; expanded tiles excluded. */
 @media (max-width: 900px) {
-  #loungeVoiceCallView #loungeVoiceStage > .dl-watch-voice-tile:not(.dl-media-expanded),
+  #loungeView.is-voice-call #loungeVoiceStage > .created-server-voice-tile:not(.dl-media-expanded),
+  #createdServerMessages.is-voice-call-view #createdServerVoiceStage > .created-server-voice-tile:not(.dl-media-expanded),
+  .created-server-voice-call > .created-server-voice-stage > .created-server-voice-tile:not(.dl-media-expanded),
+  .created-server-voice-call > .created-server-voice-stage-mobile > .created-server-voice-tile:not(.dl-media-expanded),
+  #loungeView.is-voice-call #loungeVoiceStage > .created-server-screen-share-tile:not(.dl-media-expanded),
+  #createdServerMessages.is-voice-call-view #createdServerVoiceStage > .created-server-screen-share-tile:not(.dl-media-expanded),
+  .created-server-voice-call > .created-server-voice-stage > .created-server-screen-share-tile:not(.dl-media-expanded),
+  .created-server-voice-call > .created-server-voice-stage-mobile > .created-server-screen-share-tile:not(.dl-media-expanded),
+  #loungeView.is-voice-call #loungeVoiceStage > .dl-watch-voice-tile:not(.dl-media-expanded),
   #createdServerMessages.is-voice-call-view #createdServerVoiceStage > .dl-watch-voice-tile:not(.dl-media-expanded),
-  .created-server-voice-call .created-server-voice-stage > .dl-watch-voice-tile:not(.dl-media-expanded),
-  .created-server-voice-call .created-server-voice-stage-mobile > .dl-watch-voice-tile:not(.dl-media-expanded) {
-    width: 100% !important;
-    min-width: 0 !important;
-    max-width: 100% !important;
-    height: auto !important;
-    min-height: 0 !important;
-    max-height: none !important;
-    aspect-ratio: 1 / 1 !important;
-    flex: initial !important;
-    grid-column: 1 / -1 !important;
-    grid-row: auto !important;
-    justify-self: stretch !important;
-    align-self: stretch !important;
+  .created-server-voice-call > .created-server-voice-stage > .dl-watch-voice-tile:not(.dl-media-expanded),
+  .created-server-voice-call > .created-server-voice-stage-mobile > .dl-watch-voice-tile:not(.dl-media-expanded) {
     box-sizing: border-box !important;
+    width: 165px !important;
+    min-width: 165px !important;
+    max-width: 165px !important;
+    height: 165px !important;
+    min-height: 165px !important;
+    max-height: 165px !important;
+    aspect-ratio: 1 / 1 !important;
+    flex: 0 0 165px !important;
+    grid-column: auto !important;
+    grid-row: auto !important;
+    justify-self: start !important;
+    align-self: start !important;
+  }
+
+  #loungeView.is-voice-call #loungeVoiceStage > .dl-watch-voice-tile:not(.dl-media-expanded),
+  #createdServerMessages.is-voice-call-view #createdServerVoiceStage > .dl-watch-voice-tile:not(.dl-media-expanded),
+  .created-server-voice-call > .created-server-voice-stage > .dl-watch-voice-tile:not(.dl-media-expanded),
+  .created-server-voice-call > .created-server-voice-stage-mobile > .dl-watch-voice-tile:not(.dl-media-expanded) {
+    order: 0 !important;
   }
 }
