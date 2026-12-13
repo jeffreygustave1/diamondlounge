@@ -392,6 +392,23 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
           media.style.setProperty("max-height", "100%", "important");
           media.style.setProperty("box-sizing", "border-box", "important");
         });
+        const compactEmpty = screen.querySelector(".dl-watch-empty");
+        if (compactEmpty) {
+          const set = (el, prop, value) => el.style.setProperty(prop, value, "important");
+          [["position","absolute"],["inset","0"],["display","flex"],["flex-direction","column"],
+           ["align-items","center"],["justify-content","center"],["gap","5px"],["padding","10px"],
+           ["width","100%"],["height","100%"],["min-width","0"],["min-height","0"],
+           ["box-sizing","border-box"],["text-align","center"],["overflow","hidden"],
+           ["letter-spacing","0.2px"]].forEach(([p,v])=>set(compactEmpty,p,v));
+          const [diamond, heading, hint] = compactEmpty.children;
+          if (diamond) [["font-size","22px"],["line-height","1"],["margin","0"]].forEach(([p,v])=>set(diamond,p,v));
+          if (heading) [["display","block"],["width","100%"],["max-width","100%"],["min-width","0"],
+            ["font-size","10px"],["line-height","1.2"],["white-space","normal"],
+            ["overflow-wrap","anywhere"],["text-align","center"]].forEach(([p,v])=>set(heading,p,v));
+          if (hint) [["display","block"],["width","100%"],["max-width","100%"],["min-width","0"],
+            ["font-size","9px"],["line-height","1.25"],["white-space","normal"],
+            ["overflow-wrap","anywhere"],["text-align","center"]].forEach(([p,v])=>set(hint,p,v));
+        }
       }
       return;
     }
