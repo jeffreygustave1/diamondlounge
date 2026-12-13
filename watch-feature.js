@@ -286,19 +286,19 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
     "padding": "8px",
     "gap": "6px"
   };
-  // Compact laptop Watch tile. These inline !important dimensions override
-  // the older 220x460 sizing that made the tile look unchanged after CSS edits.
+  // Laptop expanded Watch tile: keep it visible beside the 420x300 member card.
+  // These laptop-only inline dimensions override the older compact 140x220 sizing.
   const laptopExpandedWatchTileStyles = {
     "box-sizing": "border-box",
     "aspect-ratio": "auto",
     "display": "flex",
-    "flex": "0 0 140px",
-    "width": "140px",
-    "min-width": "140px",
-    "max-width": "140px",
-    "height": "220px",
-    "min-height": "220px",
-    "max-height": "220px",
+    "flex": "0 0 180px",
+    "width": "180px",
+    "min-width": "180px",
+    "max-width": "180px",
+    "height": "300px",
+    "min-height": "300px",
+    "max-height": "300px",
     "grid-column": "auto",
     "grid-row": "auto",
     "justify-self": "start",
