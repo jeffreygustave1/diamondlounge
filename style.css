@@ -14589,3 +14589,29 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     overflow-wrap:anywhere!important; text-align:center!important;
   }
 }
+
+
+/* MOBILE MEMBER NAME PILL — bottom-center each normal participant card. */
+@media (max-width: 900px) {
+  .created-server-voice-tile:not(.dl-watch-voice-tile):not(.dl-media-expanded) {
+    position: relative !important;
+  }
+
+  .created-server-voice-tile:not(.dl-watch-voice-tile):not(.dl-media-expanded)
+    > .created-server-voice-tile-footer {
+    position: static !important;
+    transform: none !important;
+  }
+
+  .created-server-voice-tile:not(.dl-watch-voice-tile):not(.dl-media-expanded)
+    .created-server-voice-name-pill {
+    position: absolute !important;
+    left: 50% !important;
+    right: auto !important;
+    top: auto !important;
+    bottom: 12px !important;
+    transform: translateX(-50%) !important;
+    margin: 0 !important;
+    z-index: 4 !important;
+  }
+}
