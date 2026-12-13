@@ -165,3 +165,101 @@
     aspect-ratio: auto !important;
   }
 }
+
+/* UNIFIED COMPACT DESKTOP PRIVATE CALL LAYOUT — 901px and wider.
+   Keep both private-call video feeds compact and aligned, and reuse the
+   same two-column voice-control rhythm as the rest of Diamond Lounge.
+   Mobile remains controlled by the existing max-width:900px rules. */
+@media (min-width: 901px) {
+  #remoteVideoGrid:has(> #dmCallVideos:not([hidden])) {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-auto-rows: max-content !important;
+    align-content: start !important;
+    justify-content: stretch !important;
+    gap: 12px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin: 12px 0 0 !important;
+  }
+
+  #remoteVideoGrid > #dmCallVideos.dm-call-main-stage:not([hidden]),
+  #dmCallVideos.dm-call-main-stage:not([hidden]) {
+    display: grid !important;
+    position: relative !important;
+    grid-column: 1 / -1 !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-auto-columns: minmax(0, 1fr) !important;
+    grid-auto-rows: clamp(150px, 23vh, 220px) !important;
+    align-content: start !important;
+    align-items: stretch !important;
+    justify-content: stretch !important;
+    justify-items: stretch !important;
+    gap: 12px !important;
+    flex: none !important;
+    width: min(100%, 880px) !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    min-height: 0 !important;
+    height: auto !important;
+    margin: 12px auto !important;
+    overflow: visible !important;
+    box-sizing: border-box !important;
+  }
+
+  #dmCallVideos.dm-call-main-stage video,
+  #remoteVideoGrid > #dmCallVideos video {
+    display: block !important;
+    position: relative !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: clamp(150px, 23vh, 220px) !important;
+    min-height: 0 !important;
+    max-height: 220px !important;
+    aspect-ratio: 16 / 9 !important;
+    object-fit: contain !important;
+    background: #08090c !important;
+    border: 1px solid rgba(199,169,107,.22) !important;
+    border-radius: 12px !important;
+    overflow: hidden !important;
+  }
+
+  #voicePanel:has(#dmCallVoiceControls:not([hidden])) {
+    min-width: 0 !important;
+  }
+
+  #dmCallVoiceControls .dm-call-voice-buttons {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+
+  #dmCallVoiceControls .dm-call-voice-buttons .voice-control {
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 42px !important;
+  }
+
+  #dmCallVoiceControls .dm-call-voice-buttons #dmCallHangup {
+    grid-column: 1 / -1 !important;
+  }
+
+  /* Also keep the legacy private-call dock compact if that panel is mounted. */
+  .dm-call-backdrop:not([hidden]) .dm-call-videos {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-auto-rows: 150px !important;
+    gap: 8px !important;
+  }
+
+  .dm-call-backdrop:not([hidden]) .dm-call-videos video {
+    width: 100% !important;
+    height: 150px !important;
+    min-height: 0 !important;
+    max-height: 150px !important;
+    object-fit: contain !important;
+  }
+}
