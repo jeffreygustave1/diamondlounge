@@ -3709,6 +3709,7 @@ window.diamondWatchCreatedVoiceRoom = (customRoomId, stage, audience, context = 
         }
 
         parts.name.textContent = member.name || "Member";
+        parts.tile.classList.toggle("is-guest-participant", String(member.name || "").trim().toLowerCase() === "guest");
         parts.tile.classList.toggle("is-self", member.uid === user?.uid);
         parts.tile.classList.toggle("is-muted", Boolean(member.muted));
         parts.tile.classList.toggle("has-raised-hand", Boolean(member.raisedHand));
