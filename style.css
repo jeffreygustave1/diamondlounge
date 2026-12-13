@@ -7519,10 +7519,8 @@ button {
 
 
 @media (max-width: 900px) {
-/* =========================================================
-   SINGLE-CLICK EXPANSION — third-column voice stage
-   Shared by desktop and mobile; never portals media to body.
-   ========================================================= */
+/* WIDE DESKTOP ONLY — full-width in-stage expansion. */
+@media (min-width: 1441px) {
 .created-server-voice-call .created-server-voice-stage.dl-media-stage-expanded {
     display: grid !important;
     grid-template-columns: minmax(0, 1fr) !important;
@@ -7590,7 +7588,6 @@ button {
 .created-server-voice-stage.dl-media-stage-expanded .dl-watch-voice-tile:not(.dl-media-expanded) {
     order: 2 !important;
 }
-
 }
 .dl-media-minimize {
     position: absolute !important;
@@ -9203,6 +9200,8 @@ body.dl-diamond-owner .profile-card::before{display:block!important;content:"";p
     max-height: 100% !important;
   }
 
+  /* Wide desktop only: laptop retains its compact 160x120 participant layout. */
+  @media (min-width: 1441px) {
   /* Expanded media uses one fixed desktop height; remaining cards wrap underneath. */
   #loungeVoiceStage.created-server-voice-stage.dl-media-stage-expanded,
   #createdServerVoiceStage.created-server-voice-stage.dl-media-stage-expanded {
@@ -9264,11 +9263,12 @@ body.dl-diamond-owner .profile-card::before{display:block!important;content:"";p
     max-height: 100% !important;
     object-fit: contain !important;
   }
+  }
 }
 
 
 /* DESKTOP ONLY — unified expansion/switching for every voice media tile. */
-@media (min-width: 901px) {
+@media (min-width: 1441px) {
   #loungeVoiceStage.created-server-voice-stage.dl-media-stage-expanded > .created-server-voice-remote-media.dl-media-expanded,
   #createdServerVoiceStage.created-server-voice-stage.dl-media-stage-expanded > .created-server-voice-remote-media.dl-media-expanded {
     order: -1 !important;
