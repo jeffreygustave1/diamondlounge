@@ -14426,9 +14426,9 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
   }
 }
 
-/* LAPTOP NORMAL VOICE CARDS — enforce a true square for every regular member tile.
-   Restrict this laptop sizing override to laptop widths; wide desktop keeps its natural card sizing. */
-@media (min-width: 901px) and (max-width: 1440px) {
+/* LAPTOP NORMAL VOICE CARDS — keep every regular member tile square across the full laptop range.
+   Wide desktop (1600px+) keeps its separate card sizing. */
+@media (min-width: 901px) and (max-width: 1599px) {
   :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile) > .created-server-voice-tile:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile):not(.dl-media-expanded),
   .created-server-voice-call > .created-server-voice-stage > .created-server-voice-tile:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile):not(.dl-media-expanded),
   :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile).dl-media-stage-expanded > .created-server-voice-tile:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile):not(.dl-media-expanded),
