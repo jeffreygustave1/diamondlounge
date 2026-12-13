@@ -14276,3 +14276,125 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     order: -1 !important;
   }
 }
+
+
+/* MOBILE COMPOSER FINAL LAYOUT — one tappable row, with every action visible.
+   Override earlier wrap/stack rules that moved the toolbar above the input. */
+@media (max-width: 900px) {
+  form.message-box.dl-discord-composer,
+  form.dm-message-box.dl-discord-composer,
+  #messageForm.dl-discord-composer,
+  #dmMessageForm.dl-discord-composer,
+  #supportBotForm.dl-discord-composer,
+  #createdServerMessageForm.dl-discord-composer {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 4px !important;
+    width: calc(100% - 16px) !important;
+    min-width: 0 !important;
+    max-width: calc(100% - 16px) !important;
+    min-height: 52px !important;
+    padding: 6px !important;
+    overflow: visible !important;
+    position: relative !important;
+    z-index: 10000 !important;
+    isolation: isolate !important;
+    pointer-events: auto !important;
+  }
+
+  form.message-box.dl-discord-composer > input[type="text"],
+  form.dm-message-box.dl-discord-composer > input[type="text"],
+  #messageForm.dl-discord-composer > input[type="text"],
+  #dmMessageForm.dl-discord-composer > input[type="text"],
+  #supportBotForm.dl-discord-composer > input[type="text"],
+  #createdServerMessageForm.dl-discord-composer > input[type="text"] {
+    display: block !important;
+    order: 1 !important;
+    flex: 1 1 0% !important;
+    width: 1px !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: 38px !important;
+    margin: 0 !important;
+    position: relative !important;
+    z-index: 2 !important;
+    pointer-events: auto !important;
+    touch-action: manipulation !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+
+  form.message-box.dl-discord-composer > .dl-composer-left-add,
+  form.dm-message-box.dl-discord-composer > .dl-composer-left-add,
+  #messageForm.dl-discord-composer > .dl-composer-left-add,
+  #dmMessageForm.dl-discord-composer > .dl-composer-left-add,
+  #supportBotForm.dl-discord-composer > .dl-composer-left-add,
+  #createdServerMessageForm.dl-discord-composer > .dl-composer-left-add {
+    display: inline-flex !important;
+    order: 0 !important;
+    flex: 0 0 28px !important;
+    width: 28px !important;
+    min-width: 28px !important;
+    height: 36px !important;
+    margin: 0 !important;
+    position: relative !important;
+    z-index: 3 !important;
+    pointer-events: auto !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+
+  form.message-box.dl-discord-composer > .dl-composer-tools,
+  form.dm-message-box.dl-discord-composer > .dl-composer-tools,
+  #messageForm.dl-discord-composer > .dl-composer-tools,
+  #dmMessageForm.dl-discord-composer > .dl-composer-tools,
+  #supportBotForm.dl-discord-composer > .dl-composer-tools,
+  #createdServerMessageForm.dl-discord-composer > .dl-composer-tools {
+    display: flex !important;
+    order: 2 !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    gap: 2px !important;
+    flex-wrap: nowrap !important;
+    justify-content: flex-end !important;
+    align-items: center !important;
+    position: relative !important;
+    z-index: 3 !important;
+    pointer-events: auto !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+
+  .dl-composer-tools > .dl-composer-gift,
+  .dl-composer-tools > .dl-composer-gif,
+  .dl-composer-tools > .dl-composer-sticker,
+  .dl-composer-tools > .dl-composer-emoji {
+    display: inline-flex !important;
+    flex: 0 0 25px !important;
+    width: 25px !important;
+    min-width: 25px !important;
+    max-width: 25px !important;
+    height: 30px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    align-items: center !important;
+    justify-content: center !important;
+    pointer-events: auto !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+
+  .dl-composer-tools > .dl-composer-gif {
+    flex-basis: 29px !important;
+    width: 29px !important;
+    min-width: 29px !important;
+    max-width: 29px !important;
+  }
+}
