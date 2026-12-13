@@ -9502,9 +9502,8 @@ document.addEventListener("pointerdown", (event) => {
                 stageItem.style.setProperty("flex", "0 0 min(560px, 54dvh)", "important");
             } else {
                 const laptop = window.matchMedia("(min-width: 901px)").matches;
-                const isParticipant = tile.matches(".created-server-voice-tile:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile)");
-                if (laptop && isParticipant) {
-                    // LAPTOP ONLY: expand the selected participant across the entire voice stage.
+                if (laptop) {
+                    // COMPACT DESKTOP: expand the selected media card across the voice stage.
                     // The panel's bottom edge is measured against the visible Voice Connected dock.
                     // Remaining member and Watch cards are placed on rows below it.
                     const stageGeometry = [
