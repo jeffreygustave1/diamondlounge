@@ -748,3 +748,43 @@
     max-height: min(54dvh, 560px) !important;
   }
 }
+
+/* MOBILE NORMAL VOICE TILE SIZE LOCK — phone/tablet only.
+   Keep every normal voice, Watch Lounge, and screen-share tile at the
+   Guest reference size. Expanded cards are explicitly excluded.
+   This block is intentionally mobile-only; laptop/desktop CSS is untouched. */
+@media (max-width: 900px) {
+  .created-server-voice-stage > .created-server-voice-tile:not(.dl-media-expanded),
+  .created-server-voice-stage-mobile > .created-server-voice-tile:not(.dl-media-expanded),
+  #loungeVoiceStage > .created-server-voice-tile:not(.dl-media-expanded),
+  #createdServerVoiceStage > .created-server-voice-tile:not(.dl-media-expanded),
+  .created-server-voice-stage > .created-server-screen-share-tile:not(.dl-media-expanded),
+  .created-server-voice-stage-mobile > .created-server-screen-share-tile:not(.dl-media-expanded),
+  #loungeVoiceStage > .created-server-screen-share-tile:not(.dl-media-expanded),
+  #createdServerVoiceStage > .created-server-screen-share-tile:not(.dl-media-expanded),
+  .created-server-voice-stage > .dl-watch-voice-tile:not(.dl-media-expanded),
+  .created-server-voice-stage-mobile > .dl-watch-voice-tile:not(.dl-media-expanded),
+  #loungeVoiceStage > .dl-watch-voice-tile:not(.dl-media-expanded),
+  #createdServerVoiceStage > .dl-watch-voice-tile:not(.dl-media-expanded) {
+    box-sizing: border-box !important;
+    width: 165px !important;
+    min-width: 165px !important;
+    max-width: 165px !important;
+    height: 165px !important;
+    min-height: 165px !important;
+    max-height: 165px !important;
+    aspect-ratio: 1 / 1 !important;
+    flex: 0 0 165px !important;
+    grid-column: auto !important;
+    grid-row: auto !important;
+    justify-self: start !important;
+    align-self: start !important;
+  }
+
+  .created-server-voice-stage > .dl-watch-voice-tile:not(.dl-media-expanded),
+  .created-server-voice-stage-mobile > .dl-watch-voice-tile:not(.dl-media-expanded),
+  #loungeVoiceStage > .dl-watch-voice-tile:not(.dl-media-expanded),
+  #createdServerVoiceStage > .dl-watch-voice-tile:not(.dl-media-expanded) {
+    order: -1 !important;
+  }
+}
