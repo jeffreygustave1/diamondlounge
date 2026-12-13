@@ -14427,8 +14427,8 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
 }
 
 /* LAPTOP NORMAL VOICE CARDS — enforce a true square for every regular member tile.
-   This final desktop-only override also beats the older 160x120 Created Server rule. */
-@media (min-width: 901px) {
+   Restrict this laptop sizing override to laptop widths; wide desktop keeps its natural card sizing. */
+@media (min-width: 901px) and (max-width: 1440px) {
   :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile) > .created-server-voice-tile:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile):not(.dl-media-expanded),
   .created-server-voice-call > .created-server-voice-stage > .created-server-voice-tile:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile):not(.dl-media-expanded),
   :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile).dl-media-stage-expanded > .created-server-voice-tile:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile):not(.dl-media-expanded),
