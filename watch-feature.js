@@ -338,6 +338,17 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
     Object.keys(compactDesktopWatchTileStyles).forEach(property =>
       tile.style.removeProperty(property)
     );
+    const title = tile.querySelector(".dl-watch-voice-title");
+    const screen = tile.querySelector(".dl-watch-video-screen");
+    if (title) ["flex", "min-height", "overflow"].forEach(property => title.style.removeProperty(property));
+    if (screen) {
+      ["flex", "width", "height", "min-height", "max-height", "box-sizing", "overflow"]
+        .forEach(property => screen.style.removeProperty(property));
+      screen.querySelectorAll(".dl-watch-player, .dl-watch-empty, iframe, video").forEach(media => {
+        ["width", "height", "min-height", "max-height", "box-sizing"]
+          .forEach(property => media.style.removeProperty(property));
+      });
+    }
   }
 
   function syncResponsiveWatchTileSizing() {
