@@ -825,3 +825,39 @@
     order: 0 !important;
   }
 }
+
+/* MOBILE MEMBER LABEL + MENU ANCHORS — bottom-center and bottom-right. */
+@media (max-width: 900px) {
+  .created-server-voice-tile:not(.dl-media-expanded) {
+    position: relative !important;
+  }
+
+  .created-server-voice-tile:not(.dl-media-expanded) > .created-server-voice-tile-footer {
+    position: absolute !important;
+    top: auto !important;
+    left: 50% !important;
+    right: auto !important;
+    bottom: 8px !important;
+    width: max-content !important;
+    max-width: calc(100% - 58px) !important;
+    margin: 0 !important;
+    transform: translateX(-50%) !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    text-align: center !important;
+    z-index: 6 !important;
+  }
+
+  .created-server-voice-tile:not(.dl-media-expanded) > .dl-card-menu,
+  .created-server-screen-share-tile:not(.dl-media-expanded) > .dl-card-menu,
+  .dl-watch-voice-tile:not(.dl-media-expanded) > .dl-card-menu {
+    position: absolute !important;
+    top: auto !important;
+    left: auto !important;
+    right: 7px !important;
+    bottom: 7px !important;
+    transform: none !important;
+    z-index: 9 !important;
+  }
+}
