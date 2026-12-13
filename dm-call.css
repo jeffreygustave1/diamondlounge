@@ -272,3 +272,42 @@
     display: none !important;
   }
 }
+
+
+/* LAPTOP PRIVATE-CALL VIDEO TILES — same compact square footprint as voice cards.
+   Scoped to desktop widths; the existing mobile call layout remains unchanged. */
+@media (min-width: 901px) {
+  #remoteVideoGrid:has(> #dmCallVideos:not([hidden])) {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  #remoteVideoGrid > #dmCallVideos.dm-call-main-stage:not([hidden]),
+  #dmCallVideos.dm-call-main-stage:not([hidden]),
+  .dm-call-backdrop:not([hidden]) .dm-call-videos {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, 180px) !important;
+    grid-auto-columns: 180px !important;
+    grid-auto-rows: 180px !important;
+    align-content: start !important;
+    justify-content: center !important;
+    justify-items: start !important;
+    gap: 12px !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  #dmCallVideos video,
+  #remoteVideoGrid > #dmCallVideos video,
+  .dm-call-backdrop:not([hidden]) .dm-call-videos video {
+    display: block !important;
+    box-sizing: border-box !important;
+    width: 180px !important;
+    min-width: 180px !important;
+    max-width: 180px !important;
+    height: 180px !important;
+    min-height: 180px !important;
+    max-height: 180px !important;
+    aspect-ratio: 1 / 1 !important;
+    object-fit: cover !important;
+  }
+}
