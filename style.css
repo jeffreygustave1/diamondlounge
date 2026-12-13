@@ -14646,3 +14646,28 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
 
 
 
+
+
+/* MOBILE VOICE CHAT — remove message composer and media buttons only while in voice chat. */
+@media (max-width: 900px) {
+  /* Main VIP Lounge voice call. */
+  #loungeView.is-voice-call #messageForm,
+  #loungeView.is-voice-call #messageForm .dl-composer-left-add,
+  #loungeView.is-voice-call #messageForm .dl-composer-tools {
+    display: none !important;
+  }
+
+  /* Created-server voice call; keep normal text-channel composers untouched. */
+  #createdServerMessages.is-voice-call-view ~ #createdServerMessageForm,
+  #createdServerMessages.is-voice-call-view ~ #createdServerMessageForm .dl-composer-left-add,
+  #createdServerMessages.is-voice-call-view ~ #createdServerMessageForm .dl-composer-tools {
+    display: none !important;
+  }
+
+  /* Dedicated voice-channel chat popover. */
+  #createdServerVoiceChatPopover .created-server-voice-chat-form,
+  #createdServerVoiceChatPopover .created-server-voice-chat-form input,
+  #createdServerVoiceChatPopover .created-server-voice-chat-form button {
+    display: none !important;
+  }
+}
