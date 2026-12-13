@@ -9561,9 +9561,9 @@ document.addEventListener("pointerdown", (event) => {
                         .forEach(([property,value]) => tile.style.setProperty(property,value,"important"));
                     }
                 } else if (laptop && isParticipant) {
-                    // LAPTOP ONLY: expanded member fills the voice-stage width.
-                    // Its lower edge tracks the top of the Voice Connected dock;
-                    // normal Watch/member cards flow underneath in a compact grid.
+                    // LAPTOP ONLY: expand the selected participant across the entire voice stage.
+                    // The panel's bottom edge is measured against the visible Voice Connected dock.
+                    // Remaining member and Watch cards are placed on rows below it.
                     const stageGeometry = [
                         "display","flex-direction","flex-wrap","justify-content","align-items",
                         "align-content","justify-items","gap","height","min-height","max-height",
@@ -9582,6 +9582,7 @@ document.addEventListener("pointerdown", (event) => {
                         .filter((element, index, all) => element && all.indexOf(element) === index)
                         .forEach(element => cardGeometry.forEach(property => element.style.removeProperty(property)));
 
+                    // Clear old laptop geometry and use an ordinary vertical-scrolling grid.
                     stage.style.setProperty("display", "grid", "important");
                     stage.style.setProperty("grid-template-columns", "repeat(auto-fill, minmax(180px, 1fr))", "important");
                     stage.style.setProperty("grid-auto-rows", "max-content", "important");
@@ -9591,21 +9592,29 @@ document.addEventListener("pointerdown", (event) => {
                     stage.style.setProperty("justify-items", "stretch", "important");
                     stage.style.setProperty("justify-content", "stretch", "important");
                     stage.style.setProperty("gap", "12px", "important");
-                    stage.style.setProperty("height", "100%", "important");
                     stage.style.setProperty("min-height", "0", "important");
-                    stage.style.setProperty("max-height", "100%", "important");
                     stage.style.setProperty("overflow-x", "hidden", "important");
                     stage.style.setProperty("overflow-y", "auto", "important");
+                    stage.style.setProperty("box-sizing", "border-box", "important");
 
+                    // Measure the stage-to-dock gap in the same viewport coordinate system.
+                    // This makes the expanded card end just above the Voice Connected panel.
                     const stageRect = stage.getBoundingClientRect();
                     const connectedPanel = document.getElementById("mainVoiceConnectionPanel");
                     const dockRect = connectedPanel && !connectedPanel.hidden && connectedPanel.getClientRects().length
                         ? connectedPanel.getBoundingClientRect()
                         : null;
-                    const measuredHeight = dockRect && dockRect.top > stageRect.top + 300
-                        ? dockRect.top - stageRect.top - 12
-                        : Math.min(window.innerHeight * 0.68, 600);
-                    const expandedHeight = `${Math.max(320, Math.round(measuredHeight))}px`;
+                    const availableBottom = Math.min(
+                        window.innerHeight - 8,
+                        dockRect && dockRect.top > stageRect.top + 240 ? dockRect.top : window.innerHeight - 8
+                    );
+                    const stageHeight = Math.max(280, Math.round(availableBottom - stageRect.top));
+                    const expandedHeight = Math.max(260, stageHeight - 16);
+
+                    stage.style.setProperty("--dl-laptop-stage-height", `${stageHeight}px`, "important");
+                    stage.style.setProperty("--dl-laptop-expanded-height", `${expandedHeight}px`, "important");
+                    stage.style.setProperty("height", `${stageHeight}px`, "important");
+                    stage.style.setProperty("max-height", `${stageHeight}px`, "important");
 
                     const setLaptopCard = (element, width, height, order, fullRow = false) => {
                         if (!element) return;
@@ -9623,11 +9632,11 @@ document.addEventListener("pointerdown", (event) => {
                         ].forEach(([property,value]) => element.style.setProperty(property,value,"important"));
                     };
 
-                    // Expanded member occupies the full available stage width.
-                    setLaptopCard(stageItem, 100, parseInt(expandedHeight, 10), -100, true);
-                    if (stageItem !== tile) setLaptopCard(tile, 100, parseInt(expandedHeight, 10), -100, true);
+                    // Full-width expanded participant at the top of the stage.
+                    setLaptopCard(stageItem, 100, expandedHeight, -100, true);
+                    if (stageItem !== tile) setLaptopCard(tile, 100, expandedHeight, -100, true);
 
-                    // Remaining cards keep their normal laptop sizes and appear below.
+                    // All normal cards follow below at their regular laptop dimensions.
                     [...stage.children].forEach(child => {
                         if (child === stageItem || child === tile) return;
                         if (child.matches(".dl-watch-voice-tile")) {
@@ -9683,6 +9692,8 @@ document.addEventListener("pointerdown", (event) => {
                         "grid-auto-columns","grid-auto-rows","grid-auto-flow"
                     ];
                     laptopStageGeometry.forEach(property => stage.style.removeProperty(property));
+                    stage.style.removeProperty("--dl-laptop-stage-height");
+                    stage.style.removeProperty("--dl-laptop-expanded-height");
                     const laptopCardGeometry = [
                         "box-sizing","position","inset","display","flex","width","min-width",
                         "max-width","height","min-height","max-height","aspect-ratio",
