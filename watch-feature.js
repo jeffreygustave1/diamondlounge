@@ -367,7 +367,22 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
         }
         return;
       }
-      Object.entries(compactDesktopWatchTileStyles).forEach(([property, value]) =>
+      // Laptop keeps the compact square tile; wide desktop matches the 300×220 member cards.
+      const wideDesktop = window.matchMedia("(min-width: 1600px)").matches;
+      const responsiveDesktopWatchTileStyles = wideDesktop
+        ? {
+            ...compactDesktopWatchTileStyles,
+            "aspect-ratio": "auto",
+            "flex": "0 0 300px",
+            "width": "300px",
+            "min-width": "300px",
+            "max-width": "300px",
+            "height": "220px",
+            "min-height": "220px",
+            "max-height": "220px"
+          }
+        : compactDesktopWatchTileStyles;
+      Object.entries(responsiveDesktopWatchTileStyles).forEach(([property, value]) =>
         tile.style.setProperty(property, value, "important")
       );
       const title = tile.querySelector(".dl-watch-voice-title");
