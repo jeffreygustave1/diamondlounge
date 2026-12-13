@@ -7611,6 +7611,7 @@ button {
         height: min(48vh, 420px) !important;
         max-height: 52vh !important;
     }
+}}
 }
 
 /* Owner account keeps Spectrum RGB on the profile card on desktop and mobile. */
