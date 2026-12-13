@@ -15483,3 +15483,38 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     overflow: hidden !important;
   }
 }
+
+
+/* WIDE DESKTOP EXPANDED-CARD LAYOUT: keep every unexpanded card at its normal 300x220 size below the expanded card. */
+@media (min-width: 1600px) {
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile).dl-media-stage-expanded {
+    grid-template-columns: repeat(auto-fill, 300px) !important;
+    grid-auto-columns: 300px !important;
+    grid-auto-rows: 220px !important;
+    align-items: start !important;
+    justify-items: start !important;
+    justify-content: center !important;
+    align-content: start !important;
+    gap: 12px !important;
+  }
+
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile).dl-media-stage-expanded > .created-server-voice-tile:not(.dl-media-expanded):not(.dl-watch-voice-tile):not(.created-server-screen-share-tile),
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile).dl-media-stage-expanded > .dl-watch-voice-tile:not(.dl-media-expanded),
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile).dl-media-stage-expanded > .created-server-screen-share-tile:not(.dl-media-expanded),
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile).dl-media-stage-expanded > .remote-video-tile:not(.dl-media-expanded),
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile).dl-media-stage-expanded > .created-server-voice-remote-media.has-screen-share:not(.dl-media-expanded) {
+    box-sizing: border-box !important;
+    flex: 0 0 300px !important;
+    grid-column: auto !important;
+    grid-row: auto !important;
+    width: 300px !important;
+    min-width: 300px !important;
+    max-width: 300px !important;
+    height: 220px !important;
+    min-height: 220px !important;
+    max-height: 220px !important;
+    aspect-ratio: auto !important;
+    order: 1 !important;
+    margin: 0 !important;
+  }
+}
