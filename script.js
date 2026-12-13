@@ -9525,12 +9525,12 @@ document.addEventListener("pointerdown", (event) => {
                     stage.style.setProperty("max-height", "none", "important");
                     stage.style.setProperty("overflow-x", "hidden", "important");
                     stage.style.setProperty("overflow-y", "auto", "important");
-                    const expandedHeight = "min(58vh, 520px)";
+                    const expandedHeight = "900px";
                     stageTargets.forEach(target => {
                         [["box-sizing","border-box"],["position","relative"],["inset","auto"],
                          ["display","flex"],["flex","0 0 100%"],["width","100%"],
                          ["min-width","0"],["max-width","100%"],["height",expandedHeight],
-                         ["min-height",expandedHeight],["max-height","min(64vh, 620px)"],
+                         ["min-height",expandedHeight],["max-height",expandedHeight],
                          ["aspect-ratio","auto"],["grid-column","1 / -1"],["grid-row","1"],
                          ["order","-100"],["margin","0"],["overflow","hidden"]]
                         .forEach(([property,value]) => target.style.setProperty(property,value,"important"));
