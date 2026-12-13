@@ -273,22 +273,10 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
     });
   }
 
-  // Keep the normal desktop Watch card compact, but give it the verified
-  // 220×460 layout when the laptop voice stage (not the tile itself) expands.
-  const desktopWatchTileStyles = {
-    "aspect-ratio": "auto",
-    "height": "293px",
-    "min-height": "0",
-    "max-height": "293px",
-    "align-self": "stretch",
-    "justify-self": "stretch",
-    "grid-row": "auto",
-    "padding": "8px",
-    "gap": "6px"
-  };
-  // Laptop expanded Watch tile: keep it visible beside the 420x300 member card.
-  // These laptop-only inline dimensions override the older compact 140x220 sizing.
-  const laptopExpandedWatchTileStyles = {
+  // One compact Watch tile size is shared by VIP Lounge and every created-server room.
+  // The legacy created-server-voice-stage-mobile class is also present on desktop,
+  // so viewport width—not that class—determines which rules apply.
+  const compactDesktopWatchTileStyles = {
     "box-sizing": "border-box",
     "aspect-ratio": "auto",
     "display": "flex",
@@ -302,42 +290,30 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
     "grid-column": "auto",
     "grid-row": "auto",
     "justify-self": "start",
-    "align-self": "start"
+    "align-self": "start",
+    "order": "0",
+    "margin": "0",
+    "padding": "8px",
+    "gap": "6px"
   };
 
   function applyResponsiveWatchTileSizing(tile) {
     if (!tile) return;
     const desktop = window.matchMedia("(min-width: 901px)").matches;
-    // Detect the expanded stage from the tile's actual ancestor. This is
-    // deliberately independent of the stage ID and works for both voice views.
     const expandedStage = tile.closest(".dl-media-stage-expanded");
-    const compactDesktopExpandedStage =
-      window.matchMedia("(min-width: 901px)").matches &&
-      !!expandedStage &&
-      !expandedStage.classList.contains("created-server-voice-stage-mobile");
 
-    if (compactDesktopExpandedStage) {
-      // The selected Watch tile is sized by the shared desktop expansion code.
-      // Only normal Watch tiles receive the compact 180×300 dimensions here.
-      if (tile.classList.contains("dl-media-expanded")) return;
-      Object.entries(laptopExpandedWatchTileStyles).forEach(([property, value]) =>
+    if (desktop) {
+      // The shared expansion code owns the selected tile's full-stage geometry.
+      if (expandedStage && tile.classList.contains("dl-media-expanded")) return;
+      Object.entries(compactDesktopWatchTileStyles).forEach(([property, value]) =>
         tile.style.setProperty(property, value, "important")
       );
       return;
     }
 
-    Object.keys(laptopExpandedWatchTileStyles).forEach(property =>
+    Object.keys(compactDesktopWatchTileStyles).forEach(property =>
       tile.style.removeProperty(property)
     );
-
-    if (desktop && tile.classList.contains("dl-media-expanded")) {
-      Object.keys(desktopWatchTileStyles).forEach(property => tile.style.removeProperty(property));
-      return;
-    }
-    Object.entries(desktopWatchTileStyles).forEach(([property, value]) => {
-      if (desktop) tile.style.setProperty(property, value, "important");
-      else tile.style.removeProperty(property);
-    });
   }
 
   function syncResponsiveWatchTileSizing() {
