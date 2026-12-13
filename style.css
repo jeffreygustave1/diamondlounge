@@ -15364,3 +15364,26 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     z-index: 2 !important;
   }
 }
+
+/* FINAL MOBILE FIX: restore the gold COMMUNITY eyebrow after legacy
+   #serverView rules hide it. This panel is reparented into #channelsSidebar. */
+@media (max-width: 900px) {
+  #channelsSidebar > .created-server-channel-panel > .created-server-identity > .eyebrow {
+    display: block !important;
+    position: relative !important;
+    z-index: 3 !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    margin: 0 0 5px !important;
+    color: #d7c69f !important;
+    -webkit-text-fill-color: #d7c69f !important;
+    font-size: 10px !important;
+    font-weight: 800 !important;
+    letter-spacing: .16em !important;
+    line-height: 1.25 !important;
+    text-shadow: 0 0 9px rgba(226,205,157,.28) !important;
+  }
+}
