@@ -15388,11 +15388,28 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
   }
 }
 
-/* DESKTOP ONLY: restore the normal 300x220 member-card dimensions.
-   This intentionally outranks older global square/compact sizing rules.
-   Laptop (901-1440px), mobile, Watch Lounge, screen-share and expanded tiles
-   are excluded and retain their existing layouts. */
-@media (min-width: 1441px) {
+/* LAPTOP + DESKTOP SPLIT:
+   Laptop viewports (901-1599px) keep their established 180x180 member cards.
+   Wide desktop (1600px+) keeps the 300x220 member-card dimensions.
+   Watch Lounge, screen-share and expanded tiles are excluded from both. */
+@media (min-width: 901px) and (max-width: 1599px) {
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile) > .created-server-voice-tile:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile):not(.dl-media-expanded),
+  .created-server-voice-call > .created-server-voice-stage > .created-server-voice-tile:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile):not(.dl-media-expanded),
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile).dl-media-stage-expanded > .created-server-voice-tile:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile):not(.dl-media-expanded),
+  .created-server-voice-call > .created-server-voice-stage.dl-media-stage-expanded > .created-server-voice-tile:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile):not(.dl-media-expanded) {
+    box-sizing: border-box !important;
+    flex: 0 0 180px !important;
+    width: 180px !important;
+    min-width: 180px !important;
+    max-width: 180px !important;
+    height: 180px !important;
+    min-height: 180px !important;
+    max-height: 180px !important;
+    aspect-ratio: 1 / 1 !important;
+  }
+}
+
+@media (min-width: 1600px) {
   #loungeView.is-voice-call #loungeVoiceStage > .created-server-voice-tile:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile):not(.dl-media-expanded),
   #createdServerMessages.is-voice-call-view #createdServerVoiceStage > .created-server-voice-tile:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile):not(.dl-media-expanded) {
     box-sizing: border-box !important;
