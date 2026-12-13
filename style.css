@@ -14101,92 +14101,13 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
 
 
 
-/* WIDE DESKTOP VOICE EXPANSION — original full-width guest/member canvas.
-   Laptop and mobile keep their independent layouts. */
-@media (min-width: 1441px) {
-  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile).dl-media-stage-expanded {
-    display: grid !important;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 356px)) !important;
-    grid-auto-rows: max-content !important;
-    align-content: start !important;
-    align-items: stretch !important;
-    justify-content: stretch !important;
-    justify-items: stretch !important;
-    gap: 12px !important;
-    height: auto !important;
-    min-height: 0 !important;
-    max-height: none !important;
-    overflow-x: hidden !important;
-    overflow-y: auto !important;
-  }
-
-  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile).dl-media-stage-expanded > :is(.created-server-voice-tile, .created-server-screen-share-tile, .remote-video-screen).dl-media-expanded,
-  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile).dl-media-stage-expanded > * > :is(.created-server-voice-tile, .created-server-screen-share-tile, .remote-video-screen).dl-media-expanded {
-    box-sizing: border-box !important;
-    display: flex !important;
-    position: relative !important;
-    inset: auto !important;
-    flex: 0 0 100% !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    max-width: 100% !important;
-    height: 900px !important;
-    min-height: 900px !important;
-    max-height: 900px !important;
-    aspect-ratio: auto !important;
-    grid-column: 1 / -1 !important;
-    grid-row: 1 !important;
-    order: -100 !important;
-    margin: 0 !important;
-    overflow: hidden !important;
-    z-index: 6 !important;
-  }
-
-  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile).dl-media-stage-expanded .created-server-voice-tile.dl-media-expanded:not(.dl-watch-voice-tile) > .created-server-voice-avatar {
-    position: absolute !important;
-    top: 50% !important;
-    left: 50% !important;
-    transform: translate(-50%, -50%) !important;
-    z-index: 2 !important;
-  }
-
-  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile).dl-media-stage-expanded .created-server-voice-tile.dl-media-expanded:not(.dl-watch-voice-tile) > .created-server-voice-tile-footer {
-    position: absolute !important;
-    left: 50% !important;
-    right: auto !important;
-    bottom: 12px !important;
-    width: min(100% - 24px, 720px) !important;
-    transform: translateX(-50%) !important;
-    display: flex !important;
-    justify-content: center !important;
-    align-items: center !important;
-    z-index: 8 !important;
-    pointer-events: none !important;
-  }
-
-  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile).dl-media-stage-expanded .created-server-voice-tile.dl-media-expanded .created-server-voice-name-pill {
-    max-width: 100% !important;
-    text-align: center !important;
-  }
-
-  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile).dl-media-stage-expanded .created-server-voice-tile.dl-media-expanded > .dl-card-menu {
-    position: absolute !important;
-    right: 12px !important;
-    bottom: 12px !important;
-    top: auto !important;
-    left: auto !important;
-    z-index: 20 !important;
-  }
-}
-
-
 /* The expand affordance is opt-in on wide desktop only; keep laptop/mobile unchanged. */
 .dl-watch-expand-button { display: none !important; }
 
-/* WIDE DESKTOP GLOBAL CARD CONTROL POSITIONING
+/* DESKTOP VOICE CARD CONTROL POSITIONING
    Keep branded voice-card names centered along the bottom and card menus
-   anchored bottom-right. Scoped to wide desktop; laptop/mobile are untouched. */
-@media (min-width: 1441px) {
+   anchored bottom-right at every desktop width; mobile remains separate. */
+@media (min-width: 901px) {
   .created-server-voice-tile.dl-has-brand-card-image
     > .created-server-voice-tile-footer {
     position: absolute !important;
@@ -14214,10 +14135,10 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
   }
 }
 
-/* LAPTOP EXPANDED VOICE LAYOUT — one wide featured card, then normal cards below.
-   This final scoped block supersedes older compact-grid laptop rules.
-   Mobile (<=900px) and wide desktop (>=1441px) are intentionally excluded. */
-@media (min-width: 901px) and (max-width: 1440px) {
+/* COMPACT DESKTOP EXPANDED VOICE LAYOUT — one wide featured card, then normal cards below.
+   This single desktop rule supersedes older compact-grid rules at every desktop width.
+   Mobile (<=900px) remains on its independent layout. */
+@media (min-width: 901px) {
   :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage:not(.created-server-voice-stage-mobile)).dl-media-stage-expanded {
     display: grid !important;
     grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)) !important;
