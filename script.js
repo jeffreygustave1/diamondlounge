@@ -9582,16 +9582,16 @@ document.addEventListener("pointerdown", (event) => {
                     [...stage.children].forEach(child => {
                         if (child === stageItem || child === tile) return;
                         if (child.matches(".dl-watch-voice-tile")) {
-                            setDesktopCard(child, 180, 300, 0);
+                            setDesktopCard(child, 180, 180, 0);
                         } else if (child.matches(".created-server-screen-share-tile")) {
-                            setDesktopCard(child, 180, 220, 1);
+                            setDesktopCard(child, 180, 180, 1);
                         } else if (child.matches(".created-server-voice-tile:not(.created-server-screen-share-tile)")) {
-                            setDesktopCard(child, 180, 220, 1);
+                            setDesktopCard(child, 180, 180, 1);
                         } else if (child.matches(".created-server-voice-remote-media")) {
                             if (!child.matches(".has-screen-share")) {
                                 child.style.setProperty("display","none","important");
                             } else {
-                                setDesktopCard(child, 180, 220, 1);
+                                setDesktopCard(child, 180, 180, 1);
                             }
                         }
                     });
