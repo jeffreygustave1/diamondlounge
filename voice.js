@@ -3414,9 +3414,41 @@ window.diamondWatchCreatedVoiceRoom = (customRoomId, stage, audience, context = 
 
     // Mobile layout is enforced at the point cards enter the live stage.
     // Ordinary member tiles use fixed Discord-like squares; media tiles remain wide.
-    // This runs only below 901px and never changes desktop layout.
+    // When crossing back to desktop, clear every inline mobile override so the
+    // laptop/desktop stylesheet can restore its own card dimensions.
+    const clearMobileVoiceFlow = () => {
+        const call = stage.closest(".created-server-voice-call");
+        if (call) {
+            ["display", "flex-direction", "height", "min-height", "max-height", "overflow"].forEach(prop => call.style.removeProperty(prop));
+        }
+        [
+            "display", "position", "inset", "transform", "translate",
+            "grid-template-columns", "grid-auto-columns", "grid-auto-rows",
+            "grid-auto-flow", "align-items", "justify-items", "justify-content",
+            "align-content", "gap", "width", "height", "max-height", "min-height",
+            "overflow-x", "overflow-y", "padding", "box-sizing",
+            "-webkit-overflow-scrolling"
+        ].forEach(prop => stage.style.removeProperty(prop));
+
+        stage.querySelectorAll(":scope > .created-server-voice-tile, :scope > .dl-watch-voice-tile, :scope > .created-server-screen-share-tile").forEach(card => {
+            [
+                "position", "inset", "top", "right", "bottom", "left", "transform",
+                "translate", "float", "order", "flex", "flex-shrink", "width",
+                "min-width", "max-width", "height", "min-height", "max-height",
+                "aspect-ratio", "align-self", "justify-self", "grid-column",
+                "grid-row", "margin", "box-sizing", "padding", "overflow"
+            ].forEach(prop => card.style.removeProperty(prop));
+        });
+        const mediaLayer = stage.querySelector(":scope > .created-server-voice-remote-media");
+        if (mediaLayer) mediaLayer.style.removeProperty("display");
+    };
+
     const applyMobileVoiceFlow = () => {
-        if (window.innerWidth > 900 || !stage?.isConnected) return;
+        if (!stage?.isConnected) return;
+        if (window.innerWidth > 900) {
+            clearMobileVoiceFlow();
+            return;
+        }
         const call = stage.closest(".created-server-voice-call");
         if (call) {
             call.style.setProperty("display", "flex", "important");
