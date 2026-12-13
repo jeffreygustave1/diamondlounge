@@ -263,3 +263,12 @@
     object-fit: contain !important;
   }
 }
+
+/* Keep an inactive/hidden DM call stage out of the mobile dashboard layout.
+   The mobile grid rule above must never override the native hidden state. */
+@media (max-width: 900px) {
+  #dmCallVideos[hidden],
+  .dm-call-main-stage[hidden] {
+    display: none !important;
+  }
+}
