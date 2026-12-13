@@ -304,8 +304,69 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
     const expandedStage = tile.closest(".dl-media-stage-expanded");
 
     if (desktop) {
-      // The shared expansion code owns the selected tile's full-stage geometry.
-      if (expandedStage && tile.classList.contains("dl-media-expanded")) return;
+      const isExpanded = Boolean(expandedStage && tile.classList.contains("dl-media-expanded"));
+      if (isExpanded) {
+        // The shared media layout owns the expanded card's outer geometry.
+        // Fit the Watch heading and player inside that geometry without
+        // applying the compact 180px square dimensions to the expanded card.
+        tile.style.setProperty("display", "flex", "important");
+        tile.style.setProperty("flex-direction", "column", "important");
+        tile.style.setProperty("box-sizing", "border-box", "important");
+        tile.style.setProperty("min-width", "0", "important");
+        tile.style.setProperty("overflow", "hidden", "important");
+        const expandedTitle = tile.querySelector(".dl-watch-voice-title");
+        const expandedScreen = tile.querySelector(".dl-watch-video-screen");
+        if (expandedTitle) {
+          expandedTitle.style.setProperty("display", "flex", "important");
+          expandedTitle.style.setProperty("flex", "0 0 30px", "important");
+          expandedTitle.style.setProperty("width", "100%", "important");
+          expandedTitle.style.setProperty("min-width", "0", "important");
+          expandedTitle.style.setProperty("min-height", "30px", "important");
+          expandedTitle.style.setProperty("align-items", "center", "important");
+          expandedTitle.style.setProperty("overflow", "hidden", "important");
+          const titleText = expandedTitle.querySelector("strong");
+          if (titleText) {
+            titleText.style.setProperty("min-width", "0", "important");
+            titleText.style.setProperty("overflow", "hidden", "important");
+            titleText.style.setProperty("text-overflow", "ellipsis", "important");
+            titleText.style.setProperty("white-space", "nowrap", "important");
+          }
+        }
+        if (expandedScreen) {
+          expandedScreen.style.setProperty("display", "flex", "important");
+          expandedScreen.style.setProperty("flex", "1 1 0%", "important");
+          expandedScreen.style.setProperty("width", "100%", "important");
+          expandedScreen.style.setProperty("height", "0", "important");
+          expandedScreen.style.setProperty("min-height", "0", "important");
+          expandedScreen.style.setProperty("max-height", "none", "important");
+          expandedScreen.style.setProperty("box-sizing", "border-box", "important");
+          expandedScreen.style.setProperty("overflow", "hidden", "important");
+          expandedScreen.querySelectorAll(".dl-watch-player, .dl-watch-empty, iframe, video").forEach(media => {
+            media.style.setProperty("width", "100%", "important");
+            media.style.setProperty("height", "100%", "important");
+            media.style.setProperty("min-width", "0", "important");
+            media.style.setProperty("min-height", "0", "important");
+            media.style.setProperty("max-height", "100%", "important");
+            media.style.setProperty("box-sizing", "border-box", "important");
+          });
+          const empty = expandedScreen.querySelector(".dl-watch-empty");
+          if (empty) {
+            empty.style.setProperty("display", "flex", "important");
+            empty.style.setProperty("flex-direction", "column", "important");
+            empty.style.setProperty("align-items", "center", "important");
+            empty.style.setProperty("justify-content", "center", "important");
+            empty.style.setProperty("text-align", "center", "important");
+            empty.style.setProperty("width", "100%", "important");
+            empty.style.setProperty("height", "100%", "important");
+            empty.style.setProperty("min-width", "0", "important");
+            empty.style.setProperty("min-height", "0", "important");
+            empty.style.setProperty("padding", "clamp(12px, 3vw, 32px)", "important");
+            empty.style.setProperty("overflow-wrap", "anywhere", "important");
+            empty.style.setProperty("box-sizing", "border-box", "important");
+          }
+        }
+        return;
+      }
       Object.entries(compactDesktopWatchTileStyles).forEach(([property, value]) =>
         tile.style.setProperty(property, value, "important")
       );
