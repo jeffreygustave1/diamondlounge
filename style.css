@@ -15387,3 +15387,24 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     text-shadow: 0 0 9px rgba(226,205,157,.28) !important;
   }
 }
+
+/* DESKTOP ONLY: restore the normal 300x220 member-card dimensions.
+   This intentionally outranks older global square/compact sizing rules.
+   Laptop (901-1440px), mobile, Watch Lounge, screen-share and expanded tiles
+   are excluded and retain their existing layouts. */
+@media (min-width: 1441px) {
+  #loungeView.is-voice-call #loungeVoiceStage > .created-server-voice-tile:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile):not(.dl-media-expanded),
+  #createdServerMessages.is-voice-call-view #createdServerVoiceStage > .created-server-voice-tile:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile):not(.dl-media-expanded) {
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex: 0 0 300px !important;
+    width: 300px !important;
+    min-width: 300px !important;
+    max-width: 300px !important;
+    height: 220px !important;
+    min-height: 220px !important;
+    max-height: 220px !important;
+    aspect-ratio: auto !important;
+  }
+}
+
