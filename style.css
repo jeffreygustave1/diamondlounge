@@ -14870,3 +14870,102 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     box-sizing: border-box !important;
   }
 }
+
+
+/* MOBILE CREATED-SERVER BANNER OVERFLOW HOTFIX.
+   The server identity/banner is expanding into the sidebar and covering SERVER MENU.
+   On phones, use a compact identity row and suppress any banner background layer. */
+@media (max-width: 900px) {
+  #serverView:not([hidden]) .created-server-channel-panel > .created-server-identity {
+    position: relative !important;
+    display: flex !important;
+    flex: 0 0 62px !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 62px !important;
+    max-height: 62px !important;
+    height: 62px !important;
+    margin: 0 0 10px !important;
+    padding: 8px 4px !important;
+    overflow: hidden !important;
+    background: transparent !important;
+    background-image: none !important;
+    border: 0 !important;
+    border-bottom: 1px solid rgba(226,205,157,.18) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    box-sizing: border-box !important;
+  }
+
+  #serverView:not([hidden]) .created-server-channel-panel > .created-server-identity::before,
+  #serverView:not([hidden]) .created-server-channel-panel > .created-server-identity::after {
+    display: none !important;
+    content: none !important;
+    background: none !important;
+    background-image: none !important;
+  }
+
+  #serverView:not([hidden]) .created-server-identity .workspace-title {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    align-items: center !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 40px !important;
+    height: 40px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    background-image: none !important;
+  }
+
+  #serverView:not([hidden]) .created-server-identity .workspace-gem,
+  #serverView:not([hidden]) #createdServerIdentityIcon {
+    display: block !important;
+    position: static !important;
+    flex: 0 0 40px !important;
+    width: 40px !important;
+    min-width: 40px !important;
+    max-width: 40px !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    max-height: 40px !important;
+    object-fit: cover !important;
+    background: transparent !important;
+    background-image: none !important;
+  }
+
+  #serverView:not([hidden]) .created-server-identity .workspace-title h1 {
+    display: block !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    font-size: 15px !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  #serverView:not([hidden]) .created-server-dropdown {
+    position: relative !important;
+    z-index: 40 !important;
+    display: block !important;
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 0 8px !important;
+    clear: both !important;
+  }
+
+  #serverView:not([hidden]) .created-server-dropdown > summary {
+    position: relative !important;
+    z-index: 41 !important;
+    display: flex !important;
+    width: 100% !important;
+    min-height: 40px !important;
+    box-sizing: border-box !important;
+  }
+}
