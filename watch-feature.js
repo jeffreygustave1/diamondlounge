@@ -311,12 +311,12 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
     // Detect the expanded stage from the tile's actual ancestor. This is
     // deliberately independent of the stage ID and works for both voice views.
     const expandedStage = tile.closest(".dl-media-stage-expanded");
-    const laptopExpandedStage =
-      window.matchMedia("(min-width: 901px) and (max-width: 1440px)").matches &&
+    const compactDesktopExpandedStage =
+      window.matchMedia("(min-width: 901px)").matches &&
       !!expandedStage &&
       !expandedStage.classList.contains("created-server-voice-stage-mobile");
 
-    if (laptopExpandedStage) {
+    if (compactDesktopExpandedStage) {
       Object.entries(laptopExpandedWatchTileStyles).forEach(([property, value]) =>
         tile.style.setProperty(property, value, "important")
       );
