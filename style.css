@@ -14213,3 +14213,88 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     z-index: 8 !important;
   }
 }
+
+/* LAPTOP EXPANDED VOICE LAYOUT — one wide featured card, then normal cards below.
+   This final scoped block supersedes older compact-grid laptop rules.
+   Mobile (<=900px) and wide desktop (>=1441px) are intentionally excluded. */
+@media (min-width: 901px) and (max-width: 1440px) {
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage:not(.created-server-voice-stage-mobile)).dl-media-stage-expanded {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)) !important;
+    grid-auto-columns: auto !important;
+    grid-auto-rows: max-content !important;
+    grid-auto-flow: row !important;
+    align-content: start !important;
+    align-items: start !important;
+    justify-content: stretch !important;
+    justify-items: stretch !important;
+    gap: 12px !important;
+    height: var(--dl-laptop-stage-height, min(68dvh, 600px)) !important;
+    min-height: 0 !important;
+    max-height: var(--dl-laptop-stage-height, min(68dvh, 600px)) !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    box-sizing: border-box !important;
+    padding: 8px !important;
+  }
+
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage:not(.created-server-voice-stage-mobile)).dl-media-stage-expanded > .created-server-voice-tile.dl-media-expanded:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile),
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage:not(.created-server-voice-stage-mobile)).dl-media-stage-expanded > .created-server-screen-share-tile.dl-media-expanded,
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage:not(.created-server-voice-stage-mobile)).dl-media-stage-expanded > *:has(> .created-server-voice-tile.dl-media-expanded:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile)) {
+    box-sizing: border-box !important;
+    position: relative !important;
+    inset: auto !important;
+    display: flex !important;
+    flex: 0 0 100% !important;
+    grid-column: 1 / -1 !important;
+    grid-row: auto !important;
+    order: -100 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: var(--dl-laptop-expanded-height, min(68dvh, 600px)) !important;
+    min-height: var(--dl-laptop-expanded-height, min(68dvh, 600px)) !important;
+    max-height: var(--dl-laptop-expanded-height, min(68dvh, 600px)) !important;
+    aspect-ratio: auto !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+  }
+
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage:not(.created-server-voice-stage-mobile)).dl-media-stage-expanded .created-server-voice-tile.dl-media-expanded:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile) {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+  }
+
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage:not(.created-server-voice-stage-mobile)).dl-media-stage-expanded > .dl-watch-voice-tile:not(.dl-media-expanded) {
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex: 0 0 180px !important;
+    grid-column: auto !important;
+    width: 180px !important;
+    min-width: 180px !important;
+    max-width: 180px !important;
+    height: 300px !important;
+    min-height: 300px !important;
+    max-height: 300px !important;
+    order: 0 !important;
+    margin: 0 !important;
+  }
+
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage:not(.created-server-voice-stage-mobile)).dl-media-stage-expanded > .created-server-voice-tile:not(.dl-media-expanded):not(.dl-watch-voice-tile):not(.created-server-screen-share-tile) {
+    box-sizing: border-box !important;
+    flex: 0 0 180px !important;
+    grid-column: auto !important;
+    width: 180px !important;
+    min-width: 180px !important;
+    max-width: 180px !important;
+    height: 220px !important;
+    min-height: 220px !important;
+    max-height: 220px !important;
+    order: 1 !important;
+    margin: 0 !important;
+  }
+}
