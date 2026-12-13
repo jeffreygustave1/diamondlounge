@@ -14652,7 +14652,7 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     left: 50% !important;
     right: auto !important;
     top: auto !important;
-    bottom: 0 !important;
+    bottom: -6px !important;
     transform: translateX(-50%) !important;
     margin: 0 !important;
   }
