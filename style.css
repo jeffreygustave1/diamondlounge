@@ -14615,3 +14615,11 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     z-index: 4 !important;
   }
 }
+
+
+/* MOBILE GUEST PARTICIPANT — hide only the Guest name pill; preserve card, video and menu. */
+@media (max-width: 900px) {
+  .created-server-voice-tile.is-guest-participant:not(.dl-watch-voice-tile) .created-server-voice-name-pill {
+    display: none !important;
+  }
+}
