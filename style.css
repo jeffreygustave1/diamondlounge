@@ -15365,10 +15365,10 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
   }
 }
 
-/* FINAL MOBILE FIX: restore the gold COMMUNITY eyebrow after legacy
-   #serverView rules hide it. This panel is reparented into #channelsSidebar. */
+/* GLOBAL MOBILE FIX: show the gold COMMUNITY eyebrow wherever a
+   created-server identity panel is mounted (sidebar or server view). */
 @media (max-width: 900px) {
-  #channelsSidebar > .created-server-channel-panel > .created-server-identity > .eyebrow {
+  .created-server-channel-panel > .created-server-identity > .eyebrow {
     display: block !important;
     position: relative !important;
     z-index: 3 !important;
