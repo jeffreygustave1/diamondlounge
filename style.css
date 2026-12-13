@@ -14106,7 +14106,7 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
 @media (min-width: 1441px) {
   :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile).dl-media-stage-expanded {
     display: grid !important;
-    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 356px)) !important;
     grid-auto-rows: max-content !important;
     align-content: start !important;
     align-items: stretch !important;
