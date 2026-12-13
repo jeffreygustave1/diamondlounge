@@ -9561,28 +9561,63 @@ document.addEventListener("pointerdown", (event) => {
                         .forEach(([property,value]) => tile.style.setProperty(property,value,"important"));
                     }
                 } else if (laptop && isParticipant) {
-                    stage.style.setProperty("display", "grid", "important");
-                    stage.style.setProperty("grid-template-columns", "repeat(auto-fill, 160px)", "important");
-                    stage.style.setProperty("grid-auto-rows", "120px", "important");
-                    stage.style.setProperty("grid-auto-flow", "row", "important");
-                    stage.style.setProperty("align-content", "start", "important");
-                    stage.style.setProperty("align-items", "start", "important");
-                    stage.style.setProperty("justify-content", "start", "important");
-                    stage.style.setProperty("justify-items", "start", "important");
-                    stage.style.setProperty("gap", "10px", "important");
+                    // LAPTOP ONLY: discard stale wide-desktop inline geometry before
+                    // laying out the expanded member and the remaining cards.
+                    const stageGeometry = [
+                        "display","flex-direction","flex-wrap","justify-content","align-items",
+                        "align-content","justify-items","gap","height","min-height","max-height",
+                        "overflow","overflow-x","overflow-y","grid-template-columns",
+                        "grid-auto-columns","grid-auto-rows","grid-auto-flow"
+                    ];
+                    stageGeometry.forEach(property => stage.style.removeProperty(property));
+
+                    const cardGeometry = [
+                        "box-sizing","position","inset","display","flex","width","min-width",
+                        "max-width","height","min-height","max-height","aspect-ratio",
+                        "grid-column","grid-row","order","margin","overflow"
+                    ];
+                    [...stage.children, tile, ...(stageItem !== tile ? [stageItem] : [])]
+                        .filter((element, index, all) => element && all.indexOf(element) === index)
+                        .forEach(element => cardGeometry.forEach(property => element.style.removeProperty(property)));
+
+                    stage.style.setProperty("display", "flex", "important");
+                    stage.style.setProperty("flex-direction", "row", "important");
+                    stage.style.setProperty("flex-wrap", "wrap", "important");
+                    stage.style.setProperty("align-items", "flex-start", "important");
+                    stage.style.setProperty("align-content", "flex-start", "important");
+                    stage.style.setProperty("justify-content", "flex-start", "important");
+                    stage.style.setProperty("gap", "12px", "important");
                     stage.style.setProperty("height", "auto", "important");
                     stage.style.setProperty("min-height", "0", "important");
                     stage.style.setProperty("max-height", "none", "important");
-                    stage.style.setProperty("overflow-x", "auto", "important");
-                    stage.style.setProperty("overflow-y", "hidden", "important");
-                    ["box-sizing","position","inset","display","flex","width","min-width","max-width","height","min-height","max-height","aspect-ratio","grid-column","grid-row","order","margin","overflow"].forEach((property, index) => {
-                        const values = {
-                            "box-sizing":"border-box","position":"relative","inset":"auto","display":"flex",
-                            "flex":"0 0 160px","width":"160px","min-width":"160px","max-width":"160px",
-                            "height":"120px","min-height":"120px","max-height":"120px","aspect-ratio":"auto",
-                            "grid-column":"auto","grid-row":"auto","order":"0","margin":"0","overflow":"hidden"
-                        };
-                        tile.style.setProperty(property, values[property], "important");
+                    stage.style.setProperty("overflow-x", "hidden", "important");
+                    stage.style.setProperty("overflow-y", "auto", "important");
+
+                    const setLaptopCard = (element, width, height, order) => {
+                        if (!element) return;
+                        [
+                            ["box-sizing","border-box"],["position","relative"],["inset","auto"],
+                            ["display","flex"],["flex",`0 0 ${width}px`],
+                            ["width",`${width}px`],["min-width",`${width}px`],
+                            ["max-width",`${width}px`],["height",`${height}px`],
+                            ["min-height",`${height}px`],["max-height",`${height}px`],
+                            ["aspect-ratio","auto"],["grid-column","auto"],["grid-row","auto"],
+                            ["order",String(order)],["margin","0"],["overflow","hidden"]
+                        ].forEach(([property,value]) => element.style.setProperty(property,value,"important"));
+                    };
+
+                    // Expanded guest first; Watch Lounge remains beside it.
+                    setLaptopCard(stageItem, 420, 300, -100);
+                    if (stageItem !== tile) setLaptopCard(tile, 420, 300, -100);
+                    [...stage.children].forEach(child => {
+                        if (child === stageItem || child === tile) return;
+                        if (child.matches(".dl-watch-voice-tile")) {
+                            setLaptopCard(child, 180, 300, 0);
+                        } else if (child.matches(".created-server-voice-tile:not(.created-server-screen-share-tile)")) {
+                            setLaptopCard(child, 180, 220, 1);
+                        } else if (child.matches(".created-server-voice-remote-media")) {
+                            if (!child.matches(".has-screen-share")) child.style.setProperty("display","none","important");
+                        }
                     });
                 } else if (!(wideDesktop && isParticipant)) {
                     Array.from(stage.children).forEach(child => {
