@@ -15483,3 +15483,106 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     overflow: hidden !important;
   }
 }
+
+
+/* FINAL LAPTOP + WIDE DESKTOP CARD SIZE NORMALIZATION
+   All ordinary visible voice tiles use one footprint per viewport class.
+   Expanded tiles retain their existing expand behavior; mobile is untouched. */
+@media (min-width: 901px) and (max-width: 1599px) {
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile) {
+    grid-template-columns: repeat(auto-fill, 180px) !important;
+    grid-auto-columns: 180px !important;
+    grid-auto-rows: 180px !important;
+  }
+
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile) > :is(
+    .created-server-voice-tile:not(.dl-media-expanded),
+    .created-server-screen-share-tile:not(.dl-media-expanded),
+    .created-server-voice-remote-media.has-screen-share:not(.dl-media-expanded),
+    .remote-video-tile:not(.dl-media-expanded),
+    .dl-watch-voice-tile:not(.dl-media-expanded)
+  ) {
+    box-sizing: border-box !important;
+    flex: 0 0 180px !important;
+    width: 180px !important;
+    min-width: 180px !important;
+    max-width: 180px !important;
+    height: 180px !important;
+    min-height: 180px !important;
+    max-height: 180px !important;
+    aspect-ratio: 1 / 1 !important;
+    grid-column: auto !important;
+    grid-row: auto !important;
+    justify-self: start !important;
+    align-self: start !important;
+    margin: 0 !important;
+  }
+}
+
+@media (min-width: 1600px) {
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile) {
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)) !important;
+    grid-auto-columns: minmax(300px, 1fr) !important;
+    grid-auto-rows: 220px !important;
+    justify-content: stretch !important;
+    justify-items: start !important;
+    align-content: start !important;
+    gap: 12px !important;
+  }
+
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile) > :is(
+    .created-server-voice-tile:not(.dl-media-expanded),
+    .created-server-screen-share-tile:not(.dl-media-expanded),
+    .created-server-voice-remote-media.has-screen-share:not(.dl-media-expanded),
+    .remote-video-tile:not(.dl-media-expanded),
+    .remote-video-screen:not(.dl-media-expanded),
+    .dl-watch-voice-tile:not(.dl-media-expanded)
+  ) {
+    box-sizing: border-box !important;
+    flex: 0 0 300px !important;
+    width: 300px !important;
+    min-width: 300px !important;
+    max-width: 300px !important;
+    height: 220px !important;
+    min-height: 220px !important;
+    max-height: 220px !important;
+    aspect-ratio: auto !important;
+    grid-column: auto !important;
+    grid-row: auto !important;
+    justify-self: start !important;
+    align-self: start !important;
+    margin: 0 !important;
+  }
+
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile).dl-media-stage-expanded {
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)) !important;
+    grid-auto-columns: minmax(300px, 1fr) !important;
+    grid-auto-rows: 220px !important;
+    justify-content: stretch !important;
+    justify-items: start !important;
+    align-content: start !important;
+  }
+
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile).dl-media-stage-expanded > :is(
+    .created-server-voice-tile:not(.dl-media-expanded),
+    .created-server-screen-share-tile:not(.dl-media-expanded),
+    .created-server-voice-remote-media.has-screen-share:not(.dl-media-expanded),
+    .remote-video-tile:not(.dl-media-expanded),
+    .remote-video-screen:not(.dl-media-expanded),
+    .dl-watch-voice-tile:not(.dl-media-expanded)
+  ) {
+    flex: 0 0 300px !important;
+    width: 300px !important;
+    min-width: 300px !important;
+    max-width: 300px !important;
+    height: 220px !important;
+    min-height: 220px !important;
+    max-height: 220px !important;
+    aspect-ratio: auto !important;
+    grid-column: auto !important;
+    grid-row: auto !important;
+    order: 1 !important;
+    justify-self: start !important;
+    margin: 0 !important;
+  }
+}
