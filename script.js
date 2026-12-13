@@ -9506,35 +9506,60 @@ document.addEventListener("pointerdown", (event) => {
                 const laptop = window.matchMedia("(min-width: 901px) and (max-width: 1440px)").matches;
                 const isParticipant = tile.matches(".created-server-voice-tile:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile)");
                 if (wideDesktop && isParticipant) {
-                    // Restore original wide-desktop full-width tall guest/member canvas.
+                    // Wide desktop: full-width 900px expanded member with Watch Lounge-sized
+                    // normal cards arranged beneath it. Snapshot every touched child so
+                    // minimizing restores the exact pre-expansion inline styles.
                     const stageTargets = stageItem === tile ? [tile] : [stageItem, tile];
+                    const touchedTargets = [...new Set([...stage.children, ...stageTargets])];
                     wideDesktopInlineSnapshots.set(tile, {
                         stageStyle: stage.getAttribute("style"),
-                        targetStyles: stageTargets.map(target => [target, target.getAttribute("style")])
+                        targetStyles: touchedTargets.map(target => [target, target.getAttribute("style")])
                     });
-                    stage.style.setProperty("display", "grid", "important");
-                    stage.style.setProperty("grid-template-columns", "repeat(auto-fill, minmax(320px, 356px))", "important");
-                    stage.style.setProperty("grid-auto-rows", "max-content", "important");
-                    stage.style.setProperty("align-content", "start", "important");
+
+                    stage.style.setProperty("display", "flex", "important");
+                    stage.style.setProperty("flex-direction", "row", "important");
+                    stage.style.setProperty("flex-wrap", "wrap", "important");
+                    stage.style.setProperty("justify-content", "center", "important");
                     stage.style.setProperty("align-items", "stretch", "important");
-                    stage.style.setProperty("justify-content", "stretch", "important");
-                    stage.style.setProperty("justify-items", "stretch", "important");
-                    stage.style.setProperty("gap", "12px", "important");
+                    stage.style.setProperty("gap", "1%", "important");
                     stage.style.setProperty("height", "auto", "important");
                     stage.style.setProperty("min-height", "0", "important");
                     stage.style.setProperty("max-height", "none", "important");
                     stage.style.setProperty("overflow-x", "hidden", "important");
                     stage.style.setProperty("overflow-y", "auto", "important");
+
                     const expandedHeight = "900px";
-                    stageTargets.forEach(target => {
+                    const expandedTargets = new Set(stageTargets);
+                    [...stage.children].forEach(child => {
+                        if (expandedTargets.has(child)) {
+                            [["box-sizing","border-box"],["position","relative"],["inset","auto"],
+                             ["display","flex"],["flex","0 0 100%"],["width","100%"],
+                             ["min-width","0"],["max-width","100%"],["height",expandedHeight],
+                             ["min-height",expandedHeight],["max-height",expandedHeight],
+                             ["aspect-ratio","auto"],["order","-100"],["margin","0"],["overflow","hidden"]]
+                            .forEach(([property,value]) => child.style.setProperty(property,value,"important"));
+                            return;
+                        }
+
+                        if (getComputedStyle(child).display === "none") return;
+
+                        [["box-sizing","border-box"],["flex","0 0 24.25%"],
+                         ["width","24.25%"],["min-width","0"],["max-width","24.25%"],
+                         ["height","293px"],["min-height","0"],["max-height","293px"],
+                         ["order","0"],["margin","0"]]
+                        .forEach(([property,value]) => child.style.setProperty(property,value,"important"));
+                    });
+
+                    // If the expanded participant is nested in a stage wrapper, size
+                    // the actual tile to the same 900px canvas as its wrapper.
+                    if (!expandedTargets.has(tile)) {
                         [["box-sizing","border-box"],["position","relative"],["inset","auto"],
                          ["display","flex"],["flex","0 0 100%"],["width","100%"],
                          ["min-width","0"],["max-width","100%"],["height",expandedHeight],
                          ["min-height",expandedHeight],["max-height",expandedHeight],
-                         ["aspect-ratio","auto"],["grid-column","1 / -1"],["grid-row","1"],
-                         ["order","-100"],["margin","0"],["overflow","hidden"]]
-                        .forEach(([property,value]) => target.style.setProperty(property,value,"important"));
-                    });
+                         ["aspect-ratio","auto"],["order","-100"],["margin","0"],["overflow","hidden"]]
+                        .forEach(([property,value]) => tile.style.setProperty(property,value,"important"));
+                    }
                 } else if (laptop && isParticipant) {
                     stage.style.setProperty("display", "grid", "important");
                     stage.style.setProperty("grid-template-columns", "repeat(auto-fill, 160px)", "important");
