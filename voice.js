@@ -3445,6 +3445,37 @@ window.diamondWatchCreatedVoiceRoom = (customRoomId, stage, audience, context = 
 
     const applyMobileVoiceFlow = () => {
         if (!stage?.isConnected) return;
+        if (window.innerWidth >= 1600) {
+            // Wide desktop: every normal voice-stage card uses one fixed footprint.
+            // Expanded cards remain controlled by the existing expand/minimize feature.
+            stage.style.setProperty("display", "grid", "important");
+            stage.style.setProperty("grid-template-columns", "repeat(auto-fill, 300px)", "important");
+            stage.style.setProperty("grid-auto-columns", "300px", "important");
+            stage.style.setProperty("grid-auto-rows", "220px", "important");
+            stage.style.setProperty("grid-auto-flow", "row", "important");
+            stage.style.setProperty("align-items", "start", "important");
+            stage.style.setProperty("justify-items", "start", "important");
+            stage.style.setProperty("justify-content", "start", "important");
+            stage.style.setProperty("align-content", "start", "important");
+            stage.style.setProperty("gap", "12px", "important");
+            stage.querySelectorAll(":scope > .created-server-voice-tile, :scope > .created-server-screen-share-tile, :scope > .remote-video-tile").forEach(card => {
+                if (card.classList.contains("dl-media-expanded") || card.classList.contains("dl-screen-share-expanded")) return;
+                card.style.setProperty("box-sizing", "border-box", "important");
+                card.style.setProperty("flex", "0 0 300px", "important");
+                card.style.setProperty("width", "300px", "important");
+                card.style.setProperty("min-width", "300px", "important");
+                card.style.setProperty("max-width", "300px", "important");
+                card.style.setProperty("height", "220px", "important");
+                card.style.setProperty("min-height", "220px", "important");
+                card.style.setProperty("max-height", "220px", "important");
+                card.style.setProperty("aspect-ratio", "auto", "important");
+                card.style.setProperty("grid-column", "auto", "important");
+                card.style.setProperty("grid-row", "auto", "important");
+                card.style.setProperty("margin", "0", "important");
+                card.style.setProperty("overflow", "hidden", "important");
+            });
+            return;
+        }
         if (window.innerWidth > 900) {
             return;
         }
