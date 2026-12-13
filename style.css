@@ -9198,139 +9198,9 @@ body.dl-diamond-owner .profile-card::before{display:block!important;content:"";p
     max-height: 100% !important;
   }
 
-  /* Wide desktop only: laptop retains its compact 160x120 participant layout. */
-  @media (min-width: 1441px) {
-  /* Expanded media uses one fixed desktop height; remaining cards wrap underneath. */
-  #loungeVoiceStage.created-server-voice-stage.dl-media-stage-expanded,
-  #createdServerVoiceStage.created-server-voice-stage.dl-media-stage-expanded {
-    display: flex !important;
-    flex-flow: row wrap !important;
-    justify-content: center !important;
-    align-content: flex-start !important;
-    align-items: stretch !important;
-    gap: 1% !important;
-  }
 
-  /* One expansion geometry for every direct stage tile: Watch, member,
-     camera/member card, and remote screen share. Never inherit fullscreen sizing. */
-  #loungeVoiceStage.created-server-voice-stage.dl-media-stage-expanded > .dl-media-expanded:is(.dl-watch-voice-tile, .remote-video-screen),
-  #createdServerVoiceStage.created-server-voice-stage.dl-media-stage-expanded > .dl-media-expanded:is(.dl-watch-voice-tile, .remote-video-screen) {
-    order: -1 !important;
-    flex: 0 0 100% !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    height: 900px !important;
-    min-height: 900px !important;
-    max-height: 900px !important;
-    aspect-ratio: auto !important;
-    position: relative !important;
-    inset: auto !important;
-    margin: 0 !important;
-    transform: none !important;
-    translate: none !important;
-    overflow: hidden !important;
-    box-sizing: border-box !important;
-  }
-
-  #loungeVoiceStage.created-server-voice-stage.dl-media-stage-expanded > .dl-media-expanded.dl-watch-voice-tile,
-  #createdServerVoiceStage.created-server-voice-stage.dl-media-stage-expanded > .dl-media-expanded.dl-watch-voice-tile {
-    display: grid !important;
-    grid-template-rows: minmax(0, 1fr) !important;
-  }
-
-  #loungeVoiceStage.created-server-voice-stage.dl-media-stage-expanded > .dl-media-expanded.created-server-voice-tile:not(.dl-watch-voice-tile),
-  #createdServerVoiceStage.created-server-voice-stage.dl-media-stage-expanded > .dl-media-expanded.created-server-voice-tile:not(.dl-watch-voice-tile) {
-    display: grid !important;
-    place-items: center !important;
-  }
-
-  #loungeVoiceStage.created-server-voice-stage.dl-media-stage-expanded > .dl-media-expanded.remote-video-screen,
-  #createdServerVoiceStage.created-server-voice-stage.dl-media-stage-expanded > .dl-media-expanded.remote-video-screen {
-    display: flex !important;
-    align-items: stretch !important;
-    justify-content: center !important;
-  }
-
-  #loungeVoiceStage.created-server-voice-stage.dl-media-stage-expanded > .dl-media-expanded.remote-video-screen video,
-  #loungeVoiceStage.created-server-voice-stage.dl-media-stage-expanded > .dl-media-expanded.remote-video-screen iframe,
-  #createdServerVoiceStage.created-server-voice-stage.dl-media-stage-expanded > .dl-media-expanded.remote-video-screen video,
-  #createdServerVoiceStage.created-server-voice-stage.dl-media-stage-expanded > .dl-media-expanded.remote-video-screen iframe {
-    width: 100% !important;
-    height: 100% !important;
-    max-width: 100% !important;
-    max-height: 100% !important;
-    object-fit: contain !important;
-  }
-  }
 }
 
-
-/* DESKTOP ONLY — unified expansion/switching for every voice media tile. */
-@media (min-width: 1441px) {
-  #loungeVoiceStage.created-server-voice-stage.dl-media-stage-expanded > .created-server-voice-remote-media.dl-media-expanded,
-  #createdServerVoiceStage.created-server-voice-stage.dl-media-stage-expanded > .created-server-voice-remote-media.dl-media-expanded {
-    order: -1 !important;
-    flex: 0 0 100% !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    height: 900px !important;
-    min-height: 900px !important;
-    max-height: 900px !important;
-    aspect-ratio: auto !important;
-    position: relative !important;
-    inset: auto !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    overflow: hidden !important;
-    box-sizing: border-box !important;
-    display: block !important;
-  }
-
-  #loungeVoiceStage.created-server-voice-stage.dl-media-stage-expanded > .created-server-voice-remote-media.dl-media-expanded #screenShareStage,
-  #loungeVoiceStage.created-server-voice-stage.dl-media-stage-expanded > .created-server-voice-remote-media.dl-media-expanded #remoteScreenContainer,
-  #loungeVoiceStage.created-server-voice-stage.dl-media-stage-expanded > .created-server-voice-remote-media.dl-media-expanded #remoteScreenContainer .remote-video-screen,
-  #createdServerVoiceStage.created-server-voice-stage.dl-media-stage-expanded > .created-server-voice-remote-media.dl-media-expanded #screenShareStage,
-  #createdServerVoiceStage.created-server-voice-stage.dl-media-stage-expanded > .created-server-voice-remote-media.dl-media-expanded #remoteScreenContainer,
-  #createdServerVoiceStage.created-server-voice-stage.dl-media-stage-expanded > .created-server-voice-remote-media.dl-media-expanded #remoteScreenContainer .remote-video-screen {
-    position: absolute !important;
-    inset: 0 !important;
-    width: 100% !important;
-    height: 100% !important;
-    min-width: 0 !important;
-    min-height: 0 !important;
-    max-width: none !important;
-    max-height: none !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    overflow: hidden !important;
-  }
-
-  #loungeVoiceStage.created-server-voice-stage.dl-media-stage-expanded > .created-server-voice-remote-media.dl-media-expanded video,
-  #createdServerVoiceStage.created-server-voice-stage.dl-media-stage-expanded > .created-server-voice-remote-media.dl-media-expanded video {
-    width: 100% !important;
-    height: 100% !important;
-    max-width: 100% !important;
-    max-height: 100% !important;
-    object-fit: contain !important;
-  }
-
-  #loungeVoiceStage.created-server-voice-stage.dl-media-stage-expanded > .dl-media-expanded.dl-watch-voice-tile,
-  #createdServerVoiceStage.created-server-voice-stage.dl-media-stage-expanded > .dl-media-expanded.dl-watch-voice-tile {
-    flex-basis: 100% !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    height: 900px !important;
-    min-height: 900px !important;
-    max-height: 900px !important;
-    aspect-ratio: auto !important;
-  }
-
-  #loungeVoiceStage.created-server-voice-stage.dl-media-stage-expanded > .dl-media-expanded.dl-watch-voice-tile .dl-watch-video-screen,
-  #createdServerVoiceStage.created-server-voice-stage.dl-media-stage-expanded > .dl-media-expanded.dl-watch-voice-tile .dl-watch-video-screen {
-    min-height: 0 !important;
-    height: 100% !important;
-  }
-}
 
 /* A hidden chat composer must stay hidden even though its glass styling uses display:flex!important. */
 .message-box.dl-discord-composer[hidden] {
@@ -9383,9 +9253,9 @@ body.dl-diamond-owner .profile-card::before{display:block!important;content:"";p
     flex: 0 0 100% !important;
     width: 100% !important;
     max-width: 100% !important;
-    height: 900px !important;
-    min-height: 900px !important;
-    max-height: 900px !important;
+    height: var(--dl-laptop-expanded-height, min(68dvh, 600px)) !important;
+    min-height: var(--dl-laptop-expanded-height, min(68dvh, 600px)) !important;
+    max-height: var(--dl-laptop-expanded-height, min(68dvh, 600px)) !important;
     aspect-ratio: auto !important;
     align-self: flex-start !important;
     overflow: hidden !important;
@@ -14159,9 +14029,11 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     padding: 8px !important;
   }
 
-  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage:not(.created-server-voice-stage-mobile)).dl-media-stage-expanded > .created-server-voice-tile.dl-media-expanded:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile),
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage:not(.created-server-voice-stage-mobile)).dl-media-stage-expanded > .created-server-voice-tile.dl-media-expanded,
   :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage:not(.created-server-voice-stage-mobile)).dl-media-stage-expanded > .created-server-screen-share-tile.dl-media-expanded,
-  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage:not(.created-server-voice-stage-mobile)).dl-media-stage-expanded > *:has(> .created-server-voice-tile.dl-media-expanded:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile)) {
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage:not(.created-server-voice-stage-mobile)).dl-media-stage-expanded > .created-server-voice-remote-media.dl-media-expanded,
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage:not(.created-server-voice-stage-mobile)).dl-media-stage-expanded > .remote-video-screen.dl-media-expanded,
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage:not(.created-server-voice-stage-mobile)).dl-media-stage-expanded > *:has(> .dl-media-expanded) {
     box-sizing: border-box !important;
     position: relative !important;
     inset: auto !important;
@@ -14181,7 +14053,17 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     overflow: hidden !important;
   }
 
-  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage:not(.created-server-voice-stage-mobile)).dl-media-stage-expanded .created-server-voice-tile.dl-media-expanded:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile) {
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage:not(.created-server-voice-stage-mobile)).dl-media-stage-expanded .created-server-voice-tile.dl-media-expanded {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+  }
+
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage:not(.created-server-voice-stage-mobile)).dl-media-stage-expanded .created-server-voice-remote-media.dl-media-expanded,
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage:not(.created-server-voice-stage-mobile)).dl-media-stage-expanded .remote-video-screen.dl-media-expanded {
     width: 100% !important;
     min-width: 0 !important;
     max-width: 100% !important;
