@@ -14183,4 +14183,33 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
 /* The expand affordance is opt-in on wide desktop only; keep laptop/mobile unchanged. */
 .dl-watch-expand-button { display: none !important; }
 
+/* WIDE DESKTOP GLOBAL CARD CONTROL POSITIONING
+   Keep branded voice-card names centered along the bottom and card menus
+   anchored bottom-right. Scoped to wide desktop; laptop/mobile are untouched. */
+@media (min-width: 1441px) {
+  .created-server-voice-tile.dl-has-brand-card-image
+    > .created-server-voice-tile-footer {
+    position: absolute !important;
+    top: auto !important;
+    left: 50% !important;
+    right: auto !important;
+    bottom: 10px !important;
+    width: max-content !important;
+    max-width: calc(100% - 64px) !important;
+    transform: translateX(-50%) !important;
+    justify-content: center !important;
+    align-items: center !important;
+    z-index: 4 !important;
+  }
 
+  .created-server-voice-tile.dl-has-brand-card-image
+    > .dl-card-menu {
+    position: absolute !important;
+    top: auto !important;
+    right: 10px !important;
+    bottom: 10px !important;
+    left: auto !important;
+    transform: none !important;
+    z-index: 8 !important;
+  }
+}
