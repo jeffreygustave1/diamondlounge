@@ -317,6 +317,9 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
       !expandedStage.classList.contains("created-server-voice-stage-mobile");
 
     if (compactDesktopExpandedStage) {
+      // The selected Watch tile is sized by the shared desktop expansion code.
+      // Only normal Watch tiles receive the compact 180×300 dimensions here.
+      if (tile.classList.contains("dl-media-expanded")) return;
       Object.entries(laptopExpandedWatchTileStyles).forEach(([property, value]) =>
         tile.style.setProperty(property, value, "important")
       );
