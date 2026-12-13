@@ -311,3 +311,40 @@
     object-fit: cover !important;
   }
 }
+
+
+/* WIDE DESKTOP PRIVATE-CALL TILES — exactly match the 300 × 220 voice cards. */
+@media (min-width: 1600px) {
+  #remoteVideoGrid:has(> #dmCallVideos:not([hidden])) {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  #remoteVideoGrid > #dmCallVideos.dm-call-main-stage:not([hidden]),
+  #dmCallVideos.dm-call-main-stage:not([hidden]),
+  .dm-call-backdrop:not([hidden]) .dm-call-videos {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, 300px) !important;
+    grid-auto-columns: 300px !important;
+    grid-auto-rows: 220px !important;
+    align-content: start !important;
+    justify-content: start !important;
+    justify-items: start !important;
+    gap: 12px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+  #dmCallVideos video,
+  #remoteVideoGrid > #dmCallVideos video,
+  .dm-call-backdrop:not([hidden]) .dm-call-videos video {
+    display: block !important;
+    box-sizing: border-box !important;
+    width: 300px !important;
+    min-width: 300px !important;
+    max-width: 300px !important;
+    height: 220px !important;
+    min-height: 220px !important;
+    max-height: 220px !important;
+    aspect-ratio: auto !important;
+    object-fit: cover !important;
+  }
+}
