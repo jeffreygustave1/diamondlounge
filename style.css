@@ -14671,3 +14671,202 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     display: none !important;
   }
 }
+
+
+/* FINAL MOBILE CREATED-SERVER SIDEBAR REPAIR — compact identity + two-column workspace.
+   Keep the server rail, channel panel, and chat pane inside the phone viewport.
+   This block is mobile-only; laptop/desktop layout is not modified. */
+@media (max-width: 900px) {
+  #serverView:not([hidden]) {
+    display: flex !important;
+    flex: 1 1 0% !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+
+  #serverView:not([hidden]) #createdServerWorkspace {
+    display: flex !important;
+    flex: 1 1 0% !important;
+    flex-direction: row !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+
+  #serverView:not([hidden]) .created-server-channel-panel {
+    display: flex !important;
+    flex: 0 0 min(215px, 56vw) !important;
+    width: min(215px, 56vw) !important;
+    min-width: min(170px, 56vw) !important;
+    max-width: min(215px, 56vw) !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    flex-direction: column !important;
+    padding: 10px 8px 96px !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    box-sizing: border-box !important;
+    background: var(--panel, #17181c) !important;
+  }
+
+  #serverView:not([hidden]) .created-server-identity {
+    display: block !important;
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    height: auto !important;
+    margin: 0 0 8px !important;
+    padding: 8px 4px 12px !important;
+    overflow: hidden !important;
+    border-bottom: 1px solid var(--line, rgba(226,205,157,.14)) !important;
+    background: transparent !important;
+    box-sizing: border-box !important;
+  }
+
+  #serverView:not([hidden]) .created-server-identity .eyebrow,
+  #serverView:not([hidden]) .created-server-identity-visibility {
+    display: none !important;
+  }
+
+  #serverView:not([hidden]) .created-server-identity .workspace-title {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 9px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 40px !important;
+  }
+
+  #serverView:not([hidden]) .created-server-identity .workspace-gem,
+  #serverView:not([hidden]) #createdServerIdentityIcon {
+    display: block !important;
+    position: static !important;
+    flex: 0 0 40px !important;
+    width: 40px !important;
+    min-width: 40px !important;
+    max-width: 40px !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    max-height: 40px !important;
+    object-fit: cover !important;
+    border-radius: 10px !important;
+    overflow: hidden !important;
+  }
+
+  #serverView:not([hidden]) .created-server-identity .workspace-title h1 {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    overflow-wrap: normal !important;
+    font-size: 15px !important;
+    line-height: 1.2 !important;
+  }
+
+  #serverView:not([hidden]) .created-server-dropdown {
+    position: relative !important;
+    z-index: 12 !important;
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 0 8px !important;
+  }
+
+  #serverView:not([hidden]) .created-server-dropdown > summary {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+    min-height: 40px !important;
+    padding: 9px 10px !important;
+    box-sizing: border-box !important;
+    font-size: 11px !important;
+  }
+
+  #serverView:not([hidden]) .created-server-dropdown[open] > .created-server-menu {
+    position: absolute !important;
+    top: calc(100% + 5px) !important;
+    left: 0 !important;
+    right: 0 !important;
+    z-index: 30 !important;
+    width: auto !important;
+    max-width: 100% !important;
+    max-height: min(55dvh, 360px) !important;
+    margin: 0 !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    box-sizing: border-box !important;
+  }
+
+  #serverView:not([hidden]) .created-server-event-row {
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 36px !important;
+    padding: 7px 8px !important;
+    box-sizing: border-box !important;
+    font-size: 12px !important;
+  }
+
+  #serverView:not([hidden]) .created-server-channel-heading {
+    flex: 0 0 auto !important;
+    padding: 14px 6px 7px !important;
+  }
+
+  #serverView:not([hidden]) .created-server-channel-panel > .created-server-channel-tree {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+  }
+
+  #serverView:not([hidden]) .created-server-chat {
+    display: flex !important;
+    flex: 1 1 0% !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+
+  #serverView:not([hidden]) .created-server-chat-header {
+    min-width: 0 !important;
+    padding: 10px !important;
+  }
+
+  #serverView:not([hidden]) #createdServerMessages {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    margin: 8px !important;
+    padding: 10px !important;
+    box-sizing: border-box !important;
+  }
+
+  #serverView:not([hidden]) #createdServerMessageForm {
+    min-width: 0 !important;
+    max-width: calc(100% - 16px) !important;
+    margin: 8px !important;
+    box-sizing: border-box !important;
+  }
+}
