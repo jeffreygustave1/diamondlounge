@@ -14444,3 +14444,60 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     aspect-ratio: 1 / 1 !important;
   }
 }
+
+
+/* LAPTOP WATCH EXPANDED STATE — keep the heading and empty/player content
+   inside the expanded tile; normal Watch cards remain 180x180. */
+@media (min-width: 901px) {
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile).dl-media-stage-expanded > .dl-watch-voice-tile.dl-media-expanded {
+    display: flex !important;
+    flex-direction: column !important;
+    box-sizing: border-box !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+  }
+
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile).dl-media-stage-expanded > .dl-watch-voice-tile.dl-media-expanded > .dl-watch-voice-title {
+    display: flex !important;
+    flex: 0 0 30px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 30px !important;
+    align-items: center !important;
+    overflow: hidden !important;
+  }
+
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile).dl-media-stage-expanded > .dl-watch-voice-tile.dl-media-expanded > .dl-watch-video-screen {
+    display: flex !important;
+    flex: 1 1 0% !important;
+    width: 100% !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+  }
+
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile).dl-media-stage-expanded > .dl-watch-voice-tile.dl-media-expanded .dl-watch-player,
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile).dl-media-stage-expanded > .dl-watch-voice-tile.dl-media-expanded .dl-watch-empty,
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile).dl-media-stage-expanded > .dl-watch-voice-tile.dl-media-expanded .dl-watch-video-screen iframe,
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile).dl-media-stage-expanded > .dl-watch-voice-tile.dl-media-expanded .dl-watch-video-screen video {
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile).dl-media-stage-expanded > .dl-watch-voice-tile.dl-media-expanded .dl-watch-empty {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    padding: clamp(12px, 3vw, 32px) !important;
+    overflow-wrap: anywhere !important;
+    overflow: hidden !important;
+  }
+}
