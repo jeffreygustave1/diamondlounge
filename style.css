@@ -14643,3 +14643,17 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     backdrop-filter: none !important;
   }
 }
+
+
+/* MOBILE GUEST NAME — anchor the transparent label flush to the card's bottom edge. */
+@media (max-width: 900px) {
+  .created-server-voice-tile.is-guest-participant:not(.dl-watch-voice-tile):not(.dl-media-expanded) .created-server-voice-name-pill {
+    position: absolute !important;
+    left: 50% !important;
+    right: auto !important;
+    top: auto !important;
+    bottom: 0 !important;
+    transform: translateX(-50%) !important;
+    margin: 0 !important;
+  }
+}
