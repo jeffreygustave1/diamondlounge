@@ -278,15 +278,16 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
   // so viewport width—not that class—determines which rules apply.
   const compactDesktopWatchTileStyles = {
     "box-sizing": "border-box",
-    "aspect-ratio": "auto",
+    "aspect-ratio": "1 / 1",
     "display": "flex",
     "flex": "0 0 180px",
+    "flex-direction": "column",
     "width": "180px",
     "min-width": "180px",
     "max-width": "180px",
-    "height": "300px",
-    "min-height": "300px",
-    "max-height": "300px",
+    "height": "180px",
+    "min-height": "180px",
+    "max-height": "180px",
     "grid-column": "auto",
     "grid-row": "auto",
     "justify-self": "start",
@@ -308,6 +309,29 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
       Object.entries(compactDesktopWatchTileStyles).forEach(([property, value]) =>
         tile.style.setProperty(property, value, "important")
       );
+      const title = tile.querySelector(".dl-watch-voice-title");
+      const screen = tile.querySelector(".dl-watch-video-screen");
+      if (title) {
+        title.style.setProperty("flex", "0 0 22px", "important");
+        title.style.setProperty("min-height", "22px", "important");
+        title.style.setProperty("overflow", "hidden", "important");
+      }
+      if (screen) {
+        screen.style.setProperty("flex", "1 1 auto", "important");
+        screen.style.setProperty("width", "100%", "important");
+        screen.style.setProperty("height", "auto", "important");
+        screen.style.setProperty("min-height", "0", "important");
+        screen.style.setProperty("max-height", "100%", "important");
+        screen.style.setProperty("box-sizing", "border-box", "important");
+        screen.style.setProperty("overflow", "hidden", "important");
+        screen.querySelectorAll(".dl-watch-player, .dl-watch-empty, iframe, video").forEach(media => {
+          media.style.setProperty("width", "100%", "important");
+          media.style.setProperty("height", "100%", "important");
+          media.style.setProperty("min-height", "0", "important");
+          media.style.setProperty("max-height", "100%", "important");
+          media.style.setProperty("box-sizing", "border-box", "important");
+        });
+      }
       return;
     }
 
