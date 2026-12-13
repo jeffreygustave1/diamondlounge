@@ -14130,9 +14130,9 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     width: 100% !important;
     min-width: 0 !important;
     max-width: 100% !important;
-    height: min(58vh, 520px) !important;
-    min-height: min(58vh, 520px) !important;
-    max-height: min(64vh, 620px) !important;
+    height: 900px !important;
+    min-height: 900px !important;
+    max-height: 900px !important;
     aspect-ratio: auto !important;
     grid-column: 1 / -1 !important;
     grid-row: 1 !important;
