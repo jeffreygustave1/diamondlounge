@@ -15262,25 +15262,31 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
 }
 
 
-/* MOBILE-WIDE CREATED-SERVER IDENTITY LAYERING.
-   Apply to every created-server panel wherever mobile navigation mounts it.
-   Keep any existing banner art as the panel background; never render it above
-   the icon/title/menu. All rules are confined to mobile widths. */
+/* MOBILE CREATED-SERVER BANNER: keep the full identity copy above the art.
+   The image is a background layer only; eyebrow, server name and subtitle stay
+   in normal flow above it. Scoped to mobile created-server sidebars. */
 @media (max-width: 900px) {
-  .created-server-channel-panel {
-    position: relative !important;
-    isolation: isolate !important;
-  }
-
   .created-server-channel-panel > .created-server-identity {
     position: relative !important;
-    isolation: isolate !important;
-    z-index: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: stretch !important;
+    flex: 0 0 auto !important;
+    min-height: 112px !important;
+    height: auto !important;
+    max-height: none !important;
+    padding: 12px 10px 14px !important;
+    margin: 0 0 12px !important;
     overflow: hidden !important;
+    isolation: isolate !important;
     background-color: rgba(20,21,24,.72) !important;
     background-position: center !important;
     background-size: cover !important;
     background-repeat: no-repeat !important;
+    border: 0 !important;
+    border-bottom: 1px solid rgba(226,205,157,.22) !important;
+    box-sizing: border-box !important;
   }
 
   .created-server-channel-panel > .created-server-identity::before {
@@ -15290,7 +15296,7 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     inset: 0 !important;
     z-index: 0 !important;
     pointer-events: none !important;
-    background: linear-gradient(90deg, rgba(12,13,16,.82), rgba(12,13,16,.46)) !important;
+    background: linear-gradient(90deg, rgba(12,13,16,.84), rgba(12,13,16,.58)) !important;
   }
 
   .created-server-channel-panel > .created-server-identity::after {
@@ -15298,44 +15304,36 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     z-index: 0 !important;
   }
 
-  .created-server-channel-panel > .created-server-identity > *,
+  .created-server-channel-panel > .created-server-identity .eyebrow,
   .created-server-channel-panel > .created-server-identity .workspace-title,
-  .created-server-channel-panel > .created-server-identity .workspace-title img,
-  .created-server-channel-panel > .created-server-identity .workspace-title h1 {
+  .created-server-channel-panel > .created-server-identity .created-server-identity-visibility {
     position: relative !important;
     z-index: 1 !important;
-  }
-
-  .created-server-channel-panel > .created-server-dropdown {
-    position: relative !important;
-    z-index: 2 !important;
+    display: block !important;
     flex: 0 0 auto !important;
-    margin-top: 0 !important;
+    min-width: 0 !important;
+    visibility: visible !important;
   }
 
-  .created-server-channel-panel > .created-server-dropdown > summary {
-    position: relative !important;
-    z-index: 2 !important;
+  .created-server-channel-panel > .created-server-identity .eyebrow {
+    margin: 0 0 5px !important;
+    line-height: 1.25 !important;
   }
 
-  .created-server-channel-panel > .created-server-event-row,
-  .created-server-channel-panel > .created-server-channel-heading,
-  .created-server-channel-panel > .created-server-channel-tree {
-    position: relative !important;
-    z-index: 1 !important;
-  }
-
-  /* Shared mobile geometry for every created server, independent of which
-     sidebar/drawer currently owns the panel. */
-  .created-server-channel-panel .created-server-identity .workspace-title {
+  .created-server-channel-panel > .created-server-identity .workspace-title {
     display: flex !important;
     align-items: center !important;
     gap: 9px !important;
-    min-width: 0 !important;
+    height: auto !important;
+    min-height: 32px !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
 
-  .created-server-channel-panel .created-server-identity .workspace-gem {
+  .created-server-channel-panel > .created-server-identity .workspace-title img,
+  .created-server-channel-panel > .created-server-identity #createdServerIdentityIcon {
     position: relative !important;
+    z-index: 1 !important;
     flex: 0 0 27px !important;
     width: 27px !important;
     height: 27px !important;
@@ -15344,9 +15342,25 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     object-fit: cover !important;
   }
 
-  .created-server-channel-panel .created-server-identity .workspace-title h1 {
+  .created-server-channel-panel > .created-server-identity .workspace-title h1 {
     position: relative !important;
+    z-index: 1 !important;
     min-width: 0 !important;
-    max-width: 100% !important;
+    margin: 0 !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  .created-server-channel-panel > .created-server-identity .created-server-identity-visibility {
+    margin: 5px 0 0 !important;
+    line-height: 1.3 !important;
+  }
+
+  .created-server-channel-panel > .created-server-dropdown,
+  .created-server-channel-panel > .created-server-event-row,
+  .created-server-channel-panel > .created-server-channel-heading,
+  .created-server-channel-panel > .created-server-channel-tree {
+    position: relative !important;
+    z-index: 2 !important;
   }
 }
