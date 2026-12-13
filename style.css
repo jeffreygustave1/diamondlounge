@@ -14230,3 +14230,49 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     max-height: 100% !important;
   }
 }
+
+/* iPhone composer interaction recovery: keep the input and attachment + above
+   message overlays and guarantee both controls retain a real tap target. */
+@media (max-width: 900px) {
+  #messageForm:not([hidden]),
+  #dmMessageForm:not([hidden]),
+  #supportBotForm:not([hidden]),
+  #createdServerMessageForm:not([hidden]) {
+    position: relative !important;
+    z-index: 1000 !important;
+    isolation: isolate !important;
+    pointer-events: auto !important;
+    overflow: visible !important;
+  }
+
+  #messageForm:not([hidden]) > input[type="text"],
+  #dmMessageForm:not([hidden]) > input[type="text"],
+  #supportBotForm:not([hidden]) > input[type="text"],
+  #createdServerMessageForm:not([hidden]) > input[type="text"] {
+    position: relative !important;
+    z-index: 2 !important;
+    pointer-events: auto !important;
+    touch-action: manipulation !important;
+    flex: 1 1 0% !important;
+    min-width: 0 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+
+  #messageForm:not([hidden]) > .dl-composer-left-add,
+  #dmMessageForm:not([hidden]) > .dl-composer-left-add,
+  #supportBotForm:not([hidden]) > .dl-composer-left-add,
+  #createdServerMessageForm:not([hidden]) > .dl-composer-left-add {
+    position: relative !important;
+    z-index: 3 !important;
+    display: inline-flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    flex: 0 0 32px !important;
+    width: 32px !important;
+    min-width: 32px !important;
+    height: 36px !important;
+    order: -1 !important;
+  }
+}
