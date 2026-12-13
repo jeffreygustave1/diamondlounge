@@ -3446,7 +3446,6 @@ window.diamondWatchCreatedVoiceRoom = (customRoomId, stage, audience, context = 
     const applyMobileVoiceFlow = () => {
         if (!stage?.isConnected) return;
         if (window.innerWidth > 900) {
-            clearMobileVoiceFlow();
             return;
         }
         const call = stage.closest(".created-server-voice-call");
