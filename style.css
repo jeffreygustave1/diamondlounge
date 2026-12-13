@@ -14628,3 +14628,18 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     -webkit-backdrop-filter: none !important;
   }
 }
+
+
+/* FINAL MOBILE GUEST PILL OVERRIDE — beat the voice-call ID-level theme rule. */
+@media (max-width: 900px) {
+  #createdServerMessages.is-voice-call-view .created-server-voice-tile.is-guest-participant .created-server-voice-name-pill,
+  #createdServerMessages .created-server-voice-tile.is-guest-participant .created-server-voice-name-pill {
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
