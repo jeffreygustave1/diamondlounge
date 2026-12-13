@@ -15260,3 +15260,93 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     overflow-y: auto !important;
   }
 }
+
+
+/* MOBILE-WIDE CREATED-SERVER IDENTITY LAYERING.
+   Apply to every created-server panel wherever mobile navigation mounts it.
+   Keep any existing banner art as the panel background; never render it above
+   the icon/title/menu. All rules are confined to mobile widths. */
+@media (max-width: 900px) {
+  .created-server-channel-panel {
+    position: relative !important;
+    isolation: isolate !important;
+  }
+
+  .created-server-channel-panel > .created-server-identity {
+    position: relative !important;
+    isolation: isolate !important;
+    z-index: 0 !important;
+    overflow: hidden !important;
+    background-color: rgba(20,21,24,.72) !important;
+    background-position: center !important;
+    background-size: cover !important;
+    background-repeat: no-repeat !important;
+  }
+
+  .created-server-channel-panel > .created-server-identity::before {
+    content: "" !important;
+    display: block !important;
+    position: absolute !important;
+    inset: 0 !important;
+    z-index: 0 !important;
+    pointer-events: none !important;
+    background: linear-gradient(90deg, rgba(12,13,16,.82), rgba(12,13,16,.46)) !important;
+  }
+
+  .created-server-channel-panel > .created-server-identity::after {
+    pointer-events: none !important;
+    z-index: 0 !important;
+  }
+
+  .created-server-channel-panel > .created-server-identity > *,
+  .created-server-channel-panel > .created-server-identity .workspace-title,
+  .created-server-channel-panel > .created-server-identity .workspace-title img,
+  .created-server-channel-panel > .created-server-identity .workspace-title h1 {
+    position: relative !important;
+    z-index: 1 !important;
+  }
+
+  .created-server-channel-panel > .created-server-dropdown {
+    position: relative !important;
+    z-index: 2 !important;
+    flex: 0 0 auto !important;
+    margin-top: 0 !important;
+  }
+
+  .created-server-channel-panel > .created-server-dropdown > summary {
+    position: relative !important;
+    z-index: 2 !important;
+  }
+
+  .created-server-channel-panel > .created-server-event-row,
+  .created-server-channel-panel > .created-server-channel-heading,
+  .created-server-channel-panel > .created-server-channel-tree {
+    position: relative !important;
+    z-index: 1 !important;
+  }
+
+  /* Shared mobile geometry for every created server, independent of which
+     sidebar/drawer currently owns the panel. */
+  .created-server-channel-panel .created-server-identity .workspace-title {
+    display: flex !important;
+    align-items: center !important;
+    gap: 9px !important;
+    min-width: 0 !important;
+  }
+
+  .created-server-channel-panel .created-server-identity .workspace-gem {
+    position: relative !important;
+    flex: 0 0 27px !important;
+    width: 27px !important;
+    height: 27px !important;
+    min-width: 27px !important;
+    min-height: 27px !important;
+    object-fit: cover !important;
+  }
+
+  .created-server-channel-panel .created-server-identity .workspace-title h1 {
+    position: relative !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+}
