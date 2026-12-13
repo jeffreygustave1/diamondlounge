@@ -9513,7 +9513,7 @@ document.addEventListener("pointerdown", (event) => {
                         targetStyles: stageTargets.map(target => [target, target.getAttribute("style")])
                     });
                     stage.style.setProperty("display", "grid", "important");
-                    stage.style.setProperty("grid-template-columns", "minmax(0, 1fr)", "important");
+                    stage.style.setProperty("grid-template-columns", "repeat(auto-fill, minmax(320px, 356px))", "important");
                     stage.style.setProperty("grid-auto-rows", "max-content", "important");
                     stage.style.setProperty("align-content", "start", "important");
                     stage.style.setProperty("align-items", "stretch", "important");
