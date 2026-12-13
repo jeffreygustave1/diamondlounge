@@ -9561,8 +9561,9 @@ document.addEventListener("pointerdown", (event) => {
                         .forEach(([property,value]) => tile.style.setProperty(property,value,"important"));
                     }
                 } else if (laptop && isParticipant) {
-                    // LAPTOP ONLY: discard stale wide-desktop inline geometry before
-                    // laying out the expanded member and the remaining cards.
+                    // LAPTOP ONLY: expanded member fills the voice-stage width.
+                    // Its lower edge tracks the top of the Voice Connected dock;
+                    // normal Watch/member cards flow underneath in a compact grid.
                     const stageGeometry = [
                         "display","flex-direction","flex-wrap","justify-content","align-items",
                         "align-content","justify-items","gap","height","min-height","max-height",
@@ -9574,41 +9575,59 @@ document.addEventListener("pointerdown", (event) => {
                     const cardGeometry = [
                         "box-sizing","position","inset","display","flex","width","min-width",
                         "max-width","height","min-height","max-height","aspect-ratio",
-                        "grid-column","grid-row","order","margin","overflow"
+                        "grid-column","grid-row","order","margin","overflow","justify-self",
+                        "align-self"
                     ];
                     [...stage.children, tile, ...(stageItem !== tile ? [stageItem] : [])]
                         .filter((element, index, all) => element && all.indexOf(element) === index)
                         .forEach(element => cardGeometry.forEach(property => element.style.removeProperty(property)));
 
-                    stage.style.setProperty("display", "flex", "important");
-                    stage.style.setProperty("flex-direction", "row", "important");
-                    stage.style.setProperty("flex-wrap", "wrap", "important");
-                    stage.style.setProperty("align-items", "flex-start", "important");
-                    stage.style.setProperty("align-content", "flex-start", "important");
-                    stage.style.setProperty("justify-content", "flex-start", "important");
+                    stage.style.setProperty("display", "grid", "important");
+                    stage.style.setProperty("grid-template-columns", "repeat(auto-fill, minmax(180px, 1fr))", "important");
+                    stage.style.setProperty("grid-auto-rows", "max-content", "important");
+                    stage.style.setProperty("grid-auto-flow", "row", "important");
+                    stage.style.setProperty("align-items", "start", "important");
+                    stage.style.setProperty("align-content", "start", "important");
+                    stage.style.setProperty("justify-items", "stretch", "important");
+                    stage.style.setProperty("justify-content", "stretch", "important");
                     stage.style.setProperty("gap", "12px", "important");
-                    stage.style.setProperty("height", "auto", "important");
+                    stage.style.setProperty("height", "100%", "important");
                     stage.style.setProperty("min-height", "0", "important");
-                    stage.style.setProperty("max-height", "none", "important");
+                    stage.style.setProperty("max-height", "100%", "important");
                     stage.style.setProperty("overflow-x", "hidden", "important");
                     stage.style.setProperty("overflow-y", "auto", "important");
 
-                    const setLaptopCard = (element, width, height, order) => {
+                    const stageRect = stage.getBoundingClientRect();
+                    const connectedPanel = document.getElementById("mainVoiceConnectionPanel");
+                    const dockRect = connectedPanel && !connectedPanel.hidden && connectedPanel.getClientRects().length
+                        ? connectedPanel.getBoundingClientRect()
+                        : null;
+                    const measuredHeight = dockRect && dockRect.top > stageRect.top + 300
+                        ? dockRect.top - stageRect.top - 12
+                        : Math.min(window.innerHeight * 0.68, 600);
+                    const expandedHeight = `${Math.max(320, Math.round(measuredHeight))}px`;
+
+                    const setLaptopCard = (element, width, height, order, fullRow = false) => {
                         if (!element) return;
+                        const widthValue = fullRow ? "100%" : `${width}px`;
                         [
                             ["box-sizing","border-box"],["position","relative"],["inset","auto"],
-                            ["display","flex"],["flex",`0 0 ${width}px`],
-                            ["width",`${width}px`],["min-width",`${width}px`],
-                            ["max-width",`${width}px`],["height",`${height}px`],
+                            ["display","flex"],["flex",fullRow ? "0 0 100%" : `0 0 ${width}px`],
+                            ["width",widthValue],["min-width",fullRow ? "0" : `${width}px`],
+                            ["max-width",fullRow ? "100%" : `${width}px`],["height",`${height}px`],
                             ["min-height",`${height}px`],["max-height",`${height}px`],
-                            ["aspect-ratio","auto"],["grid-column","auto"],["grid-row","auto"],
-                            ["order",String(order)],["margin","0"],["overflow","hidden"]
+                            ["aspect-ratio","auto"],["grid-column",fullRow ? "1 / -1" : "auto"],
+                            ["grid-row","auto"],["order",String(order)],["margin","0"],
+                            ["overflow","hidden"],["justify-self",fullRow ? "stretch" : "start"],
+                            ["align-self","start"]
                         ].forEach(([property,value]) => element.style.setProperty(property,value,"important"));
                     };
 
-                    // Expanded guest first; Watch Lounge remains beside it.
-                    setLaptopCard(stageItem, 420, 300, -100);
-                    if (stageItem !== tile) setLaptopCard(tile, 420, 300, -100);
+                    // Expanded member occupies the full available stage width.
+                    setLaptopCard(stageItem, 100, parseInt(expandedHeight, 10), -100, true);
+                    if (stageItem !== tile) setLaptopCard(tile, 100, parseInt(expandedHeight, 10), -100, true);
+
+                    // Remaining cards keep their normal laptop sizes and appear below.
                     [...stage.children].forEach(child => {
                         if (child === stageItem || child === tile) return;
                         if (child.matches(".dl-watch-voice-tile")) {
@@ -9616,7 +9635,11 @@ document.addEventListener("pointerdown", (event) => {
                         } else if (child.matches(".created-server-voice-tile:not(.created-server-screen-share-tile)")) {
                             setLaptopCard(child, 180, 220, 1);
                         } else if (child.matches(".created-server-voice-remote-media")) {
-                            if (!child.matches(".has-screen-share")) child.style.setProperty("display","none","important");
+                            if (!child.matches(".has-screen-share")) {
+                                child.style.setProperty("display","none","important");
+                            } else {
+                                setLaptopCard(child, 180, 220, 1);
+                            }
                         }
                     });
                 } else if (!(wideDesktop && isParticipant)) {
@@ -9651,6 +9674,24 @@ document.addEventListener("pointerdown", (event) => {
                         });
                         wideDesktopInlineSnapshots.delete(tile);
                     }
+                } else if (window.matchMedia("(min-width: 901px) and (max-width: 1440px)").matches) {
+                    // Remove only the laptop expansion overrides after the final card is minimized.
+                    const laptopStageGeometry = [
+                        "display","flex-direction","flex-wrap","justify-content","align-items",
+                        "align-content","justify-items","gap","height","min-height","max-height",
+                        "overflow","overflow-x","overflow-y","grid-template-columns",
+                        "grid-auto-columns","grid-auto-rows","grid-auto-flow"
+                    ];
+                    laptopStageGeometry.forEach(property => stage.style.removeProperty(property));
+                    const laptopCardGeometry = [
+                        "box-sizing","position","inset","display","flex","width","min-width",
+                        "max-width","height","min-height","max-height","aspect-ratio",
+                        "grid-column","grid-row","order","margin","overflow","justify-self",
+                        "align-self"
+                    ];
+                    [...stage.children].forEach(child => {
+                        laptopCardGeometry.forEach(property => child.style.removeProperty(property));
+                    });
                 }
                 Array.from(stage.children).forEach(child => child.style.removeProperty("order"));
             }
