@@ -9501,8 +9501,8 @@ document.addEventListener("pointerdown", (event) => {
                 stageItem.style.setProperty("min-height", "min(440px, 48dvh)", "important");
                 stageItem.style.setProperty("flex", "0 0 min(560px, 54dvh)", "important");
             } else {
-                const laptop = window.matchMedia("(min-width: 901px)").matches;
-                if (laptop) {
+                const compactDesktop = window.matchMedia("(min-width: 901px)").matches;
+                if (compactDesktop) {
                     // COMPACT DESKTOP: expand the selected media card across the voice stage.
                     // The panel's bottom edge is measured against the visible Voice Connected dock.
                     // Remaining member and Watch cards are placed on rows below it.
@@ -9524,7 +9524,7 @@ document.addEventListener("pointerdown", (event) => {
                         .filter((element, index, all) => element && all.indexOf(element) === index)
                         .forEach(element => cardGeometry.forEach(property => element.style.removeProperty(property)));
 
-                    // Clear old laptop geometry and use an ordinary vertical-scrolling grid.
+                    // Clear previous desktop geometry and use an ordinary vertical-scrolling grid.
                     stage.style.setProperty("display", "grid", "important");
                     stage.style.setProperty("grid-template-columns", "repeat(auto-fill, minmax(180px, 1fr))", "important");
                     stage.style.setProperty("grid-auto-rows", "max-content", "important");
@@ -9553,12 +9553,12 @@ document.addEventListener("pointerdown", (event) => {
                     const stageHeight = Math.max(280, Math.round(availableBottom - stageRect.top));
                     const expandedHeight = Math.max(260, stageHeight - 16);
 
-                    stage.style.setProperty("--dl-laptop-stage-height", `${stageHeight}px`, "important");
-                    stage.style.setProperty("--dl-laptop-expanded-height", `${expandedHeight}px`, "important");
+                    stage.style.setProperty("--dl-desktop-stage-height", `${stageHeight}px`, "important");
+                    stage.style.setProperty("--dl-desktop-expanded-height", `${expandedHeight}px`, "important");
                     stage.style.setProperty("height", `${stageHeight}px`, "important");
                     stage.style.setProperty("max-height", `${stageHeight}px`, "important");
 
-                    const setLaptopCard = (element, width, height, order, fullRow = false) => {
+                    const setDesktopCard = (element, width, height, order, fullRow = false) => {
                         if (!element) return;
                         const widthValue = fullRow ? "100%" : `${width}px`;
                         [
@@ -9574,22 +9574,24 @@ document.addEventListener("pointerdown", (event) => {
                         ].forEach(([property,value]) => element.style.setProperty(property,value,"important"));
                     };
 
-                    // Full-width expanded participant at the top of the stage.
-                    setLaptopCard(stageItem, 100, expandedHeight, -100, true);
-                    if (stageItem !== tile) setLaptopCard(tile, 100, expandedHeight, -100, true);
+                    // Full-width selected card at the top of the stage.
+                    setDesktopCard(stageItem, 100, expandedHeight, -100, true);
+                    if (stageItem !== tile) setDesktopCard(tile, 100, expandedHeight, -100, true);
 
                     // All normal cards follow below at their regular laptop dimensions.
                     [...stage.children].forEach(child => {
                         if (child === stageItem || child === tile) return;
                         if (child.matches(".dl-watch-voice-tile")) {
-                            setLaptopCard(child, 180, 300, 0);
+                            setDesktopCard(child, 180, 300, 0);
+                        } else if (child.matches(".created-server-screen-share-tile")) {
+                            setDesktopCard(child, 180, 220, 1);
                         } else if (child.matches(".created-server-voice-tile:not(.created-server-screen-share-tile)")) {
-                            setLaptopCard(child, 180, 220, 1);
+                            setDesktopCard(child, 180, 220, 1);
                         } else if (child.matches(".created-server-voice-remote-media")) {
                             if (!child.matches(".has-screen-share")) {
                                 child.style.setProperty("display","none","important");
                             } else {
-                                setLaptopCard(child, 180, 220, 1);
+                                setDesktopCard(child, 180, 220, 1);
                             }
                         }
                     });
@@ -9622,8 +9624,8 @@ document.addEventListener("pointerdown", (event) => {
                         "grid-auto-columns","grid-auto-rows","grid-auto-flow"
                     ];
                     desktopStageGeometry.forEach(property => stage.style.removeProperty(property));
-                    stage.style.removeProperty("--dl-laptop-stage-height");
-                    stage.style.removeProperty("--dl-laptop-expanded-height");
+                    stage.style.removeProperty("--dl-desktop-stage-height");
+                    stage.style.removeProperty("--dl-desktop-expanded-height");
                     const desktopCardGeometry = [
                         "box-sizing","position","inset","display","flex","width","min-width",
                         "max-width","height","min-height","max-height","aspect-ratio",
