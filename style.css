@@ -7519,8 +7519,6 @@ button {
 
 
 @media (max-width: 900px) {
-/* WIDE DESKTOP ONLY — full-width in-stage expansion. */
-@media (min-width: 1441px) {
 .created-server-voice-call .created-server-voice-stage.dl-media-stage-expanded {
     display: grid !important;
     grid-template-columns: minmax(0, 1fr) !important;
@@ -7587,7 +7585,6 @@ button {
 .created-server-voice-stage.dl-media-stage-expanded .created-server-voice-tile:not(.dl-media-expanded),
 .created-server-voice-stage.dl-media-stage-expanded .dl-watch-voice-tile:not(.dl-media-expanded) {
     order: 2 !important;
-}
 }
 .dl-media-minimize {
     position: absolute !important;
