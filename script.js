@@ -9689,9 +9689,11 @@ document.addEventListener("pointerdown", (event) => {
                         "grid-column","grid-row","order","margin","overflow","justify-self",
                         "align-self"
                     ];
-                    [...stage.children].forEach(child => {
-                        laptopCardGeometry.forEach(property => child.style.removeProperty(property));
-                    });
+                    [...stage.children, tile, ...(stageItem !== tile ? [stageItem] : [])]
+                        .filter((element, index, all) => element && all.indexOf(element) === index)
+                        .forEach(element => {
+                            laptopCardGeometry.forEach(property => element.style.removeProperty(property));
+                        });
                 }
                 Array.from(stage.children).forEach(child => child.style.removeProperty("order"));
             }
