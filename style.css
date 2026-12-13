@@ -14005,11 +14005,129 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
   }
 }
 
-/* COMPACT DESKTOP EXPANDED VOICE LAYOUT — one wide featured card, then normal cards below.
-   This single desktop rule supersedes older compact-grid rules at every desktop width.
-   Mobile (<=900px) remains on its independent layout. */
+
+
+/* UNIFIED COMPACT DESKTOP VOICE LAYOUT
+   Shared by VIP Lounge, every created-server voice stage, Watch Lounge,
+   participant/member cards and screen-share tiles. The same desktop rules
+   apply at all widths above 900px; mobile remains independently scoped. */
 @media (min-width: 901px) {
-  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage:not(.created-server-voice-stage-mobile)).dl-media-stage-expanded {
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile) {
+    box-sizing: border-box !important;
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, 180px) !important;
+    grid-auto-columns: 180px !important;
+    grid-auto-rows: max-content !important;
+    grid-auto-flow: row !important;
+    align-content: start !important;
+    align-items: start !important;
+    justify-content: start !important;
+    justify-items: start !important;
+    gap: 12px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+  }
+
+  /* Normal participant cards share one compact size in every voice room. */
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile) > .created-server-voice-tile:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile) {
+    box-sizing: border-box !important;
+    position: relative !important;
+    inset: auto !important;
+    display: flex !important;
+    flex: 0 0 180px !important;
+    width: 180px !important;
+    min-width: 180px !important;
+    max-width: 180px !important;
+    height: 220px !important;
+    min-height: 220px !important;
+    max-height: 220px !important;
+    grid-column: auto !important;
+    grid-row: auto !important;
+    aspect-ratio: auto !important;
+    justify-self: start !important;
+    align-self: start !important;
+    order: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+  }
+
+  /* Watch Lounge keeps its taller media-card proportion. */
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile) > .dl-watch-voice-tile:not(.dl-media-expanded) {
+    box-sizing: border-box !important;
+    position: relative !important;
+    inset: auto !important;
+    display: flex !important;
+    flex: 0 0 180px !important;
+    flex-direction: column !important;
+    width: 180px !important;
+    min-width: 180px !important;
+    max-width: 180px !important;
+    height: 300px !important;
+    min-height: 300px !important;
+    max-height: 300px !important;
+    grid-column: auto !important;
+    grid-row: auto !important;
+    aspect-ratio: auto !important;
+    justify-self: start !important;
+    align-self: start !important;
+    order: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+  }
+
+  /* Screen-share cards and their media wrappers stay compact until expanded. */
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile) > .created-server-screen-share-tile,
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile) > .created-server-voice-remote-media.has-screen-share {
+    box-sizing: border-box !important;
+    position: relative !important;
+    inset: auto !important;
+    display: block !important;
+    flex: 0 0 180px !important;
+    width: 180px !important;
+    min-width: 180px !important;
+    max-width: 180px !important;
+    height: 220px !important;
+    min-height: 220px !important;
+    max-height: 220px !important;
+    grid-column: auto !important;
+    grid-row: auto !important;
+    aspect-ratio: auto !important;
+    justify-self: start !important;
+    align-self: start !important;
+    order: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+  }
+
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile) > .created-server-voice-remote-media:not(.has-screen-share):not(:has(#screenShareStage:not([hidden]))) {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+  }
+
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile) > .created-server-screen-share-tile video,
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile) > .created-server-voice-remote-media.has-screen-share video,
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile) > .created-server-voice-remote-media.has-screen-share iframe {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    object-fit: contain !important;
+  }
+
+  /* Expanded state: one selected card fills the voice stage above the connected dock. */
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile).dl-media-stage-expanded {
     display: grid !important;
     grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)) !important;
     grid-auto-columns: auto !important;
@@ -14020,20 +14138,17 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     justify-content: stretch !important;
     justify-items: stretch !important;
     gap: 12px !important;
-    height: var(--dl-laptop-stage-height, min(68dvh, 600px)) !important;
+    height: var(--dl-desktop-stage-height, min(68dvh, 600px)) !important;
     min-height: 0 !important;
-    max-height: var(--dl-laptop-stage-height, min(68dvh, 600px)) !important;
+    max-height: var(--dl-desktop-stage-height, min(68dvh, 600px)) !important;
     overflow-x: hidden !important;
     overflow-y: auto !important;
     box-sizing: border-box !important;
     padding: 8px !important;
   }
 
-  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage:not(.created-server-voice-stage-mobile)).dl-media-stage-expanded > .created-server-voice-tile.dl-media-expanded,
-  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage:not(.created-server-voice-stage-mobile)).dl-media-stage-expanded > .created-server-screen-share-tile.dl-media-expanded,
-  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage:not(.created-server-voice-stage-mobile)).dl-media-stage-expanded > .created-server-voice-remote-media.dl-media-expanded,
-  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage:not(.created-server-voice-stage-mobile)).dl-media-stage-expanded > .remote-video-screen.dl-media-expanded,
-  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage:not(.created-server-voice-stage-mobile)).dl-media-stage-expanded > *:has(> .dl-media-expanded) {
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile).dl-media-stage-expanded > :is(.created-server-voice-tile, .created-server-screen-share-tile, .created-server-voice-remote-media, .remote-video-screen).dl-media-expanded,
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile).dl-media-stage-expanded > *:has(> .dl-media-expanded) {
     box-sizing: border-box !important;
     position: relative !important;
     inset: auto !important;
@@ -14045,15 +14160,22 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     width: 100% !important;
     min-width: 0 !important;
     max-width: 100% !important;
-    height: var(--dl-laptop-expanded-height, min(68dvh, 600px)) !important;
-    min-height: var(--dl-laptop-expanded-height, min(68dvh, 600px)) !important;
-    max-height: var(--dl-laptop-expanded-height, min(68dvh, 600px)) !important;
+    height: var(--dl-desktop-expanded-height, min(68dvh, 600px)) !important;
+    min-height: var(--dl-desktop-expanded-height, min(68dvh, 600px)) !important;
+    max-height: var(--dl-desktop-expanded-height, min(68dvh, 600px)) !important;
     aspect-ratio: auto !important;
+    justify-self: stretch !important;
+    align-self: start !important;
     margin: 0 !important;
     overflow: hidden !important;
+    z-index: 6 !important;
   }
 
-  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage:not(.created-server-voice-stage-mobile)).dl-media-stage-expanded .created-server-voice-tile.dl-media-expanded {
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile).dl-media-stage-expanded .created-server-voice-tile.dl-media-expanded,
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile).dl-media-stage-expanded .created-server-screen-share-tile.dl-media-expanded,
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile).dl-media-stage-expanded .created-server-voice-remote-media.dl-media-expanded,
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile).dl-media-stage-expanded .remote-video-screen.dl-media-expanded {
+    flex: 0 0 100% !important;
     width: 100% !important;
     min-width: 0 !important;
     max-width: 100% !important;
@@ -14062,19 +14184,8 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     max-height: 100% !important;
   }
 
-  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage:not(.created-server-voice-stage-mobile)).dl-media-stage-expanded .created-server-voice-remote-media.dl-media-expanded,
-  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage:not(.created-server-voice-stage-mobile)).dl-media-stage-expanded .remote-video-screen.dl-media-expanded {
-    width: 100% !important;
-    min-width: 0 !important;
-    max-width: 100% !important;
-    height: 100% !important;
-    min-height: 0 !important;
-    max-height: 100% !important;
-  }
-
-  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage:not(.created-server-voice-stage-mobile)).dl-media-stage-expanded > .dl-watch-voice-tile:not(.dl-media-expanded) {
-    box-sizing: border-box !important;
-    display: flex !important;
+  /* Non-selected cards always retain the same compact dimensions below the expanded card. */
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile).dl-media-stage-expanded > .dl-watch-voice-tile:not(.dl-media-expanded) {
     flex: 0 0 180px !important;
     grid-column: auto !important;
     width: 180px !important;
@@ -14087,8 +14198,9 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     margin: 0 !important;
   }
 
-  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage:not(.created-server-voice-stage-mobile)).dl-media-stage-expanded > .created-server-voice-tile:not(.dl-media-expanded):not(.dl-watch-voice-tile):not(.created-server-screen-share-tile) {
-    box-sizing: border-box !important;
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile).dl-media-stage-expanded > .created-server-voice-tile:not(.dl-media-expanded):not(.dl-watch-voice-tile):not(.created-server-screen-share-tile),
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile).dl-media-stage-expanded > .created-server-screen-share-tile:not(.dl-media-expanded),
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile).dl-media-stage-expanded > .created-server-voice-remote-media.has-screen-share:not(.dl-media-expanded) {
     flex: 0 0 180px !important;
     grid-column: auto !important;
     width: 180px !important;
@@ -14099,5 +14211,22 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     max-height: 220px !important;
     order: 1 !important;
     margin: 0 !important;
+  }
+
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile).dl-media-stage-expanded .dl-watch-voice-tile.dl-media-expanded .dl-watch-video-screen,
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile).dl-media-stage-expanded .dl-watch-voice-tile.dl-media-expanded .dl-watch-player,
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile).dl-media-stage-expanded .created-server-voice-remote-media.dl-media-expanded #screenShareStage,
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile).dl-media-stage-expanded .created-server-voice-remote-media.dl-media-expanded #remoteScreenContainer {
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    overflow: hidden !important;
+  }
+
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile).dl-media-stage-expanded video,
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile).dl-media-stage-expanded iframe {
+    max-width: 100% !important;
+    max-height: 100% !important;
   }
 }
