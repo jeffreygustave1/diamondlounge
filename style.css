@@ -14591,7 +14591,7 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
 }
 
 
-/* MOBILE MEMBER NAME PILL — bottom-center each normal participant card. */
+/* MOBILE MEMBER NAME PILL — same bottom placement on every participant card. */
 @media (max-width: 900px) {
   .created-server-voice-tile:not(.dl-watch-voice-tile):not(.dl-media-expanded) {
     position: relative !important;
@@ -14609,7 +14609,7 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     left: 50% !important;
     right: auto !important;
     top: auto !important;
-    bottom: 12px !important;
+    bottom: -6px !important;
     transform: translateX(-50%) !important;
     margin: 0 !important;
     z-index: 4 !important;
@@ -14645,15 +14645,4 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
 }
 
 
-/* MOBILE GUEST NAME — anchor the transparent label flush to the card's bottom edge. */
-@media (max-width: 900px) {
-  .created-server-voice-tile.is-guest-participant:not(.dl-watch-voice-tile):not(.dl-media-expanded) .created-server-voice-name-pill {
-    position: absolute !important;
-    left: 50% !important;
-    right: auto !important;
-    top: auto !important;
-    bottom: -6px !important;
-    transform: translateX(-50%) !important;
-    margin: 0 !important;
-  }
-}
+
