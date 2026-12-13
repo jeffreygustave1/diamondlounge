@@ -14056,7 +14056,7 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     overflow: hidden !important;
   }
 
-  /* Watch Lounge keeps its taller media-card proportion. */
+  /* Watch Lounge matches the square participant-card footprint. */
   :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile) > .dl-watch-voice-tile:not(.dl-media-expanded) {
     box-sizing: border-box !important;
     position: relative !important;
@@ -14067,17 +14067,42 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     width: 180px !important;
     min-width: 180px !important;
     max-width: 180px !important;
-    height: 300px !important;
-    min-height: 300px !important;
-    max-height: 300px !important;
+    height: 180px !important;
+    min-height: 180px !important;
+    max-height: 180px !important;
     grid-column: auto !important;
     grid-row: auto !important;
-    aspect-ratio: auto !important;
+    aspect-ratio: 1 / 1 !important;
     justify-self: start !important;
     align-self: start !important;
     order: 0 !important;
     margin: 0 !important;
     overflow: hidden !important;
+  }
+
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile) > .dl-watch-voice-tile:not(.dl-media-expanded) > .dl-watch-voice-title {
+    flex: 0 0 22px !important;
+    min-height: 22px !important;
+    overflow: hidden !important;
+  }
+
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile) > .dl-watch-voice-tile:not(.dl-media-expanded) > .dl-watch-video-screen {
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+  }
+
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile) > .dl-watch-voice-tile:not(.dl-media-expanded) .dl-watch-player,
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile) > .dl-watch-voice-tile:not(.dl-media-expanded) .dl-watch-empty {
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    box-sizing: border-box !important;
   }
 
   /* Screen-share cards and their media wrappers stay compact until expanded. */
@@ -14091,12 +14116,12 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     width: 180px !important;
     min-width: 180px !important;
     max-width: 180px !important;
-    height: 220px !important;
-    min-height: 220px !important;
-    max-height: 220px !important;
+    height: 180px !important;
+    min-height: 180px !important;
+    max-height: 180px !important;
     grid-column: auto !important;
     grid-row: auto !important;
-    aspect-ratio: auto !important;
+    aspect-ratio: 1 / 1 !important;
     justify-self: start !important;
     align-self: start !important;
     order: 0 !important;
@@ -14191,9 +14216,10 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     width: 180px !important;
     min-width: 180px !important;
     max-width: 180px !important;
-    height: 300px !important;
-    min-height: 300px !important;
-    max-height: 300px !important;
+    height: 180px !important;
+    min-height: 180px !important;
+    max-height: 180px !important;
+    aspect-ratio: 1 / 1 !important;
     order: 0 !important;
     margin: 0 !important;
   }
@@ -14206,9 +14232,10 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     width: 180px !important;
     min-width: 180px !important;
     max-width: 180px !important;
-    height: 220px !important;
-    min-height: 220px !important;
-    max-height: 220px !important;
+    height: 180px !important;
+    min-height: 180px !important;
+    max-height: 180px !important;
+    aspect-ratio: 1 / 1 !important;
     order: 1 !important;
     margin: 0 !important;
   }
