@@ -5,7 +5,10 @@ import {
 } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-app.js";
 
 import {
-  getAuth
+  initializeAuth,
+  browserLocalPersistence,
+  indexedDBLocalPersistence,
+  browserPopupRedirectResolver
 } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
 
 import {
@@ -43,5 +46,14 @@ const app = getApps().length
   ? getApp()
   : initializeApp(firebaseConfig);
 
-export const auth = getAuth(app);
+// Prefer Safari's browser-local storage to avoid IndexedDB cross-tab polling
+// timeouts. Keep IndexedDB as a migration fallback so existing sessions can
+// be restored and moved to browser-local persistence.
+export const auth = initializeAuth(app, {
+  persistence: [
+    browserLocalPersistence,
+    indexedDBLocalPersistence
+  ],
+  popupRedirectResolver: browserPopupRedirectResolver
+});
 export const db = getFirestore(app);
