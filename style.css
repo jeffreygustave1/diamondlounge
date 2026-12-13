@@ -15423,5 +15423,19 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     max-height: 220px !important;
     aspect-ratio: auto !important;
   }
+
+  /* Desktop Watch Lounge starter/player card matches the regular member-card footprint. */
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile) > .dl-watch-voice-tile:not(.dl-media-expanded) {
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex: 0 0 300px !important;
+    width: 300px !important;
+    min-width: 300px !important;
+    max-width: 300px !important;
+    height: 220px !important;
+    min-height: 220px !important;
+    max-height: 220px !important;
+    aspect-ratio: auto !important;
+  }
 }
 
