@@ -20,6 +20,6 @@ jobs:
           set -euo pipefail
           base="https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/pages/projects/diamondlounge"
           curl -fsS -H "Authorization: Bearer $CF_API_TOKEN" "$base" -o /tmp/project.json
-          jq '{success,errors,result:{name:.result.name,subdomain:.result.subdomain,domains:.result.domains,production_branch:.result.production_branch,created_on:.result.created_on}}' /tmp/project.json
-          curl -fsS -H "Authorization: Bearer $CF_API_TOKEN" "$base/deployments?per_page=100" -o /tmp/deployments.json
-          jq '{success,errors,deployment_count:(.result|length),pagination:.result_info}' /tmp/deployments.json
+          jq '{success,errors,result:{name:.result.name,subdomain:.result.subdomain,domains:.result.domains,production_branch:.result.production_branch,created_on:.result.created_on,canonical_deployment:.result.canonical_deployment.id}}' /tmp/project.json
+          curl -fsS -H "Authorization: Bearer $CF_API_TOKEN" "$base/deployments" -o /tmp/deployments.json
+          jq '{success,errors,deployment_count:(.result_info.total_count // (.result|length)),page:.result_info.page,per_page:.result_info.per_page}' /tmp/deployments.json
