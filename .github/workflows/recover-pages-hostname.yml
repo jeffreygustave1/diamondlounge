@@ -13,28 +13,19 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - name: Inspect and recover project without deleting it
+      - name: Try to attach the requested Pages hostname
         env:
           CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           set -euo pipefail
-          base="https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/pages/projects"
-          code="$(curl -sS -o /tmp/project.json -w "%{http_code}" -H "Authorization: Bearer $CF_API_TOKEN" "$base/diamondlounge")"
-          echo "Cloudflare project lookup HTTP $code"
-          cat /tmp/project.json
-          if [ "$code" = "404" ]; then
-            jq -n '{name:"diamondlounge",production_branch:"main",build_config:{build_command:"",destination_dir:".",root_dir:""},deployment_configs:{production:{compatibility_date:"2026-11-20",compatibility_flags:[]}}}' > /tmp/create.json
-            curl -sS -o /tmp/project.json -w "Create HTTP %{http_code}\n" -X POST -H "Authorization: Bearer $CF_API_TOKEN" -H "Content-Type: application/json" --data @/tmp/create.json "$base"
-            cat /tmp/project.json
-          fi
-          jq -e '.success == true' /tmp/project.json >/dev/null
-          echo "Project hostname: $(jq -r '.result.subdomain // "missing"' /tmp/project.json)"
-          jq -n '{type:"github",config:{owner:"jeffreygustave1",repo_name:"diamondlounge",production_branch:"main",pr_comments_enabled:false,deployments_enabled:true}}' > /tmp/source.json
-          curl -sS -o /tmp/source-result.json -w "Source connection HTTP %{http_code}\n" -X POST -H "Authorization: Bearer $CF_API_TOKEN" -H "Content-Type: application/json" --data @/tmp/source.json "$base/diamondlounge/source"
-          cat /tmp/source-result.json
-          jq -e '.success == true' /tmp/source-result.json >/dev/null
-          echo "GitHub source connected."
+          base="https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/pages/projects/diamondlounge"
+          code="$(curl -sS -o /tmp/domain.json -w "%{http_code}" -X POST -H "Authorization: Bearer $CF_API_TOKEN" -H "Content-Type: application/json" --data '{"name":"diamondlounge.pages.dev"}' "$base/domains")"
+          echo "Requested hostname attachment HTTP $code"
+          cat /tmp/domain.json
+          curl -fsS -H "Authorization: Bearer $CF_API_TOKEN" "$base" -o /tmp/project.json
+          jq '{name:.result.name,subdomain:.result.subdomain,domains:.result.domains}' /tmp/project.json
+          echo "Current hostname: $(jq -r '.result.subdomain' /tmp/project.json)"
       - name: Verify new hostname
         env:
           CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -43,13 +34,13 @@ jobs:
           set -euo pipefail
           base="https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/pages/projects/diamondlounge"
           curl -fsS -H "Authorization: Bearer $CF_API_TOKEN" "$base" -o /tmp/final.json
-          jq '{name:.result.name,subdomain:.result.subdomain,domains:.result.domains,source:.result.source}' /tmp/final.json
           host="$(jq -r '.result.subdomain' /tmp/final.json)"
-          test "$host" = "diamondlounge.pages.dev"
-          for i in $(seq 1 60); do
-            code="$(curl -sS -o /dev/null -w "%{http_code}" "https://$host/" || true)"
-            if [ "$code" = "200" ]; then echo "SUCCESS https://$host/ HTTP 200"; exit 0; fi
-            sleep 10
-          done
-          echo "Project exists but deployment is not yet returning HTTP 200."
+          if [ "$host" = "diamondlounge.pages.dev" ]; then
+            for i in $(seq 1 60); do
+              code="$(curl -sS -o /dev/null -w "%{http_code}" "https://$host/" || true)"
+              if [ "$code" = "200" ]; then echo "SUCCESS https://$host/ HTTP 200"; exit 0; fi
+              sleep 10
+            done
+          fi
+          echo "Exact requested hostname is not active. Current hostname: $host"
           exit 1
