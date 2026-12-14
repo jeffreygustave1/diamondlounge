@@ -15586,3 +15586,34 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     margin: 0 !important;
   }
 }
+
+
+/* LAPTOP ONLY — let the shared Voice Connected dock escape the narrow 76px
+   server rail and span the measured server + channel sidebar width. */
+@media (min-width: 901px) and (max-width: 1600px) {
+  body:has(#serverView:not([hidden])) .dashboard .mobile-sidebar {
+    overflow: visible !important;
+    contain: none !important;
+    clip-path: none !important;
+  }
+  body:has(#serverView:not([hidden])) .dashboard .mobile-sidebar > .profile-card,
+  body:has(#serverView:not([hidden])) .dashboard .mobile-sidebar > .profile-card.voice-expanded {
+    position: fixed !important;
+    inset: auto auto 0 0 !important;
+    left: 0 !important;
+    right: auto !important;
+    bottom: 0 !important;
+    width: var(--dl-profile-dock-width, 377px) !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    box-sizing: border-box !important;
+    overflow: visible !important;
+    z-index: 2147483647 !important;
+  }
+  body:has(#serverView:not([hidden])) .dashboard .mobile-sidebar > .profile-card > #mainVoiceConnectionPanel {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+}
