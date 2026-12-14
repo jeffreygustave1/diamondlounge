@@ -1,4 +1,4 @@
-name: Inspect Diamond Lounge Pages project
+name: Recreate Diamond Lounge Pages hostname
 
 on:
   push:
@@ -9,10 +9,12 @@ permissions:
   contents: read
 
 jobs:
-  inspect:
+  recreate-and-deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     steps:
-      - name: Inspect project settings and deployment count without changing anything
+      - name: Capture current project configuration
+        id: snapshot
         env:
           CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -20,6 +22,89 @@ jobs:
           set -euo pipefail
           base="https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/pages/projects/diamondlounge"
           curl -fsS -H "Authorization: Bearer $CF_API_TOKEN" "$base" -o /tmp/project.json
-          jq '{success,errors,result:{name:.result.name,subdomain:.result.subdomain,domains:.result.domains,production_branch:.result.production_branch,canonical_deployment:.result.canonical_deployment.id,source_type:.result.source.type,source_config:{owner:.result.source.config.owner,owner_id:.result.source.config.owner_id,repo_name:.result.source.config.repo_name,repo_id:.result.source.config.repo_id,production_branch:.result.source.config.production_branch,preview_deployment_setting:.result.source.config.preview_deployment_setting},build_config:.result.build_config,uses_functions:.result.uses_functions,compatibility_date:.result.deployment_configs.production.compatibility_date,compatibility_flags:.result.deployment_configs.production.compatibility_flags,env_var_names:((.result.deployment_configs.production.env_vars // {})|keys)}}' /tmp/project.json
-          curl -fsS -H "Authorization: Bearer $CF_API_TOKEN" "$base/deployments" -o /tmp/deployments.json
-          jq '{success,errors,deployment_count:(.result_info.total_count // (.result|length)),page:.result_info.page,per_page:.result_info.per_page}' /tmp/deployments.json
+          jq -e '.success == true and .result.name == "diamondlounge" and .result.source.type == "github" and .result.source.config.repo_name == "diamondlounge" and (.result.domains | length == 1) and .result.domains[0] == "diamond-lounge.pages.dev"' /tmp/project.json >/dev/null
+          jq -r '.result.canonical_deployment.id' /tmp/project.json > /tmp/keep-deployment.txt
+          echo "Verified existing GitHub source and captured current production deployment."
+          jq '{project:.result.name,old_subdomain:.result.subdomain,production_branch:.result.production_branch,source:.result.source.type,repo:.result.source.config.repo_name,build_config:.result.build_config,compatibility_date:.result.deployment_configs.production.compatibility_date,compatibility_flags:.result.deployment_configs.production.compatibility_flags}' /tmp/project.json
+
+      - name: Remove old deployments safely until Cloudflare allows project deletion
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          export BASE="https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/pages/projects/diamondlounge"
+          export TOKEN="$CF_API_TOKEN"
+          export KEEP_ID="$(cat /tmp/keep-deployment.txt)"
+          for pass in $(seq 1 160); do
+            curl -fsS -H "Authorization: Bearer $TOKEN" "$BASE/deployments?page=1&per_page=25" -o /tmp/deployments.json
+            count="$(jq -r '.result_info.total_count' /tmp/deployments.json)"
+            echo "Current deployment count: $count (keeping active production deployment $KEEP_ID)"
+            if [ "$count" -le 100 ]; then
+              echo "Deployment count is now within Cloudflare's deletion limit."
+              exit 0
+            fi
+            ids="$(jq -r --arg keep "$KEEP_ID" '.result[] | select(.id != $keep) | .id' /tmp/deployments.json)"
+            if [ -z "$ids" ]; then
+              echo "No safe older deployments found; stopping without deleting the live project."
+              exit 1
+            fi
+            printf '%s\n' "$ids" | xargs -r -P 5 -I ID bash -c '
+              id="$1"
+              file="/tmp/delete-$id.json"
+              code="$(curl -sS -o "$file" -w "%{http_code}" -X DELETE -H "Authorization: Bearer $TOKEN" "$BASE/deployments/$id?force=true")"
+              if [ "$code" -lt 200 ] || [ "$code" -ge 300 ]; then
+                cat "$file" >&2
+                exit 1
+              fi
+              jq -e ".success == true" "$file" >/dev/null || { cat "$file" >&2; exit 1; }
+            ' _ ID
+          done
+          echo "Cleanup limit reached before count fell below 100; project remains intact."
+          exit 1
+
+      - name: Delete project and recreate with the hyphen-free Pages hostname
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          base="https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/pages/projects"
+          code="$(curl -sS -o /tmp/delete-project.json -w "%{http_code}" -X DELETE -H "Authorization: Bearer $CF_API_TOKEN" "$base/diamondlounge")"
+          if [ "$code" -lt 200 ] || [ "$code" -ge 300 ]; then
+            cat /tmp/delete-project.json
+            exit 1
+          fi
+          jq -e '.success == true' /tmp/delete-project.json >/dev/null
+
+          jq -n --slurpfile p /tmp/project.json '{name:"diamondlounge",production_branch:$p[0].result.production_branch,build_config:$p[0].result.build_config,deployment_configs:$p[0].result.deployment_configs}' > /tmp/create-project.json
+          curl -fsS -X POST -H "Authorization: Bearer $CF_API_TOKEN" -H "Content-Type: application/json" --data @/tmp/create-project.json "$base" -o /tmp/created-project.json
+          jq -e '.success == true and .result.subdomain == "diamondlounge.pages.dev"' /tmp/created-project.json
+
+          jq -n --slurpfile p /tmp/project.json '{type:$p[0].result.source.type,config:$p[0].result.source.config}' > /tmp/source.json
+          curl -fsS -X POST -H "Authorization: Bearer $CF_API_TOKEN" -H "Content-Type: application/json" --data @/tmp/source.json "$base/diamondlounge/source" -o /tmp/source-connected.json
+          jq -e '.success == true' /tmp/source-connected.json >/dev/null
+          echo "New project created and original GitHub repository reconnected."
+
+      - name: Verify new hostname and production deployment
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          base="https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/pages/projects/diamondlounge"
+          for attempt in $(seq 1 60); do
+            curl -fsS -H "Authorization: Bearer $CF_API_TOKEN" "$base" -o /tmp/final-project.json
+            host="$(jq -r '.result.subdomain' /tmp/final-project.json)"
+            if [ "$host" = "diamondlounge.pages.dev" ]; then
+              code="$(curl -sS -o /dev/null -w "%{http_code}" "https://$host/" || true)"
+              if [ "$code" = "200" ]; then
+                echo "SUCCESS: https://$host/ returns HTTP 200."
+                exit 0
+              fi
+            fi
+            sleep 10
+          done
+          echo "New project exists, but live HTTP verification did not complete in time."
+          cat /tmp/final-project.json
+          exit 1
