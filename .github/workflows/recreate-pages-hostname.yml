@@ -1,4 +1,4 @@
-name: Recreate Diamond Lounge Pages hostname
+name: Inspect Diamond Lounge Pages project
 
 on:
   push:
@@ -9,70 +9,16 @@ permissions:
   contents: read
 
 jobs:
-  recreate-and-deploy:
+  inspect:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout production source
-        uses: actions/checkout@v4
-
-      - name: Verify Cloudflare access and capture current project
+      - name: Inspect Cloudflare Pages project without changing it
         env:
           CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           set -euo pipefail
-          test -n "$CF_API_TOKEN"
-          test -n "$CF_ACCOUNT_ID"
           curl -fsS -H "Authorization: Bearer $CF_API_TOKEN" \
-            "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/pages/projects" \
-            -o /tmp/projects.json
-          jq -e '.success == true' /tmp/projects.json >/dev/null
-          jq -e '.result[] | select(.name == "diamondlounge")' /tmp/projects.json >/dev/null
-          echo "Cloudflare access verified; target project exists."
-
-      - name: Delete old Pages project to release its hostname
-        env:
-          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          set -euo pipefail
-          curl -fsS -X DELETE \
-            -H "Authorization: Bearer $CF_API_TOKEN" \
             "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/pages/projects/diamondlounge" \
-            -o /tmp/delete.json
-          jq -e '.success == true' /tmp/delete.json >/dev/null
-
-      - name: Recreate Pages project with the no-hyphen hostname
-        env:
-          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          set -euo pipefail
-          jq -n '{name:"diamondlounge",production_branch:"main",build_config:{build_command:"",destination_dir:".",root_dir:""},deployment_configs:{preview:{compatibility_date:"2026-11-20",compatibility_flags:[]},production:{compatibility_date:"2026-11-20",compatibility_flags:[]}}}' > /tmp/create.json
-          curl -fsS -X POST \
-            -H "Authorization: Bearer $CF_API_TOKEN" \
-            -H "Content-Type: application/json" \
-            --data @/tmp/create.json \
-            "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/pages/projects" \
-            -o /tmp/created.json
-          jq -e '.success == true and .result.subdomain == "diamondlounge.pages.dev"' /tmp/created.json
-
-      - name: Deploy site and Pages Functions
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: npx --yes wrangler@latest pages deploy . --project-name=diamondlounge --branch=main --commit-dirty=true
-
-      - name: Verify new hostname
-        run: |
-          set -euo pipefail
-          for attempt in $(seq 1 24); do
-            code=$(curl -sS -o /dev/null -w "%{http_code}" https://diamondlounge.pages.dev/ || true)
-            if [ "$code" = "200" ]; then
-              echo "https://diamondlounge.pages.dev/ is responding with HTTP 200"
-              exit 0
-            fi
-            sleep 10
-          done
-          echo "New hostname did not return HTTP 200 in time."
-          exit 1
+            -o /tmp/project.json
+          jq '{success,errors,result:{name:.result.name,subdomain:.result.subdomain,domains:.result.domains,production_branch:.result.production_branch,created_on:.result.created_on}}' /tmp/project.json
