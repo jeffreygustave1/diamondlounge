@@ -49,16 +49,28 @@ jobs:
               echo "No safe older deployments found; stopping without deleting the live project."
               exit 1
             fi
-            printf '%s\n' "$ids" | xargs -r -P 5 -I ID bash -c '
+            printf '%s\n' "$ids" | xargs -r -P 3 -I ID bash -c '
               id="$1"
               file="/tmp/delete-$id.json"
-              code="$(curl -sS -o "$file" -w "%{http_code}" -X DELETE -H "Authorization: Bearer $TOKEN" "$BASE/deployments/$id?force=true")"
-              if [ "$code" -lt 200 ] || [ "$code" -ge 300 ]; then
-                cat "$file" >&2
-                exit 1
-              fi
-              jq -e ".success == true" "$file" >/dev/null || { cat "$file" >&2; exit 1; }
+              for attempt in $(seq 1 10); do
+                code="$(curl -sS --connect-timeout 15 --max-time 45 -o "$file" -w "%{http_code}" -X DELETE -H "Authorization: Bearer $TOKEN" "$BASE/deployments/$id?force=true" || true)"
+                if [ "$code" -ge 200 ] && [ "$code" -lt 300 ] && jq -e ".success == true" "$file" >/dev/null 2>&1; then
+                  exit 0
+                fi
+                if [ "$code" != "429" ] && [ "$code" -lt 500 ] 2>/dev/null; then
+                  echo "Non-retryable response for deployment $id (HTTP $code):" >&2
+                  cat "$file" >&2
+                  exit 0
+                fi
+                delay=$((attempt * 3))
+                echo "Retry $attempt/10 for deployment $id after HTTP $code; waiting \${delay}s." >&2
+                sleep "$delay"
+              done
+              echo "Will retry deployment $id on a later cleanup pass." >&2
+              cat "$file" >&2
+              exit 0
             ' _ ID
+            sleep 2
           done
           echo "Cleanup limit reached before count fell below 100; project remains intact."
           exit 1
