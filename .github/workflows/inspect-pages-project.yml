@@ -1,0 +1,30 @@
+name: Inspect Diamond Lounge Pages project state
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Inspect Cloudflare Pages project without changing it
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          url="https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/pages/projects/diamondlounge"
+          code="$(curl -sS -o /tmp/project.json -w "%{http_code}" -H "Authorization: Bearer $CF_API_TOKEN" "$url")"
+          echo "HTTP status: $code"
+          cat /tmp/project.json
+          if [ "$code" -ge 200 ] && [ "$code" -lt 300 ]; then
+            host="$(jq -r '.result.subdomain // "missing"' /tmp/project.json)"
+            echo "Cloudflare project hostname field: $host"
+            if [ "$host" != "missing" ]; then
+              curl -sS -I "https://$host/" || true
+            fi
+          fi
