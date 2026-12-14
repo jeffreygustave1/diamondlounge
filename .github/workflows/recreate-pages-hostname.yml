@@ -1,6 +1,8 @@
 name: Recreate Diamond Lounge Pages hostname
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
