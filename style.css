@@ -15617,3 +15617,31 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     box-sizing: border-box !important;
   }
 }
+
+
+/* DESKTOP PROFILE DOCK — the card is a child of #channelsSidebar in
+   dashboard.html, not a direct child of #mobileSidebar. Span the server rail
+   (76px) and channel/DM sidebar (275px) in both DM and server views.
+   Mobile layout is intentionally untouched. */
+@media (min-width: 901px) {
+  .dashboard #channelsSidebar > .profile-card {
+    position: fixed !important;
+    left: 0 !important;
+    right: auto !important;
+    bottom: 8px !important;
+    width: 351px !important;
+    min-width: 351px !important;
+    max-width: 351px !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    z-index: 2147483647 !important;
+  }
+
+  .dashboard #channelsSidebar > .profile-card > #mainVoiceConnectionPanel {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+}
