@@ -12,13 +12,14 @@ jobs:
   inspect:
     runs-on: ubuntu-latest
     steps:
-      - name: Inspect Cloudflare Pages project without changing it
+      - name: Inspect project and deployment count without changing anything
         env:
           CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           set -euo pipefail
-          curl -fsS -H "Authorization: Bearer $CF_API_TOKEN" \
-            "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/pages/projects/diamondlounge" \
-            -o /tmp/project.json
+          base="https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/pages/projects/diamondlounge"
+          curl -fsS -H "Authorization: Bearer $CF_API_TOKEN" "$base" -o /tmp/project.json
           jq '{success,errors,result:{name:.result.name,subdomain:.result.subdomain,domains:.result.domains,production_branch:.result.production_branch,created_on:.result.created_on}}' /tmp/project.json
+          curl -fsS -H "Authorization: Bearer $CF_API_TOKEN" "$base/deployments?per_page=100" -o /tmp/deployments.json
+          jq '{success,errors,deployment_count:(.result|length),pagination:.result_info}' /tmp/deployments.json
