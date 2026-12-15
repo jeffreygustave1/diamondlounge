@@ -19,22 +19,39 @@ jobs:
         run: |
           set -euo pipefail
 
-          JS_URL="https://diamondlounge-d80.pages.dev/watch-feature.js?v=78"
-          CSS_URL="https://diamondlounge-d80.pages.dev/style.css?v=355"
-          VOICE_URL="https://diamondlounge-d80.pages.dev/voice.js?v=131"
+          BASE_URL="https://diamondlounge-d80.pages.dev"
+          JS_URL="$BASE_URL/watch-feature.js?v=78"
+          CSS_URL="$BASE_URL/style.css?v=355"
+          VOICE_URL="$BASE_URL/voice.js?v=131"
 
           for attempt in {1..12}; do
-            echo "Checking official production assets (attempt ${attempt}/12)..."
+            echo "Checking live Diamond Lounge assets (attempt ${attempt}/12)..."
 
             js="$(curl -fsSL --max-time 20 "$JS_URL" || true)"
             css="$(curl -fsSL --max-time 20 "$CSS_URL" || true)"
             voice="$(curl -fsSL --max-time 20 "$VOICE_URL" || true)"
 
-            if grep -Fq 'tile.closest(".dl-media-stage-expanded")' <<<"$js" &&
-               grep -Fq 'grid-template-columns: minmax(0,1fr) 180px' <<<"$css" &&
-               grep -Fq 'function getVoiceProfilePicture' <<<"$voice" &&
-               grep -Fq 'createVoiceAvatarImage("/diamond.gif"' <<<"$voice"; then
-              echo "PASS: The official Diamond Lounge hostname serves the expected Watch, layout, and voice assets."
+            missing=0
+            check_marker() {
+              local label="$1"
+              local marker="$2"
+              local body="$3"
+              if grep -Fq "$marker" <<<"$body"; then
+                echo "PASS: $label"
+              else
+                echo "WAIT: missing $label"
+                missing=1
+              fi
+            }
+
+            check_marker "Watch expanded-stage behavior" 'tile.closest(".dl-media-stage-expanded")' "$js"
+            check_marker "Current expanded voice-stage CSS" '.created-server-voice-call .created-server-voice-stage.dl-media-stage-expanded' "$css"
+            check_marker "Current single-column expanded layout" 'grid-template-columns: minmax(0, 1fr)' "$css"
+            check_marker "Voice profile-picture helper" 'function getVoiceProfilePicture' "$voice"
+            check_marker "Diamond voice avatar fallback" 'createVoiceAvatarImage("/diamond.gif"' "$voice"
+
+            if [[ "$missing" -eq 0 ]]; then
+              echo "PASS: Live production serves the expected Watch, layout, and voice features."
               echo "Verified: $JS_URL"
               echo "Verified: $CSS_URL"
               echo "Verified: $VOICE_URL"
@@ -44,5 +61,5 @@ jobs:
             sleep 10
           done
 
-          echo "::error::The official Diamond Lounge production assets did not match the expected build."
+          echo "::error::Live production assets did not match the current verification markers."
           exit 1
