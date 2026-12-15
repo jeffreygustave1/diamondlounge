@@ -1,6 +1,6 @@
 name: Deploy Diamond Lounge to Cloudflare Pages
 
-# Triggered by a workflow-file update on main; deploys the public Pages hostname.
+# Re-run safely to confirm and deploy the no-hyphen Pages hostname.
 on:
   workflow_dispatch:
   push:
