@@ -1,5 +1,6 @@
 name: Deploy Diamond Lounge to no-hyphen Pages hostname
 
+# Triggered by a workflow-file update on main; deploys the public Pages hostname.
 on:
   workflow_dispatch:
   push:
