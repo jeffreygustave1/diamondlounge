@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Verify live Diamond Lounge production assets
+      - name: Verify live Diamond Lounge production assets and founder SEO
         shell: bash
         run: |
           set -euo pipefail
@@ -23,6 +23,11 @@ jobs:
           JS_URL="$BASE_URL/watch-feature.js?v=78"
           CSS_URL="$BASE_URL/style.css?v=355"
           VOICE_URL="$BASE_URL/voice.js?v=131"
+          HOME_URL="$BASE_URL/"
+          PROFILE_URL="$BASE_URL/jeffrey-gustave.html"
+          SITEMAP_URL="$BASE_URL/sitemap.xml"
+          ROBOTS_URL="$BASE_URL/robots.txt"
+          PHOTO_URL="$BASE_URL/assets/jeffrey-gustave-sunglasses.jpg"
 
           for attempt in {1..12}; do
             echo "Checking live Diamond Lounge assets (attempt ${attempt}/12)..."
@@ -30,6 +35,11 @@ jobs:
             js="$(curl -fsSL --max-time 20 "$JS_URL" || true)"
             css="$(curl -fsSL --max-time 20 "$CSS_URL" || true)"
             voice="$(curl -fsSL --max-time 20 "$VOICE_URL" || true)"
+            home="$(curl -fsSL --max-time 20 "$HOME_URL" || true)"
+            profile="$(curl -fsSL --max-time 20 "$PROFILE_URL" || true)"
+            sitemap="$(curl -fsSL --max-time 20 "$SITEMAP_URL" || true)"
+            robots="$(curl -fsSL --max-time 20 "$ROBOTS_URL" || true)"
+            photo_status="$(curl -sS -o /dev/null -w "%{http_code}" --max-time 20 "$PHOTO_URL" || true)"
 
             missing=0
             check_marker() {
@@ -50,16 +60,35 @@ jobs:
             check_marker "Voice profile-picture helper" 'function getVoiceProfilePicture' "$voice"
             check_marker "Diamond voice avatar fallback" 'createVoiceAvatarImage("/diamond.gif"' "$voice"
 
+            check_marker "Homepage founder section" 'Meet the founder' "$home"
+            check_marker "Homepage founder name and role" 'Founder &amp; CEO of Diamond Lounge' "$home"
+            check_marker "Homepage founder portrait reference" '/assets/jeffrey-gustave-sunglasses.jpg' "$home"
+            check_marker "Founder page canonical URL" '<link rel="canonical" href="https://diamondlounge-d80.pages.dev/jeffrey-gustave.html">' "$profile"
+            check_marker "Founder ProfilePage structured data" '"@type": "ProfilePage"' "$profile"
+            check_marker "Founder Person structured data" '"@type": "Person"' "$profile"
+            check_marker "Founder social profile links" 'https://www.instagram.com/iamagent786/' "$profile"
+            check_marker "Founder page included in sitemap" '<loc>https://diamondlounge-d80.pages.dev/jeffrey-gustave.html</loc>' "$sitemap"
+            check_marker "Robots sitemap declaration" "Sitemap: $SITEMAP_URL" "$robots"
+
+            if [[ "$photo_status" == "200" ]]; then
+              echo "PASS: Founder portrait image returns HTTP 200"
+            else
+              echo "WAIT: Founder portrait image returned HTTP ${photo_status}"
+              missing=1
+            fi
+
             if [[ "$missing" -eq 0 ]]; then
-              echo "PASS: Live production serves the expected Watch, layout, and voice features."
-              echo "Verified: $JS_URL"
-              echo "Verified: $CSS_URL"
-              echo "Verified: $VOICE_URL"
+              echo "PASS: Live production serves the expected app assets and founder SEO pages."
+              echo "Verified: $HOME_URL"
+              echo "Verified: $PROFILE_URL"
+              echo "Verified: $SITEMAP_URL"
+              echo "Verified: $ROBOTS_URL"
+              echo "Verified: $PHOTO_URL"
               exit 0
             fi
 
             sleep 10
           done
 
-          echo "::error::Live production assets did not match the current verification markers."
+          echo "::error::Live production assets or founder SEO pages did not match the expected verification markers."
           exit 1
