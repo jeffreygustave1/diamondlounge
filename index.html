@@ -17,15 +17,40 @@
     <meta name="keywords" content="Diamond Lounge, online community, social lounge, community chat, voice rooms, group chat, social sharing">
     <meta property="og:locale" content="en_US">
     <meta name="application-name" content="Diamond Lounge">
-    <script type="application/ld+json">
+        <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "WebSite",
-      "name": "Diamond Lounge",
-      "alternateName": "DIAMOND LOUNGE",
-      "url": "https://diamondlounge-d80.pages.dev/",
-      "description": "An online community for messaging, voice rooms, social sharing, and member-created communities.",
-      "creator": { "@type": "Person", "name": "Jeffrey Gustave" }
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://diamondlounge-d80.pages.dev/#website",
+          "name": "Diamond Lounge",
+          "alternateName": "DIAMOND LOUNGE",
+          "url": "https://diamondlounge-d80.pages.dev/",
+          "description": "An online community for messaging, voice rooms, social sharing, and member-created communities.",
+          "creator": { "@id": "https://diamondlounge-d80.pages.dev/jeffrey-gustave.html#jeffrey-gustave" },
+          "publisher": { "@id": "https://diamondlounge-d80.pages.dev/#organization" }
+        },
+        {
+          "@type": "Organization",
+          "@id": "https://diamondlounge-d80.pages.dev/#organization",
+          "name": "Diamond Lounge",
+          "url": "https://diamondlounge-d80.pages.dev/",
+          "founder": { "@id": "https://diamondlounge-d80.pages.dev/jeffrey-gustave.html#jeffrey-gustave" }
+        },
+        {
+          "@type": "Person",
+          "@id": "https://diamondlounge-d80.pages.dev/jeffrey-gustave.html#jeffrey-gustave",
+          "name": "Jeffrey Gustave",
+          "url": "https://diamondlounge-d80.pages.dev/jeffrey-gustave.html",
+          "jobTitle": "Founder & CEO of Diamond Lounge",
+          "sameAs": [
+            "https://www.instagram.com/iamagent786/",
+            "https://www.tiktok.com/@iamagent786",
+            "https://github.com/jeffreygustave1"
+          ]
+        }
+      ]
     }
     </script>
     <meta name="robots" content="index, follow">
