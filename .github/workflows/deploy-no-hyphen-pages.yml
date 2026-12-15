@@ -31,32 +31,49 @@ jobs:
           test "$code" = "200" || { echo "Cloudflare API verification failed: HTTP $code"; exit 1; }
           jq -e '.success == true' /tmp/cf-verify.json > /dev/null
 
-      - name: Create Pages project if needed
+      - name: Recreate Pages project to retry the exact hostname
         env:
           CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           set -euo pipefail
-          code=$(curl -sS -o /tmp/cf-project.json -w "%{http_code}" \
-            -H "Authorization: Bearer $CF_API_TOKEN" \
-            "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/pages/projects/diamondlounge")
-          if [ "$code" = "200" ]; then
-            echo "Pages project diamondlounge already exists."
-          elif [ "$code" = "404" ]; then
-            create_code=$(curl -sS -o /tmp/cf-create.json -w "%{http_code}" \
-              -X POST \
+          project_url="https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/pages/projects/diamondlounge"
+          curl -fsS -H "Authorization: Bearer $CF_API_TOKEN" "$project_url" -o /tmp/cf-before.json
+          jq -e '.success == true and .result.name == "diamondlounge"' /tmp/cf-before.json >/dev/null
+          domains="$(jq '(.result.domains // []) | length' /tmp/cf-before.json)"
+          prod_vars="$(jq '(.result.deployment_configs.production.env_vars // {}) | length' /tmp/cf-before.json)"
+          preview_vars="$(jq '(.result.deployment_configs.preview.env_vars // {}) | length' /tmp/cf-before.json)"
+          if [ "$domains" -ne 0 ] || [ "$prod_vars" -ne 0 ] || [ "$preview_vars" -ne 0 ]; then
+            echo "Safety stop: project has custom domains or environment variables; refusing to delete it."
+            exit 1
+          fi
+          echo "Confirmed project identity and no project-level domains/environment variables."
+          delete_code="$(curl -sS -o /tmp/cf-delete.json -w "%{http_code}" -X DELETE \
+            -H "Authorization: Bearer $CF_API_TOKEN" "$project_url")"
+          cat /tmp/cf-delete.json
+          test "$delete_code" = "200"
+          jq -e '.success == true' /tmp/cf-delete.json >/dev/null
+          created=0
+          for attempt in $(seq 1 12); do
+            create_code="$(curl -sS -o /tmp/cf-create.json -w "%{http_code}" -X POST \
               -H "Authorization: Bearer $CF_API_TOKEN" \
               -H "Content-Type: application/json" \
               --data '{"name":"diamondlounge","production_branch":"main"}' \
-              "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/pages/projects")
+              "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/pages/projects")"
+            if [ "$create_code" = "200" ] && jq -e '.success == true' /tmp/cf-create.json >/dev/null; then
+              created=1
+              break
+            fi
+            echo "Project recreation attempt $attempt did not complete (HTTP $create_code); retrying."
+            sleep 5
+          done
+          if [ "$created" -ne 1 ]; then
             cat /tmp/cf-create.json
-            test "$create_code" = "200" || { echo "Project creation failed: HTTP $create_code"; exit 1; }
-          else
-            cat /tmp/cf-project.json
-            echo "Project lookup failed: HTTP $code"
+            echo "Could not recreate the Pages project. The next normal deployment workflow can retry creation."
             exit 1
           fi
-
+          host="$(jq -r '.result.subdomain' /tmp/cf-create.json)"
+          echo "Recreated Pages project. Cloudflare assigned: $host"
       - name: Deploy repository root to the existing Diamond Lounge Pages project
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
