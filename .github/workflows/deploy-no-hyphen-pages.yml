@@ -5,8 +5,6 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths:
-      - ".github/workflows/deploy-no-hyphen-pages.yml"
 
 permissions:
   contents: read
