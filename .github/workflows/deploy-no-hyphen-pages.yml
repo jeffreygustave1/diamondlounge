@@ -66,17 +66,25 @@ jobs:
         run: |
           npx --yes wrangler@latest pages deploy . --project-name diamondlounge --branch main
 
-      - name: Verify new hostname
+      - name: Verify the actual Diamond Lounge Pages hostname
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           set -euo pipefail
+          curl -fsS -H "Authorization: Bearer $CF_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/pages/projects/diamondlounge" \
+            -o /tmp/cf-project.json
+          host="$(jq -r '.result.subdomain' /tmp/cf-project.json)"
+          test -n "$host" && test "$host" != "null"
           for attempt in $(seq 1 18); do
-            code=$(curl -L -sS -o /tmp/site.html -w "%{http_code}" https://diamondlounge.pages.dev/ || true)
-            if [ "$code" = "200" ]; then
-              echo "Verified https://diamondlounge.pages.dev/ returns HTTP 200"
+            code=$(curl -L -sS -o /tmp/site.html -w "%{http_code}" "https://$host/" || true)
+            if [ "$code" = "200" ] && grep -qi "Diamond Lounge | Online Community" /tmp/site.html; then
+              echo "Verified the real Diamond Lounge website at https://$host/ (HTTP 200)"
               exit 0
             fi
-            echo "Waiting for hostname propagation (attempt $attempt; HTTP $code)"
+            echo "Waiting for the assigned Pages hostname (attempt $attempt; HTTP $code)"
             sleep 10
           done
-          echo "Deployment completed, but hostname did not return HTTP 200 within 3 minutes."
+          echo "The assigned Pages hostname did not return the expected Diamond Lounge homepage."
           exit 1
