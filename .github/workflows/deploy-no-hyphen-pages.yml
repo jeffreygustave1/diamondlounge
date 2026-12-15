@@ -31,7 +31,7 @@ jobs:
             "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/pages/projects")
           cat /tmp/cf-verify.json
           test "$code" = "200" || { echo "Cloudflare API verification failed: HTTP $code"; exit 1; }
-          grep -q '"success":true' /tmp/cf-verify.json
+          jq -e '.success == true' /tmp/cf-verify.json > /dev/null
 
       - name: Create Pages project if needed
         env:
