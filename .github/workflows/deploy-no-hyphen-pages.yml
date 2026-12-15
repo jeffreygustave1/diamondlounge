@@ -41,13 +41,16 @@ jobs:
           curl -fsS -H "Authorization: Bearer $CF_API_TOKEN" "$project_url" -o /tmp/cf-before.json
           jq -e '.success == true and .result.name == "diamondlounge"' /tmp/cf-before.json >/dev/null
           domains="$(jq '(.result.domains // []) | length' /tmp/cf-before.json)"
-          prod_vars="$(jq '(.result.deployment_configs.production.env_vars // {}) | length' /tmp/cf-before.json)"
-          preview_vars="$(jq '(.result.deployment_configs.preview.env_vars // {}) | length' /tmp/cf-before.json)"
-          if [ "$domains" -ne 0 ] || [ "$prod_vars" -ne 0 ] || [ "$preview_vars" -ne 0 ]; then
-            echo "Safety stop: project has custom domains or environment variables; refusing to delete it."
+          if [ "$domains" -ne 0 ]; then
+            echo "Safety stop: project has custom domains; refusing to delete it."
             exit 1
           fi
-          echo "Confirmed project identity and no project-level domains/environment variables."
+          if jq -e '[.result.deployment_configs.production.env_vars // {}, .result.deployment_configs.preview.env_vars // {}] | add | to_entries | any(.value.type == "secret_text")' /tmp/cf-before.json >/dev/null; then
+            echo "Safety stop: project has secret environment variables that cannot be safely re-exported."
+            exit 1
+          fi
+          jq '{deployment_configs: .result.deployment_configs}' /tmp/cf-before.json > /tmp/cf-deployment-config.json
+          echo "Confirmed no custom domains; captured project deployment settings for restoration."
           delete_code="$(curl -sS -o /tmp/cf-delete.json -w "%{http_code}" -X DELETE \
             -H "Authorization: Bearer $CF_API_TOKEN" "$project_url")"
           cat /tmp/cf-delete.json
@@ -73,7 +76,16 @@ jobs:
             exit 1
           fi
           host="$(jq -r '.result.subdomain' /tmp/cf-create.json)"
-          echo "Recreated Pages project. Cloudflare assigned: $host"
+          patch_code="$(curl -sS -o /tmp/cf-restore.json -w "%{http_code}" -X PATCH \
+            -H "Authorization: Bearer $CF_API_TOKEN" \
+            -H "Content-Type: application/json" \
+            --data-binary @/tmp/cf-deployment-config.json "$project_url")"
+          if [ "$patch_code" != "200" ] || ! jq -e '.success == true' /tmp/cf-restore.json >/dev/null; then
+            cat /tmp/cf-restore.json
+            echo "Project was recreated but restoring its deployment settings failed; stopping before deployment."
+            exit 1
+          fi
+          echo "Recreated Pages project and restored its deployment settings. Cloudflare assigned: $host"
       - name: Deploy repository root to the existing Diamond Lounge Pages project
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
