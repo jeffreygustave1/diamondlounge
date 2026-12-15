@@ -19,24 +19,24 @@ jobs:
         run: |
           set -euo pipefail
 
-          DASHBOARD_URL="https://diamond-lounge.pages.dev/dashboard"
-          JS_URL="https://diamond-lounge.pages.dev/watch-feature.js?v=69"
-          CSS_URL="https://diamond-lounge.pages.dev/style.css?v=306"
-          VOICE_URL="https://diamond-lounge.pages.dev/voice.js?v=124"
+          DASHBOARD_URL="https://diamondlounge-d80.pages.dev/dashboard"
+          JS_URL="https://diamondlounge-d80.pages.dev/watch-feature.js?v=78"
+          CSS_URL="https://diamondlounge-d80.pages.dev/style.css?v=355"
+          VOICE_URL="https://diamondlounge-d80.pages.dev/voice.js?v=131"
 
           for attempt in {1..30}; do
             echo "Checking production deployment (attempt ${attempt}/30)..."
 
             dashboard="$(curl -fsSL --max-time 20 "$DASHBOARD_URL" || true)"
-            if grep -Fq 'watch-feature.js?v=69' <<<"$dashboard" &&
-               grep -Fq 'style.css?v=306' <<<"$dashboard"; then
+            if grep -Fq 'watch-feature.js?v=78' <<<"$dashboard" &&
+               grep -Fq 'style.css?v=355' <<<"$dashboard"; then
 
               js="$(curl -fsSL --max-time 20 "$JS_URL" || true)"
               css="$(curl -fsSL --max-time 20 "$CSS_URL" || true)"
               voice="$(curl -fsSL --max-time 20 "$VOICE_URL" || true)"
 
               if grep -Fq 'tile.closest(".dl-media-stage-expanded")' <<<"$js" &&
-                 grep -Fq 'grid-template-columns: minmax(0, 1fr) 220px' <<<"$css" &&
+                 grep -Fq 'grid-template-columns: minmax(0,1fr) 180px' <<<"$css" &&
                  grep -Fq 'function getVoiceProfilePicture' <<<"$voice" &&
                  grep -Fq 'createVoiceAvatarImage("/diamond.gif"' <<<"$voice"; then
                 echo "PASS: Cloudflare production serves the updated dashboard, Watch script, laptop grid CSS, and animated member-avatar fallback."
