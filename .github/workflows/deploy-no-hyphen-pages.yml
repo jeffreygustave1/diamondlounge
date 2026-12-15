@@ -40,9 +40,10 @@ jobs:
           project_url="https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/pages/projects/diamondlounge"
           curl -fsS -H "Authorization: Bearer $CF_API_TOKEN" "$project_url" -o /tmp/cf-before.json
           jq -e '.success == true and .result.name == "diamondlounge"' /tmp/cf-before.json >/dev/null
-          domains="$(jq '(.result.domains // []) | length' /tmp/cf-before.json)"
-          if [ "$domains" -ne 0 ]; then
-            echo "Safety stop: project has custom domains; refusing to delete it."
+          current_host="$(jq -r '.result.subdomain' /tmp/cf-before.json)"
+          custom_domains="$(jq --arg host "$current_host" '[.result.domains[]? | select(. != $host)] | length' /tmp/cf-before.json)"
+          if [ "$custom_domains" -ne 0 ]; then
+            echo "Safety stop: project has a separately configured custom domain; refusing to delete it."
             exit 1
           fi
           if jq -e '[.result.deployment_configs.production.env_vars // {}, .result.deployment_configs.preview.env_vars // {}] | add | to_entries | any(.value.type == "secret_text")' /tmp/cf-before.json >/dev/null; then
