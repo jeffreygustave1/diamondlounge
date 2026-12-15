@@ -20,34 +20,40 @@
   <meta name="twitter:image" content="https://diamondlounge-d80.pages.dev/jeffrey-gustave-profile.jpg">
   <meta name="twitter:image:alt" content="Jeffrey Gustave wearing a royal-blue suit">
   <meta name="theme-color" content="#111113">
-  <script type="application/ld+json">
+    <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "ProfilePage",
-    "@id": "https://diamondlounge-d80.pages.dev/jeffrey-gustave.html#profile",
-    "url": "https://diamondlounge-d80.pages.dev/jeffrey-gustave.html",
-    "name": "Jeffrey Gustave | Haitian-American Fashion Model & Founder of Diamond Lounge",
-    "mainEntity": {
-      "@type": "Person",
-      "@id": "https://diamondlounge-d80.pages.dev/jeffrey-gustave.html#jeffrey-gustave",
-      "name": "Jeffrey Gustave",
-      "url": "https://diamondlounge-d80.pages.dev/jeffrey-gustave.html",
-      "image": "https://diamondlounge-d80.pages.dev/jeffrey-gustave-profile.jpg",
-      "description": "Jeffrey Gustave is a Haitian-American fashion model, digital creator, and entrepreneur. He is the founder and CEO of Diamond Lounge, an online social community platform.",
-      "jobTitle": ["Founder & CEO of Diamond Lounge", "Fashion Model", "Digital Creator", "Entrepreneur"],
-      "nationality": "Haitian-American",
-      "sameAs": [
-        "https://www.instagram.com/iamagent786/",
-        "https://www.tiktok.com/@iamagent786",
-        "https://github.com/jeffreygustave1"
-      ],
-      "founder": {
+    "@graph": [
+      {
+        "@type": "ProfilePage",
+        "@id": "https://diamondlounge-d80.pages.dev/jeffrey-gustave.html#profile",
+        "url": "https://diamondlounge-d80.pages.dev/jeffrey-gustave.html",
+        "name": "Jeffrey Gustave | Founder & CEO of Diamond Lounge",
+        "mainEntity": { "@id": "https://diamondlounge-d80.pages.dev/jeffrey-gustave.html#jeffrey-gustave" }
+      },
+      {
+        "@type": "Person",
+        "@id": "https://diamondlounge-d80.pages.dev/jeffrey-gustave.html#jeffrey-gustave",
+        "name": "Jeffrey Gustave",
+        "url": "https://diamondlounge-d80.pages.dev/jeffrey-gustave.html",
+        "image": "https://diamondlounge-d80.pages.dev/jeffrey-gustave-profile.jpg",
+        "description": "Jeffrey Gustave is a Haitian-American fashion model, digital creator, and entrepreneur. He is the founder and CEO of Diamond Lounge, an online social community platform.",
+        "jobTitle": ["Founder & CEO of Diamond Lounge", "Fashion Model", "Digital Creator", "Entrepreneur"],
+        "worksFor": { "@id": "https://diamondlounge-d80.pages.dev/#organization" },
+        "sameAs": [
+          "https://www.instagram.com/iamagent786/",
+          "https://www.tiktok.com/@iamagent786",
+          "https://github.com/jeffreygustave1"
+        ]
+      },
+      {
         "@type": "Organization",
         "@id": "https://diamondlounge-d80.pages.dev/#organization",
         "name": "Diamond Lounge",
-        "url": "https://diamondlounge-d80.pages.dev/"
+        "url": "https://diamondlounge-d80.pages.dev/",
+        "founder": { "@id": "https://diamondlounge-d80.pages.dev/jeffrey-gustave.html#jeffrey-gustave" }
       }
-    }
+    ]
   }
   </script>
   <style>
