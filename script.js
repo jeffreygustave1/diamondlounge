@@ -9493,43 +9493,38 @@ document.addEventListener("pointerdown", (event) => {
             tile.setAttribute("aria-expanded", "true");
             expandedTiles.add(tile);
             if (mobile) {
-                // Portal the selected card out of transformed chat/stage ancestors.
-                // iOS Safari can otherwise reapply the ancestor's narrow column width
-                // after its first fixed-position paint.
-                const parent = stageItem.parentNode;
-                const overlay = document.createElement("div");
-                overlay.className = "dl-media-fullscreen-portal";
-                mobileExpansionOrigins.set(tile, {
-                    stage, stageItem, parent, nextSibling: stageItem.nextSibling, overlay
-                });
-                document.body.appendChild(overlay);
-                overlay.appendChild(stageItem);
-                overlay.style.cssText = "position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;min-width:100vw!important;min-height:100dvh!important;max-width:100vw!important;max-height:100dvh!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;z-index:2147483000!important;margin:0!important;padding:0!important;transform:none!important;";
-                stageItem.style.setProperty("position", "relative", "important");
-                stageItem.style.setProperty("display", "flex", "important");
-                stageItem.style.setProperty("flex", "1 1 auto", "important");
+                // Discord-style inline expansion: keep the player inside the voice
+                // stage and preserve the app header/controls around it. Never portal
+                // the media card over the whole viewport.
+                stage.style.setProperty("display", "grid", "important");
+                stage.style.setProperty("grid-template-columns", "minmax(0, 1fr)", "important");
+                stage.style.setProperty("align-items", "start", "important");
+                stage.style.setProperty("align-content", "start", "important");
+                stage.style.setProperty("max-height", "min(68vh, 600px)", "important");
+                stage.style.setProperty("overflow-y", "auto", "important");
+                stageItem.style.setProperty("grid-column", "1 / -1", "important");
+                stageItem.style.setProperty("order", "-100", "important");
                 stageItem.style.setProperty("width", "100%", "important");
                 stageItem.style.setProperty("min-width", "0", "important");
                 stageItem.style.setProperty("max-width", "100%", "important");
-                stageItem.style.setProperty("height", "100%", "important");
+                stageItem.style.setProperty("height", "auto", "important");
                 stageItem.style.setProperty("min-height", "0", "important");
-                stageItem.style.setProperty("max-height", "100%", "important");
+                stageItem.style.setProperty("max-height", "none", "important");
                 stageItem.style.setProperty("margin", "0", "important");
                 tile.style.setProperty("display", "flex", "important");
                 tile.style.setProperty("position", "relative", "important");
                 tile.style.setProperty("inset", "auto", "important");
-                tile.style.setProperty("z-index", "1", "important");
                 tile.style.setProperty("width", "100%", "important");
                 tile.style.setProperty("min-width", "0", "important");
                 tile.style.setProperty("max-width", "100%", "important");
-                tile.style.setProperty("height", "100%", "important");
-                tile.style.setProperty("min-height", "0", "important");
-                tile.style.setProperty("max-height", "100%", "important");
-                tile.style.setProperty("flex", "1 1 auto", "important");
-                tile.style.setProperty("grid-row", "auto", "important");
-                tile.style.setProperty("order", "0", "important");
+                tile.style.setProperty("height", "min(48vh, 420px)", "important");
+                tile.style.setProperty("min-height", "220px", "important");
+                tile.style.setProperty("max-height", "52vh", "important");
+                tile.style.setProperty("flex", "0 0 auto", "important");
+                tile.style.setProperty("grid-column", "1 / -1", "important");
+                tile.style.setProperty("order", "-100", "important");
                 tile.style.setProperty("margin", "0", "important");
-                tile.style.setProperty("border-radius", "0", "important");
+                tile.style.setProperty("border-radius", "12px", "important");
             } else {
                 const compactDesktop = window.matchMedia("(min-width: 901px)").matches;
                 if (compactDesktop) {
@@ -9639,14 +9634,12 @@ document.addEventListener("pointerdown", (event) => {
             tile.setAttribute("aria-expanded", "false");
             tile.querySelector(".dl-media-minimize")?.remove();
             expandedTiles.delete(tile);
-            if (origin?.overlay) {
-                const { parent, nextSibling, stageItem, overlay } = origin;
-                if (parent?.isConnected) parent.insertBefore(stageItem, nextSibling?.parentNode === parent ? nextSibling : null);
-                overlay.remove();
+            if (mobile) {
+                ["display","grid-template-columns","align-items","align-content","max-height","overflow-y"].forEach(prop => stage.style.removeProperty(prop));
+                ["grid-column","order","width","min-width","max-width","height","min-height","max-height","margin"].forEach(prop => stageItem.style.removeProperty(prop));
                 mobileExpansionOrigins.delete(tile);
-                ["position","display","flex","width","min-width","max-width","height","min-height","max-height","margin"].forEach(prop => stageItem.style.removeProperty(prop));
             }
-            ["display","position","inset","z-index","width","min-width","max-width","height","min-height","max-height","flex","grid-row","order","margin","border-radius"].forEach(prop => tile.style.removeProperty(prop));
+            ["display","position","inset","z-index","width","min-width","max-width","height","min-height","max-height","flex","grid-row","grid-column","order","margin","border-radius"].forEach(prop => tile.style.removeProperty(prop));
             if (stageItem && stageItem !== tile) {
                 ["position","inset","z-index","width","height","min-height","flex","order"].forEach(prop => stageItem.style.removeProperty(prop));
             }
