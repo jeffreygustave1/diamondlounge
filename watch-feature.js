@@ -428,6 +428,52 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
       return;
     }
 
+    // On mobile, an expanded Watch card must use the same 16:9 outer
+    // footprint as every other expanded voice card. Do not run the compact
+    // desktop reset over an expanded card: that reset was undoing the shared
+    // geometry after the voice-stage observer applied it.
+    if (expandedStage && tile.classList.contains("dl-media-expanded")) {
+      tile.style.setProperty("display", "flex", "important");
+      tile.style.setProperty("flex-direction", "column", "important");
+      tile.style.setProperty("position", "relative", "important");
+      tile.style.setProperty("width", "100%", "important");
+      tile.style.setProperty("min-width", "0", "important");
+      tile.style.setProperty("max-width", "100%", "important");
+      tile.style.setProperty("height", "auto", "important");
+      tile.style.setProperty("min-height", "0", "important");
+      tile.style.setProperty("max-height", "none", "important");
+      tile.style.setProperty("aspect-ratio", "16 / 9", "important");
+      tile.style.setProperty("box-sizing", "border-box", "important");
+      tile.style.setProperty("overflow", "hidden", "important");
+      const expandedTitle = tile.querySelector(".dl-watch-voice-title");
+      const expandedScreen = tile.querySelector(".dl-watch-video-screen");
+      if (expandedTitle) {
+        expandedTitle.style.setProperty("flex", "0 0 30px", "important");
+        expandedTitle.style.setProperty("width", "100%", "important");
+        expandedTitle.style.setProperty("min-width", "0", "important");
+        expandedTitle.style.setProperty("min-height", "30px", "important");
+        expandedTitle.style.setProperty("overflow", "hidden", "important");
+      }
+      if (expandedScreen) {
+        expandedScreen.style.setProperty("display", "flex", "important");
+        expandedScreen.style.setProperty("flex", "1 1 0%", "important");
+        expandedScreen.style.setProperty("width", "100%", "important");
+        expandedScreen.style.setProperty("height", "0", "important");
+        expandedScreen.style.setProperty("min-height", "0", "important");
+        expandedScreen.style.setProperty("max-height", "none", "important");
+        expandedScreen.style.setProperty("box-sizing", "border-box", "important");
+        expandedScreen.style.setProperty("overflow", "hidden", "important");
+        expandedScreen.querySelectorAll(".dl-watch-player, .dl-watch-empty, iframe, video").forEach(media => {
+          media.style.setProperty("width", "100%", "important");
+          media.style.setProperty("height", "100%", "important");
+          media.style.setProperty("min-width", "0", "important");
+          media.style.setProperty("min-height", "0", "important");
+          media.style.setProperty("max-height", "100%", "important");
+          media.style.setProperty("box-sizing", "border-box", "important");
+        });
+      }
+      return;
+    }
     Object.keys(compactDesktopWatchTileStyles).forEach(property =>
       tile.style.removeProperty(property)
     );
