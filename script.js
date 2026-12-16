@@ -4907,8 +4907,15 @@ function placeProfileCardInVisibleSidebar(serverViewActive = false) {
     if (card && destination && card.parentElement !== destination) {
         destination.append(card);
     }
-    if (card && panel && panel.parentElement !== card) {
-        card.insertBefore(panel, card.firstChild);
+    // Desktop: keep Voice Connected in its own fixed dock above the profile
+    // card. It must never participate in the profile card's flex sizing.
+    // Mobile keeps the original nested layout so the drawer remains unchanged.
+    if (panel && destination) {
+        if (desktop && panel.parentElement !== destination) {
+            destination.append(panel);
+        } else if (!desktop && card && panel.parentElement !== card) {
+            card.insertBefore(panel, card.firstChild);
+        }
     }
 
     const syncDockWidth = () => {
@@ -4942,7 +4949,7 @@ function placeProfileCardInVisibleSidebar(serverViewActive = false) {
             if (edge > 0) activeCard.style.setProperty("--dl-profile-dock-width", edge + "px");
         }, { passive: true });
     }
-    if (card) card.classList.toggle("voice-expanded", Boolean(panel && !panel.hidden));
+    if (card) card.classList.toggle("voice-expanded", Boolean(panel && !panel.hidden && panel.parentElement === card));
 }
 
 function returnToActiveVoiceChat() {
