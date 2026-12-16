@@ -9498,6 +9498,10 @@ document.addEventListener("pointerdown", (event) => {
                 // the media card over the whole viewport.
                 stage.style.setProperty("display", "grid", "important");
                 stage.style.setProperty("grid-template-columns", "minmax(0, 1fr)", "important");
+                stage.style.setProperty("grid-auto-rows", "max-content", "important");
+                stage.style.setProperty("width", "100%", "important");
+                stage.style.setProperty("min-width", "0", "important");
+                stage.style.setProperty("box-sizing", "border-box", "important");
                 stage.style.setProperty("align-items", "start", "important");
                 stage.style.setProperty("align-content", "start", "important");
                 stage.style.setProperty("height", "auto", "important");
@@ -9522,6 +9526,8 @@ document.addEventListener("pointerdown", (event) => {
                 tile.style.setProperty("min-height", "0", "important");
                 tile.style.setProperty("max-height", "none", "important");
                 tile.style.setProperty("aspect-ratio", "16 / 9", "important");
+                tile.style.setProperty("box-sizing", "border-box", "important");
+                tile.style.setProperty("z-index", "1", "important");
                 tile.style.setProperty("flex", "0 0 auto", "important");
                 tile.style.setProperty("grid-column", "1 / -1", "important");
                 tile.style.setProperty("order", "-100", "important");
