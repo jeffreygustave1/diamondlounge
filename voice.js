@@ -3474,7 +3474,7 @@ window.diamondWatchCreatedVoiceRoom = (customRoomId, stage, audience, context = 
         stage.style.setProperty("inset", "auto", "important");
         stage.style.setProperty("transform", "none", "important");
         stage.style.setProperty("translate", "none", "important");
-        stage.style.setProperty("grid-template-columns", hasExpandedCard ? "repeat(auto-fill, minmax(145px, 1fr))" : "repeat(auto-fill, 165px)", "important");
+        stage.style.setProperty("grid-template-columns", hasExpandedCard ? "minmax(0, 1fr)" : "repeat(auto-fill, 165px)", "important");
         stage.style.setProperty("grid-auto-columns", "165px", "important");
         stage.style.setProperty("grid-auto-rows", "max-content", "important");
         stage.style.setProperty("grid-auto-flow", "row", "important");
@@ -3510,9 +3510,9 @@ window.diamondWatchCreatedVoiceRoom = (customRoomId, stage, audience, context = 
             card.style.setProperty("width", isExpanded ? "100%" : "165px", "important");
             card.style.setProperty("min-width", isExpanded ? "0" : "165px", "important");
             card.style.setProperty("max-width", isExpanded ? "100%" : "165px", "important");
-            card.style.setProperty("height", isExpanded ? "auto" : "165px", "important");
+            card.style.setProperty("height", "auto", "important");
             card.style.setProperty("min-height", isExpanded ? "0" : "165px", "important");
-            card.style.setProperty("max-height", isExpanded ? "none" : "165px", "important");
+            card.style.setProperty("max-height", "none", "important");
             card.style.setProperty("aspect-ratio", isExpanded ? "16 / 9" : "1 / 1", "important");
             card.style.setProperty("grid-column", isExpanded ? "1 / -1" : "auto", "important");
             card.style.setProperty("order", isExpanded ? "-1" : "0", "important");
@@ -3546,7 +3546,7 @@ window.diamondWatchCreatedVoiceRoom = (customRoomId, stage, audience, context = 
         }
     };
     const mobileVoiceLayoutObserver = new MutationObserver(applyMobileVoiceFlow);
-    mobileVoiceLayoutObserver.observe(stage, { childList: true });
+    mobileVoiceLayoutObserver.observe(stage, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
     window.addEventListener("resize", applyMobileVoiceFlow, { passive: true });
     applyMobileVoiceFlow();
 
