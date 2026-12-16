@@ -1176,8 +1176,8 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
       const setToggle=(button,on)=>{button.setAttribute("aria-pressed",String(on));button.classList.toggle("is-active",on);};
       like.addEventListener("click",()=>{const next=like.getAttribute("aria-pressed")!=="true";setToggle(like,next);setToggle(dislike,false);});
       dislike.addEventListener("click",()=>{const next=dislike.getAttribute("aria-pressed")!=="true";setToggle(dislike,next);setToggle(like,false);});
-      save.addEventListener("click",()=>{const next=save.getAttribute("aria-pressed")!=="true";setToggle(save,next);try{const key="diamond-lounge-youtube-saved";const list=JSON.parse(localStorage.getItem(key)||"[]");const item={videoId:data.videoId||"",title:data.title||"YouTube video"};const filtered=list.filter(x=>x.videoId!==item.videoId);if(next&&item.videoId)filtered.unshift(item);localStorage.setItem(key,JSON.stringify(filtered.slice(0,100)));}catch{}});
-      share.addEventListener("click",async()=>{const url=data.videoId?"https://www.youtube.com/watch?v="+data.videoId:"";if(!url)return;try{await navigator.clipboard.writeText(url);share.querySelector("small").textContent="Copied";setTimeout(()=>{share.querySelector("small").textContent="Share";},1600);}catch{share.querySelector("small").textContent="Unavailable";}});
+      save.addEventListener("click",()=>{const next=save.getAttribute("aria-pressed")!=="true";setToggle(save,next);try{const key="diamond-lounge-youtube-saved";const list=JSON.parse(localStorage.getItem(key)||"[]");const item={videoId:entry?.videoId||"",title:entry?.videoTitle||"YouTube video"};const filtered=list.filter(x=>x.videoId!==item.videoId);if(next&&item.videoId)filtered.unshift(item);localStorage.setItem(key,JSON.stringify(filtered.slice(0,100)));}catch{}});
+      share.addEventListener("click",async()=>{const url=entry?.videoId?"https://www.youtube.com/watch?v="+entry.videoId:"";if(!url)return;try{await navigator.clipboard.writeText(url);share.querySelector("small").textContent="Copied";setTimeout(()=>{share.querySelector("small").textContent="Share";},1600);}catch{share.querySelector("small").textContent="Unavailable";}});
       search.addEventListener("submit",async event=>{
         event.preventDefault();if(!owner)return;const term=input.value.trim();if(!term)return;
         submit.disabled=true;submit.textContent="…";results.replaceChildren();
@@ -1196,7 +1196,7 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
         }catch(error){console.warn("YouTube mini search failed:",error);results.replaceChildren();status.textContent="Search is temporarily unavailable. Try again.";results.append(status);}
         finally{submit.disabled=false;submit.textContent="⌕";}
       });
-      entry={...card,uid:data.uid,sourceType:data.sourceType,videoId:data.videoId||"",player,chrome};
+      entry={...card,uid:data.uid,sourceType:data.sourceType,videoId:data.videoId||"",videoTitle:data.title||"",player,chrome};
       if(data.videoId){
         const frame=document.createElement("iframe");frame.className="dl-watch-video-host";frame.title=label+" shared by "+(data.name||"member");frame.loading="lazy";
         frame.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";frame.allowFullscreen=true;
@@ -1211,6 +1211,7 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
       stage.append(card.tile);applyResponsiveWatchTileSizing(card.tile);activityCards.set(id,entry);
     } else {
       entry.title.textContent=label+" · "+(data.title || (data.videoId ? "Now playing" : "Choose a video"));
+      entry.videoTitle=data.title||entry.videoTitle||"";
       if(entry.videoId!==(data.videoId||"")){
         entry.videoId=data.videoId||"";
         if(data.videoId){
