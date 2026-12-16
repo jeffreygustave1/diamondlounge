@@ -17186,3 +17186,97 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
   .dl-media-expanded .dl-watch-empty strong { color: #f1e5ca !important; }
   .dl-media-expanded .dl-watch-empty small { color: rgba(241,236,225,.76) !important; }
 }
+
+
+/* LAPTOP SIDEBAR + VOICE DOCK: keep the second column full width while the
+   dock grows; the channel list scrolls only when its content truly overflows. */
+@media (min-width: 901px) and (max-width: 1440px) {
+  html body .dashboard > #mobileSidebar > #channelsSidebar {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: minmax(0, 1fr) auto !important;
+    width: 275px !important;
+    min-width: 275px !important;
+    max-width: 275px !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+  html body .dashboard > #mobileSidebar > #channelsSidebar > #loungeSidebar,
+  html body .dashboard > #mobileSidebar > #channelsSidebar > #dmSidebar {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 18px 10px 10px !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    scrollbar-gutter: auto !important;
+    scrollbar-width: thin !important;
+    box-sizing: border-box !important;
+  }
+  html body .dashboard > #mobileSidebar > #channelsSidebar > #loungeSidebar::-webkit-scrollbar,
+  html body .dashboard > #mobileSidebar > #channelsSidebar > #dmSidebar::-webkit-scrollbar {
+    width: 4px !important;
+  }
+  html body .dashboard > #mobileSidebar > #channelsSidebar > .profile-card,
+  html body .dashboard > #mobileSidebar > #channelsSidebar > .profile-card.voice-expanded {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    display: flex !important;
+    flex: 0 0 auto !important;
+    align-self: stretch !important;
+    width: calc(100% - 20px) !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 58px !important;
+    max-height: none !important;
+    margin: 8px 10px 10px !important;
+    flex-wrap: wrap !important;
+    box-sizing: border-box !important;
+  }
+  html body .dashboard > #mobileSidebar > #channelsSidebar > .profile-card > #mainVoiceConnectionPanel {
+    display: flex !important;
+    flex: 0 0 100% !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: max-content !important;
+    max-height: none !important;
+    box-sizing: border-box !important;
+  }
+  html body .dashboard > #mobileSidebar > #channelsSidebar > .profile-card > .profile-identity {
+    min-width: 0 !important;
+    flex: 1 1 0 !important;
+  }
+}
+
+/* Match every laptop voice/media tile to the original Watch Lounge placeholder:
+   560 × 315 (16:9). Do not shrink the Watch Lounge to the participant tiles. */
+@media (min-width: 901px) and (max-width: 1440px) {
+  :is(.created-server-voice-stage,.created-server-voice-stage-mobile,#loungeVoiceStage,#createdServerVoiceStage) > :is(.created-server-voice-tile,.dl-watch-voice-tile,.created-server-screen-share-tile,.remote-video-screen) {
+    box-sizing: border-box !important;
+    width: min(100%, 560px) !important;
+    min-width: 0 !important;
+    max-width: 560px !important;
+    height: 315px !important;
+    min-height: 315px !important;
+    max-height: 315px !important;
+    flex: 0 0 auto !important;
+    aspect-ratio: 16 / 9 !important;
+    margin: 0 auto !important;
+  }
+  :is(.created-server-voice-stage,.created-server-voice-stage-mobile,#loungeVoiceStage,#createdServerVoiceStage) {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%,560px),560px)) !important;
+    justify-content: center !important;
+    align-items: start !important;
+  }
+}
