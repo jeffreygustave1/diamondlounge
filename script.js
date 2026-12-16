@@ -1152,6 +1152,7 @@ async function consumeServerInviteFromUrl() {
                 id: serverId,
                 name: serverData.name || "Server",
                 visibility: serverData.visibility || "private",
+                iconUrl: typeof serverData.iconUrl === "string" ? serverData.iconUrl : "",
                 ownerUid: serverData.ownerUid || ""
             };
             const inviteData = shortInviteData || inviteSnapshot.data() || {};
@@ -1207,6 +1208,7 @@ async function consumeServerInviteFromUrl() {
                 id: serverId,
                 name: serverData.name || "Server",
                 visibility: serverData.visibility || "private",
+                iconUrl: typeof serverData.iconUrl === "string" ? serverData.iconUrl : "",
                 ownerUid: serverData.ownerUid || ""
             };
             pendingInviteChannelId = inviteData.channelId || null;
@@ -2067,6 +2069,11 @@ async function openDmMemberProfile(member) {
     overlay.id = "dlDmMemberProfile";
     overlay.className = "dl-dm-profile-overlay";
     overlay.setAttribute("role", "presentation");
+    // Dismiss only the profile card when the user taps outside it; the
+    // underlying Contacts/request list remains open and keeps its scroll state.
+    overlay.addEventListener("click", event => {
+        if (event.target === overlay) closeDmMemberProfile();
+    });
     const panel = document.createElement("section");
     panel.className = "dl-dm-profile-card";
     panel.setAttribute("role", "dialog");
@@ -9886,6 +9893,17 @@ document.addEventListener("pointerdown", (event) => {
 
 /* Desktop tile geometry is controlled by the desktop-only rules in style.css. */
 
+
+// Dismiss transient option menus on outside click without closing their parent panels.
+document.addEventListener("pointerdown", event => {
+    const target = event.target;
+    document.querySelectorAll(".server-context-menu, .dl-context-menu, .dl-member-menu, .dl-popover-menu").forEach(menu => {
+        if (!menu.contains(target)) menu.remove();
+    });
+    document.querySelectorAll(".created-server-dropdown[open]").forEach(details => {
+        if (!details.contains(target)) details.removeAttribute("open");
+    });
+}, true);
 
 // Shared entry points for voice and Watch member-card menus.
 // These call the same profile and conversation flows used by the Direct Messages UI.
