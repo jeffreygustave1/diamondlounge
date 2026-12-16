@@ -9469,16 +9469,21 @@ document.addEventListener("pointerdown", (event) => {
         return tile;
     }
 
+    const mobileExpansionOrigins = new WeakMap();
+
     function stageFrom(tile) {
-        return tile?.closest("#loungeVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile");
+        return mobileExpansionOrigins.get(tile)?.stage ||
+            tile?.closest("#loungeVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile");
     }
 
     function setExpanded(tile, expanded) {
         if (!tile) return;
-        const stage = stageFrom(tile);
-        if (expanded && !stage) return;
         const mobile = window.matchMedia("(max-width: 900px)").matches;
-        const stageItem = tile.parentElement?.parentElement === stage ? tile.parentElement : tile;
+        const origin = mobileExpansionOrigins.get(tile);
+        const stage = origin?.stage || stageFrom(tile);
+        if (expanded && !stage) return;
+        const stageItem = origin?.stageItem ||
+            (tile.parentElement?.parentElement === stage ? tile.parentElement : tile);
         if (expanded) {
             document.querySelectorAll(".dl-media-expanded").forEach(other => {
                 if (other !== tile) setExpanded(other, false);
@@ -9488,34 +9493,43 @@ document.addEventListener("pointerdown", (event) => {
             tile.setAttribute("aria-expanded", "true");
             expandedTiles.add(tile);
             if (mobile) {
-                // Apply dimensions to the actual member card so inherited grid/flex
-                // sizing cannot leave it at the minimized height.
-                Object.assign(tile.style, {});
+                // Portal the selected card out of transformed chat/stage ancestors.
+                // iOS Safari can otherwise reapply the ancestor's narrow column width
+                // after its first fixed-position paint.
+                const parent = stageItem.parentNode;
+                const overlay = document.createElement("div");
+                overlay.className = "dl-media-fullscreen-portal";
+                mobileExpansionOrigins.set(tile, {
+                    stage, stageItem, parent, nextSibling: stageItem.nextSibling, overlay
+                });
+                document.body.appendChild(overlay);
+                overlay.appendChild(stageItem);
+                overlay.style.cssText = "position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;min-width:100vw!important;min-height:100dvh!important;max-width:100vw!important;max-height:100dvh!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;z-index:2147483000!important;margin:0!important;padding:0!important;transform:none!important;";
+                stageItem.style.setProperty("position", "relative", "important");
+                stageItem.style.setProperty("display", "flex", "important");
+                stageItem.style.setProperty("flex", "1 1 auto", "important");
+                stageItem.style.setProperty("width", "100%", "important");
+                stageItem.style.setProperty("min-width", "0", "important");
+                stageItem.style.setProperty("max-width", "100%", "important");
+                stageItem.style.setProperty("height", "100%", "important");
+                stageItem.style.setProperty("min-height", "0", "important");
+                stageItem.style.setProperty("max-height", "100%", "important");
+                stageItem.style.setProperty("margin", "0", "important");
                 tile.style.setProperty("display", "flex", "important");
-                // Promote the selected tile to a true viewport layer. This is
-                // independent of the mobile stage's grid/flex column geometry.
-                tile.style.setProperty("position", "fixed", "important");
-                tile.style.setProperty("inset", "0", "important");
-                tile.style.setProperty("z-index", "13000", "important");
-                tile.style.setProperty("width", "100vw", "important");
-                tile.style.setProperty("min-width", "100vw", "important");
-                tile.style.setProperty("max-width", "100vw", "important");
-                tile.style.setProperty("height", "100dvh", "important");
-                tile.style.setProperty("min-height", "100dvh", "important");
-                tile.style.setProperty("max-height", "100dvh", "important");
-                tile.style.setProperty("flex", "0 0 100dvh", "important");
-                tile.style.setProperty("grid-row", "1", "important");
-                tile.style.setProperty("order", "-100", "important");
+                tile.style.setProperty("position", "relative", "important");
+                tile.style.setProperty("inset", "auto", "important");
+                tile.style.setProperty("z-index", "1", "important");
+                tile.style.setProperty("width", "100%", "important");
+                tile.style.setProperty("min-width", "0", "important");
+                tile.style.setProperty("max-width", "100%", "important");
+                tile.style.setProperty("height", "100%", "important");
+                tile.style.setProperty("min-height", "0", "important");
+                tile.style.setProperty("max-height", "100%", "important");
+                tile.style.setProperty("flex", "1 1 auto", "important");
+                tile.style.setProperty("grid-row", "auto", "important");
+                tile.style.setProperty("order", "0", "important");
                 tile.style.setProperty("margin", "0", "important");
                 tile.style.setProperty("border-radius", "0", "important");
-                if (stageItem !== tile) {
-                    stageItem.style.setProperty("position", "relative", "important");
-                    stageItem.style.setProperty("order", "-100", "important");
-                    stageItem.style.setProperty("width", "100vw", "important");
-                    stageItem.style.setProperty("height", "100dvh", "important");
-                    stageItem.style.setProperty("min-height", "100dvh", "important");
-                    stageItem.style.setProperty("flex", "0 0 100dvh", "important");
-                }
             } else {
                 const compactDesktop = window.matchMedia("(min-width: 901px)").matches;
                 if (compactDesktop) {
@@ -9625,6 +9639,13 @@ document.addEventListener("pointerdown", (event) => {
             tile.setAttribute("aria-expanded", "false");
             tile.querySelector(".dl-media-minimize")?.remove();
             expandedTiles.delete(tile);
+            if (origin?.overlay) {
+                const { parent, nextSibling, stageItem, overlay } = origin;
+                if (parent?.isConnected) parent.insertBefore(stageItem, nextSibling?.parentNode === parent ? nextSibling : null);
+                overlay.remove();
+                mobileExpansionOrigins.delete(tile);
+                ["position","display","flex","width","min-width","max-width","height","min-height","max-height","margin"].forEach(prop => stageItem.style.removeProperty(prop));
+            }
             ["display","position","inset","z-index","width","min-width","max-width","height","min-height","max-height","flex","grid-row","order","margin","border-radius"].forEach(prop => tile.style.removeProperty(prop));
             if (stageItem && stageItem !== tile) {
                 ["position","inset","z-index","width","height","min-height","flex","order"].forEach(prop => stageItem.style.removeProperty(prop));
@@ -9658,7 +9679,7 @@ document.addEventListener("pointerdown", (event) => {
             }
         }
         window.dispatchEvent(new CustomEvent("diamond-media-expanded-change"));
-        requestAnimationFrame(() => tile.scrollIntoView?.({behavior:"smooth",block:"nearest"}));
+        if (!mobile) requestAnimationFrame(() => tile.scrollIntoView?.({behavior:"smooth",block:"nearest"}));
     }
 
     // Shared entry point used by the member-card three-dot menu.
