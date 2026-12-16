@@ -507,3 +507,78 @@
     flex: 0 0 auto !important;
   }
 }
+
+
+/* MOBILE PICKER FIT + iOS INPUT ZOOM FIX.
+   Keep all composer menus inside the visible screen and make their contents scroll. */
+@media (max-width: 900px) {
+  html body .dl-composer-popover {
+    position: fixed !important;
+    z-index: 2147483647 !important;
+    width: min(420px, calc(100vw - 20px)) !important;
+    max-width: calc(100vw - 20px) !important;
+    max-height: calc(100dvh - 20px) !important;
+    min-width: 0 !important;
+    padding: 12px !important;
+    margin: 0 !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+    -webkit-overflow-scrolling: touch !important;
+    box-sizing: border-box !important;
+  }
+  html body .dl-composer-popover input,
+  html body .dl-composer-popover input[type="search"],
+  html body .dl-composer-popover input[type="text"],
+  html body .dl-composer-popover textarea,
+  html body .dl-composer-popover select {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    min-height: 42px !important;
+    font-size: 16px !important;
+    line-height: 1.3 !important;
+    box-sizing: border-box !important;
+    -webkit-text-size-adjust: 100% !important;
+  }
+  html body .dl-composer-popover > div,
+  html body .dl-composer-popover .dl-composer-gif-search,
+  html body .dl-composer-popover .dl-composer-gift-grid,
+  html body .dl-composer-popover .dl-composer-sticker-grid,
+  html body .dl-composer-popover .dl-composer-emoji-grid,
+  html body .dl-composer-popover .dl-composer-gif-results {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  html body .dl-composer-popover .dl-composer-gift-grid,
+  html body .dl-composer-popover .dl-composer-sticker-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 7px !important;
+  }
+  html body .dl-composer-popover .dl-composer-emoji-grid {
+    grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  html body .dl-composer-popover .dl-composer-gif-results {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    max-height: 38dvh !important;
+    overflow-y: auto !important;
+  }
+  html body .dl-composer-popover .dl-composer-sticker-tabs {
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+  html body .dl-composer-popover button {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    overflow-wrap: anywhere !important;
+    touch-action: manipulation !important;
+  }
+  html body .dl-composer-popover .dl-composer-gift-choice,
+  html body .dl-composer-popover .dl-composer-sticker-choice {
+    min-height: 76px !important;
+  }
+}
