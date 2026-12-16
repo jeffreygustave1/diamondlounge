@@ -371,6 +371,13 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
       Object.entries(compactDesktopWatchTileStyles).forEach(([property, value]) =>
         tile.style.setProperty(property, value, "important")
       );
+      // YouTube activity needs a taller portrait-style card so the selected
+      // 16:9 player has room after its heading and search controls.
+      if (tile.classList.contains("dl-watch-source-activity")) {
+        tile.style.setProperty("height", "300px", "important");
+        tile.style.setProperty("min-height", "300px", "important");
+        tile.style.setProperty("max-height", "300px", "important");
+      }
       const title = tile.querySelector(".dl-watch-voice-title");
       const screen = tile.querySelector(".dl-watch-video-screen");
       if (title) {
