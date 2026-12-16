@@ -491,3 +491,19 @@
     box-sizing: border-box !important;
   }
 }
+
+
+/* MOBILE ONLY: hide the Voice Connected panel while retaining the profile card. */
+@media (max-width: 900px) {
+  html body .dashboard > #mobileSidebar > .profile-card > #mainVoiceConnectionPanel {
+    display: none !important;
+  }
+  html body .dashboard > #mobileSidebar > .profile-card.voice-expanded {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    flex: 0 0 auto !important;
+  }
+}
