@@ -1163,6 +1163,56 @@ async function consumeServerInviteFromUrl() {
             return;
         }
 
+        const isDirectInvite = Boolean(shortInviteData || inviteSnapshot.exists());
+        if (isDirectInvite) {
+            // A personal invite link is an invitation to join, not a request
+            // that the owner must approve. Create the temporary join-request
+            // proof required by current Firestore rules, then consume it atomically.
+            const existingRequest = await getDoc(joinRequestRef);
+            if (!existingRequest.exists()) {
+                await setDoc(joinRequestRef, {
+                    uid: currentUser.uid,
+                    inviteCode,
+                    displayName: (currentUser.displayName || currentUser.email?.split("@")[0] || "Member").slice(0, 80),
+                    createdAt: serverTimestamp()
+                });
+            }
+            await runTransaction(db, async transaction => {
+                const [freshServer, freshRequest, freshBan] = await Promise.all([
+                    transaction.get(serverRef),
+                    transaction.get(joinRequestRef),
+                    transaction.get(doc(db, "servers", serverId, "bans", currentUser.uid))
+                ]);
+                if (!freshServer.exists() || !freshRequest.exists()) throw new Error("This invite is no longer valid.");
+                if (freshBan.exists()) throw new Error("You are banned from this server.");
+                const freshData = freshServer.data() || {};
+                const existingMembers = Array.isArray(freshData.memberUids) ? freshData.memberUids : [];
+                if (!existingMembers.includes(currentUser.uid)) {
+                    transaction.update(serverRef, { memberUids: arrayUnion(currentUser.uid) });
+                }
+                transaction.set(doc(db, "servers", serverId, "members", currentUser.uid), {
+                    uid: currentUser.uid,
+                    displayName: (currentUser.displayName || "Member").slice(0, 80),
+                    roleIds: ["member"],
+                    permissions: ["viewChannels", "sendMessages", "connectVoice", "speak"],
+                    joinedAt: serverTimestamp()
+                });
+                transaction.delete(joinRequestRef);
+            });
+            const inviteData = shortInviteData || inviteSnapshot.data() || {};
+            pendingInviteServer = {
+                id: serverId,
+                name: serverData.name || "Server",
+                visibility: serverData.visibility || "private",
+                ownerUid: serverData.ownerUid || ""
+            };
+            pendingInviteChannelId = inviteData.channelId || null;
+            pendingInviteChannelName = inviteData.channelName || null;
+            pendingInviteChannelType = inviteData.channelType || null;
+            pendingDefaultVoiceInvite = null;
+            return;
+        }
+
         const existingRequest = await getDoc(joinRequestRef);
         if (!existingRequest.exists()) {
             await setDoc(joinRequestRef, {
@@ -2546,6 +2596,30 @@ function renderDmMemberSuggestions() {
     memberSearch.setAttribute("aria-expanded", "true");
 }
 
+function openDmMemberPhotoPreview(photoUrl, memberName = "Member") {
+    if (!photoUrl) return;
+    document.getElementById("dlDmMemberPhotoPreview")?.remove();
+    const overlay = document.createElement("div");
+    overlay.id = "dlDmMemberPhotoPreview";
+    overlay.className = "dl-member-photo-preview";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-label", memberName + " profile picture");
+    const close = document.createElement("button");
+    close.type = "button";
+    close.className = "dl-member-photo-preview-close";
+    close.textContent = "×";
+    close.setAttribute("aria-label", "Close profile picture");
+    const image = document.createElement("img");
+    image.src = photoUrl;
+    image.alt = memberName + " profile picture";
+    image.referrerPolicy = "no-referrer";
+    overlay.append(image, close);
+    overlay.addEventListener("click", event => { if (event.target === overlay || event.target === close) overlay.remove(); });
+    document.addEventListener("keydown", function closeOnEscape(event) {
+        if (event.key === "Escape") { overlay.remove(); document.removeEventListener("keydown", closeOnEscape); }
+    }, { once: true });
+    document.body.append(overlay);
+}
 function renderIncomingFriendRequests() {
     const host = document.getElementById("dmFriendRequests");
     if (!host) return;
@@ -2608,19 +2682,29 @@ function renderIncomingFriendRequests() {
         const row = document.createElement("article");
         row.className = "dl-friend-request-row";
 
-        const avatar = document.createElement("span");
+        const avatar = document.createElement("button");
+        avatar.type = "button";
         avatar.className = "dm-member-avatar dl-friend-request-avatar";
+        avatar.setAttribute("aria-label", "View " + (member.displayName || "member") + "'s profile picture");
         const avatarUrl = getDmMemberPhotoUrl({}, member.photoURL || "");
         if (avatarUrl) {
             setDmAvatarImage(avatar, avatarUrl);
         } else {
             avatar.textContent = String(member.displayName || "M").trim().slice(0, 1).toUpperCase();
         }
+        avatar.addEventListener("click", () => {
+            const photo = member.photoURL || avatar.querySelector("img")?.src || "";
+            if (photo) openDmMemberPhotoPreview(photo, member.displayName || "Member");
+            else void openDmMemberProfile(member);
+        });
 
         const identity = document.createElement("div");
         identity.className = "dl-friend-request-identity";
-        const name = document.createElement("strong");
+        const name = document.createElement("button");
+        name.type = "button";
+        name.className = "dl-friend-request-name";
         name.textContent = member.fullName || member.displayName || "Diamond Lounge member";
+        name.addEventListener("click", () => void openDmMemberProfile(member));
         const detail = document.createElement("small");
         detail.textContent = "Sent you a friend request";
         identity.append(name, detail);
@@ -2688,8 +2772,12 @@ function renderIncomingFriendRequests() {
             getDoc(doc(db, "users", request.senderUid)).then(snapshot => {
                 if (!snapshot.exists() || !row.isConnected) return;
                 const data = snapshot.data();
-                name.textContent = String(data.fullName || data.displayName || "Diamond Lounge member");
+                member.displayName = String(data.displayName || data.fullName || member.displayName);
+                member.fullName = String(data.fullName || data.displayName || member.fullName);
                 const photo = String(data.picture || data.photoURL || data.photoUrl || data.avatarURL || data.avatarUrl || data.profilePictureUrl || data.profileImageUrl || data.avatar || "").trim();
+                member.photoURL = photo;
+                name.textContent = member.fullName;
+                avatar.setAttribute("aria-label", "View " + member.displayName + "'s profile picture");
                 if (photo) {
                     const image = document.createElement("img");
                     image.src = photo;
@@ -2697,11 +2785,8 @@ function renderIncomingFriendRequests() {
                     image.referrerPolicy = "no-referrer";
                     avatar.replaceChildren(image);
                 } else {
-                    avatar.textContent = name.textContent.slice(0, 1).toUpperCase();
+                    avatar.textContent = member.displayName.slice(0, 1).toUpperCase();
                 }
-                member.displayName = String(data.displayName || data.fullName || member.displayName);
-                member.fullName = String(data.fullName || data.displayName || member.fullName);
-                member.photoURL = photo;
             }).catch(error => console.warn("Friend-request sender profile could not load:", error));
         }
     });
@@ -5974,89 +6059,139 @@ document.addEventListener("click", event => {
     if (action === "invite") openDefaultVoiceInvite(channelName, "voice");
 }, true);
 
-function startServerJoinRequestsListener(serverId) {
+async function startServerJoinRequestsListener(serverId) {
     stopJoinRequestsListener?.();
     stopJoinRequestsListener = null;
     pendingServerJoinRequests = [];
     const button = document.getElementById("serverJoinRequestsButton");
-    const isOwner = Boolean(currentUser && activeCreatedServerOwnerUid === currentUser.uid);
-    if (button) {
-        button.hidden = !isOwner;
-        button.textContent = "Join requests";
+    if (button) { button.hidden = true; button.textContent = "Join requests"; }
+    if (!currentUser || !serverId) return;
+    const expectedServerId = serverId;
+    try {
+        // Do not rely on a possibly stale/incomplete server icon object for ownership.
+        const serverSnapshot = await getDoc(doc(db, "servers", serverId));
+        if (!serverSnapshot.exists() || activeCreatedServerId !== expectedServerId) return;
+        const serverData = serverSnapshot.data() || {};
+        const isOwner = serverData.ownerUid === currentUser.uid;
+        activeCreatedServerOwnerUid = serverData.ownerUid || null;
+        activeCreatedServerRecord = { ...(activeCreatedServerRecord || {}), ...serverData, id: serverId };
+        currentServerCanManageChannels = isOwner || currentServerCanManageChannels;
+        if (button) button.hidden = !isOwner;
+        if (!isOwner) return;
+        const requestsRef = collection(db, "servers", serverId, "joinRequests");
+        stopJoinRequestsListener = onSnapshot(requestsRef, snapshot => {
+            if (activeCreatedServerId !== expectedServerId) return;
+            pendingServerJoinRequests = snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
+            if (button) {
+                button.textContent = pendingServerJoinRequests.length
+                    ? "Join requests (" + pendingServerJoinRequests.length + ")"
+                    : "Join requests";
+            }
+            const dialog = document.getElementById("serverFeatureDialog");
+            if (dialog?.dataset.dialogType === "join-requests") renderServerJoinRequestsDialog();
+        }, error => {
+            console.error("Join request listener failed:", error);
+            if (button) button.textContent = "Join requests unavailable";
+        });
+    } catch (error) {
+        console.error("Could not verify server ownership for join requests:", error);
+        if (button) button.hidden = true;
     }
-    if (!isOwner) return;
-
-    const requestsRef = collection(db, "servers", serverId, "joinRequests");
-    stopJoinRequestsListener = onSnapshot(requestsRef, snapshot => {
-        if (activeCreatedServerId !== serverId) return;
-        pendingServerJoinRequests = snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
-        if (button) {
-            button.textContent = pendingServerJoinRequests.length
-                ? "Join requests (" + pendingServerJoinRequests.length + ")"
-                : "Join requests";
-        }
-        if (document.getElementById("serverFeatureDialog")?.dataset.dialogType === "join-requests") renderServerJoinRequestsDialog();
-    }, error => {
-        console.error("Join request listener failed:", error);
-        if (button) button.textContent = "Join requests unavailable";
-    });
 }
-
 function renderServerJoinRequestsDialog() {
     const serverId = activeCreatedServerId;
     if (!serverId || activeCreatedServerOwnerUid !== currentUser?.uid) return;
     const content = serverFeatureDialog("Server join requests");
     const modal = document.getElementById("serverFeatureDialog");
     if (modal) modal.dataset.dialogType = "join-requests";
-    const intro = sfNode("p", "Approve a request to add that member to your server. Until approval, they cannot view its channels.");
-    content.append(intro);
+    content.append(sfNode("p", "Review the member's profile before approving or declining their request."));
     if (!pendingServerJoinRequests.length) {
         content.append(sfNode("p", "No pending requests."));
         return;
     }
     pendingServerJoinRequests.forEach(request => {
-        const row = document.createElement("div");
-        row.className = "created-server-invite-link-area";
-        const identity = sfNode("p", request.displayName || ("Member · " + request.uid));
-        identity.title = request.uid;
+        const uid = request.uid || request.id;
+        const row = document.createElement("article");
+        row.className = "dl-server-join-request-card";
+        const avatar = document.createElement("button");
+        avatar.type = "button";
+        avatar.className = "dl-server-join-request-avatar";
+        avatar.textContent = String(request.displayName || "M").trim().slice(0, 1).toUpperCase();
+        const identity = document.createElement("div");
+        identity.className = "dl-server-join-request-identity";
+        const name = document.createElement("button");
+        name.type = "button";
+        name.className = "dl-server-join-request-name";
+        name.textContent = request.displayName || "Diamond Lounge member";
+        const detail = sfNode("small", "Wants to join this server");
+        identity.append(name, detail);
+        const actions = document.createElement("div");
+        actions.className = "dl-server-join-request-actions";
+        const view = sfNode("button", "View Profile");
+        view.type = "button";
+        view.className = "created-server-feature-action";
         const approve = sfNode("button", "Approve");
         approve.type = "button";
-        approve.className = "created-server-feature-action";
+        approve.className = "created-server-feature-action primary";
         const decline = sfNode("button", "Decline");
         decline.type = "button";
         decline.className = "created-server-feature-action";
-        row.append(identity, approve, decline);
+        actions.append(view, approve, decline);
+        row.append(avatar, identity, actions);
         content.append(row);
+        let member = {
+            uid,
+            displayName: request.displayName || "Member",
+            fullName: request.displayName || "Member",
+            username: "",
+            photoURL: ""
+        };
+        const openProfile = () => void openDmMemberProfile(member);
+        name.addEventListener("click", openProfile);
+        view.addEventListener("click", openProfile);
+        avatar.addEventListener("click", () => member.photoURL
+            ? openDmMemberPhotoPreview(member.photoURL, member.displayName)
+            : openProfile());
+        getDoc(doc(db, "users", uid)).then(profileSnapshot => {
+            if (!profileSnapshot.exists() || !row.isConnected) return;
+            const data = profileSnapshot.data() || {};
+            member = {
+                ...member,
+                displayName: String(data.displayName || data.fullName || member.displayName),
+                fullName: String(data.fullName || data.displayName || member.fullName),
+                username: String(data.username || data.handle || ""),
+                photoURL: String(data.picture || data.photoURL || data.photoUrl || data.avatarURL || data.avatarUrl || data.profilePictureUrl || data.profileImageUrl || data.avatar || "")
+            };
+            name.textContent = member.fullName;
+            avatar.setAttribute("aria-label", "View " + member.displayName + "'s profile picture");
+            if (member.photoURL) {
+                const image = document.createElement("img");
+                image.src = member.photoURL;
+                image.alt = "";
+                image.referrerPolicy = "no-referrer";
+                avatar.replaceChildren(image);
+            } else avatar.textContent = member.displayName.slice(0, 1).toUpperCase();
+        }).catch(error => console.warn("Join-request profile could not load:", uid, error));
         approve.addEventListener("click", async () => {
-            approve.disabled = decline.disabled = true;
+            approve.disabled = decline.disabled = view.disabled = true;
             try {
                 const serverRef = doc(db, "servers", serverId);
-                const requestRef = doc(db, "servers", serverId, "joinRequests", request.uid);
-                const memberRef = doc(db, "servers", serverId, "members", request.uid);
+                const requestRef = doc(db, "servers", serverId, "joinRequests", uid);
+                const memberRef = doc(db, "servers", serverId, "members", uid);
                 await runTransaction(db, async transaction => {
-                    const banRef = doc(db, "servers", serverId, "bans", request.uid);
+                    const banRef = doc(db, "servers", serverId, "bans", uid);
                     const [serverSnapshot, requestSnapshot, banSnapshot] = await Promise.all([
-                        transaction.get(serverRef),
-                        transaction.get(requestRef),
-                        transaction.get(banRef)
+                        transaction.get(serverRef), transaction.get(requestRef), transaction.get(banRef)
                     ]);
-                    if (banSnapshot.exists()) {
-                        throw new Error("This member is banned and cannot be approved.");
-                    }
-                    if (!serverSnapshot.exists() || !requestSnapshot.exists()) {
-                        throw new Error("This request is no longer pending.");
-                    }
+                    if (banSnapshot.exists()) throw new Error("This member is banned and cannot be approved.");
+                    if (!serverSnapshot.exists() || !requestSnapshot.exists()) throw new Error("This request is no longer pending.");
                     const serverData = serverSnapshot.data();
-                    if (serverData.ownerUid !== currentUser.uid) {
-                        throw new Error("Only the server owner can approve requests.");
-                    }
+                    if (serverData.ownerUid !== currentUser.uid) throw new Error("Only the server owner can approve requests.");
                     const memberUids = Array.isArray(serverData.memberUids) ? serverData.memberUids : [];
-                    if (!memberUids.includes(request.uid)) {
-                        transaction.update(serverRef, { memberUids: arrayUnion(request.uid) });
-                    }
+                    if (!memberUids.includes(uid)) transaction.update(serverRef, { memberUids: arrayUnion(uid) });
                     transaction.set(memberRef, {
-                        uid: request.uid,
-                        displayName: request.displayName || "Member",
+                        uid,
+                        displayName: member.displayName || "Member",
                         roleIds: ["member"],
                         permissions: ["viewChannels", "sendMessages", "connectVoice", "speak"],
                         joinedAt: serverTimestamp()
@@ -6068,22 +6203,21 @@ function renderServerJoinRequestsDialog() {
                 alert(error.code === "permission-denied"
                     ? "Approval was blocked by Firestore rules. Publish the updated rules and try again."
                     : (error.message || "Could not approve this request."));
-                approve.disabled = decline.disabled = false;
+                approve.disabled = decline.disabled = view.disabled = false;
             }
         });
         decline.addEventListener("click", async () => {
-            decline.disabled = approve.disabled = true;
+            decline.disabled = approve.disabled = view.disabled = true;
             try {
-                await deleteDoc(doc(db, "servers", serverId, "joinRequests", request.uid));
+                await deleteDoc(doc(db, "servers", serverId, "joinRequests", uid));
             } catch (error) {
                 console.error("Join request decline failed:", error);
                 alert("Could not decline this request. Please try again.");
-                decline.disabled = approve.disabled = false;
+                decline.disabled = approve.disabled = view.disabled = false;
             }
         });
     });
 }
-
 document.getElementById("serverJoinRequestsButton")?.addEventListener("click", () => {
     if (activeCreatedServerOwnerUid === currentUser?.uid) renderServerJoinRequestsDialog();
 });
