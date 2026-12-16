@@ -16132,3 +16132,156 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     object-fit: contain !important;
   }
 }
+
+
+/* MOBILE WATCH EXPANSION — Discord-like inline featured tile.
+   The selected stream stays 16:9 in the normal voice-stage flow; other
+   member/watch cards remain visible immediately below it. */
+@media (max-width: 900px) {
+  .created-server-voice-stage.dl-media-stage-expanded,
+  .created-server-voice-stage-mobile.dl-media-stage-expanded,
+  #loungeVoiceStage.dl-media-stage-expanded,
+  #createdServerVoiceStage.dl-media-stage-expanded {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    align-content: start !important;
+    gap: 10px !important;
+  }
+  .dl-media-stage-expanded > .dl-media-expanded,
+  .dl-media-stage-expanded > * > .dl-media-expanded {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    aspect-ratio: 16 / 9 !important;
+    flex: 0 0 auto !important;
+    border-radius: 12px !important;
+    overflow: hidden !important;
+  }
+  .dl-media-stage-expanded .dl-media-expanded .dl-watch-video-screen,
+  .dl-media-stage-expanded .dl-media-expanded .dl-watch-player,
+  .dl-media-stage-expanded .dl-media-expanded .dl-watch-video-host,
+  .dl-media-stage-expanded .dl-media-expanded iframe,
+  .dl-media-stage-expanded .dl-media-expanded video {
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    aspect-ratio: 16 / 9 !important;
+    object-fit: contain !important;
+  }
+  .dl-media-stage-expanded > :not(.dl-media-expanded) {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+}
+
+/* LAPTOP SIDEBAR: the shared dock is a real grid row, not a fixed overlay.
+   The channel column owns the remaining height and scrolls independently. */
+@media (min-width: 901px) {
+  html body .dashboard > #mobileSidebar {
+    display: grid !important;
+    grid-template-columns: 76px 275px !important;
+    grid-template-rows: minmax(0, 1fr) auto !important;
+    align-items: stretch !important;
+    width: 351px !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+  }
+  html body .dashboard > #mobileSidebar > .servers {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+  }
+  html body .dashboard > #mobileSidebar > #channelsSidebar {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    padding-bottom: 12px !important;
+    overscroll-behavior-y: contain !important;
+  }
+  html body .dashboard > #mobileSidebar > #channelsSidebar > #loungeSidebar,
+  html body .dashboard > #mobileSidebar > #channelsSidebar > #dmSidebar {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior-y: contain !important;
+  }
+  html body .dashboard > #mobileSidebar > .profile-card,
+  html body .dashboard > #mobileSidebar > .profile-card.voice-expanded {
+    position: relative !important;
+    inset: auto !important;
+    left: auto !important;
+    right: auto !important;
+    top: auto !important;
+    bottom: auto !important;
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+    align-self: end !important;
+    justify-self: stretch !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: auto !important;
+    margin: 0 !important;
+    transform: none !important;
+    translate: none !important;
+    z-index: 2 !important;
+    box-sizing: border-box !important;
+  }
+  html body .dashboard > #mobileSidebar > .profile-card > #mainVoiceConnectionPanel {
+    position: relative !important;
+    inset: auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Created-server channel tree scrolls above the shared fixed-height voice dock
+     area in its own workspace column, rather than being hidden behind it. */
+  html body #serverView:not([hidden]) .created-server-workspace {
+    min-height: 0 !important;
+    height: 100% !important;
+    overflow: hidden !important;
+  }
+  html body #serverView:not([hidden]) .created-server-channel-panel {
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    padding-bottom: 12px !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+  html body #serverView:not([hidden]) .created-server-channel-panel > .created-server-channel-tree {
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    height: 0 !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    padding-bottom: 180px !important;
+    overscroll-behavior-y: contain !important;
+  }
+}
