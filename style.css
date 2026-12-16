@@ -17448,3 +17448,164 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
  .dl-youtube-mini-actions{gap:4px}
  .dl-youtube-mini-action{padding:3px 7px}
 }
+
+
+/* DIAMOND LOUNGE DEC 16: stable voice-stage grid, YouTube activity player, and channel-only scrolling. */
+@media (min-width: 901px) {
+  #loungeVoiceStage.created-server-voice-stage,
+  #createdServerVoiceStage.created-server-voice-stage,
+  .created-server-voice-stage,
+  .created-server-voice-stage-mobile {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)) !important;
+    grid-auto-rows: minmax(220px, auto) !important;
+    grid-auto-flow: row !important;
+    align-content: start !important;
+    align-items: stretch !important;
+    justify-items: stretch !important;
+    gap: 14px !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    padding: 12px !important;
+    box-sizing: border-box !important;
+  }
+  :is(#loungeVoiceStage,#createdServerVoiceStage,.created-server-voice-stage,.created-server-voice-stage-mobile)
+    > :is(.created-server-voice-tile,.created-server-screen-share-tile,.remote-video-screen,.dl-watch-voice-tile):not(.dl-media-expanded) {
+    position: relative !important;
+    inset: auto !important;
+    transform: none !important;
+    grid-area: auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: 220px !important;
+    min-height: 220px !important;
+    max-height: none !important;
+    flex: none !important;
+    margin: 0 !important;
+    justify-self: stretch !important;
+    align-self: stretch !important;
+    box-sizing: border-box !important;
+  }
+  :is(#loungeVoiceStage,#createdServerVoiceStage,.created-server-voice-stage,.created-server-voice-stage-mobile)
+    > .dl-watch-voice-tile:not(.dl-media-expanded) {
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 220px !important;
+    padding: 8px !important;
+    gap: 6px !important;
+  }
+  .dl-watch-voice-tile:not(.dl-media-expanded) .dl-youtube-mini-screen {
+    position: relative !important;
+    display: flex !important;
+    flex: 1 1 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    aspect-ratio: auto !important;
+    overflow: hidden !important;
+  }
+}
+@media (max-width: 900px) {
+  :is(#loungeVoiceStage,#createdServerVoiceStage,.created-server-voice-stage,.created-server-voice-stage-mobile) {
+    display: grid !important;
+    grid-template-columns: minmax(0,1fr) !important;
+    grid-auto-rows: auto !important;
+    grid-auto-flow: row !important;
+    align-content: start !important;
+    align-items: stretch !important;
+    justify-items: stretch !important;
+    gap: 12px !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+  }
+  :is(#loungeVoiceStage,#createdServerVoiceStage,.created-server-voice-stage,.created-server-voice-stage-mobile)
+    > .created-server-voice-tile:not(.dl-watch-voice-tile):not(.dl-media-expanded) {
+    position: relative !important;
+    inset: auto !important;
+    transform: none !important;
+    grid-area: auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 180px !important;
+    max-height: none !important;
+    aspect-ratio: 1 / 1 !important;
+    margin: 0 !important;
+    flex: none !important;
+    box-sizing: border-box !important;
+  }
+  .dl-watch-voice-tile:not(.dl-media-expanded) {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: 220px !important;
+    min-height: 220px !important;
+    max-height: none !important;
+    aspect-ratio: auto !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+  }
+  .dl-watch-voice-tile:not(.dl-media-expanded) .dl-youtube-mini-screen {
+    position: relative !important;
+    display: flex !important;
+    flex: 1 1 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    aspect-ratio: auto !important;
+    overflow: hidden !important;
+  }
+}
+
+/* Channel tree owns the scroll area; voice dock remains a fixed sibling. */
+@media (min-width: 901px) {
+  #channelsSidebar {
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    overflow: hidden !important;
+  }
+  #channelsSidebar > #loungeSidebar,
+  #channelsSidebar > #dmSidebar,
+  #channelsSidebar > #communitySidebar {
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: hidden !important;
+  }
+  #channelsSidebar .created-server-channel-panel {
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    overflow: hidden !important;
+  }
+  #channelsSidebar .created-server-channel-tree,
+  #channelsSidebar #createdServerTextChannels {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+    scrollbar-gutter: stable !important;
+  }
+  #channelsSidebar > .profile-card {
+    flex: 0 0 auto !important;
+    min-height: 0 !important;
+    position: relative !important;
+    z-index: 9 !important;
+  }
+}
