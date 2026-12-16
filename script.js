@@ -795,19 +795,20 @@ document.addEventListener("click", (event) => {
     setMobileSidebar(false);
 }, true);
 
-// MOBILE ONLY: navigation is gesture-only. A right swipe from chat reveals the
-// two-column channel drawer; selecting a channel closes it. Left swipes do nothing.
+// MOBILE ONLY: right-swipe opens the full navigation; left-swipe closes it.
 (() => {
     const mobileQuery = window.matchMedia("(max-width: 900px)");
-    let startX = 0, startY = 0, tracking = false, horizontal = false;
+    let startX = 0, startY = 0, tracking = false, horizontal = false, closing = false;
     document.addEventListener("touchstart", (event) => {
         const origin = event.target instanceof Element ? event.target : event.target?.parentElement;
+        const navOpen = Boolean(dashboard?.classList.contains("mobile-nav-open"));
+        const inNav = Boolean(origin?.closest("#mobileSidebar, .mobile-sidebar"));
         if (!mobileQuery.matches || event.touches.length !== 1 ||
             origin?.closest(".dl-watch-overlay") ||
-            dashboard?.classList.contains("mobile-nav-open") ||
-            !origin?.closest(".chat-area")) {
+            (navOpen ? !inNav : !origin?.closest(".chat-area"))) {
             tracking = false;
             horizontal = false;
+            closing = false;
             return;
         }
         const touch = event.touches[0];
@@ -815,6 +816,7 @@ document.addEventListener("click", (event) => {
         startY = touch.clientY;
         tracking = true;
         horizontal = false;
+        closing = navOpen;
     }, { passive: true, capture: true });
     document.addEventListener("touchmove", (event) => {
         if (!tracking || !mobileQuery.matches || event.touches.length !== 1) return;
@@ -832,14 +834,17 @@ document.addEventListener("click", (event) => {
         if (tracking && horizontal && mobileQuery.matches) {
             const touch = event.changedTouches[0];
             const dx = touch.clientX - startX;
-            if (dx > 60) setMobileSidebar(true);
+            if (!closing && dx > 60) setMobileSidebar(true);
+            if (closing && dx < -60) setMobileSidebar(false);
         }
         tracking = false;
         horizontal = false;
+        closing = false;
     }, { passive: true, capture: true });
     document.addEventListener("touchcancel", () => {
         tracking = false;
         horizontal = false;
+        closing = false;
     }, { passive: true, capture: true });
 })();
 // ==================================================
