@@ -15793,3 +15793,136 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     transform: translateX(0) !important;
   }
 }
+
+
+/* STRUCTURAL SIDEBAR DOCK FIX
+   The account/voice card is a real second grid row, never a fixed overlay.
+   The channel column owns the remaining height and scrolls independently. */
+@media (min-width: 901px) {
+  .dashboard .mobile-sidebar {
+    display: grid !important;
+    grid-template-columns: 76px minmax(0, 275px) !important;
+    grid-template-rows: minmax(0, 1fr) auto !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+    align-items: stretch !important;
+  }
+
+  .dashboard .mobile-sidebar > .servers {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    min-height: 0 !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+  }
+
+  .dashboard .mobile-sidebar > #channelsSidebar {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    width: auto !important;
+    min-width: 0 !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior-y: contain !important;
+  }
+
+  .dashboard .mobile-sidebar > .profile-card {
+    position: relative !important;
+    inset: auto !important;
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+    align-self: end !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+    transform: none !important;
+    translate: 0 0 !important;
+    z-index: 2 !important;
+    box-sizing: border-box !important;
+  }
+
+  .dashboard .mobile-sidebar > .profile-card > #mainVoiceConnectionPanel {
+    position: relative !important;
+    inset: auto !important;
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .dashboard .mobile-sidebar > .profile-card > #mainVoiceConnectionPanel[hidden] {
+    display: none !important;
+  }
+
+  .dashboard .mobile-sidebar .created-server-channel-panel {
+    display: flex !important;
+    flex-direction: column !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    overflow: hidden !important;
+  }
+
+  .dashboard .mobile-sidebar .created-server-channel-tree {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    padding-bottom: 12px !important;
+    overscroll-behavior-y: contain !important;
+  }
+}
+
+/* Mobile keeps the full-screen two-column navigation, with the account dock
+   occupying its own bottom row instead of covering the channel list. */
+@media (max-width: 900px) {
+  .dashboard .mobile-sidebar {
+    display: grid !important;
+    grid-template-columns: 72px minmax(0, 1fr) !important;
+    grid-template-rows: minmax(0, 1fr) auto !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+
+  .dashboard .mobile-sidebar > .servers {
+    grid-column: 1 !important;
+    grid-row: 1 / -1 !important;
+    width: 72px !important;
+    min-width: 72px !important;
+    max-width: 72px !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+  }
+
+  .dashboard .mobile-sidebar > #channelsSidebar {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+  }
+
+  .dashboard .mobile-sidebar > .profile-card {
+    position: relative !important;
+    inset: auto !important;
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin: 8px 10px max(8px, env(safe-area-inset-bottom)) !important;
+  }
+}
