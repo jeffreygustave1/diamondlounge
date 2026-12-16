@@ -1157,7 +1157,7 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
       const owner=data.uid===user?.uid;
       if(!owner){input.disabled=true;input.placeholder="Search from your own YouTube card";}
       search.append(input,submit); chrome.append(brand,search);
-      const results=document.createElement("div");results.className="dl-youtube-mini-results";
+      const results=document.createElement("div");results.className="dl-youtube-mini-results";results.hidden=true;
       const player=document.createElement("div");player.className="dl-youtube-mini-player";
       const empty=document.createElement("div");empty.className="dl-youtube-mini-empty";
       empty.textContent=data.videoId?"Loading YouTube video…":(owner?"Search YouTube to start watching.":(data.name||"Member")+" is choosing a video…");
@@ -1178,7 +1178,7 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
       search.addEventListener("submit",async event=>{
         event.preventDefault();event.stopPropagation();if(!owner)return;
         const term=input.value.trim();if(!term)return;
-        submit.disabled=true;results.replaceChildren();
+        submit.disabled=true;results.hidden=false;results.replaceChildren();
         const status=document.createElement("p");status.className="dl-youtube-mini-status";status.textContent="Searching YouTube…";results.append(status);
         try{
           const items=await searchWatchCatalog(term,data.sourceType);
@@ -1189,7 +1189,7 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
             const image=document.createElement("img");image.loading="lazy";image.alt="";image.src=item.thumbnail||"https://i.ytimg.com/vi/"+item.videoId+"/mqdefault.jpg";
             const copy=document.createElement("span");copy.textContent=item.title||"YouTube video";pick.append(image,copy);
             pick.addEventListener("pointerdown",stopCardGesture);
-            pick.addEventListener("click",async event=>{event.preventDefault();event.stopPropagation();pick.disabled=true;try{const ok=await loadCatalogActivity(data.sourceType,item,!data.localOnly);if(ok)results.replaceChildren();}finally{pick.disabled=false;}});
+            pick.addEventListener("click",async event=>{event.preventDefault();event.stopPropagation();pick.disabled=true;try{const ok=await loadCatalogActivity(data.sourceType,item,!data.localOnly);if(ok){results.replaceChildren();results.hidden=true;}}finally{pick.disabled=false;}});
             results.append(pick);
           });
         }catch(error){console.warn("YouTube mini search failed:",error);results.replaceChildren();status.textContent="Search is temporarily unavailable. Try again.";results.append(status);}
@@ -1211,6 +1211,7 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
     } else {
       entry.title.textContent=label+" · "+(data.title || (data.videoId ? "Now playing" : "Choose a video"));
       entry.videoTitle=data.title||entry.videoTitle||"";
+      if (entry.results && data.videoId) entry.results.hidden = true;
       if(entry.videoId!==(data.videoId||"")){
         entry.videoId=data.videoId||"";
         if(data.videoId){
