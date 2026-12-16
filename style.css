@@ -17115,3 +17115,74 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     max-height: 100% !important;
   }
 }
+
+
+/* Desktop channel rail: scroll the channel content, not the pinned voice/profile dock. */
+@media (min-width: 901px) {
+  #channelsSidebar {
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    overflow: hidden !important;
+  }
+  #channelsSidebar > #loungeSidebar,
+  #channelsSidebar > #dmSidebar,
+  #channelsSidebar > #communitySidebar {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    scrollbar-gutter: stable;
+    overscroll-behavior: contain;
+  }
+  #channelsSidebar > .profile-card {
+    flex: 0 0 auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    position: relative !important;
+    z-index: 9 !important;
+  }
+  #channelsSidebar > .profile-card > #mainVoiceConnectionPanel {
+    flex: 0 0 auto !important;
+    position: relative !important;
+    bottom: auto !important;
+    width: 100% !important;
+  }
+  .created-server-channel-panel {
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+  .created-server-channel-tree {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+  }
+}
+
+/* Mobile expanded Watch placeholder: never leave a blank beige screen. */
+@media (max-width: 900px) {
+  .dl-media-expanded .dl-watch-video-screen,
+  .dl-media-expanded .dl-watch-player,
+  .dl-media-expanded .dl-watch-player:empty {
+    background: rgba(8, 9, 12, .96) !important;
+    background-image: none !important;
+  }
+  .dl-media-expanded .dl-watch-empty {
+    display: flex !important;
+    position: absolute !important;
+    inset: 0 !important;
+    z-index: 6 !important;
+    background: linear-gradient(145deg, rgba(255,255,255,.055), rgba(226,205,157,.025)) !important;
+    color: #ead9b5 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+  .dl-media-expanded .dl-watch-empty strong { color: #f1e5ca !important; }
+  .dl-media-expanded .dl-watch-empty small { color: rgba(241,236,225,.76) !important; }
+}
