@@ -17851,3 +17851,89 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     box-sizing: border-box !important;
   }
 }
+
+
+/* DESKTOP EDGE-TO-EDGE COLUMN GEOMETRY — no gutters on either side.
+   Keep the navigation shell fixed at 351px (76px rail + 275px channels);
+   let the chat column consume every remaining pixel through the right edge. */
+@media (min-width: 901px) {
+  html,
+  body {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    overflow-x: hidden !important;
+  }
+  html body .dashboard {
+    display: flex !important;
+    flex-flow: row nowrap !important;
+    justify-content: flex-start !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    column-gap: 0 !important;
+    gap: 0 !important;
+    box-sizing: border-box !important;
+  }
+  html body .dashboard > #mobileSidebar {
+    display: grid !important;
+    flex: 0 0 351px !important;
+    grid-template-columns: 76px 275px !important;
+    grid-template-rows: minmax(0, 1fr) auto !important;
+    width: 351px !important;
+    min-width: 351px !important;
+    max-width: 351px !important;
+    height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    column-gap: 0 !important;
+    row-gap: 0 !important;
+    box-sizing: border-box !important;
+  }
+  html body .dashboard > #mobileSidebar > .servers {
+    grid-column: 1 !important;
+    width: 76px !important;
+    min-width: 76px !important;
+    max-width: 76px !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+  }
+  html body .dashboard > #mobileSidebar > #channelsSidebar {
+    grid-column: 2 !important;
+    width: 275px !important;
+    min-width: 275px !important;
+    max-width: 275px !important;
+    margin: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    box-sizing: border-box !important;
+    border-right: 0 !important;
+  }
+  html body .dashboard > .chat-area {
+    display: flex !important;
+    flex: 1 1 0px !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: 100% !important;
+    margin: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    box-sizing: border-box !important;
+    justify-self: stretch !important;
+    border-left: 0 !important;
+    border-right: 0 !important;
+  }
+  html body .dashboard > #communitySidebar,
+  html body .dashboard > .members {
+    display: none !important;
+    width: 0 !important;
+    min-width: 0 !important;
+    max-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+}
