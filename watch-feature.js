@@ -1097,7 +1097,9 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
       const live = new Set();
       snapshot.forEach(item=>{
         const data=item.data();
-        if (!data.uid || !["music","video"].includes(data.sourceType) || !data.videoId) return;
+        // An empty shared YouTube card is valid: the owner searches after it
+        // appears. Other members see the waiting state until a video is chosen.
+        if (!data.uid || !["music","video"].includes(data.sourceType)) return;
         live.add(item.id);
         activityData.set(item.id,data);
         if (data.uid === user.uid || activeVoiceUids.has(data.uid)) renderVoiceActivity(item.id,data);
