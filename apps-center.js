@@ -36,7 +36,8 @@
     {id:"roomtimer",name:"Shared Room Timer",desc:"Start a countdown everyone in the voice room can see.",icon:"◷",category:"tools",tag:"Synchronized"},
     {id:"poll",name:"Quick poll",desc:"Create a poll and vote on this device.",icon:"☷",category:"games",tag:"Local poll"},
     {id:"soundboard",name:"Soundboard",desc:"Play simple built-in sound effects.",icon:"♫",category:"media",tag:"Audio"},
-    {id:"watch",name:"Watch together",desc:"Open YouTube video and music search in Watch.",icon:"▶",category:"media",tag:"Voice activity"}
+    {id:"youtube",name:"YouTube",desc:"Search videos and display them here or in your voice room.",icon:"▶",category:"media",tag:"In-app video"},
+    {id:"watch",name:"Watch together",desc:"Open YouTube video and music search in Watch.",icon:"▷",category:"media",tag:"Voice activity"}
   ];
   let activeCategory = "all", timerInterval = null, timerRemaining = 0, stopwatchStart = 0, stopwatchElapsed = 0, stopwatchInterval = null;
   const showHome = () => {
@@ -73,6 +74,46 @@
       content.innerHTML = backButton(app.name)+`<div class="dl-app-panel"><p>Enter one item per line. The picker chooses one at random.</p><textarea id="dlPickerItems" placeholder="Alex&#10;Jordan&#10;Taylor"></textarea><div class="dl-app-actions"><button type="button" data-picker-run>Pick for me</button></div><div class="dl-picker-result" id="dlPickerResult" aria-live="polite">Your result will appear here.</div></div>`;
     } else if (id==="poll") {
       content.innerHTML = backButton(app.name)+`<div class="dl-app-panel"><label class="dl-app-label">Poll question<input id="dlPollQuestion" maxlength="180" placeholder="What should we do next?"></label><div id="dlPollOptions"><input class="dl-poll-option" maxlength="100" placeholder="Option 1"><input class="dl-poll-option" maxlength="100" placeholder="Option 2"></div><div class="dl-app-actions"><button type="button" data-poll-add>Add option</button><button type="button" data-poll-create>Create poll</button></div><div id="dlPollResult" class="dl-poll-result" aria-live="polite"></div><p class="dl-app-disclaimer">This is a local poll preview on this device; it does not collect votes from other members yet.</p></div>`;
+    } else if (id==="youtube") {
+      content.innerHTML = backButton(app.name)+`<div class="dl-app-panel dl-youtube-app">
+        <form id="dlAppsYoutubeForm" class="dl-youtube-search"><input id="dlAppsYoutubeInput" type="search" maxlength="160" placeholder="Search YouTube videos…" autocomplete="off"><button type="submit">Search</button></form>
+        <p class="dl-app-inline-status" id="dlAppsYoutubeStatus" role="status">Search YouTube without leaving Diamond Lounge.</p>
+        <div id="dlAppsYoutubeResults" class="dl-youtube-results"></div>
+      </div>`;
+      const form=content.querySelector("#dlAppsYoutubeForm"), field=content.querySelector("#dlAppsYoutubeInput");
+      const status=content.querySelector("#dlAppsYoutubeStatus"), results=content.querySelector("#dlAppsYoutubeResults");
+      form.addEventListener("submit",async event=>{
+        event.preventDefault(); const term=field.value.trim(); if(!term){field.focus();return;}
+        const search=window.diamondSearchYoutubeForApps, load=window.diamondLoadYoutubeForApps;
+        if(typeof search!=="function"||typeof load!=="function"){status.textContent="YouTube search is still loading. Please try again.";return;}
+        const submit=form.querySelector("button"); submit.disabled=true;submit.textContent="Searching…";results.replaceChildren();status.textContent="Searching YouTube…";
+        try {
+          const items=await search(term);
+          if(!items.length){status.textContent="No videos found. Try another search.";return;}
+          status.textContent="Choose how to display a video.";
+          items.slice(0,10).forEach(item=>{
+            const row=document.createElement("article");row.className="dl-youtube-result";
+            const thumb=document.createElement("img");thumb.loading="lazy";thumb.alt="";thumb.src=item.thumbnail||"https://i.ytimg.com/vi/"+item.videoId+"/mqdefault.jpg";
+            const info=document.createElement("div");info.className="dl-youtube-result-info";
+            const title=document.createElement("strong");title.textContent=item.title||"YouTube video";
+            const meta=document.createElement("small");meta.textContent=[item.uploaderName||item.uploader||"YouTube",item.duration||""].filter(Boolean).join(" · ");
+            info.append(title,meta);
+            const actions=document.createElement("div");actions.className="dl-youtube-result-actions";
+            [["Only for me",false],["For everyone",true]].forEach(([label,shared])=>{
+              const button=document.createElement("button");button.type="button";button.textContent=label;
+              button.addEventListener("click",async()=>{
+                button.disabled=true;status.textContent=shared?"Adding video to the shared voice room…":"Loading your private video card…";
+                try{const ok=await load(item,shared);status.textContent=ok?(shared?"Video shared with everyone in this voice room.":"Video displayed only for you."):"Join a voice channel first, then try again.";}
+                catch(error){console.error("Apps YouTube playback failed:",error);status.textContent="This video could not be loaded. Try another result.";}
+                finally{button.disabled=false;}
+              });
+              actions.append(button);
+            });
+            row.append(thumb,info,actions);results.append(row);
+          });
+        } catch(error){console.warn("Apps YouTube search failed:",error);status.textContent="YouTube search is temporarily unavailable. Please try again shortly.";}
+        finally{submit.disabled=false;submit.textContent="Search";}
+      });
     } else if (id==="soundboard") {
       content.innerHTML = backButton(app.name)+`<div class="dl-app-panel"><p>Tap a sound to play it. Audio is generated locally in your browser.</p><div class="dl-sound-grid">${[["Chime","chime"],["Soft ping","ping"],["Pop","pop"],["Low tone","low"],["Rising tone","rise"],["Applause","applause"]].map(([name,key])=>`<button type="button" data-sound="${key}">♫ <span>${name}</span></button>`).join("")}</div><p class="dl-app-inline-status" id="dlSoundStatus" role="status">Ready</p></div>`;
     }
