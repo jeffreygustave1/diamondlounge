@@ -4897,14 +4897,12 @@ function restoreCreatedServerVoiceMedia() {
 
 function placeProfileCardInVisibleSidebar(serverViewActive = false) {
     // There is exactly ONE account/profile dock for the whole dashboard.
-    // Desktop: the dock belongs INSIDE the 275px channels column so it can
-    // take its own space below the scrolling channel list. Mobile: it returns
-    // to the outer drawer footer, preserving the existing mobile composition.
+    // The dock is a direct child of the outer navigation grid on ALL sizes.
+    // Desktop places it in a second grid row spanning both the server rail and
+    // channel column; mobile keeps its existing drawer-footer placement.
     const card = document.querySelector(".profile-card");
     const panel = document.getElementById("mainVoiceConnectionPanel");
-    const desktop = window.matchMedia("(min-width: 901px)").matches;
-    const destination = document.getElementById(desktop ? "channelsSidebar" : "mobileSidebar")
-        || document.getElementById("mobileSidebar");
+    const destination = document.getElementById("mobileSidebar");
 
     if (card && destination && card.parentElement !== destination) {
         destination.append(card);
