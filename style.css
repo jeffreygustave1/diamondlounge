@@ -17280,3 +17280,143 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     align-items: start !important;
   }
 }
+
+
+/* FINAL DESKTOP SIDEBAR CONTRACT.
+   The channel column owns no scrollbar. Only the actual channel content scrolls,
+   with no reserved gutter when it fits. The Voice Connected dock is a separate
+   fixed sibling above the profile card, so neither can be narrowed by scrolling. */
+@media (min-width: 901px) {
+  body .dashboard .mobile-sidebar {
+    position: relative !important;
+    overflow: visible !important;
+  }
+  body .dashboard #channelsSidebar {
+    display: flex !important;
+    flex-direction: column !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    overflow: hidden !important;
+    scrollbar-gutter: auto !important;
+  }
+  body .dashboard #channelsSidebar > #loungeSidebar,
+  body .dashboard #channelsSidebar > #dmSidebar,
+  body .dashboard #channelsSidebar > #communitySidebar {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    scrollbar-gutter: auto !important;
+    overscroll-behavior: contain !important;
+  }
+  body .dashboard #channelsSidebar > #loungeSidebar::-webkit-scrollbar,
+  body .dashboard #channelsSidebar > #dmSidebar::-webkit-scrollbar,
+  body .dashboard #channelsSidebar > #communitySidebar::-webkit-scrollbar {
+    width: 4px;
+  }
+  body .dashboard .mobile-sidebar > #mainVoiceConnectionPanel {
+    position: fixed !important;
+    left: 0 !important;
+    right: auto !important;
+    bottom: 66px !important;
+    top: auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    flex: none !important;
+    width: var(--dl-profile-dock-width, 351px) !important;
+    min-width: var(--dl-profile-dock-width, 351px) !important;
+    max-width: var(--dl-profile-dock-width, 351px) !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    overflow: visible !important;
+    z-index: 2147483646 !important;
+  }
+  body .dashboard .mobile-sidebar > .profile-card {
+    position: fixed !important;
+    left: 0 !important;
+    right: auto !important;
+    bottom: 0 !important;
+    top: auto !important;
+    width: var(--dl-profile-dock-width, 351px) !important;
+    min-width: var(--dl-profile-dock-width, 351px) !important;
+    max-width: var(--dl-profile-dock-width, 351px) !important;
+    height: auto !important;
+    min-height: 58px !important;
+    flex: none !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    z-index: 2147483647 !important;
+  }
+}
+@media (max-width: 900px) {
+  body .dashboard .mobile-sidebar > #mainVoiceConnectionPanel {
+    position: relative !important;
+    inset: auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+}
+
+/* Expanded mobile Watch: the actual player wrapper and its empty state must
+   fill the expanded tile's media region, not collapse to zero height. */
+@media (max-width: 900px) {
+  .dl-media-expanded.dl-watch-voice-tile {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    aspect-ratio: 16 / 9 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+  .dl-media-expanded.dl-watch-voice-tile > .dl-watch-video-screen {
+    position: relative !important;
+    display: flex !important;
+    flex: 1 1 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    background: #08090c !important;
+    overflow: hidden !important;
+  }
+  .dl-media-expanded.dl-watch-voice-tile .dl-watch-player {
+    position: relative !important;
+    display: block !important;
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    aspect-ratio: auto !important;
+    background: #08090c !important;
+    overflow: hidden !important;
+  }
+  .dl-media-expanded.dl-watch-voice-tile .dl-watch-empty {
+    position: absolute !important;
+    inset: 0 !important;
+    display: flex !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    padding: 14px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-direction: column !important;
+    text-align: center !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    z-index: 5 !important;
+    background: rgba(8,9,12,.96) !important;
+    color: #ead9b5 !important;
+  }
+}
