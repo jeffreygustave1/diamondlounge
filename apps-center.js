@@ -76,43 +76,26 @@
       content.innerHTML = backButton(app.name)+`<div class="dl-app-panel"><label class="dl-app-label">Poll question<input id="dlPollQuestion" maxlength="180" placeholder="What should we do next?"></label><div id="dlPollOptions"><input class="dl-poll-option" maxlength="100" placeholder="Option 1"><input class="dl-poll-option" maxlength="100" placeholder="Option 2"></div><div class="dl-app-actions"><button type="button" data-poll-add>Add option</button><button type="button" data-poll-create>Create poll</button></div><div id="dlPollResult" class="dl-poll-result" aria-live="polite"></div><p class="dl-app-disclaimer">This is a local poll preview on this device; it does not collect votes from other members yet.</p></div>`;
     } else if (id==="youtube") {
       content.innerHTML = backButton(app.name)+`<div class="dl-app-panel dl-youtube-app">
-        <form id="dlAppsYoutubeForm" class="dl-youtube-search"><input id="dlAppsYoutubeInput" type="search" maxlength="160" placeholder="Search YouTube videos…" autocomplete="off"><button type="submit">Search</button></form>
-        <p class="dl-app-inline-status" id="dlAppsYoutubeStatus" role="status">Search YouTube without leaving Diamond Lounge.</p>
-        <div id="dlAppsYoutubeResults" class="dl-youtube-results"></div>
+        <p>Choose where your YouTube card should appear before searching.</p>
+        <div class="dl-youtube-mode-choices">
+          <button type="button" data-youtube-mode="private"><span>◉</span><strong>Only for me</strong><small>Show the YouTube card only on your screen.</small></button>
+          <button type="button" data-youtube-mode="shared"><span>▶</span><strong>For everyone</strong><small>Show the YouTube card to everyone in this voice channel.</small></button>
+        </div>
+        <p class="dl-app-inline-status" id="dlAppsYoutubeStatus" role="status">Your choice opens a YouTube card in the voice stage. Expand it to search and play videos.</p>
       </div>`;
-      const form=content.querySelector("#dlAppsYoutubeForm"), field=content.querySelector("#dlAppsYoutubeInput");
-      const status=content.querySelector("#dlAppsYoutubeStatus"), results=content.querySelector("#dlAppsYoutubeResults");
-      form.addEventListener("submit",async event=>{
-        event.preventDefault(); const term=field.value.trim(); if(!term){field.focus();return;}
-        const search=window.diamondSearchYoutubeForApps, load=window.diamondLoadYoutubeForApps;
-        if(typeof search!=="function"||typeof load!=="function"){status.textContent="YouTube search is still loading. Please try again.";return;}
-        const submit=form.querySelector("button"); submit.disabled=true;submit.textContent="Searching…";results.replaceChildren();status.textContent="Searching YouTube…";
-        try {
-          const items=await search(term);
-          if(!items.length){status.textContent="No videos found. Try another search.";return;}
-          status.textContent="Choose how to display a video.";
-          items.slice(0,10).forEach(item=>{
-            const row=document.createElement("article");row.className="dl-youtube-result";
-            const thumb=document.createElement("img");thumb.loading="lazy";thumb.alt="";thumb.src=item.thumbnail||"https://i.ytimg.com/vi/"+item.videoId+"/mqdefault.jpg";
-            const info=document.createElement("div");info.className="dl-youtube-result-info";
-            const title=document.createElement("strong");title.textContent=item.title||"YouTube video";
-            const meta=document.createElement("small");meta.textContent=[item.uploaderName||item.uploader||"YouTube",item.duration||""].filter(Boolean).join(" · ");
-            info.append(title,meta);
-            const actions=document.createElement("div");actions.className="dl-youtube-result-actions";
-            [["Only for me",false],["For everyone",true]].forEach(([label,shared])=>{
-              const button=document.createElement("button");button.type="button";button.textContent=label;
-              button.addEventListener("click",async()=>{
-                button.disabled=true;status.textContent=shared?"Adding video to the shared voice room…":"Loading your private video card…";
-                try{const ok=await load(item,shared);status.textContent=ok?(shared?"Video shared with everyone in this voice room.":"Video displayed only for you."):"Join a voice channel first, then try again.";}
-                catch(error){console.error("Apps YouTube playback failed:",error);status.textContent="This video could not be loaded. Try another result.";}
-                finally{button.disabled=false;}
-              });
-              actions.append(button);
-            });
-            row.append(thumb,info,actions);results.append(row);
-          });
-        } catch(error){console.warn("Apps YouTube search failed:",error);status.textContent="YouTube search is temporarily unavailable. Please try again shortly.";}
-        finally{submit.disabled=false;submit.textContent="Search";}
+      const status=content.querySelector("#dlAppsYoutubeStatus");
+      content.querySelectorAll("[data-youtube-mode]").forEach(button=>{
+        button.addEventListener("click",async()=>{
+          const shared=button.dataset.youtubeMode==="shared";
+          const launch=window.diamondStartYoutubeForApps;
+          if(typeof launch!=="function"){status.textContent="YouTube is still loading. Please try again.";return;}
+          button.disabled=true;status.textContent=shared?"Opening a YouTube card for everyone…":"Opening your private YouTube card…";
+          try {
+            const ok=await launch(shared);
+            if(ok){status.textContent=shared?"YouTube card added to the shared voice stage.":"Your private YouTube card is ready.";overlay.hidden=true;}
+            else status.textContent="Join a voice channel first, then open YouTube again.";
+          } catch(error){console.error("YouTube activity could not start:",error);status.textContent="YouTube could not open. Please try again.";button.disabled=false;}
+        });
       });
     } else if (id==="soundboard") {
       content.innerHTML = backButton(app.name)+`<div class="dl-app-panel"><p>Tap a sound to play it. Audio is generated locally in your browser.</p><div class="dl-sound-grid">${[["Chime","chime"],["Soft ping","ping"],["Pop","pop"],["Low tone","low"],["Rising tone","rise"],["Applause","applause"]].map(([name,key])=>`<button type="button" data-sound="${key}">♫ <span>${name}</span></button>`).join("")}</div><p class="dl-app-inline-status" id="dlSoundStatus" role="status">Ready</p></div>`;
