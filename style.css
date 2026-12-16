@@ -15693,3 +15693,13 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
   }
 
 }
+
+
+/* Desktop voice dock must respect the hidden state after leaving a room.
+   Later desktop layout rules set the panel to display:block; this explicit
+   state rule wins without changing the mobile layout. */
+@media (min-width: 901px) {
+  .dashboard :is(#mobileSidebar, .mobile-sidebar) > .profile-card > #mainVoiceConnectionPanel[hidden] {
+    display: none !important;
+  }
+}
