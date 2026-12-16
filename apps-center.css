@@ -148,3 +148,38 @@
   .dl-youtube-result>img { width:92px; }
   .dl-youtube-result-actions button { flex:1 1 120px; }
 }
+
+
+/* Keep every Apps & Activities detail view in clear champagne glass, not bright white. */
+.dl-app-panel {
+  color:#eee9df !important;
+  background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.025) 58%,rgba(226,205,157,.035)) !important;
+  border:1px solid rgba(226,205,157,.26) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12) !important;
+  backdrop-filter:blur(5px) saturate(120%) !important;
+  -webkit-backdrop-filter:blur(5px) saturate(120%) !important;
+}
+.dl-app-panel p,.dl-app-inline-status,.dl-app-disclaimer { color:rgba(239,236,228,.68) !important; }
+.dl-app-panel textarea,.dl-app-label input,.dl-poll-option,.dl-timer-countdown-controls input,
+.dl-youtube-search input {
+  color:#f1eee7 !important;
+  background:rgba(255,255,255,.045) !important;
+  border-color:rgba(226,205,157,.24) !important;
+}
+.dl-app-panel textarea::placeholder,.dl-app-label input::placeholder,.dl-poll-option::placeholder,
+.dl-youtube-search input::placeholder { color:rgba(239,236,228,.42) !important; }
+.dl-calc output,.dl-timer-readout,.dl-picker-result,.dl-poll-result { color:#f1e5c9 !important; }
+.dl-calc-grid button,.dl-app-actions button,.dl-sound-grid button,.dl-timer-tabs button,
+.dl-poll-vote {
+  color:#f1eee7 !important;
+  background:rgba(255,255,255,.055) !important;
+  border-color:rgba(226,205,157,.23) !important;
+}
+.dl-calc-grid button:hover,.dl-app-actions button:hover,.dl-sound-grid button:hover,
+.dl-timer-tabs button:hover,.dl-timer-tabs button.active,.dl-poll-vote:hover {
+  color:#f5e7c8 !important;
+  background:rgba(226,205,157,.11) !important;
+  border-color:rgba(226,205,157,.4) !important;
+}
+.dl-youtube-result { background:rgba(255,255,255,.035) !important; border-color:rgba(226,205,157,.2) !important; }
+.dl-youtube-result-info strong { color:#f1eee7 !important; }
