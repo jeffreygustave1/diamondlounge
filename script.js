@@ -9515,6 +9515,9 @@ document.addEventListener("pointerdown", (event) => {
                 stageItem.style.setProperty("height", "auto", "important");
                 stageItem.style.setProperty("min-height", "0", "important");
                 stageItem.style.setProperty("max-height", "none", "important");
+                stageItem.style.setProperty("aspect-ratio", "16 / 9", "important");
+                stageItem.style.setProperty("box-sizing", "border-box", "important");
+                stageItem.style.setProperty("overflow", "hidden", "important");
                 stageItem.style.setProperty("margin", "0", "important");
                 tile.style.setProperty("display", "flex", "important");
                 tile.style.setProperty("position", "relative", "important");
