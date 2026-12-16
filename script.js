@@ -8841,34 +8841,58 @@ window.logout = logoutUser;
         popover.append(heading, content);
         document.documentElement.appendChild(popover);
 
-        // Anchor each picker to the exact toolbar button that opened it.
-        // A fixed document-level layer avoids offsets from transformed chat columns.
+        // Use the visible phone viewport (including iOS keyboard/safe areas),
+        // not the transformed chat column or the larger layout viewport.
         popover.style.setProperty("position", "fixed", "important");
         popover.style.setProperty("right", "auto", "important");
         popover.style.setProperty("bottom", "auto", "important");
-        popover.style.setProperty("width", "min(360px, calc(100vw - 24px))", "important");
-        popover.style.setProperty("max-height", "min(62vh, 440px)", "important");
+        popover.style.setProperty("box-sizing", "border-box", "important");
+        popover.style.setProperty("overflow-x", "hidden", "important");
         popover.style.setProperty("overflow-y", "auto", "important");
         popover.style.setProperty("overscroll-behavior", "contain", "important");
         const place = () => {
             if (!popover.isConnected || !trigger?.isConnected) return;
+            const vv = window.visualViewport;
+            const viewportLeft = vv ? vv.offsetLeft : 0;
+            const viewportTop = vv ? vv.offsetTop : 0;
+            const viewportWidth = vv ? vv.width : window.innerWidth;
+            const viewportHeight = vv ? vv.height : window.innerHeight;
+            const mobile = window.matchMedia("(max-width: 900px)").matches;
+            const edge = mobile ? 10 : 8;
+            const gap = 8;
+            const maxWidth = Math.max(220, viewportWidth - edge * 2);
+            const maxHeight = Math.max(160, viewportHeight - edge * 2);
+            popover.style.setProperty("width", (mobile ? Math.min(420, maxWidth) : Math.min(360, maxWidth)) + "px", "important");
+            popover.style.setProperty("max-width", maxWidth + "px", "important");
+            popover.style.setProperty("max-height", maxHeight + "px", "important");
             const rect = trigger.getBoundingClientRect();
             const bounds = popover.getBoundingClientRect();
-            const width = bounds.width || Math.min(360, window.innerWidth - 24);
-            const height = bounds.height || Math.min(440, window.innerHeight * .62);
-            const gap = 8;
+            const width = Math.min(bounds.width || Math.min(360, maxWidth), maxWidth);
+            const height = Math.min(bounds.height || Math.min(440, maxHeight), maxHeight);
             let left = rect.left;
-            if (left + width > window.innerWidth - 8) left = rect.right - width;
-            left = Math.max(8, Math.min(left, window.innerWidth - width - 8));
-            // Pickers always open above their composer button. If space is tight,
-            // the popover scrolls internally instead of dropping below the input.
-            const top = Math.max(8, rect.top - height - gap);
+            if (left + width > viewportLeft + viewportWidth - edge) left = rect.right - width;
+            left = Math.max(viewportLeft + edge, Math.min(left, viewportLeft + viewportWidth - width - edge));
+            const above = rect.top - viewportTop - edge - gap;
+            const below = viewportTop + viewportHeight - edge - rect.bottom - gap;
+            // Use the side with more room; the picker itself scrolls when needed.
+            let top = above >= height || above >= below
+                ? rect.top - height - gap
+                : rect.bottom + gap;
+            top = Math.max(viewportTop + edge, Math.min(top, viewportTop + viewportHeight - height - edge));
             popover.style.setProperty("left", left + "px", "important");
             popover.style.setProperty("top", top + "px", "important");
         };
         place();
         popover._diamondAnchor = trigger;
         popover._diamondReposition = place;
+        if (!window.__dlComposerViewportBound) {
+            window.__dlComposerViewportBound = true;
+            const repositionOpenPicker = () => document.querySelectorAll(".dl-composer-popover").forEach(node => node._diamondReposition?.());
+            window.addEventListener("resize", repositionOpenPicker, { passive: true });
+            window.addEventListener("scroll", repositionOpenPicker, true);
+            window.visualViewport?.addEventListener("resize", repositionOpenPicker, { passive: true });
+            window.visualViewport?.addEventListener("scroll", repositionOpenPicker, { passive: true });
+        }
         return popover;
     }
 
