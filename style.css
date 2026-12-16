@@ -15645,3 +15645,36 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     box-sizing: border-box !important;
   }
 }
+
+/* DESKTOP CREATED-SERVER CHANNEL TREE: constrain only the channel list
+   The connected-voice dock is fixed over the bottom of the sidebar. Keep the
+   identity/menu rows in normal flow and give only the channel tree the remaining
+   height, with enough bottom clearance for the dock. Scrollbar appears only
+   when the channel list actually exceeds that space. */
+@media (min-width: 901px) {
+  .dashboard #channelsSidebar > .created-server-channel-panel,
+  .dashboard .mobile-sidebar > .created-server-channel-panel {
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+
+  .dashboard #channelsSidebar > .created-server-channel-panel > .created-server-channel-tree,
+  .dashboard .mobile-sidebar > .created-server-channel-panel > .created-server-channel-tree {
+    display: block !important;
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior-y: contain !important;
+    scrollbar-gutter: auto !important;
+    padding-bottom: 150px !important;
+    box-sizing: border-box !important;
+  }
+}
