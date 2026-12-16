@@ -16285,3 +16285,190 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     overscroll-behavior-y: contain !important;
   }
 }
+
+
+/* DEC 16 FOLLOW-UP: mobile voice stage sizing, laptop channel scrolling,
+   and clear-glass Apps & Activities surface. */
+
+/* Phone: keep the selected media tile wide (16:9), in the normal call flow.
+   Explicitly neutralize older square/portrait tile rules and wrapper sizing. */
+@media (max-width: 900px) {
+  #loungeView.is-voice-call,
+  #loungeView.is-voice-call > #loungeVoiceCallView,
+  #loungeView.is-voice-call > #loungeVoiceCallView > .created-server-voice-call,
+  #loungeView.is-voice-call .created-server-voice-stage,
+  #loungeView.is-voice-call .created-server-voice-stage-mobile {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  #loungeView.is-voice-call .created-server-voice-stage.dl-media-stage-expanded,
+  #loungeView.is-voice-call .created-server-voice-stage-mobile.dl-media-stage-expanded {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-auto-flow: row !important;
+    grid-auto-rows: max-content !important;
+    align-content: start !important;
+    justify-items: stretch !important;
+    width: 100% !important;
+    height: auto !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    max-width: 100% !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  #loungeView.is-voice-call .dl-media-stage-expanded > *,
+  #loungeView.is-voice-call .dl-media-stage-expanded > * > .dl-media-expanded {
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  #loungeView.is-voice-call .dl-media-stage-expanded .dl-media-expanded,
+  #loungeView.is-voice-call .dl-media-stage-expanded > .dl-media-expanded {
+    position: relative !important;
+    inset: auto !important;
+    display: flex !important;
+    flex: 0 0 auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    aspect-ratio: 16 / 9 !important;
+    overflow: hidden !important;
+    border-radius: 14px !important;
+  }
+
+  #loungeView.is-voice-call .dl-media-expanded .dl-watch-player,
+  #loungeView.is-voice-call .dl-media-expanded iframe,
+  #loungeView.is-voice-call .dl-media-expanded video,
+  #loungeView.is-voice-call .dl-media-expanded .dl-watch-video-screen,
+  #loungeView.is-voice-call .dl-media-expanded .dl-watch-video-host {
+    position: absolute !important;
+    inset: 0 !important;
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    aspect-ratio: auto !important;
+    object-fit: contain !important;
+  }
+
+  #loungeView.is-voice-call .dl-media-stage-expanded > :not(.dl-media-expanded) {
+    order: 2 !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+}
+
+/* Laptop: the default channel lists and member-created server channel panel
+   must scroll in their own column; the profile dock must not cover their end. */
+@media (min-width: 901px) and (max-width: 1440px) {
+  html body .dashboard > #mobileSidebar {
+    display: grid !important;
+    grid-template-columns: 76px minmax(0, 275px) !important;
+    grid-template-rows: minmax(0, 1fr) auto !important;
+    width: 351px !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+
+  html body .dashboard > #mobileSidebar > #channelsSidebar {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    display: block !important;
+    width: auto !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior-y: contain !important;
+    padding-bottom: 18px !important;
+  }
+
+  html body .dashboard > #mobileSidebar > #channelsSidebar > #loungeSidebar,
+  html body .dashboard > #mobileSidebar > #channelsSidebar > #dmSidebar {
+    min-height: 0 !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  html body .dashboard > #mobileSidebar > .profile-card,
+  html body .dashboard > #mobileSidebar > .profile-card.voice-expanded {
+    position: relative !important;
+    inset: auto !important;
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+    transform: none !important;
+    z-index: 2 !important;
+  }
+
+  html body #serverView:not([hidden]) .created-server-workspace {
+    min-height: 0 !important;
+    height: 100% !important;
+    overflow: hidden !important;
+  }
+
+  html body #serverView:not([hidden]) .created-server-channel-panel {
+    display: block !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    padding-bottom: 220px !important;
+    box-sizing: border-box !important;
+    overscroll-behavior-y: contain !important;
+  }
+
+  html body #serverView:not([hidden]) .created-server-channel-panel > .created-server-channel-tree {
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    padding-bottom: 12px !important;
+  }
+}
+
+/* Apps & Activities: remove the bright/opaque panel treatment.
+   Clear crystal glass with a restrained champagne edge and readable text. */
+.created-server-feature-backdrop {
+  background: rgba(5, 6, 8, .24) !important;
+  backdrop-filter: blur(4px) !important;
+  -webkit-backdrop-filter: blur(4px) !important;
+}
+
+.created-server-feature-backdrop .created-server-feature-modal {
+  background: rgba(20, 21, 24, .24) !important;
+  border: 1px solid rgba(225, 201, 143, .42) !important;
+  color: #f4f0e8 !important;
+  box-shadow: 0 16px 48px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.10) !important;
+  backdrop-filter: blur(7px) saturate(112%) !important;
+  -webkit-backdrop-filter: blur(7px) saturate(112%) !important;
+}
+
+.created-server-feature-backdrop .created-server-feature-app,
+.created-server-feature-backdrop .created-server-feature-app:hover,
+.created-server-feature-backdrop .created-server-feature-app:focus-visible {
+  background: rgba(255,255,255,.025) !important;
+  border: 1px solid rgba(225,201,143,.30) !important;
+  color: #f4f0e8 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08) !important;
+  backdrop-filter: blur(5px) saturate(108%) !important;
+  -webkit-backdrop-filter: blur(5px) saturate(108%) !important;
+}
