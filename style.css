@@ -17283,13 +17283,13 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
 
 
 /* FINAL DESKTOP SIDEBAR CONTRACT.
-   The channel column owns no scrollbar. Only the actual channel content scrolls,
-   with no reserved gutter when it fits. The Voice Connected dock is a separate
-   fixed sibling above the profile card, so neither can be narrowed by scrolling. */
+   Voice Connected and the profile stay in one expanding dock. Channel content
+   owns its own scrollbar and remains reachable above that dock. */
 @media (min-width: 901px) {
   body .dashboard .mobile-sidebar {
     position: relative !important;
-    overflow: visible !important;
+    overflow: hidden !important;
+    grid-template-rows: minmax(0, 1fr) auto !important;
   }
   body .dashboard #channelsSidebar {
     display: flex !important;
@@ -17311,62 +17311,54 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     overflow-y: auto !important;
     scrollbar-gutter: auto !important;
     overscroll-behavior: contain !important;
+    padding-bottom: 14px !important;
   }
   body .dashboard #channelsSidebar > #loungeSidebar::-webkit-scrollbar,
   body .dashboard #channelsSidebar > #dmSidebar::-webkit-scrollbar,
-  body .dashboard #channelsSidebar > #communitySidebar::-webkit-scrollbar {
-    width: 4px;
-  }
-  body .dashboard .mobile-sidebar > #mainVoiceConnectionPanel:not([hidden]) {
-    position: fixed !important;
-    left: 0 !important;
-    right: auto !important;
-    bottom: 66px !important;
-    top: auto !important;
-    display: flex !important;
-    flex-direction: column !important;
-    flex: none !important;
-    width: var(--dl-profile-dock-width, 351px) !important;
-    min-width: var(--dl-profile-dock-width, 351px) !important;
-    max-width: var(--dl-profile-dock-width, 351px) !important;
-    height: auto !important;
-    min-height: 0 !important;
-    max-height: none !important;
-    margin: 0 !important;
-    box-sizing: border-box !important;
-    overflow: visible !important;
-    z-index: 2147483646 !important;
-  }
-  body .dashboard .mobile-sidebar > #mainVoiceConnectionPanel[hidden] {
-    display: none !important;
-  }
+  body .dashboard #channelsSidebar > #communitySidebar::-webkit-scrollbar { width: 4px; }
   body .dashboard .mobile-sidebar > .profile-card {
-    position: fixed !important;
-    left: 0 !important;
-    right: auto !important;
-    bottom: 0 !important;
-    top: auto !important;
-    width: var(--dl-profile-dock-width, 351px) !important;
-    min-width: var(--dl-profile-dock-width, 351px) !important;
-    max-width: var(--dl-profile-dock-width, 351px) !important;
+    position: relative !important;
+    inset: auto !important;
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
     height: auto !important;
     min-height: 58px !important;
     flex: none !important;
-    margin: 0 !important;
+    margin: 8px 8px 10px !important;
+    padding: 9px 10px !important;
     box-sizing: border-box !important;
-    z-index: 2147483647 !important;
+    overflow: visible !important;
+    z-index: 5 !important;
+    background: rgba(20,21,24,.92) !important;
+    border: 1px solid rgba(226,205,157,.22) !important;
+    border-radius: 13px !important;
   }
-}
-@media (max-width: 900px) {
-  body .dashboard .mobile-sidebar > #mainVoiceConnectionPanel {
+  body .dashboard .profile-card > #mainVoiceConnectionPanel {
     position: relative !important;
     inset: auto !important;
+    display: flex !important;
+    flex: 1 0 100% !important;
     width: 100% !important;
     min-width: 0 !important;
     max-width: 100% !important;
+    margin: 0 !important;
+    padding: 10px 0 0 !important;
+    box-sizing: border-box !important;
+    border-top: 1px solid rgba(226,205,157,.15) !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    z-index: 1 !important;
+  }
+  body .dashboard .profile-card > #mainVoiceConnectionPanel[hidden] {
+    display: none !important;
   }
 }
-
 /* Expanded mobile Watch: the actual player wrapper and its empty state must
    fill the expanded tile's media region, not collapse to zero height. */
 @media (max-width: 900px) {
