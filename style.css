@@ -15730,3 +15730,66 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     translate: 0 0 !important;
   }
 }
+
+
+/* MOBILE DISCORD-STYLE EXPANDED NAVIGATION
+   Full-screen two-column navigation: server rail on the left, full-height
+   channel/workspace panel on the right, with the profile dock at its bottom.
+   Scoped strictly to mobile/tablet widths; laptop and desktop remain unchanged. */
+@media (max-width: 900px) {
+  .mobile-sidebar {
+    left: 0 !important;
+    right: 0 !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: 100dvh !important;
+    grid-template-columns: 72px minmax(0, 1fr) !important;
+    grid-template-rows: minmax(0, 1fr) auto !important;
+    overflow: hidden !important;
+    border-radius: 0 !important;
+    padding-top: env(safe-area-inset-top) !important;
+    padding-bottom: env(safe-area-inset-bottom) !important;
+  }
+
+  .mobile-sidebar > .servers {
+    grid-column: 1 !important;
+    grid-row: 1 / -1 !important;
+    width: 72px !important;
+    min-width: 72px !important;
+    max-width: 72px !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  .mobile-sidebar > #channelsSidebar {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+  }
+
+  .mobile-sidebar > .profile-card {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin: 8px 10px max(8px, env(safe-area-inset-bottom)) !important;
+    box-sizing: border-box !important;
+  }
+
+  .dashboard.mobile-nav-open .mobile-sidebar {
+    transform: translateX(0) !important;
+  }
+}
