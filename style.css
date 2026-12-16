@@ -15703,3 +15703,16 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     display: none !important;
   }
 }
+
+
+/* DIAMOND AI opened workspace: pure clear crystal glass, no opaque dark fill. */
+.dl-ai-assistant-panel {
+  background: rgba(255,255,255,.035) !important;
+  -webkit-backdrop-filter: blur(8px) saturate(115%) !important;
+  backdrop-filter: blur(8px) saturate(115%) !important;
+  border: 1px solid rgba(255,255,255,.42) !important;
+  box-shadow:
+    0 14px 42px rgba(0,0,0,.16),
+    inset 0 1px 0 rgba(255,255,255,.38),
+    inset 0 0 22px rgba(255,255,255,.035) !important;
+}
