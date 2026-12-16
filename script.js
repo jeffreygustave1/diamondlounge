@@ -4907,46 +4907,22 @@ function placeProfileCardInVisibleSidebar(serverViewActive = false) {
     if (card && destination && card.parentElement !== destination) {
         destination.append(card);
     }
-    // Desktop: keep Voice Connected in its own fixed dock above the profile
-    // card. It must never participate in the profile card's flex sizing.
-    // Mobile keeps the original nested layout so the drawer remains unchanged.
-    if (panel && destination) {
-        if (desktop && panel.parentElement !== destination) {
-            destination.append(panel);
-        } else if (!desktop && card && panel.parentElement !== card) {
-            card.insertBefore(panel, card.firstChild);
-        }
+    // Voice Connected is part of the account dock on every layout.
+    // Keeping it inside the profile card makes one expanding column; the
+    // channel list above it naturally gets a smaller viewport and scrolls.
+    if (panel && card && panel.parentElement !== card) {
+        card.insertBefore(panel, card.firstChild);
     }
 
     const syncDockWidth = () => {
-        if (!card || !desktop) return;
-        const rail = document.querySelector(".servers");
-        const sidebar = document.getElementById("channelsSidebar");
-        const createdSidebar = serverViewActive
-            ? document.querySelector("#serverView .created-server-channel-panel")
-            : null;
-        const edge = Math.max(
-            rail?.getBoundingClientRect().right || 0,
-            sidebar?.getBoundingClientRect().right || 0,
-            createdSidebar?.getBoundingClientRect().right || 0
-        );
-        if (edge > 0) card.style.setProperty("--dl-profile-dock-width", edge + "px");
+        if (!card) return;
+        card.style.removeProperty("--dl-profile-dock-width");
     };
     syncDockWidth();
     if (!window.__dlProfileDockResizeBound) {
         window.__dlProfileDockResizeBound = true;
         window.addEventListener("resize", () => {
-            const activeCard = document.querySelector(".profile-card");
-            if (!activeCard || !window.matchMedia("(min-width: 901px)").matches) return;
-            const rail = document.querySelector(".servers");
-            const sidebar = document.getElementById("channelsSidebar");
-            const createdSidebar = document.querySelector("#serverView:not([hidden]) .created-server-channel-panel");
-            const edge = Math.max(
-                rail?.getBoundingClientRect().right || 0,
-                sidebar?.getBoundingClientRect().right || 0,
-                createdSidebar?.getBoundingClientRect().right || 0
-            );
-            if (edge > 0) activeCard.style.setProperty("--dl-profile-dock-width", edge + "px");
+            document.querySelector(".profile-card")?.style.removeProperty("--dl-profile-dock-width");
         }, { passive: true });
     }
     if (card) card.classList.toggle("voice-expanded", Boolean(panel && !panel.hidden && panel.parentElement === card));
