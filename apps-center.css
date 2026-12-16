@@ -183,3 +183,22 @@
 }
 .dl-youtube-result { background:rgba(255,255,255,.035) !important; border-color:rgba(226,205,157,.2) !important; }
 .dl-youtube-result-info strong { color:#f1eee7 !important; }
+
+
+.dl-youtube-mode-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.dl-youtube-mode-choices button{display:grid;justify-items:start;gap:8px;padding:18px;border:1px solid rgba(226,205,157,.28);border-radius:14px;background:rgba(255,255,255,.045);color:#f1eee7;text-align:left;cursor:pointer}
+.dl-youtube-mode-choices button:hover{background:rgba(226,205,157,.1);border-color:rgba(226,205,157,.5)}
+.dl-youtube-mode-choices button>span{font-size:22px;color:#e8d6ad}
+.dl-youtube-mode-choices button strong{font-size:13px}
+.dl-youtube-mode-choices button small{font-size:11px;line-height:1.45;color:rgba(239,236,228,.65)}
+.dl-youtube-mode-choices button:disabled{opacity:.55;cursor:wait}
+.dl-youtube-card-search{display:flex;gap:8px;position:relative;z-index:2;padding:12px;width:100%}
+.dl-youtube-card-search input{min-width:0;flex:1;padding:10px 12px;border:1px solid rgba(226,205,157,.28);border-radius:9px;background:rgba(0,0,0,.34);color:#f1eee7}
+.dl-youtube-card-search button{border:1px solid rgba(226,205,157,.35);border-radius:9px;padding:8px 12px;background:rgba(226,205,157,.1);color:#f1e5c9}
+.dl-youtube-card-hint{margin:0;padding:0 12px 8px;color:rgba(239,236,228,.7);font-size:11px;text-align:center}
+.dl-youtube-card-results{display:grid;gap:6px;max-height:190px;overflow:auto;padding:0 10px 10px}
+.dl-youtube-card-result{display:flex;align-items:center;gap:9px;width:100%;padding:7px;border:1px solid rgba(226,205,157,.18);border-radius:9px;background:rgba(255,255,255,.045);color:#f1eee7;text-align:left;cursor:pointer}
+.dl-youtube-card-result img{width:82px;aspect-ratio:16/9;object-fit:cover;border-radius:6px}
+.dl-youtube-card-result span{font-size:11px;line-height:1.35}
+.dl-youtube-card-waiting{display:grid;place-items:center;width:100%;height:100%;min-height:120px;padding:18px;color:rgba(239,236,228,.7);font-size:12px;text-align:center}
+@media(max-width:600px){.dl-youtube-mode-choices{grid-template-columns:1fr}.dl-youtube-card-search{flex-wrap:wrap}}
