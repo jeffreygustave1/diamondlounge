@@ -227,8 +227,8 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
     expand.addEventListener("click", event => {
       event.preventDefault();
       event.stopPropagation();
-      if (window.matchMedia("(min-width: 1441px)").matches) {
-        window.diamondToggleMediaExpanded?.(tile);
+      if (typeof window.diamondToggleMediaExpanded === "function") {
+        window.diamondToggleMediaExpanded(tile);
       }
     });
     heading.append(icon, title, sub, expand);
@@ -1142,31 +1142,70 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
       const card=makeTile(data.name || "Member",false);
       card.tile.classList.add("dl-watch-source-activity","dl-watch-source-"+data.sourceType);
       card.tile.dataset.dlWatchUid=data.uid; card.tile.dataset.dlWatchActivity=data.sourceType;
-      card.title.textContent=label+" · "+(data.title || "Now playing");
+      card.title.textContent=label+" · "+(data.videoId ? (data.title || "Now playing") : "Choose a video");
       card.tile.querySelector(".dl-watch-voice-title small").textContent=data.localOnly?"Only visible to you":"Shared with voice channel";
       card.screen.style.position="relative"; card.screen.style.aspectRatio="16 / 9";
-      const frame=document.createElement("iframe"); frame.className="dl-watch-video-host";
-      frame.title=label+" shared by "+(data.name || "member"); frame.loading="lazy";
-      frame.allow="autoplay; encrypted-media; picture-in-picture; fullscreen"; frame.allowFullscreen=true;
-      frame.setAttribute("sandbox","allow-scripts allow-same-origin allow-presentation");
-      frame.referrerPolicy="strict-origin-when-cross-origin";
-      const embed=new URL("https://www.youtube.com/embed/"+encodeURIComponent(data.videoId));
-      // On mobile, joining/reconnecting must not auto-start another member's
-      // previously published YouTube activity. The member who started their own
-      // activity keeps normal playback; desktop behavior remains unchanged.
-      const shouldAutoplay = data.uid === user?.uid || !isMobileWatchLayout();
-      embed.searchParams.set("autoplay",shouldAutoplay ? "1" : "0"); embed.searchParams.set("mute","1"); embed.searchParams.set("controls","1");
-      embed.searchParams.set("rel","0"); embed.searchParams.set("playsinline","1"); embed.searchParams.set("enablejsapi","1"); embed.searchParams.set("origin",location.origin);
-      frame.src=embed.toString(); card.screen.append(frame);
-      entry={...card,uid:data.uid,sourceType:data.sourceType,videoId:data.videoId};
-      attachInAppRecommendations(entry,data.sourceType,item=>loadCatalogActivity(data.sourceType,item));
+      entry={...card,uid:data.uid,sourceType:data.sourceType,videoId:data.videoId || ""};
+      if (data.videoId) {
+        const frame=document.createElement("iframe"); frame.className="dl-watch-video-host";
+        frame.title=label+" shared by "+(data.name || "member"); frame.loading="lazy";
+        frame.allow="autoplay; encrypted-media; picture-in-picture; fullscreen"; frame.allowFullscreen=true;
+        frame.setAttribute("sandbox","allow-scripts allow-same-origin allow-presentation");
+        frame.referrerPolicy="strict-origin-when-cross-origin";
+        const embed=new URL("https://www.youtube.com/embed/"+encodeURIComponent(data.videoId));
+        const shouldAutoplay = data.uid === user?.uid || !isMobileWatchLayout();
+        embed.searchParams.set("autoplay",shouldAutoplay ? "1" : "0"); embed.searchParams.set("mute","1"); embed.searchParams.set("controls","1");
+        embed.searchParams.set("rel","0"); embed.searchParams.set("playsinline","1"); embed.searchParams.set("enablejsapi","1"); embed.searchParams.set("origin",location.origin);
+        frame.src=embed.toString(); card.screen.append(frame);
+        attachInAppRecommendations(entry,data.sourceType,item=>loadCatalogActivity(data.sourceType,item));
+      } else if (data.uid === user?.uid) {
+        const form=document.createElement("form"); form.className="dl-youtube-card-search";
+        const input=document.createElement("input"); input.type="search"; input.maxLength=160; input.placeholder="Search YouTube videos…"; input.setAttribute("aria-label","Search YouTube videos");
+        const submit=document.createElement("button"); submit.type="submit"; submit.textContent="Search";
+        const hint=document.createElement("p"); hint.className="dl-youtube-card-hint"; hint.textContent="Search and choose a video. Playback stays inside Diamond Lounge.";
+        const results=document.createElement("div"); results.className="dl-youtube-card-results";
+        form.append(input,submit); card.screen.append(form,hint,results);
+        form.addEventListener("submit",async event=>{
+          event.preventDefault(); const term=input.value.trim(); if(!term)return;
+          submit.disabled=true; submit.textContent="Searching…"; hint.textContent="Searching YouTube…"; results.replaceChildren();
+          try {
+            const items=await searchWatchCatalog(term,"video");
+            if(!items.length) hint.textContent="No videos found. Try another search.";
+            items.slice(0,8).forEach(item=>{
+              const pick=document.createElement("button"); pick.type="button"; pick.className="dl-youtube-card-result";
+              const image=document.createElement("img"); image.loading="lazy"; image.alt=""; image.src=item.thumbnail || "https://i.ytimg.com/vi/"+item.videoId+"/mqdefault.jpg";
+              const title=document.createElement("span"); title.textContent=item.title || "YouTube video"; pick.append(image,title);
+              pick.addEventListener("click",async()=>{
+                pick.disabled=true; hint.textContent="Loading video inside this card…";
+                try { const ok=await loadCatalogActivity("video",item,!data.localOnly); hint.textContent=ok?"Video loaded. Use the YouTube player controls or expand the card.":"Could not load this video. Try again."; }
+                finally { pick.disabled=false; }
+              });
+              results.append(pick);
+            });
+            if(items.length) hint.textContent="Choose a video to play inside this card.";
+          } catch(error) { console.warn("YouTube card search failed:",error); hint.textContent="Search is temporarily unavailable. Try again shortly."; }
+          finally { submit.disabled=false; submit.textContent="Search"; }
+        });
+      } else {
+        const waiting=document.createElement("div"); waiting.className="dl-youtube-card-waiting"; waiting.textContent=(data.name || "Member")+" is choosing a YouTube video…"; card.screen.append(waiting);
+      }
       stage.append(card.tile); applyResponsiveWatchTileSizing(card.tile); activityCards.set(id,entry);
     } else {
-      entry.title.textContent=label+" · "+(data.title || "Now playing");
-      if (entry.videoId !== data.videoId) {
-        entry.videoId=data.videoId;
+      entry.title.textContent=label+" · "+(data.title || (data.videoId ? "Now playing" : "Choose a video"));
+      if (entry.videoId !== (data.videoId || "")) {
+        entry.videoId=data.videoId || "";
         const frame=entry.screen.querySelector("iframe");
-        if(frame){const url=new URL("https://www.youtube.com/embed/"+encodeURIComponent(data.videoId));const shouldAutoplay=data.uid===user?.uid||!isMobileWatchLayout();url.searchParams.set("autoplay",shouldAutoplay?"1":"0");url.searchParams.set("mute","1");url.searchParams.set("controls","1");url.searchParams.set("playsinline","1");url.searchParams.set("enablejsapi","1");url.searchParams.set("origin",location.origin);frame.src=url.toString();}
+        if(data.videoId) {
+          if(frame) {
+            const url=new URL("https://www.youtube.com/embed/"+encodeURIComponent(data.videoId));const shouldAutoplay=data.uid===user?.uid||!isMobileWatchLayout();url.searchParams.set("autoplay",shouldAutoplay?"1":"0");url.searchParams.set("mute","1");url.searchParams.set("controls","1");url.searchParams.set("playsinline","1");url.searchParams.set("enablejsapi","1");url.searchParams.set("origin",location.origin);frame.src=url.toString();
+          } else {
+            entry.screen.querySelectorAll(".dl-youtube-card-search,.dl-youtube-card-hint,.dl-youtube-card-results,.dl-youtube-card-waiting").forEach(node=>node.remove());
+            const next=document.createElement("iframe"); next.className="dl-watch-video-host"; next.title=label+" shared by "+(data.name || "member"); next.loading="lazy";
+            next.allow="autoplay; encrypted-media; picture-in-picture; fullscreen"; next.allowFullscreen=true; next.setAttribute("sandbox","allow-scripts allow-same-origin allow-presentation"); next.referrerPolicy="strict-origin-when-cross-origin";
+            const url=new URL("https://www.youtube.com/embed/"+encodeURIComponent(data.videoId));const shouldAutoplay=data.uid===user?.uid||!isMobileWatchLayout();url.searchParams.set("autoplay",shouldAutoplay?"1":"0");url.searchParams.set("mute","1");url.searchParams.set("controls","1");url.searchParams.set("playsinline","1");url.searchParams.set("enablejsapi","1");url.searchParams.set("origin",location.origin);next.src=url.toString();entry.screen.append(next);
+            attachInAppRecommendations(entry,data.sourceType,item=>loadCatalogActivity(data.sourceType,item));
+          }
+        }
       }
       if(entry.tile.parentElement!==stage) stage.append(entry.tile);
     }
@@ -1331,7 +1370,26 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
   connectCatalogSearch({formId:"dlWatchMusicForm",inputId:"dlWatchMusicInput",buttonId:"dlWatchMusicButton",hintId:"dlWatchMusicHint",resultsId:"dlWatchMusicResults",sourceType:"music"});
   connectCatalogSearch({formId:"dlWatchVideoForm",inputId:"dlWatchVideoInput",buttonId:"dlWatchVideoButton",hintId:"dlWatchVideoHint",resultsId:"dlWatchVideoResults",sourceType:"video"});
 
-  // Reuse the same in-app YouTube catalog and room activity loader from Apps & Activities.
+  // Launch an empty YouTube activity card before a member searches for a video.
+  async function startYoutubeActivity(shared=true) {
+    if(!voice.connected||!voice.roomId||!user){setStatus("Join a voice channel first to open YouTube.");return false;}
+    const sharedId=user.uid+"_video", localId=user.uid+"_local_video";
+    const data={uid:user.uid,name:user.displayName||user.email||"Member",sourceType:"video",videoId:"",title:"YouTube",action:"idle",updatedAt:Date.now(),localOnly:!shared};
+    if(shared) {
+      localActivityIds.delete(localId);
+      const localEntry=activityCards.get(localId); if(localEntry){localEntry.tile.remove();activityCards.delete(localId);}
+      await setDoc(doc(db,"voiceRooms",voice.roomId,"watch","state","activities",sharedId),data);
+      renderVoiceActivity(sharedId,data);
+    } else {
+      localActivityIds.add(localId);
+      await deleteDoc(doc(db,"voiceRooms",voice.roomId,"watch","state","activities",sharedId)).catch(error=>{if(error?.code!=="not-found")throw error;});
+      const sharedEntry=activityCards.get(sharedId); if(sharedEntry){sharedEntry.tile.remove();activityCards.delete(sharedId);}
+      renderVoiceActivity(localId,data);
+    }
+    setStatus(shared?"YouTube is ready in the shared voice room.":"Your private YouTube card is ready.");
+    return true;
+  }
+  window.diamondStartYoutubeForApps = shared => startYoutubeActivity(Boolean(shared));
   window.diamondSearchYoutubeForApps = term => searchWatchCatalog(String(term || "").trim(), "video");
   window.diamondLoadYoutubeForApps = (item, shared) => loadCatalogActivity("video", item, Boolean(shared));
 
