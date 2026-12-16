@@ -1121,7 +1121,9 @@ service cloud.firestore {
           && request.resource.data.videoId is string
           && (
             request.resource.data.videoId == ''
-            || request.resource.data.videoId.matches('^[A-Za-z0-9_-]{11}
+            || request.resource.data.videoId.matches('^[A-Za-z0-9_-]{11}$')
+          )
+          && request.resource.data.title is string
           && request.resource.data.title.size() > 0
           && request.resource.data.title.size() <= 160
           && request.resource.data.name is string
@@ -1130,7 +1132,9 @@ service cloud.firestore {
           && request.resource.data.action in ['idle','play']
           && (
             (request.resource.data.videoId == '' && request.resource.data.action == 'idle')
-            || (request.resource.data.videoId.matches('^[A-Za-z0-9_-]{11}
+            || (request.resource.data.videoId.matches('^[A-Za-z0-9_-]{11}$') && request.resource.data.action == 'play')
+          )
+          && request.resource.data.updatedAt is number
           && request.resource.data.localOnly is bool;
       }
       allow read: if isVoiceParticipant();
