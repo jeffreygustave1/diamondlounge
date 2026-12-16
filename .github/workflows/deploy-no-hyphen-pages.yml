@@ -71,3 +71,5 @@ jobs:
           done
           echo "The assigned Pages hostname did not return the expected Diamond Lounge homepage."
           exit 1
+
+# Trigger deployment after configuring the Pages project path filter.
