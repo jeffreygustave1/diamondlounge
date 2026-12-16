@@ -194,3 +194,64 @@
 .dl-youtube-mini-player iframe {position:absolute !important;inset:0 !important;display:block !important;width:100% !important;height:100% !important;border:0 !important;pointer-events:auto !important}
 .dl-youtube-mini-empty {display:grid !important;place-items:center !important;width:100% !important;height:100% !important;color:#c9b27f !important;text-align:center !important;font-size:11px !important}
 .dl-youtube-mini-status {margin:0 !important;color:#aaa !important;font-size:10px !important;align-self:center !important}
+
+
+/* Keep the channel scrollbar inside the channel viewport. It must never
+   become a scrollbar on the two-column drawer or consume dock width. */
+.dashboard > #mobileSidebar {
+  grid-template-columns:76px minmax(0,1fr) !important;
+  grid-template-rows:minmax(0,1fr) auto !important;
+  width:100% !important;
+  min-width:0 !important;
+}
+.dashboard > #mobileSidebar > #channelsSidebar {
+  grid-column:2 !important;
+  grid-row:1 !important;
+  width:100% !important;
+  min-width:0 !important;
+  max-width:100% !important;
+  flex:1 1 0% !important;
+  overflow:hidden !important;
+  scrollbar-width:none !important;
+}
+.dashboard > #mobileSidebar > #channelsSidebar > #loungeSidebar,
+.dashboard > #mobileSidebar > #channelsSidebar > #dmSidebar,
+.dashboard > #mobileSidebar > #channelsSidebar > #communitySidebar,
+.dashboard > #mobileSidebar > #channelsSidebar > .created-server-channel-panel {
+  width:100% !important;
+  min-width:0 !important;
+  max-width:100% !important;
+  box-sizing:border-box !important;
+  overflow-x:hidden !important;
+  overflow-y:auto !important;
+  scrollbar-gutter:stable !important;
+  overscroll-behavior-y:contain !important;
+  -webkit-overflow-scrolling:touch !important;
+}
+.dashboard > #mobileSidebar > .profile-card {
+  grid-column:1 / -1 !important;
+  grid-row:2 !important;
+  width:calc(100% - 16px) !important;
+  min-width:0 !important;
+  max-width:none !important;
+  box-sizing:border-box !important;
+  flex:0 0 auto !important;
+}
+.dashboard > #mobileSidebar > .profile-card > #mainVoiceConnectionPanel {
+  width:100% !important;
+  min-width:0 !important;
+  max-width:100% !important;
+  flex:0 0 auto !important;
+  box-sizing:border-box !important;
+}
+.dashboard > #mobileSidebar > .profile-card > #mainVoiceConnectionPanel .created-server-voice-connection-top,
+.dashboard > #mobileSidebar > .profile-card > #mainVoiceConnectionPanel .created-server-voice-quick-actions {
+  width:100% !important;
+  min-width:0 !important;
+  box-sizing:border-box !important;
+}
+@media(max-width:900px) {
+  .dashboard > #mobileSidebar > .profile-card {
+    width:calc(100% - 12px) !important;
+  }
+}
