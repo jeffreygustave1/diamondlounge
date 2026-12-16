@@ -9894,16 +9894,44 @@ document.addEventListener("pointerdown", (event) => {
 /* Desktop tile geometry is controlled by the desktop-only rules in style.css. */
 
 
-// Dismiss transient option menus on outside click without closing their parent panels.
-document.addEventListener("pointerdown", event => {
-    const target = event.target;
-    document.querySelectorAll(".server-context-menu, .dl-context-menu, .dl-member-menu, .dl-popover-menu, [role='menu']").forEach(menu => {
-        if (!menu.contains(target)) menu.remove();
-    });
+// Menu behavior: outside click closes; clicking the same trigger toggles it closed;
+// clicking a different button closes the previous menu before that button opens its own.
+(() => {
+  let activeOptionMenuTrigger = null;
+  const menuSelector = ".server-context-menu, .dl-context-menu, .dl-member-menu, .dl-popover-menu, [role='menu']";
+  document.addEventListener("click", event => {
+    const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+    if (!target) return;
+    if (target.closest(menuSelector)) return;
+    const trigger = target.closest("button");
+    const openMenus = [...document.querySelectorAll(menuSelector)];
+    if (trigger && trigger === activeOptionMenuTrigger && openMenus.length) {
+      openMenus.forEach(menu => menu.remove());
+      document.querySelectorAll(".created-server-dropdown[open]").forEach(details => details.removeAttribute("open"));
+      activeOptionMenuTrigger = null;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      return;
+    }
+    openMenus.forEach(menu => menu.remove());
     document.querySelectorAll(".created-server-dropdown[open]").forEach(details => {
-        if (!details.contains(target)) details.removeAttribute("open");
+      if (!details.contains(target)) details.removeAttribute("open");
     });
-}, true);
+    activeOptionMenuTrigger = trigger || null;
+    queueMicrotask(() => {
+      if (!document.querySelector(menuSelector)) activeOptionMenuTrigger = null;
+    });
+  }, true);
+  document.addEventListener("pointerdown", event => {
+    const target = event.target;
+    if (target instanceof Element && target.closest(menuSelector)) return;
+    document.querySelectorAll(menuSelector).forEach(menu => menu.remove());
+    document.querySelectorAll(".created-server-dropdown[open]").forEach(details => {
+      if (!details.contains(target)) details.removeAttribute("open");
+    });
+    if (!(target instanceof Element) || !target.closest("button")) activeOptionMenuTrigger = null;
+  }, true);
+})();
 
 // Shared entry points for voice and Watch member-card menus.
 // These call the same profile and conversation flows used by the Direct Messages UI.
