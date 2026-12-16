@@ -3443,18 +3443,21 @@ window.diamondWatchCreatedVoiceRoom = (customRoomId, stage, audience, context = 
         if (mediaLayer) mediaLayer.style.removeProperty("display");
     };
 
+    let mobileVoiceFlowActive = false;
     const applyMobileVoiceFlow = () => {
         if (!stage?.isConnected) return;
-        if (window.innerWidth >= 1600) {
-            // Wide desktop: remove mobile/fixed-size inline overrides and let the
-            // desktop stylesheet distribute every normal card across the stage.
-            // Expanded cards remain controlled by the existing expand/minimize feature.
-            clearMobileVoiceFlow();
-            return;
-        }
+        // The stage observer also fires while desktop expansion controls are added
+        // or removed. Never clear desktop inline geometry on those later mutations:
+        // doing so collapses the expanded card back to its minimized CSS footprint.
+        // Clear mobile overrides exactly once when leaving the mobile breakpoint.
         if (window.innerWidth > 900) {
+            if (mobileVoiceFlowActive) {
+                clearMobileVoiceFlow();
+                mobileVoiceFlowActive = false;
+            }
             return;
         }
+        mobileVoiceFlowActive = true;
         const call = stage.closest(".created-server-voice-call");
         if (call) {
             call.style.setProperty("display", "flex", "important");
