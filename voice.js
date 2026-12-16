@@ -3462,20 +3462,21 @@ window.diamondWatchCreatedVoiceRoom = (customRoomId, stage, audience, context = 
         if (call) {
             call.style.setProperty("display", "flex", "important");
             call.style.setProperty("flex-direction", "column", "important");
-            call.style.setProperty("height", "100%", "important");
+            call.style.setProperty("height", "auto", "important");
             call.style.setProperty("min-height", "0", "important");
-            call.style.setProperty("max-height", "100%", "important");
-            call.style.setProperty("overflow", "hidden", "important");
+            call.style.setProperty("max-height", "none", "important");
+            call.style.setProperty("overflow", "visible", "important");
         }
 
+        const hasExpandedCard = Boolean(stage.querySelector(":scope > .created-server-voice-tile.dl-media-expanded, :scope > .dl-watch-voice-tile.dl-media-expanded, :scope > .created-server-screen-share-tile.dl-media-expanded"));
         stage.style.setProperty("display", "grid", "important");
         stage.style.setProperty("position", "relative", "important");
         stage.style.setProperty("inset", "auto", "important");
         stage.style.setProperty("transform", "none", "important");
         stage.style.setProperty("translate", "none", "important");
-        stage.style.setProperty("grid-template-columns", "repeat(auto-fill, 165px)", "important");
+        stage.style.setProperty("grid-template-columns", hasExpandedCard ? "repeat(auto-fill, minmax(145px, 1fr))" : "repeat(auto-fill, 165px)", "important");
         stage.style.setProperty("grid-auto-columns", "165px", "important");
-        stage.style.setProperty("grid-auto-rows", "165px", "important");
+        stage.style.setProperty("grid-auto-rows", "max-content", "important");
         stage.style.setProperty("grid-auto-flow", "row", "important");
         stage.style.setProperty("align-items", "start", "important");
         stage.style.setProperty("justify-items", "start", "important");
@@ -3484,11 +3485,11 @@ window.diamondWatchCreatedVoiceRoom = (customRoomId, stage, audience, context = 
         stage.style.setProperty("gap", "8px", "important");
         stage.style.setProperty("width", "100%", "important");
         stage.style.setProperty("height", "auto", "important");
-        stage.style.setProperty("max-height", "68dvh", "important");
+        stage.style.setProperty("max-height", "none", "important");
         stage.style.setProperty("min-height", "0", "important");
         stage.style.setProperty("overflow-x", "hidden", "important");
-        stage.style.setProperty("overflow-y", "auto", "important");
-        stage.style.setProperty("padding", "8px 4px 120px", "important");
+        stage.style.setProperty("overflow-y", "visible", "important");
+        stage.style.setProperty("padding", "8px 4px 24px", "important");
         stage.style.setProperty("box-sizing", "border-box", "important");
         stage.style.setProperty("-webkit-overflow-scrolling", "touch", "important");
 
@@ -3512,7 +3513,10 @@ window.diamondWatchCreatedVoiceRoom = (customRoomId, stage, audience, context = 
             card.style.setProperty("height", isExpanded ? "auto" : "165px", "important");
             card.style.setProperty("min-height", isExpanded ? "0" : "165px", "important");
             card.style.setProperty("max-height", isExpanded ? "none" : "165px", "important");
-            card.style.setProperty("aspect-ratio", isExpanded ? "auto" : "1 / 1", "important");
+            card.style.setProperty("aspect-ratio", isExpanded ? "16 / 9" : "1 / 1", "important");
+            card.style.setProperty("grid-column", isExpanded ? "1 / -1" : "auto", "important");
+            card.style.setProperty("order", isExpanded ? "-1" : "0", "important");
+            card.style.setProperty("overflow", "hidden", "important");
             card.style.setProperty("align-self", "start", "important");
             card.style.setProperty("justify-self", isExpanded ? "stretch" : "start", "important");
             card.style.setProperty("grid-column", isExpanded ? "1 / -1" : "auto", "important");
@@ -3526,6 +3530,20 @@ window.diamondWatchCreatedVoiceRoom = (customRoomId, stage, audience, context = 
         });
         const mediaLayer = stage.querySelector(":scope > .created-server-voice-remote-media");
         if (mediaLayer) mediaLayer.style.setProperty("display", "none", "important");
+
+        // Keep every expanded media source in one identical 16:9 grid row.
+        // Other member/watch cards remain ordinary grid items below it.
+        if (hasExpandedCard) {
+            stage.querySelectorAll(":scope > .created-server-voice-tile.dl-media-expanded, :scope > .dl-watch-voice-tile.dl-media-expanded, :scope > .created-server-screen-share-tile.dl-media-expanded").forEach(card => {
+                card.style.setProperty("grid-column", "1 / -1", "important");
+                card.style.setProperty("width", "100%", "important");
+                card.style.setProperty("height", "auto", "important");
+                card.style.setProperty("min-height", "0", "important");
+                card.style.setProperty("max-height", "none", "important");
+                card.style.setProperty("aspect-ratio", "16 / 9", "important");
+                card.style.setProperty("order", "-1", "important");
+            });
+        }
     };
     const mobileVoiceLayoutObserver = new MutationObserver(applyMobileVoiceFlow);
     mobileVoiceLayoutObserver.observe(stage, { childList: true });
