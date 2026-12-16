@@ -17415,3 +17415,36 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     color: #ead9b5 !important;
   }
 }
+
+
+/* Compact YouTube mini-app chrome inside each voice activity card. */
+.dl-watch-source-activity .dl-watch-video-screen.dl-youtube-mini-screen{
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  justify-content:flex-start!important;gap:0!important;overflow:hidden!important;
+  background:#0f1012!important;aspect-ratio:16/9!important;
+}
+.dl-youtube-mini-chrome{flex:0 0 auto;display:flex;flex-direction:column;gap:5px;padding:7px 8px;background:#18191c;border-bottom:1px solid rgba(255,255,255,.09)}
+.dl-youtube-mini-search{display:flex;align-items:center;gap:6px;width:100%;margin:0}
+.dl-youtube-mini-search input{flex:1;min-width:0;height:30px;padding:0 12px;border:1px solid rgba(255,255,255,.17);border-radius:18px;background:#0c0d0f;color:#fff;font-size:11px;outline:none}
+.dl-youtube-mini-search input:focus{border-color:rgba(226,205,157,.65)}
+.dl-youtube-mini-search button{width:34px;height:30px;flex:none;border:1px solid rgba(255,255,255,.14);border-radius:18px;background:#292a2e;color:#eee;font-size:19px;cursor:pointer}
+.dl-youtube-mini-search button:disabled{opacity:.45}
+.dl-youtube-mini-actions{display:flex;align-items:center;gap:5px;overflow-x:auto;scrollbar-width:none}
+.dl-youtube-mini-action{display:flex;align-items:center;gap:5px;min-height:24px;padding:3px 8px;border:1px solid rgba(255,255,255,.12);border-radius:15px;background:#292a2e;color:#e8e8e8;white-space:nowrap;cursor:pointer}
+.dl-youtube-mini-action span{font-size:12px}.dl-youtube-mini-action small{font-size:9px}
+.dl-youtube-mini-action.is-active{border-color:rgba(226,205,157,.55);background:rgba(199,169,107,.18);color:#f1dfba}
+.dl-youtube-mini-results{display:flex;gap:6px;overflow:auto;max-height:96px;padding:5px 7px;background:#151619}
+.dl-youtube-mini-results:empty{display:none}
+.dl-youtube-mini-result{display:flex;align-items:center;gap:6px;min-width:150px;max-width:190px;padding:4px;border:1px solid rgba(255,255,255,.1);border-radius:7px;background:#242529;color:#eee;text-align:left;font-size:9px;cursor:pointer}
+.dl-youtube-mini-result img{width:58px;height:36px;flex:none;object-fit:cover;border-radius:4px}
+.dl-youtube-mini-result span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dl-youtube-mini-status{margin:0;color:#aaa;font-size:10px;align-self:center}
+.dl-youtube-mini-player{position:relative;flex:1 1 0;min-height:0;width:100%;overflow:hidden;background:#050505}
+.dl-youtube-mini-player iframe{display:block;width:100%;height:100%;min-height:0;border:0}
+.dl-youtube-mini-empty{display:grid;place-items:center;width:100%;height:100%;padding:10px;color:#c9b27f;text-align:center;font-size:11px}
+@media(max-width:900px){
+ .dl-youtube-mini-chrome{padding:5px 6px;gap:4px}
+ .dl-youtube-mini-search input{height:28px;font-size:10px}
+ .dl-youtube-mini-actions{gap:4px}
+ .dl-youtube-mini-action{padding:3px 7px}
+}
