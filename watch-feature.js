@@ -278,16 +278,16 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
   // so viewport width—not that class—determines which rules apply.
   const compactDesktopWatchTileStyles = {
     "box-sizing": "border-box",
-    "aspect-ratio": "1 / 1",
+    "aspect-ratio": "auto",
     "display": "flex",
-    "flex": "0 0 180px",
+    "flex": "0 0 300px",
     "flex-direction": "column",
-    "width": "180px",
-    "min-width": "180px",
-    "max-width": "180px",
-    "height": "180px",
-    "min-height": "180px",
-    "max-height": "180px",
+    "width": "300px",
+    "min-width": "300px",
+    "max-width": "300px",
+    "height": "220px",
+    "min-height": "220px",
+    "max-height": "220px",
     "grid-column": "auto",
     "grid-row": "auto",
     "justify-self": "start",
@@ -367,22 +367,8 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
         }
         return;
       }
-      // Laptop keeps the compact square tile; wide desktop matches the 300×220 member cards.
-      const wideDesktop = window.matchMedia("(min-width: 1600px)").matches;
-      const responsiveDesktopWatchTileStyles = wideDesktop
-        ? {
-            ...compactDesktopWatchTileStyles,
-            "aspect-ratio": "auto",
-            "flex": "0 0 300px",
-            "width": "300px",
-            "min-width": "300px",
-            "max-width": "300px",
-            "height": "220px",
-            "min-height": "220px",
-            "max-height": "220px"
-          }
-        : compactDesktopWatchTileStyles;
-      Object.entries(responsiveDesktopWatchTileStyles).forEach(([property, value]) =>
+      // Match the normal participant-card footprint on every laptop/desktop width.
+      Object.entries(compactDesktopWatchTileStyles).forEach(([property, value]) =>
         tile.style.setProperty(property, value, "important")
       );
       const title = tile.querySelector(".dl-watch-voice-title");
@@ -1344,6 +1330,10 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
   }
   connectCatalogSearch({formId:"dlWatchMusicForm",inputId:"dlWatchMusicInput",buttonId:"dlWatchMusicButton",hintId:"dlWatchMusicHint",resultsId:"dlWatchMusicResults",sourceType:"music"});
   connectCatalogSearch({formId:"dlWatchVideoForm",inputId:"dlWatchVideoInput",buttonId:"dlWatchVideoButton",hintId:"dlWatchVideoHint",resultsId:"dlWatchVideoResults",sourceType:"video"});
+
+  // Reuse the same in-app YouTube catalog and room activity loader from Apps & Activities.
+  window.diamondSearchYoutubeForApps = term => searchWatchCatalog(String(term || "").trim(), "video");
+  window.diamondLoadYoutubeForApps = (item, shared) => loadCatalogActivity("video", item, Boolean(shared));
 
   async function clearOwnYouTubeActivity() {
     if (!user || !voice.roomId) return;
