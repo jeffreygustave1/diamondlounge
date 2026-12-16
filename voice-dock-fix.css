@@ -415,19 +415,24 @@
 }
 
 
-/* MOBILE ONLY: remove the physical gutter between the server rail (column 1)
-   and the channel/menu panel (column 2). Keep the desktop layout untouched. */
+/* MOBILE ONLY: restore the two-column drawer as a real grid.
+   Track 1 is the 58px server rail; track 2 is the remaining channel panel.
+   The account dock spans both tracks in its own bottom row. */
 @media (max-width: 900px) {
   html body .dashboard.mobile-nav-open > #mobileSidebar {
-    display: flex !important;
-    flex-flow: row nowrap !important;
+    display: grid !important;
+    grid-template-columns: 58px minmax(0, 1fr) !important;
+    grid-template-rows: minmax(0, 1fr) auto !important;
+    grid-auto-flow: row !important;
     align-items: stretch !important;
-    justify-content: flex-start !important;
+    justify-items: stretch !important;
     column-gap: 0 !important;
+    row-gap: 0 !important;
     gap: 0 !important;
     width: min(88vw, 520px) !important;
-    max-width: 88vw !important;
     min-width: 0 !important;
+    max-width: 88vw !important;
+    height: calc(100dvh - max(env(safe-area-inset-top, 0px), 0px)) !important;
     margin: 0 !important;
     padding: 0 !important;
     overflow: hidden !important;
@@ -435,27 +440,54 @@
   }
   html body .dashboard.mobile-nav-open > #mobileSidebar > .servers {
     display: flex !important;
-    flex: 0 0 58px !important;
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    align-self: stretch !important;
+    justify-self: stretch !important;
+    flex: none !important;
     width: 58px !important;
     min-width: 58px !important;
     max-width: 58px !important;
+    min-height: 0 !important;
     margin: 0 !important;
-    padding-left: 0 !important;
-    padding-right: 0 !important;
-    transform: none !important;
     box-sizing: border-box !important;
   }
   html body .dashboard.mobile-nav-open > #mobileSidebar > #channelsSidebar {
     display: flex !important;
-    flex: 1 1 0 !important;
-    width: 0 !important;
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    align-self: stretch !important;
+    justify-self: stretch !important;
+    flex: none !important;
+    width: auto !important;
     min-width: 0 !important;
     max-width: none !important;
+    min-height: 0 !important;
     margin: 0 !important;
     padding-left: 0 !important;
+    padding-right: 0 !important;
     border-left: 0 !important;
-    transform: none !important;
     box-sizing: border-box !important;
     overflow-x: hidden !important;
+    overflow-y: hidden !important;
+  }
+  html body .dashboard.mobile-nav-open > #mobileSidebar > .profile-card,
+  html body .dashboard.mobile-nav-open > #mobileSidebar > .profile-card.voice-expanded {
+    display: flex !important;
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+    align-self: stretch !important;
+    justify-self: stretch !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin: 10px 12px max(12px, env(safe-area-inset-bottom)) !important;
+    box-sizing: border-box !important;
+  }
+  html body .dashboard.mobile-nav-open > #mobileSidebar > .profile-card > #mainVoiceConnectionPanel {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
   }
 }
