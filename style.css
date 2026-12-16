@@ -14428,7 +14428,7 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
 
 /* LAPTOP NORMAL VOICE CARDS — keep every regular member tile square across the full laptop range.
    Wide desktop (1600px+) keeps its separate card sizing. */
-@media (min-width: 901px) and (max-width: 1599px) {
+@media (min-width: 901px) and (max-width: 1440px) {
   :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile) > .created-server-voice-tile:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile):not(.dl-media-expanded),
   .created-server-voice-call > .created-server-voice-stage > .created-server-voice-tile:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile):not(.dl-media-expanded),
   :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile).dl-media-stage-expanded > .created-server-voice-tile:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile):not(.dl-media-expanded),
@@ -15392,7 +15392,7 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
    Laptop viewports (901-1599px) keep their established 180x180 member cards.
    Wide desktop (1600px+) keeps the 300x220 member-card dimensions.
    Watch Lounge, screen-share and expanded tiles are excluded from both. */
-@media (min-width: 901px) and (max-width: 1599px) {
+@media (min-width: 901px) and (max-width: 1440px) {
   :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile) > .created-server-voice-tile:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile):not(.dl-media-expanded),
   .created-server-voice-call > .created-server-voice-stage > .created-server-voice-tile:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile):not(.dl-media-expanded),
   :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile).dl-media-stage-expanded > .created-server-voice-tile:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile):not(.dl-media-expanded),
@@ -15409,7 +15409,7 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
   }
 }
 
-@media (min-width: 1600px) {
+@media (min-width: 1441px) {
   #loungeView.is-voice-call #loungeVoiceStage > .created-server-voice-tile:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile):not(.dl-media-expanded),
   #createdServerMessages.is-voice-call-view #createdServerVoiceStage > .created-server-voice-tile:not(.dl-watch-voice-tile):not(.created-server-screen-share-tile):not(.dl-media-expanded) {
     box-sizing: border-box !important;
@@ -15442,7 +15442,7 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
 
 
 /* WIDE DESKTOP VOICE CARD STANDARD — normal cards only; laptop and mobile untouched. */
-@media (min-width: 1600px) {
+@media (min-width: 1441px) {
   #loungeVoiceStage,
   #createdServerVoiceStage,
   .created-server-voice-stage,
@@ -15488,7 +15488,7 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
 /* FINAL LAPTOP + WIDE DESKTOP CARD SIZE NORMALIZATION
    All ordinary visible voice tiles use one footprint per viewport class.
    Expanded tiles retain their existing expand behavior; mobile is untouched. */
-@media (min-width: 901px) and (max-width: 1599px) {
+@media (min-width: 901px) and (max-width: 1440px) {
   :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile) {
     grid-template-columns: repeat(auto-fill, 180px) !important;
     grid-auto-columns: 180px !important;
@@ -15519,7 +15519,7 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
   }
 }
 
-@media (min-width: 1600px) {
+@media (min-width: 1441px) {
   :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile) {
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)) !important;
     grid-auto-columns: minmax(300px, 1fr) !important;
@@ -15590,7 +15590,7 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
 
 /* LAPTOP ONLY — let the shared Voice Connected dock escape the narrow 76px
    server rail and span the measured server + channel sidebar width. */
-@media (min-width: 901px) and (max-width: 1600px) {
+@media (min-width: 901px) and (max-width: 1440px) {
   body:has(#serverView:not([hidden])) .dashboard .mobile-sidebar {
     overflow: visible !important;
     contain: none !important;
@@ -15619,11 +15619,8 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
 }
 
 
-/* DESKTOP PROFILE DOCK — the card is a child of #channelsSidebar in
-   dashboard.html, not a direct child of #mobileSidebar. Span the server rail
-   (76px) and channel/DM sidebar (275px) in both DM and server views.
-   Mobile layout is intentionally untouched. */
-@media (min-width: 901px) {
+/* LAPTOP PROFILE DOCK — independent laptop-only layout. */
+@media (min-width: 901px) and (max-width: 1440px) {
   .dashboard #channelsSidebar > .profile-card {
     position: fixed !important;
     left: 0 !important;
@@ -15644,14 +15641,36 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     min-width: 0 !important;
     box-sizing: border-box !important;
   }
+
 }
 
-/* DESKTOP CREATED-SERVER CHANNEL TREE: constrain only the channel list
-   The connected-voice dock is fixed over the bottom of the sidebar. Keep the
-   identity/menu rows in normal flow and give only the channel tree the remaining
-   height, with enough bottom clearance for the dock. Scrollbar appears only
-   when the channel list actually exceeds that space. */
-@media (min-width: 901px) {
+/* WIDE DESKTOP PROFILE DOCK — independent desktop-only layout. */
+@media (min-width: 1441px) {
+  .dashboard #channelsSidebar > .profile-card {
+    position: fixed !important;
+    left: 0 !important;
+    right: auto !important;
+    bottom: 8px !important;
+    width: 351px !important;
+    min-width: 351px !important;
+    max-width: 351px !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    z-index: 2147483647 !important;
+  }
+
+  .dashboard #channelsSidebar > .profile-card > #mainVoiceConnectionPanel {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+}
+
+/* LAPTOP CREATED-SERVER CHANNEL TREE — scroll only when needed. */
+@media (min-width: 901px) and (max-width: 1440px) {
   .dashboard #channelsSidebar > .created-server-channel-panel,
   .dashboard .mobile-sidebar > .created-server-channel-panel {
     display: flex !important;
@@ -15677,4 +15696,35 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     padding-bottom: 150px !important;
     box-sizing: border-box !important;
   }
+
+}
+
+/* WIDE DESKTOP CREATED-SERVER CHANNEL TREE — independently controlled. */
+@media (min-width: 1441px) {
+  .dashboard #channelsSidebar > .created-server-channel-panel,
+  .dashboard .mobile-sidebar > .created-server-channel-panel {
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+
+  .dashboard #channelsSidebar > .created-server-channel-panel > .created-server-channel-tree,
+  .dashboard .mobile-sidebar > .created-server-channel-panel > .created-server-channel-tree {
+    display: block !important;
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior-y: contain !important;
+    scrollbar-gutter: auto !important;
+    padding-bottom: 150px !important;
+    box-sizing: border-box !important;
+  }
+
 }
