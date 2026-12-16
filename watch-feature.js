@@ -127,7 +127,7 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
     @media(max-width:900px){.dl-watch-search-results{max-height:210px}.dl-watch-queue-items{max-height:210px}}
     .dl-watch-recommendations{position:absolute;z-index:2147483000;pointer-events:auto;left:8px;bottom:7px;display:grid;gap:7px;max-width:min(320px,90%);min-width:0}
     .dl-watch-more-button{justify-self:start;border:1px solid rgba(150,190,255,.25);border-radius:9px;padding:7px 11px;background:rgba(105,155,245,.16);color:inherit;font:inherit;font-size:11px;cursor:pointer}
-    .dl-watch-more-body{position:absolute;left:0;bottom:38px;display:grid;gap:7px;width:min(300px,82vw);max-height:220px;overflow:auto;padding:9px;border:1px solid rgba(150,190,255,.28);border-radius:12px;background:rgba(8,18,38,.96);box-shadow:0 12px 30px rgba(0,0,0,.35);min-width:0}
+    .dl-watch-more-body{position:absolute;left:0;top:38px;bottom:auto;display:grid;gap:7px;width:min(300px,82vw);max-height:220px;overflow:auto;padding:9px;border:1px solid rgba(150,190,255,.28);border-radius:12px;background:rgba(8,18,38,.96);box-shadow:0 12px 30px rgba(0,0,0,.35);min-width:0}
     .dl-watch-more-form{display:flex;gap:6px}
     .dl-watch-more-form input{min-width:0;flex:1;border:1px solid rgba(160,195,255,.24);border-radius:9px;padding:8px;background:rgba(5,12,24,.42);color:inherit;font:inherit;font-size:12px}
     .dl-watch-more-form button{border:1px solid rgba(150,190,255,.22);border-radius:9px;padding:0 10px;background:rgba(105,155,245,.16);color:inherit;font:inherit;font-size:11px}
@@ -140,7 +140,7 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
     .dl-watch-source-activity{overflow:hidden;min-width:0;border:1px solid rgba(135,180,255,.3);background:linear-gradient(145deg,rgba(255,255,255,.10),rgba(95,145,235,.09));}
     .dl-watch-source-activity .dl-watch-voice-title{display:flex;align-items:center;gap:8px;min-width:0;}
     .dl-watch-source-activity .dl-watch-voice-title strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-    .dl-watch-source-activity .dl-watch-video-screen{width:100%;height:auto;min-height:0;aspect-ratio:16/9;background:#050b17;border-radius:10px;overflow:hidden;}
+    .dl-watch-source-activity .dl-watch-video-screen{position:relative;display:flex;flex:1 1 0;width:100%;height:auto;min-height:0;max-height:none;aspect-ratio:auto;background:#050b17;border-radius:10px;overflow:hidden;}\n    .dl-watch-source-activity .dl-youtube-mini-player{position:absolute;inset:0;width:100%;height:100%;min-height:0;overflow:hidden;}\n    .dl-watch-source-activity .dl-youtube-mini-player iframe{position:absolute;inset:0;width:100%;height:100%;min-height:0;}\n    .dl-watch-source-activity .dl-youtube-mini-results{position:absolute;z-index:30;top:42px;left:8px;right:8px;max-height:110px;overflow:auto;border:1px solid rgba(226,205,157,.3);border-radius:10px;background:rgba(8,10,14,.96);}\n    .dl-watch-source-activity .dl-youtube-mini-result{display:flex;align-items:center;gap:8px;width:100%;padding:6px;border:0;border-bottom:1px solid rgba(255,255,255,.08);background:transparent;color:inherit;text-align:left;}
     .dl-watch-source-activity iframe{display:block;width:100%;height:100%;min-height:0;border:0;}
   `;
   document.head.append(watchSearchStyle);
@@ -1206,7 +1206,7 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
         frame.src=embed.toString();
         player.replaceChildren(frame);
       }
-      stage.append(card.tile);applyResponsiveWatchTileSizing(card.tile);activityCards.set(id,entry);
+      stage.append(card.tile);applyResponsiveWatchTileSizing(card.tile);activityCards.set(id,entry);\n      if(data.uid===user?.uid) attachInAppRecommendations(entry,"video",item=>loadCatalogActivity(data.sourceType,item,!data.localOnly),"this YouTube card");
     } else {
       entry.title.textContent=label+" · "+(data.title || (data.videoId ? "Now playing" : "Choose a video"));
       entry.videoTitle=data.title||entry.videoTitle||"";
