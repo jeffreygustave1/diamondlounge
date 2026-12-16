@@ -3534,14 +3534,33 @@ window.diamondWatchCreatedVoiceRoom = (customRoomId, stage, audience, context = 
         // Keep every expanded media source in one identical 16:9 grid row.
         // Other member/watch cards remain ordinary grid items below it.
         if (hasExpandedCard) {
-            stage.querySelectorAll(":scope > .created-server-voice-tile.dl-media-expanded, :scope > .dl-watch-voice-tile.dl-media-expanded, :scope > .created-server-screen-share-tile.dl-media-expanded").forEach(card => {
-                card.style.setProperty("grid-column", "1 / -1", "important");
-                card.style.setProperty("width", "100%", "important");
-                card.style.setProperty("height", "auto", "important");
-                card.style.setProperty("min-height", "0", "important");
-                card.style.setProperty("max-height", "none", "important");
-                card.style.setProperty("aspect-ratio", "16 / 9", "important");
-                card.style.setProperty("order", "-1", "important");
+            stage.querySelectorAll(".dl-media-expanded").forEach(card => {
+                const item = card.parentElement?.parentElement === stage ? card.parentElement : card;
+                [item, card].forEach(element => {
+                    if (!element || element === stage) return;
+                    element.style.setProperty("position", "relative", "important");
+                    element.style.setProperty("inset", "auto", "important");
+                    element.style.setProperty("width", "100%", "important");
+                    element.style.setProperty("min-width", "0", "important");
+                    element.style.setProperty("max-width", "100%", "important");
+                    element.style.setProperty("height", "auto", "important");
+                    element.style.setProperty("min-height", "0", "important");
+                    element.style.setProperty("max-height", "none", "important");
+                    element.style.setProperty("aspect-ratio", "16 / 9", "important");
+                    element.style.setProperty("grid-column", "1 / -1", "important");
+                    element.style.setProperty("grid-row", "auto", "important");
+                    element.style.setProperty("order", "-1", "important");
+                    element.style.setProperty("margin", "0", "important");
+                    element.style.setProperty("box-sizing", "border-box", "important");
+                    element.style.setProperty("overflow", "hidden", "important");
+                    element.style.setProperty("align-self", "start", "important");
+                });
+                if (item !== card) {
+                    card.style.setProperty("display", "flex", "important");
+                    card.style.setProperty("flex-direction", "column", "important");
+                    card.style.setProperty("height", "100%", "important");
+                    card.style.setProperty("aspect-ratio", "auto", "important");
+                }
             });
         }
     };
