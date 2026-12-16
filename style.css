@@ -16608,3 +16608,66 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
   border-color: rgba(225,201,143,.22) !important;
   box-shadow: none !important;
 }
+
+/* Laptop channel scrollbar sits inside the channel list without a reserved gutter. */
+@media (min-width: 901px) and (max-width: 1440px) {
+  html body .dashboard > #mobileSidebar > #channelsSidebar {
+    width: 275px !important; min-width: 275px !important; max-width: 275px !important;
+    padding: 0 !important; overflow: hidden !important; box-sizing: border-box !important;
+  }
+  html body .dashboard > #mobileSidebar > #channelsSidebar > #loungeSidebar,
+  html body .dashboard > #mobileSidebar > #channelsSidebar > #dmSidebar {
+    width: 100% !important; min-width: 0 !important; max-width: 100% !important;
+    padding-right: 2px !important; overflow-x: hidden !important; overflow-y: auto !important;
+    scrollbar-gutter: auto !important; scrollbar-width: thin !important; box-sizing: border-box !important;
+  }
+  html body .dashboard > #mobileSidebar > #channelsSidebar > #loungeSidebar::-webkit-scrollbar,
+  html body .dashboard > #mobileSidebar > #channelsSidebar > #dmSidebar::-webkit-scrollbar { width: 4px !important; }
+  html body .dashboard > #mobileSidebar > #channelsSidebar > #loungeSidebar::-webkit-scrollbar-track,
+  html body .dashboard > #mobileSidebar > #channelsSidebar > #dmSidebar::-webkit-scrollbar-track { background: transparent !important; }
+  html body .dashboard > #mobileSidebar > #channelsSidebar > #loungeSidebar::-webkit-scrollbar-thumb,
+  html body .dashboard > #mobileSidebar > #channelsSidebar > #dmSidebar::-webkit-scrollbar-thumb {
+    background: rgba(225,201,143,.42) !important; border-radius: 8px !important;
+  }
+  html body #serverView:not([hidden]) .created-server-channel-panel {
+    width: 100% !important; min-width: 0 !important; box-sizing: border-box !important; overflow: hidden !important;
+  }
+  html body #serverView:not([hidden]) .created-server-channel-tree {
+    width: 100% !important; min-width: 0 !important; max-width: 100% !important;
+    padding-right: 2px !important; scrollbar-gutter: auto !important; scrollbar-width: thin !important;
+    box-sizing: border-box !important;
+  }
+  html body #serverView:not([hidden]) .created-server-channel-tree::-webkit-scrollbar { width: 4px !important; }
+}
+
+/* The middle Voice Activities button opens #serverFeatureDialog. Remove every
+   inherited white fill and gradient from that dialog and its activity cards. */
+#serverFeatureDialog,
+#serverFeatureDialog::before,
+#serverFeatureDialog::after {
+  background: rgba(0,0,0,.06) !important; background-image: none !important;
+}
+#serverFeatureDialog .created-server-feature-modal,
+#serverFeatureDialog .created-server-feature-content,
+#serverFeatureDialog .created-server-feature-app-grid,
+#serverFeatureDialog .created-server-feature-app,
+#serverFeatureDialog .created-server-feature-app-icon,
+#serverFeatureDialog .created-server-feature-close {
+  background-color: transparent !important; background-image: none !important;
+}
+#serverFeatureDialog .created-server-feature-modal {
+  border: 1px solid rgba(225,201,143,.30) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.10) !important;
+  backdrop-filter: blur(2px) saturate(103%) !important;
+  -webkit-backdrop-filter: blur(2px) saturate(103%) !important;
+}
+#serverFeatureDialog .created-server-feature-app {
+  border: 1px solid rgba(225,201,143,.22) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.07) !important;
+  backdrop-filter: blur(1px) !important;
+  -webkit-backdrop-filter: blur(1px) !important;
+}
+#serverFeatureDialog .created-server-feature-app:hover,
+#serverFeatureDialog .created-server-feature-app:focus-visible {
+  background: rgba(225,201,143,.045) !important; background-image: none !important;
+}
