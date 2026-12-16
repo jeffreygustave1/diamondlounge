@@ -1,6 +1,6 @@
 name: Deploy Diamond Lounge to Cloudflare Pages
 
-# Re-run safely to confirm and deploy the no-hyphen Pages hostname.
+# Deploy the repository to the exact hyphenated Pages hostname.
 on:
   workflow_dispatch:
   push:
@@ -31,38 +31,23 @@ jobs:
           test "$code" = "200" || { echo "Cloudflare API verification failed: HTTP $code"; exit 1; }
           jq -e '.success == true' /tmp/cf-verify.json > /dev/null
 
-      - name: Create Pages project if needed
+      - name: Confirm the exact Pages project exists
         env:
           CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           set -euo pipefail
-          code=$(curl -sS -o /tmp/cf-project.json -w "%{http_code}" \
-            -H "Authorization: Bearer $CF_API_TOKEN" \
-            "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/pages/projects/diamondlounge")
-          if [ "$code" = "200" ]; then
-            echo "Pages project diamondlounge already exists."
-          elif [ "$code" = "404" ]; then
-            create_code=$(curl -sS -o /tmp/cf-create.json -w "%{http_code}" \
-              -X POST \
-              -H "Authorization: Bearer $CF_API_TOKEN" \
-              -H "Content-Type: application/json" \
-              --data '{"name":"diamondlounge","production_branch":"main"}' \
-              "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/pages/projects")
-            cat /tmp/cf-create.json
-            test "$create_code" = "200" || { echo "Project creation failed: HTTP $create_code"; exit 1; }
-          else
-            cat /tmp/cf-project.json
-            echo "Project lookup failed: HTTP $code"
-            exit 1
-          fi
+          curl -fsS -H "Authorization: Bearer $CF_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/pages/projects/diamond-lounge" \
+            -o /tmp/cf-project.json
+          test "$(jq -r '.result.subdomain' /tmp/cf-project.json)" = "diamond-lounge.pages.dev"
 
-      - name: Deploy repository root to the existing Diamond Lounge Pages project
+      - name: Deploy repository root to diamond-lounge
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          npx --yes wrangler@latest pages deploy . --project-name diamondlounge --branch main
+          npx --yes wrangler@latest pages deploy . --project-name diamond-lounge --branch main
 
       - name: Verify the actual Diamond Lounge Pages hostname
         env:
@@ -71,17 +56,17 @@ jobs:
         run: |
           set -euo pipefail
           curl -fsS -H "Authorization: Bearer $CF_API_TOKEN" \
-            "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/pages/projects/diamondlounge" \
+            "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/pages/projects/diamond-lounge" \
             -o /tmp/cf-project.json
           host="$(jq -r '.result.subdomain' /tmp/cf-project.json)"
-          test -n "$host" && test "$host" != "null"
+          test "$host" = "diamond-lounge.pages.dev"
           for attempt in $(seq 1 18); do
             code=$(curl -L -sS -o /tmp/site.html -w "%{http_code}" "https://$host/" || true)
             if [ "$code" = "200" ] && grep -qi "Diamond Lounge | Online Community" /tmp/site.html; then
-              echo "Verified the real Diamond Lounge website at https://$host/ (HTTP 200)"
+              echo "Verified Diamond Lounge at https://$host/ (HTTP 200)"
               exit 0
             fi
-            echo "Waiting for the assigned Pages hostname (attempt $attempt; HTTP $code)"
+            echo "Waiting for homepage verification (attempt $attempt; HTTP $code)"
             sleep 10
           done
           echo "The assigned Pages hostname did not return the expected Diamond Lounge homepage."
