@@ -1159,6 +1159,9 @@ async function consumeServerInviteFromUrl() {
             pendingInviteChannelName = inviteData.channelName || null;
             pendingInviteChannelType = inviteData.channelType || null;
             pendingDefaultVoiceInvite = null;
+            // Refresh the server rail after resolving an invite so existing members
+            // see the invited server immediately, without a manual reload.
+            await loadServerIcons();
             alert("You're already a member of " + (serverData.name || "this server") + ".");
             return;
         }
@@ -1210,6 +1213,8 @@ async function consumeServerInviteFromUrl() {
             pendingInviteChannelName = inviteData.channelName || null;
             pendingInviteChannelType = inviteData.channelType || null;
             pendingDefaultVoiceInvite = null;
+            // Membership is committed above; reload the first-column server rail now.
+            await loadServerIcons();
             return;
         }
 
@@ -1384,8 +1389,13 @@ function appendRichMessageText(container, value, welcomeMemberUid = null) {
                     const link = document.createElement("a");
                     link.className = isCommonsGif ? "dl-message-gif-link" : "dl-message-link";
                     link.href = url.href;
-                    link.target = "_blank";
-                    link.rel = "noopener noreferrer";
+                    const isInternalInvite = url.origin === window.location.origin &&
+                        (/^\/(?:i|invite)\/[A-Za-z0-9_-]+\/?$/.test(url.pathname) ||
+                         url.searchParams.has("invite") || url.searchParams.has("serverInvite"));
+                    // Internal server invites must continue in this tab so the
+                    // authentication + membership handoff completes in one session.
+                    link.target = isInternalInvite ? "_self" : "_blank";
+                    if (!isInternalInvite) link.rel = "noopener noreferrer";
                     if (isCommonsGif) {
                         const preview = document.createElement("img");
                         preview.className = "dl-message-gif";
