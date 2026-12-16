@@ -1317,28 +1317,6 @@ service cloud.firestore {
       allow delete: if isVoiceParticipant() && resource.data.uid == request.auth.uid;
     }
 
-    // Premium cosmetics entitlements: user can read their own flags; client writes forbidden.
-    match /premiumEntitlements/{userId} {
-      allow read: if request.auth != null && request.auth.uid == userId;
-      allow write: if false;
-    }
-  }
-})
-          )
-          && request.resource.data.title is string
-          && request.resource.data.title.size() > 0
-          && request.resource.data.title.size() <= 160
-          && request.resource.data.name is string
-          && request.resource.data.name.size() > 0
-          && request.resource.data.name.size() <= 80
-          && request.resource.data.action == 'play'
-          && request.resource.data.updatedAt is number
-          && request.resource.data.localOnly is bool;
-      }
-      allow read: if isVoiceParticipant();
-      allow create, update: if isVoiceParticipant() && validActivity();
-      allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
-    }
     match /voiceRooms/{roomId}/calls/{callId} {
       allow read: if request.auth != null
         && (
