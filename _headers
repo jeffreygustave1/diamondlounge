@@ -1,2 +1,9 @@
 /*
   Referrer-Policy: strict-origin-when-cross-origin
+
+/dashboard.html
+  Cache-Control: no-store, no-cache, must-revalidate, max-age=0
+  Pragma: no-cache
+/dashboard
+  Cache-Control: no-store, no-cache, must-revalidate, max-age=0
+  Pragma: no-cache
