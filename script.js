@@ -9922,15 +9922,6 @@ document.addEventListener("pointerdown", (event) => {
       if (!document.querySelector(menuSelector)) activeOptionMenuTrigger = null;
     });
   }, true);
-  document.addEventListener("pointerdown", event => {
-    const target = event.target;
-    if (target instanceof Element && target.closest(menuSelector)) return;
-    document.querySelectorAll(menuSelector).forEach(menu => menu.remove());
-    document.querySelectorAll(".created-server-dropdown[open]").forEach(details => {
-      if (!details.contains(target)) details.removeAttribute("open");
-    });
-    if (!(target instanceof Element) || !target.closest("button")) activeOptionMenuTrigger = null;
-  }, true);
 })();
 
 // Shared entry points for voice and Watch member-card menus.
