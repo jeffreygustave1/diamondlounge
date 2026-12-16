@@ -69,3 +69,50 @@
 .dl-room-timer .dl-app-label{margin:12px 0}
 .dl-room-timer-duration input{max-width:180px}
 .dl-room-timer-readout{margin:22px 0;text-align:center;font-size:clamp(48px,12vw,76px);font-weight:850;letter-spacing:.045em;line-height:1.1;font-variant-numeric:tabular-nums;color:#2b70ad}
+
+
+/* Diamond Lounge clear gold-glass finish for Apps & Activities. */
+.dl-apps-overlay {
+  background: rgba(8, 10, 14, .20) !important;
+  backdrop-filter: blur(3px) !important;
+  -webkit-backdrop-filter: blur(3px) !important;
+}
+.dl-apps-window {
+  color: #f1eee7 !important;
+  background: linear-gradient(145deg, rgba(255,255,255,.115), rgba(255,255,255,.035) 55%, rgba(226,205,157,.035)) !important;
+  border: 1px solid rgba(226,205,157,.38) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 24px 70px rgba(0,0,0,.22) !important;
+  backdrop-filter: blur(5px) saturate(125%) !important;
+  -webkit-backdrop-filter: blur(5px) saturate(125%) !important;
+}
+.dl-apps-header { border-bottom-color: rgba(226,205,157,.18) !important; }
+.dl-apps-kicker, .dl-apps-header h2, .dl-app-view-head h3 { color: #eee5d2 !important; }
+.dl-apps-header p, .dl-app-card-copy small, .dl-apps-footnote, .dl-app-disclaimer { color: rgba(239,236,228,.68) !important; }
+.dl-apps-close {
+  color: #eee5d2 !important;
+  background: rgba(255,255,255,.055) !important;
+  border-color: rgba(226,205,157,.28) !important;
+}
+.dl-apps-nav { border-right-color: rgba(226,205,157,.16) !important; }
+.dl-apps-nav button, .dl-app-view-head>button { color: rgba(239,236,228,.72) !important; }
+.dl-apps-nav button.active, .dl-apps-nav button:hover, .dl-app-view-head>button:hover {
+  color: #f1e5c9 !important;
+  background: rgba(226,205,157,.10) !important;
+}
+.dl-app-card {
+  color: #f1eee7 !important;
+  background: rgba(255,255,255,.045) !important;
+  border-color: rgba(226,205,157,.22) !important;
+  backdrop-filter: blur(3px) !important;
+  -webkit-backdrop-filter: blur(3px) !important;
+}
+.dl-app-card:hover {
+  background: rgba(255,255,255,.085) !important;
+  border-color: rgba(226,205,157,.42) !important;
+}
+.dl-app-icon {
+  color: #e8d6ad !important;
+  background: rgba(255,255,255,.055) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12) !important;
+}
+.dl-app-arrow, .dl-app-card-copy em { color: #d8c49a !important; }
