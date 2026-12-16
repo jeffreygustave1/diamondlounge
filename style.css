@@ -17009,3 +17009,109 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     inset: auto !important;
   }
 }
+
+
+/* Diamond Lounge repair: consistent desktop participant and Watch card geometry. */
+@media (min-width: 901px) {
+  .created-server-voice-stage > .created-server-voice-tile,
+  .created-server-voice-stage-mobile > .created-server-voice-tile,
+  .created-server-voice-stage > .dl-watch-voice-tile,
+  .created-server-voice-stage-mobile > .dl-watch-voice-tile {
+    box-sizing: border-box !important;
+    width: 300px !important;
+    height: 220px !important;
+    min-width: 300px !important;
+    max-width: 300px !important;
+    min-height: 220px !important;
+    max-height: 220px !important;
+    flex: 0 0 300px !important;
+  }
+  .dl-watch-voice-tile {
+    padding: 10px !important;
+    gap: 7px !important;
+    background: linear-gradient(145deg, rgba(255,255,255,.075), rgba(255,255,255,.025)) !important;
+    border: 1px solid rgba(226,205,157,.32) !important;
+    backdrop-filter: blur(5px) saturate(120%) !important;
+    -webkit-backdrop-filter: blur(5px) saturate(120%) !important;
+  }
+  .dl-watch-voice-tile .dl-watch-player {
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    aspect-ratio: 16 / 9 !important;
+  }
+}
+
+/* Mobile Watch placeholder: keep the complete message visible inside its card. */
+@media (max-width: 900px) {
+  .dl-watch-voice-tile {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin: 8px 0 !important;
+    padding: 10px !important;
+    gap: 8px !important;
+    background: linear-gradient(145deg, rgba(255,255,255,.075), rgba(255,255,255,.025)) !important;
+    border: 1px solid rgba(226,205,157,.34) !important;
+    backdrop-filter: blur(5px) saturate(120%) !important;
+    -webkit-backdrop-filter: blur(5px) saturate(120%) !important;
+  }
+  .dl-watch-voice-tile .dl-watch-player {
+    position: relative !important;
+    display: flex !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    aspect-ratio: 16 / 9 !important;
+    overflow: hidden !important;
+  }
+  .dl-watch-voice-tile .dl-watch-empty {
+    position: absolute !important;
+    inset: 0 !important;
+    display: flex !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    box-sizing: border-box !important;
+    padding: 12px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    overflow-wrap: anywhere !important;
+    z-index: 2 !important;
+  }
+  .dl-watch-voice-tile .dl-watch-empty strong {
+    font-size: clamp(10px, 2.8vw, 12px) !important;
+    line-height: 1.35 !important;
+  }
+  .dl-watch-voice-tile .dl-watch-empty small {
+    font-size: clamp(10px, 2.6vw, 11px) !important;
+    line-height: 1.4 !important;
+  }
+  .created-server-voice-stage-mobile > .dl-watch-voice-tile .dl-watch-player {
+    min-height: 0 !important;
+    max-height: none !important;
+  }
+}
+
+/* Laptop channel rail: make the intended sidebar the scroll container. */
+@media (min-width: 901px) {
+  #channelsSidebar,
+  .channels {
+    min-height: 0 !important;
+    height: 100% !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+  }
+  .created-server-channel-panel {
+    min-height: 0 !important;
+    max-height: 100% !important;
+  }
+}
