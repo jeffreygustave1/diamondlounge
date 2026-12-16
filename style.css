@@ -16709,3 +16709,128 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
   background: rgba(225,201,143,.035) !important;
   background-image: none !important;
 }
+
+
+/* LAPTOP: channels and account/voice dock are separate rows inside the
+   actual #channelsSidebar element. The dock is NOT a child of #mobileSidebar. */
+@media (min-width: 901px) and (max-width: 1440px) {
+  .dashboard > #mobileSidebar {
+    display: grid !important;
+    grid-template-columns: 76px 275px !important;
+    grid-template-rows: minmax(0, 1fr) !important;
+    width: 351px !important;
+    min-width: 351px !important;
+    max-width: 351px !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+  .dashboard > #mobileSidebar > #channelsSidebar {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: minmax(0, 1fr) auto !important;
+    width: 275px !important;
+    min-width: 275px !important;
+    max-width: 275px !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+  .dashboard > #mobileSidebar > #channelsSidebar > #loungeSidebar,
+  .dashboard > #mobileSidebar > #channelsSidebar > #dmSidebar {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    margin: 0 !important;
+    padding: 18px 10px 10px !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior-y: contain !important;
+    scrollbar-gutter: auto !important;
+    scrollbar-width: thin !important;
+    box-sizing: border-box !important;
+  }
+  .dashboard > #mobileSidebar > #channelsSidebar > #loungeSidebar::-webkit-scrollbar,
+  .dashboard > #mobileSidebar > #channelsSidebar > #dmSidebar::-webkit-scrollbar {
+    width: 4px !important;
+  }
+  .dashboard > #mobileSidebar > #channelsSidebar > #loungeSidebar::-webkit-scrollbar-track,
+  .dashboard > #mobileSidebar > #channelsSidebar > #dmSidebar::-webkit-scrollbar-track {
+    background: transparent !important;
+  }
+  .dashboard > #mobileSidebar > #channelsSidebar > #loungeSidebar::-webkit-scrollbar-thumb,
+  .dashboard > #mobileSidebar > #channelsSidebar > #dmSidebar::-webkit-scrollbar-thumb {
+    background: rgba(225,201,143,.48) !important;
+    border-radius: 8px !important;
+  }
+  .dashboard > #mobileSidebar > #channelsSidebar > .profile-card {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    position: relative !important;
+    inset: auto !important;
+    display: flex !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 8px 10px 10px !important;
+    flex: none !important;
+    align-self: stretch !important;
+    box-sizing: border-box !important;
+    z-index: 2 !important;
+  }
+}
+
+/* Voice Activities dialog is appended directly to body by serverFeatureDialog().
+   Use the real ID globally; do not scope it beneath #serverView. */
+#serverFeatureDialog {
+  background: rgba(0,0,0,.025) !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+#serverFeatureDialog > .created-server-feature-modal {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: 1px solid rgba(225,201,143,.26) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.07) !important;
+  backdrop-filter: blur(1px) !important;
+  -webkit-backdrop-filter: blur(1px) !important;
+}
+#serverFeatureDialog .created-server-feature-content,
+#serverFeatureDialog .created-server-feature-app-grid,
+#serverFeatureDialog .created-server-feature-app,
+#serverFeatureDialog .created-server-feature-app-icon,
+#serverFeatureDialog .created-server-feature-app-copy,
+#serverFeatureDialog .created-server-feature-close {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+#serverFeatureDialog .created-server-feature-app,
+#serverFeatureDialog .created-server-feature-app:hover,
+#serverFeatureDialog .created-server-feature-app:focus,
+#serverFeatureDialog .created-server-feature-app:focus-visible {
+  border: 1px solid rgba(225,201,143,.20) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.045) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+#serverFeatureDialog .created-server-feature-app::before,
+#serverFeatureDialog .created-server-feature-app::after,
+#serverFeatureDialog .created-server-feature-app-icon::before,
+#serverFeatureDialog .created-server-feature-app-icon::after {
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
