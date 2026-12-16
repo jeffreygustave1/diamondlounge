@@ -17709,3 +17709,107 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     max-height: none !important;
   }
 }
+
+
+/* DESKTOP PROFILE DOCK — full-width footer spanning server rail + channels.
+   The channel list remains in row one and owns its own scrollbar. */
+@media (min-width: 901px) {
+  html body .dashboard > #mobileSidebar {
+    display: grid !important;
+    grid-template-columns: 76px 275px !important;
+    grid-template-rows: minmax(0, 1fr) auto !important;
+    width: 351px !important;
+    min-width: 351px !important;
+    max-width: 351px !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+    align-items: stretch !important;
+  }
+  html body .dashboard > #mobileSidebar > .servers {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    width: 76px !important;
+    min-width: 76px !important;
+    max-width: 76px !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+  }
+  html body .dashboard > #mobileSidebar > #channelsSidebar {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    width: 275px !important;
+    min-width: 275px !important;
+    max-width: 275px !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    overflow: hidden !important;
+  }
+  html body .dashboard > #mobileSidebar > #channelsSidebar > :is(#loungeSidebar, #dmSidebar, #communitySidebar) {
+    flex: 1 1 0 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior-y: contain !important;
+  }
+  html body .dashboard > #mobileSidebar > .profile-card,
+  html body .dashboard > #mobileSidebar > .profile-card.voice-expanded {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+    position: relative !important;
+    inset: auto !important;
+    justify-self: stretch !important;
+    align-self: stretch !important;
+    display: grid !important;
+    grid-template-columns: 42px minmax(0, 1fr) !important;
+    grid-template-rows: auto auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 58px !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 9px 12px !important;
+    box-sizing: border-box !important;
+    overflow: visible !important;
+    transform: none !important;
+    z-index: 20 !important;
+  }
+  html body .dashboard > #mobileSidebar > .profile-card > #mainVoiceConnectionPanel {
+    grid-column: 1 / -1 !important;
+    grid-row: 1 !important;
+    position: relative !important;
+    inset: auto !important;
+    display: flex !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    margin: 0 0 8px !important;
+    box-sizing: border-box !important;
+    z-index: auto !important;
+  }
+  html body .dashboard > #mobileSidebar > .profile-card > #mainVoiceConnectionPanel[hidden] {
+    display: none !important;
+  }
+  html body .dashboard > #mobileSidebar > .profile-card > #logoutButton {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+  }
+  html body .dashboard > #mobileSidebar > .profile-card > #profileButton {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+}
