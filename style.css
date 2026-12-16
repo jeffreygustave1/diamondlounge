@@ -17813,3 +17813,41 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     min-width: 0 !important;
   }
 }
+
+
+/* DESKTOP: eliminate any flex/grid spacer between channel column and chat. */
+@media (min-width: 901px) {
+  html body .dashboard {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: stretch !important;
+    column-gap: 0 !important;
+    gap: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+  html body .dashboard > #mobileSidebar {
+    flex: 0 0 351px !important;
+    width: 351px !important;
+    min-width: 351px !important;
+    max-width: 351px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    justify-self: stretch !important;
+  }
+  html body .dashboard > #mobileSidebar > #channelsSidebar {
+    box-sizing: border-box !important;
+    margin-right: 0 !important;
+    border-right-width: 1px !important;
+  }
+  html body .dashboard > .chat-area {
+    flex: 1 1 0% !important;
+    width: 0 !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding-left: 0 !important;
+    justify-self: stretch !important;
+    box-sizing: border-box !important;
+  }
+}
