@@ -15716,3 +15716,17 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     inset 0 1px 0 rgba(255,255,255,.38),
     inset 0 0 22px rgba(255,255,255,.035) !important;
 }
+
+
+/* FINAL DESKTOP EDGE ALIGNMENT — remove the intentional 8px lift from the
+   profile/voice dock so its bottom edge meets the viewport exactly. */
+@media (min-width: 1441px) {
+  html body .dashboard .mobile-sidebar > .profile-card,
+  html body .dashboard .profile-card {
+    bottom: 0 !important;
+    inset-block-end: 0 !important;
+    margin-bottom: 0 !important;
+    transform: none !important;
+    translate: 0 0 !important;
+  }
+}
