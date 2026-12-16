@@ -9897,7 +9897,7 @@ document.addEventListener("pointerdown", (event) => {
 // Dismiss transient option menus on outside click without closing their parent panels.
 document.addEventListener("pointerdown", event => {
     const target = event.target;
-    document.querySelectorAll(".server-context-menu, .dl-context-menu, .dl-member-menu, .dl-popover-menu").forEach(menu => {
+    document.querySelectorAll(".server-context-menu, .dl-context-menu, .dl-member-menu, .dl-popover-menu, [role='menu']").forEach(menu => {
         if (!menu.contains(target)) menu.remove();
     });
     document.querySelectorAll(".created-server-dropdown[open]").forEach(details => {
