@@ -1374,6 +1374,11 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
   async function startYoutubeActivity(shared=true) {
     if(!voice.connected||!voice.roomId||!user){setStatus("Join a voice channel first to open YouTube.");return false;}
     const sharedId=user.uid+"_video", localId=user.uid+"_local_video";
+    // Reopening YouTube always starts with a fresh search card, never a stale player.
+    for (const id of [sharedId,localId]) {
+      const previous=activityCards.get(id);
+      if(previous){previous.tile.remove();activityCards.delete(id);}
+    }
     const data={uid:user.uid,name:user.displayName||user.email||"Member",sourceType:"video",videoId:"",title:"YouTube",action:"idle",updatedAt:Date.now(),localOnly:!shared};
     if(shared) {
       localActivityIds.delete(localId);
