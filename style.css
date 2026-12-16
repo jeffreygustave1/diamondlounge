@@ -17099,72 +17099,6 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
   }
 }
 
-/* Laptop channel rail: make the intended sidebar the scroll container. */
-@media (min-width: 901px) {
-  #channelsSidebar,
-  .channels {
-    min-height: 0 !important;
-    height: 100% !important;
-    overflow-y: auto !important;
-    overflow-x: hidden !important;
-    overscroll-behavior: contain;
-    scrollbar-gutter: stable;
-  }
-  .created-server-channel-panel {
-    min-height: 0 !important;
-    max-height: 100% !important;
-  }
-}
-
-
-/* Desktop channel rail: scroll the channel content, not the pinned voice/profile dock. */
-@media (min-width: 901px) {
-  #channelsSidebar {
-    display: flex !important;
-    flex-direction: column !important;
-    min-height: 0 !important;
-    height: 100% !important;
-    overflow: hidden !important;
-  }
-  #channelsSidebar > #loungeSidebar,
-  #channelsSidebar > #dmSidebar,
-  #channelsSidebar > #communitySidebar {
-    flex: 1 1 auto !important;
-    min-height: 0 !important;
-    overflow-y: auto !important;
-    overflow-x: hidden !important;
-    scrollbar-gutter: stable;
-    overscroll-behavior: contain;
-  }
-  #channelsSidebar > .profile-card {
-    flex: 0 0 auto !important;
-    min-height: 0 !important;
-    overflow: visible !important;
-    position: relative !important;
-    z-index: 9 !important;
-  }
-  #channelsSidebar > .profile-card > #mainVoiceConnectionPanel {
-    flex: 0 0 auto !important;
-    position: relative !important;
-    bottom: auto !important;
-    width: 100% !important;
-  }
-  .created-server-channel-panel {
-    display: flex !important;
-    flex-direction: column !important;
-    min-height: 0 !important;
-    overflow: hidden !important;
-  }
-  .created-server-channel-tree {
-    flex: 1 1 auto !important;
-    min-height: 0 !important;
-    overflow-y: auto !important;
-    overflow-x: hidden !important;
-    overscroll-behavior: contain;
-    scrollbar-gutter: stable;
-  }
-}
-
 /* Mobile expanded Watch placeholder: never leave a blank beige screen. */
 @media (max-width: 900px) {
   .dl-media-expanded .dl-watch-video-screen,
@@ -17188,177 +17122,6 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
 }
 
 
-/* LAPTOP SIDEBAR + VOICE DOCK: keep the second column full width while the
-   dock grows; the channel list scrolls only when its content truly overflows. */
-@media (min-width: 901px) and (max-width: 1440px) {
-  html body .dashboard > #mobileSidebar > #channelsSidebar {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) !important;
-    grid-template-rows: minmax(0, 1fr) auto !important;
-    width: 275px !important;
-    min-width: 275px !important;
-    max-width: 275px !important;
-    min-height: 0 !important;
-    height: 100% !important;
-    padding: 0 !important;
-    overflow: hidden !important;
-    box-sizing: border-box !important;
-  }
-  html body .dashboard > #mobileSidebar > #channelsSidebar > #loungeSidebar,
-  html body .dashboard > #mobileSidebar > #channelsSidebar > #dmSidebar {
-    grid-column: 1 !important;
-    grid-row: 1 !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    min-height: 0 !important;
-    height: auto !important;
-    max-height: none !important;
-    margin: 0 !important;
-    padding: 18px 10px 10px !important;
-    overflow-x: hidden !important;
-    overflow-y: auto !important;
-    scrollbar-gutter: auto !important;
-    scrollbar-width: thin !important;
-    box-sizing: border-box !important;
-  }
-  html body .dashboard > #mobileSidebar > #channelsSidebar > #loungeSidebar::-webkit-scrollbar,
-  html body .dashboard > #mobileSidebar > #channelsSidebar > #dmSidebar::-webkit-scrollbar {
-    width: 4px !important;
-  }
-  html body .dashboard > #mobileSidebar > #channelsSidebar > .profile-card,
-  html body .dashboard > #mobileSidebar > #channelsSidebar > .profile-card.voice-expanded {
-    grid-column: 1 !important;
-    grid-row: 2 !important;
-    display: flex !important;
-    flex: 0 0 auto !important;
-    align-self: stretch !important;
-    width: calc(100% - 20px) !important;
-    min-width: 0 !important;
-    max-width: none !important;
-    height: auto !important;
-    min-height: 58px !important;
-    max-height: none !important;
-    margin: 8px 10px 10px !important;
-    flex-wrap: wrap !important;
-    box-sizing: border-box !important;
-  }
-  html body .dashboard > #mobileSidebar > #channelsSidebar > .profile-card > #mainVoiceConnectionPanel {
-    display: flex !important;
-    flex: 0 0 100% !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    max-width: 100% !important;
-    height: auto !important;
-    min-height: max-content !important;
-    max-height: none !important;
-    box-sizing: border-box !important;
-  }
-  html body .dashboard > #mobileSidebar > #channelsSidebar > .profile-card > .profile-identity {
-    min-width: 0 !important;
-    flex: 1 1 0 !important;
-  }
-}
-
-/* Match every laptop voice/media tile to the original Watch Lounge placeholder:
-   560 × 315 (16:9). Do not shrink the Watch Lounge to the participant tiles. */
-@media (min-width: 901px) and (max-width: 1440px) {
-  :is(.created-server-voice-stage,.created-server-voice-stage-mobile,#loungeVoiceStage,#createdServerVoiceStage) > :is(.created-server-voice-tile,.dl-watch-voice-tile,.created-server-screen-share-tile,.remote-video-screen) {
-    box-sizing: border-box !important;
-    width: min(100%, 560px) !important;
-    min-width: 0 !important;
-    max-width: 560px !important;
-    height: 315px !important;
-    min-height: 315px !important;
-    max-height: 315px !important;
-    flex: 0 0 auto !important;
-    aspect-ratio: 16 / 9 !important;
-    margin: 0 auto !important;
-  }
-  :is(.created-server-voice-stage,.created-server-voice-stage-mobile,#loungeVoiceStage,#createdServerVoiceStage) {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%,560px),560px)) !important;
-    justify-content: center !important;
-    align-items: start !important;
-  }
-}
-
-
-/* FINAL DESKTOP SIDEBAR CONTRACT.
-   Voice Connected and the profile stay in one expanding dock. Channel content
-   owns its own scrollbar and remains reachable above that dock. */
-@media (min-width: 901px) {
-  body .dashboard .mobile-sidebar {
-    position: relative !important;
-    overflow: hidden !important;
-    grid-template-rows: minmax(0, 1fr) auto !important;
-  }
-  body .dashboard #channelsSidebar {
-    display: flex !important;
-    flex-direction: column !important;
-    min-width: 0 !important;
-    min-height: 0 !important;
-    height: 100% !important;
-    overflow: hidden !important;
-    scrollbar-gutter: auto !important;
-  }
-  body .dashboard #channelsSidebar > #loungeSidebar,
-  body .dashboard #channelsSidebar > #dmSidebar,
-  body .dashboard #channelsSidebar > #communitySidebar {
-    flex: 1 1 auto !important;
-    min-width: 0 !important;
-    min-height: 0 !important;
-    max-height: none !important;
-    overflow-x: hidden !important;
-    overflow-y: auto !important;
-    scrollbar-gutter: auto !important;
-    overscroll-behavior: contain !important;
-    padding-bottom: 14px !important;
-  }
-  body .dashboard #channelsSidebar > #loungeSidebar::-webkit-scrollbar,
-  body .dashboard #channelsSidebar > #dmSidebar::-webkit-scrollbar,
-  body .dashboard #channelsSidebar > #communitySidebar::-webkit-scrollbar { width: 4px; }
-  body .dashboard .mobile-sidebar > .profile-card {
-    position: relative !important;
-    inset: auto !important;
-    grid-column: 1 / -1 !important;
-    grid-row: 2 !important;
-    display: flex !important;
-    flex-wrap: wrap !important;
-    align-items: center !important;
-    width: auto !important;
-    min-width: 0 !important;
-    max-width: none !important;
-    height: auto !important;
-    min-height: 58px !important;
-    flex: none !important;
-    margin: 8px 8px 10px !important;
-    padding: 9px 10px !important;
-    box-sizing: border-box !important;
-    overflow: visible !important;
-    z-index: 5 !important;
-    background: rgba(20,21,24,.92) !important;
-    border: 1px solid rgba(226,205,157,.22) !important;
-    border-radius: 13px !important;
-  }
-  body .dashboard .profile-card > #mainVoiceConnectionPanel {
-    position: relative !important;
-    inset: auto !important;
-    display: flex !important;
-    flex: 1 0 100% !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    max-width: 100% !important;
-    margin: 0 !important;
-    padding: 10px 0 0 !important;
-    box-sizing: border-box !important;
-    border-top: 1px solid rgba(226,205,157,.15) !important;
-    background: transparent !important;
-    box-shadow: none !important;
-    z-index: 1 !important;
-  }
-  body .dashboard .profile-card > #mainVoiceConnectionPanel[hidden] {
-    display: none !important;
-  }
-}
 /* Expanded mobile Watch: the actual player wrapper and its empty state must
    fill the expanded tile's media region, not collapse to zero height. */
 @media (max-width: 900px) {
@@ -17450,65 +17213,6 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
 }
 
 
-/* DIAMOND LOUNGE DEC 16: stable voice-stage grid, YouTube activity player, and channel-only scrolling. */
-@media (min-width: 901px) {
-  #loungeVoiceStage.created-server-voice-stage,
-  #createdServerVoiceStage.created-server-voice-stage,
-  .created-server-voice-stage,
-  .created-server-voice-stage-mobile {
-    display: grid !important;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)) !important;
-    grid-auto-rows: minmax(220px, auto) !important;
-    grid-auto-flow: row !important;
-    align-content: start !important;
-    align-items: stretch !important;
-    justify-items: stretch !important;
-    gap: 14px !important;
-    min-width: 0 !important;
-    min-height: 0 !important;
-    overflow-x: hidden !important;
-    overflow-y: auto !important;
-    padding: 12px !important;
-    box-sizing: border-box !important;
-  }
-  :is(#loungeVoiceStage,#createdServerVoiceStage,.created-server-voice-stage,.created-server-voice-stage-mobile)
-    > :is(.created-server-voice-tile,.created-server-screen-share-tile,.remote-video-screen,.dl-watch-voice-tile):not(.dl-media-expanded) {
-    position: relative !important;
-    inset: auto !important;
-    transform: none !important;
-    grid-area: auto !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    max-width: 100% !important;
-    height: 220px !important;
-    min-height: 220px !important;
-    max-height: none !important;
-    flex: none !important;
-    margin: 0 !important;
-    justify-self: stretch !important;
-    align-self: stretch !important;
-    box-sizing: border-box !important;
-  }
-  :is(#loungeVoiceStage,#createdServerVoiceStage,.created-server-voice-stage,.created-server-voice-stage-mobile)
-    > .dl-watch-voice-tile:not(.dl-media-expanded) {
-    display: flex !important;
-    flex-direction: column !important;
-    min-height: 220px !important;
-    padding: 8px !important;
-    gap: 6px !important;
-  }
-  .dl-watch-voice-tile:not(.dl-media-expanded) .dl-youtube-mini-screen {
-    position: relative !important;
-    display: flex !important;
-    flex: 1 1 0 !important;
-    width: 100% !important;
-    height: auto !important;
-    min-height: 0 !important;
-    max-height: none !important;
-    aspect-ratio: auto !important;
-    overflow: hidden !important;
-  }
-}
 @media (max-width: 900px) {
   :is(#loungeVoiceStage,#createdServerVoiceStage,.created-server-voice-stage,.created-server-voice-stage-mobile) {
     display: grid !important;
@@ -17567,45 +17271,284 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
   }
 }
 
-/* Channel tree owns the scroll area; voice dock remains a fixed sibling. */
+
+
+/* LAPTOP LAYOUT REPAIR — desktop only; the <=900px mobile layout is untouched. */
 @media (min-width: 901px) {
-  #channelsSidebar {
+  html body .dashboard > #mobileSidebar {
+    display: grid !important;
+    grid-template-columns: 76px 275px !important;
+    grid-template-rows: minmax(0, 1fr) auto !important;
+    width: 351px !important;
+    min-width: 351px !important;
+    max-width: 351px !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+  html body .dashboard > #mobileSidebar > .servers {
+    grid-column: 1 / 2 !important;
+    grid-row: 1 / -1 !important;
+    width: 76px !important;
+    min-width: 76px !important;
+    max-width: 76px !important;
+    height: 100% !important;
+    min-height: 0 !important;
+  }
+  html body .dashboard > #mobileSidebar > #channelsSidebar {
+    grid-column: 2 / 3 !important;
+    grid-row: 1 !important;
     display: flex !important;
     flex-direction: column !important;
+    width: 275px !important;
+    min-width: 275px !important;
+    max-width: 275px !important;
+    height: 100% !important;
     min-height: 0 !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+  html body .dashboard > #mobileSidebar > #channelsSidebar > #loungeSidebar,
+  html body .dashboard > #mobileSidebar > #channelsSidebar > #dmSidebar,
+  html body .dashboard > #mobileSidebar > #channelsSidebar > #communitySidebar {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior-y: contain !important;
+    scrollbar-width: thin !important;
+  }
+  html body .dashboard > #mobileSidebar > .profile-card,
+  html body .dashboard > #mobileSidebar > .profile-card.voice-expanded {
+    position: relative !important;
+    inset: auto !important;
+    grid-column: 2 / 3 !important;
+    grid-row: 2 !important;
+    justify-self: stretch !important;
+    align-self: end !important;
+    display: grid !important;
+    grid-template-columns: 42px minmax(0, 1fr) !important;
+    grid-template-rows: auto auto !important;
+    width: 275px !important;
+    min-width: 275px !important;
+    max-width: 275px !important;
+    height: auto !important;
+    min-height: 58px !important;
+    max-height: none !important;
+    margin: 8px 0 10px !important;
+    padding: 9px 10px !important;
+    box-sizing: border-box !important;
+    overflow: visible !important;
+    z-index: 9 !important;
+  }
+  html body .dashboard > #mobileSidebar > .profile-card > #mainVoiceConnectionPanel {
+    position: relative !important;
+    inset: auto !important;
+    grid-column: 1 / -1 !important;
+    grid-row: 1 !important;
+    display: flex !important;
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 10px 0 0 !important;
+    box-sizing: border-box !important;
+  }
+  html body .dashboard > #mobileSidebar > .profile-card > #mainVoiceConnectionPanel[hidden] {
+    display: none !important;
+  }
+  html body .dashboard > #mobileSidebar > .profile-card > #logoutButton {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+  }
+  html body .dashboard > #mobileSidebar > .profile-card > #profileButton {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+
+  /* Created-server channels live in #serverView, not #channelsSidebar. */
+  html body #serverView:not([hidden]) {
+    display: flex !important;
+    flex-direction: column !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    width: 100% !important;
     height: 100% !important;
     overflow: hidden !important;
   }
-  #channelsSidebar > #loungeSidebar,
-  #channelsSidebar > #dmSidebar,
-  #channelsSidebar > #communitySidebar {
-    flex: 1 1 0 !important;
+  html body #serverView:not([hidden]) > #createdServerWorkspace {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+  html body #serverView:not([hidden]) .created-server-channel-panel {
+    display: flex !important;
+    flex: 0 0 245px !important;
+    flex-direction: column !important;
+    width: 245px !important;
+    min-width: 215px !important;
+    max-width: 245px !important;
+    height: 100% !important;
     min-height: 0 !important;
     max-height: none !important;
     overflow: hidden !important;
+    box-sizing: border-box !important;
   }
-  #channelsSidebar .created-server-channel-panel {
-    display: flex !important;
-    flex-direction: column !important;
-    flex: 1 1 auto !important;
-    min-height: 0 !important;
-    max-height: 100% !important;
-    overflow: hidden !important;
+  html body #serverView:not([hidden]) .created-server-channel-panel > .workspace-heading,
+  html body #serverView:not([hidden]) .created-server-channel-panel > .created-server-dropdown,
+  html body #serverView:not([hidden]) .created-server-channel-panel > .created-server-event-row,
+  html body #serverView:not([hidden]) .created-server-channel-panel > .created-server-channel-heading,
+  html body #serverView:not([hidden]) .created-server-channel-panel > .created-server-add-channel {
+    flex: 0 0 auto !important;
   }
-  #channelsSidebar .created-server-channel-tree,
-  #channelsSidebar #createdServerTextChannels {
-    flex: 1 1 auto !important;
+  html body #serverView:not([hidden]) .created-server-channel-panel > #mainVoiceConnectionPanel {
+    position: relative !important;
+    inset: auto !important;
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  html body #serverView:not([hidden]) .created-server-channel-panel > .created-server-channel-tree {
+    display: block !important;
+    flex: 1 1 0 !important;
+    width: 100% !important;
+    height: 0 !important;
+    min-width: 0 !important;
     min-height: 0 !important;
-    max-height: 100% !important;
+    max-height: none !important;
     overflow-x: hidden !important;
     overflow-y: auto !important;
-    overscroll-behavior: contain !important;
+    overscroll-behavior-y: contain !important;
     scrollbar-gutter: stable !important;
+    scrollbar-width: thin !important;
+    box-sizing: border-box !important;
   }
-  #channelsSidebar > .profile-card {
-    flex: 0 0 auto !important;
-    min-height: 0 !important;
+  html body #serverView:not([hidden]) .created-server-channel-tree > ul {
+    display: block !important;
+    min-height: max-content !important;
+    padding-bottom: 18px !important;
+  }
+
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile) {
     position: relative !important;
-    z-index: 9 !important;
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)) !important;
+    grid-auto-columns: auto !important;
+    grid-auto-rows: 220px !important;
+    grid-auto-flow: row !important;
+    align-content: start !important;
+    align-items: stretch !important;
+    justify-items: stretch !important;
+    gap: 14px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    max-height: none !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    padding: 12px !important;
+    box-sizing: border-box !important;
+  }
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile)
+    > :is(.created-server-voice-tile, .dl-watch-voice-tile, .created-server-screen-share-tile, .remote-video-screen):not(.dl-media-expanded) {
+    position: relative !important;
+    inset: auto !important;
+    transform: none !important;
+    grid-area: auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: 220px !important;
+    min-height: 220px !important;
+    max-height: 220px !important;
+    flex: none !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    justify-self: stretch !important;
+    align-self: stretch !important;
+  }
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile)
+    > .dl-media-expanded {
+    grid-column: 1 / -1 !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+  .dl-watch-source-activity:not(.dl-media-expanded) {
+    display: flex !important;
+    flex-direction: column !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    padding: 8px !important;
+    gap: 6px !important;
+    overflow: hidden !important;
+  }
+  .dl-watch-source-activity .dl-youtube-mini-chrome {
+    position: relative !important;
+    z-index: 40 !important;
+    display: flex !important;
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    pointer-events: auto !important;
+  }
+  .dl-watch-source-activity .dl-youtube-mini-search,
+  .dl-watch-source-activity .dl-youtube-mini-search input,
+  .dl-watch-source-activity .dl-youtube-mini-search button {
+    position: relative !important;
+    z-index: 41 !important;
+    pointer-events: auto !important;
+  }
+  html body .dashboard .dl-watch-source-activity .dl-youtube-mini-results {
+    position: relative !important;
+    z-index: 30 !important;
+    top: auto !important;
+    right: auto !important;
+    left: auto !important;
+    display: flex !important;
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    max-height: 96px !important;
+    overflow: auto !important;
+  }
+  .dl-watch-source-activity .dl-youtube-mini-screen {
+    position: relative !important;
+    display: flex !important;
+    flex: 1 1 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    aspect-ratio: auto !important;
+    overflow: hidden !important;
+  }
+  .dl-watch-source-activity .dl-youtube-mini-player {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+  .dl-watch-source-activity .dl-youtube-mini-player iframe {
+    position: absolute !important;
+    inset: 0 !important;
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    border: 0 !important;
   }
 }
+
+/* END LAPTOP LAYOUT REPAIR */
