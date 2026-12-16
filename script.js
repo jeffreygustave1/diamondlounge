@@ -9500,8 +9500,9 @@ document.addEventListener("pointerdown", (event) => {
                 stage.style.setProperty("grid-template-columns", "minmax(0, 1fr)", "important");
                 stage.style.setProperty("align-items", "start", "important");
                 stage.style.setProperty("align-content", "start", "important");
-                stage.style.setProperty("max-height", "min(68vh, 600px)", "important");
-                stage.style.setProperty("overflow-y", "auto", "important");
+                stage.style.setProperty("height", "auto", "important");
+                stage.style.setProperty("max-height", "none", "important");
+                stage.style.setProperty("overflow", "visible", "important");
                 stageItem.style.setProperty("grid-column", "1 / -1", "important");
                 stageItem.style.setProperty("order", "-100", "important");
                 stageItem.style.setProperty("width", "100%", "important");
@@ -9517,9 +9518,10 @@ document.addEventListener("pointerdown", (event) => {
                 tile.style.setProperty("width", "100%", "important");
                 tile.style.setProperty("min-width", "0", "important");
                 tile.style.setProperty("max-width", "100%", "important");
-                tile.style.setProperty("height", "min(48vh, 420px)", "important");
-                tile.style.setProperty("min-height", "220px", "important");
-                tile.style.setProperty("max-height", "52vh", "important");
+                tile.style.setProperty("height", "auto", "important");
+                tile.style.setProperty("min-height", "0", "important");
+                tile.style.setProperty("max-height", "none", "important");
+                tile.style.setProperty("aspect-ratio", "16 / 9", "important");
                 tile.style.setProperty("flex", "0 0 auto", "important");
                 tile.style.setProperty("grid-column", "1 / -1", "important");
                 tile.style.setProperty("order", "-100", "important");
@@ -9635,7 +9637,7 @@ document.addEventListener("pointerdown", (event) => {
             tile.querySelector(".dl-media-minimize")?.remove();
             expandedTiles.delete(tile);
             if (mobile) {
-                ["display","grid-template-columns","align-items","align-content","max-height","overflow-y"].forEach(prop => stage.style.removeProperty(prop));
+                ["display","grid-template-columns","align-items","align-content","height","max-height","overflow"].forEach(prop => stage.style.removeProperty(prop));
                 ["grid-column","order","width","min-width","max-width","height","min-height","max-height","margin"].forEach(prop => stageItem.style.removeProperty(prop));
                 mobileExpansionOrigins.delete(tile);
             }
