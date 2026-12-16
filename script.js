@@ -9492,19 +9492,30 @@ document.addEventListener("pointerdown", (event) => {
                 // sizing cannot leave it at the minimized height.
                 Object.assign(tile.style, {});
                 tile.style.setProperty("display", "flex", "important");
-                tile.style.setProperty("position", "relative", "important");
-                tile.style.setProperty("width", "100%", "important");
-                tile.style.setProperty("height", "min(560px, 54dvh)", "important");
-                tile.style.setProperty("min-height", "min(440px, 48dvh)", "important");
-                tile.style.setProperty("max-height", "min(560px, 54dvh)", "important");
-                tile.style.setProperty("flex", "0 0 min(560px, 54dvh)", "important");
+                // Promote the selected tile to a true viewport layer. This is
+                // independent of the mobile stage's grid/flex column geometry.
+                tile.style.setProperty("position", "fixed", "important");
+                tile.style.setProperty("inset", "0", "important");
+                tile.style.setProperty("z-index", "13000", "important");
+                tile.style.setProperty("width", "100vw", "important");
+                tile.style.setProperty("min-width", "100vw", "important");
+                tile.style.setProperty("max-width", "100vw", "important");
+                tile.style.setProperty("height", "100dvh", "important");
+                tile.style.setProperty("min-height", "100dvh", "important");
+                tile.style.setProperty("max-height", "100dvh", "important");
+                tile.style.setProperty("flex", "0 0 100dvh", "important");
                 tile.style.setProperty("grid-row", "1", "important");
                 tile.style.setProperty("order", "-100", "important");
-                stageItem.style.setProperty("order", "-100", "important");
-                stageItem.style.setProperty("width", "100%", "important");
-                stageItem.style.setProperty("height", "min(560px, 54dvh)", "important");
-                stageItem.style.setProperty("min-height", "min(440px, 48dvh)", "important");
-                stageItem.style.setProperty("flex", "0 0 min(560px, 54dvh)", "important");
+                tile.style.setProperty("margin", "0", "important");
+                tile.style.setProperty("border-radius", "0", "important");
+                if (stageItem !== tile) {
+                    stageItem.style.setProperty("position", "relative", "important");
+                    stageItem.style.setProperty("order", "-100", "important");
+                    stageItem.style.setProperty("width", "100vw", "important");
+                    stageItem.style.setProperty("height", "100dvh", "important");
+                    stageItem.style.setProperty("min-height", "100dvh", "important");
+                    stageItem.style.setProperty("flex", "0 0 100dvh", "important");
+                }
             } else {
                 const compactDesktop = window.matchMedia("(min-width: 901px)").matches;
                 if (compactDesktop) {
@@ -9614,9 +9625,9 @@ document.addEventListener("pointerdown", (event) => {
             tile.setAttribute("aria-expanded", "false");
             tile.querySelector(".dl-media-minimize")?.remove();
             expandedTiles.delete(tile);
-            ["display","position","width","height","min-height","max-height","flex","grid-row","order"].forEach(prop => tile.style.removeProperty(prop));
+            ["display","position","inset","z-index","width","min-width","max-width","height","min-height","max-height","flex","grid-row","order","margin","border-radius"].forEach(prop => tile.style.removeProperty(prop));
             if (stageItem && stageItem !== tile) {
-                ["width","height","min-height","flex","order"].forEach(prop => stageItem.style.removeProperty(prop));
+                ["position","inset","z-index","width","height","min-height","flex","order"].forEach(prop => stageItem.style.removeProperty(prop));
             }
             if (stage && !stage.querySelector(".dl-media-expanded")) {
                 stage.classList.remove("dl-media-stage-expanded");
