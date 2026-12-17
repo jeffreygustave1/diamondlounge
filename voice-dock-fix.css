@@ -618,3 +618,89 @@
     pointer-events: auto !important;
   }
 }
+
+
+/* MOBILE ONLY — restore the real Watch empty state inside its existing
+   player. The placeholder is nested in .dl-watch-player, not a direct child
+   of .dl-watch-video-screen. Keep the player surface dark and the message
+   visible; do not create a second placeholder node. */
+@media (max-width: 900px) {
+  .created-server-voice-stage.dl-media-stage-expanded
+    > .dl-watch-voice-tile.dl-media-expanded
+    > .dl-watch-video-screen {
+    position: relative !important;
+    background: #08090b !important;
+    background-image: none !important;
+    overflow: hidden !important;
+  }
+  .created-server-voice-stage.dl-media-stage-expanded
+    > .dl-watch-voice-tile.dl-media-expanded
+    > .dl-watch-video-screen > .dl-watch-player {
+    position: absolute !important;
+    inset: 0 !important;
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    background: #08090b !important;
+    background-image: none !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    overflow: hidden !important;
+  }
+  .created-server-voice-stage.dl-media-stage-expanded
+    > .dl-watch-voice-tile.dl-media-expanded
+    > .dl-watch-video-screen > .dl-watch-player > .dl-watch-empty {
+    position: absolute !important;
+    inset: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    max-width: 100% !important;
+    padding: 16px !important;
+    box-sizing: border-box !important;
+    background: #08090b !important;
+    color: #d5b879 !important;
+    text-align: center !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    z-index: 5 !important;
+  }
+  .created-server-voice-stage.dl-media-stage-expanded
+    > .dl-watch-voice-tile.dl-media-expanded
+    > .dl-watch-video-screen > .dl-watch-player > .dl-watch-empty > span {
+    display: block !important;
+    font-size: 30px !important;
+    line-height: 1 !important;
+    color: #d5b879 !important;
+  }
+  .created-server-voice-stage.dl-media-stage-expanded
+    > .dl-watch-voice-tile.dl-media-expanded
+    > .dl-watch-video-screen > .dl-watch-player > .dl-watch-empty > strong {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    font-size: 12px !important;
+    line-height: 1.3 !important;
+    letter-spacing: 1px !important;
+    color: #f1e5ca !important;
+  }
+  .created-server-voice-stage.dl-media-stage-expanded
+    > .dl-watch-voice-tile.dl-media-expanded
+    > .dl-watch-video-screen > .dl-watch-player > .dl-watch-empty > small {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    font-size: 11px !important;
+    line-height: 1.4 !important;
+    color: rgba(241,236,225,.76) !important;
+  }
+}
