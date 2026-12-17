@@ -17993,3 +17993,51 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     background: rgba(13,15,19,.82) !important;
   }
 }
+
+
+/* COLUMN 1 → COLUMN 2: remove the inter-column gutter at every viewport.
+   Keep the existing 72px mobile / 76px desktop server rail dimensions. */
+@media (max-width: 900px) {
+  html body .dashboard .mobile-sidebar {
+    display: grid !important;
+    grid-template-columns: 72px minmax(0, 1fr) !important;
+    column-gap: 0 !important;
+    gap: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    box-sizing: border-box !important;
+  }
+  html body .dashboard .mobile-sidebar > .servers {
+    grid-column: 1 !important;
+    width: 72px !important;
+    min-width: 72px !important;
+    max-width: 72px !important;
+    margin: 0 !important;
+    padding-right: 0 !important;
+    box-sizing: border-box !important;
+  }
+  html body .dashboard .mobile-sidebar > #channelsSidebar {
+    grid-column: 2 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding-left: 0 !important;
+    box-sizing: border-box !important;
+    justify-self: stretch !important;
+  }
+}
+@media (min-width: 901px) {
+  html body .dashboard > #mobileSidebar {
+    column-gap: 0 !important;
+    gap: 0 !important;
+  }
+  html body .dashboard > #mobileSidebar > .servers {
+    margin-right: 0 !important;
+    padding-right: 0 !important;
+  }
+  html body .dashboard > #mobileSidebar > #channelsSidebar {
+    margin-left: 0 !important;
+    padding-left: 0 !important;
+    justify-self: stretch !important;
+  }
+}
