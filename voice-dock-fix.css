@@ -582,3 +582,39 @@
     min-height: 76px !important;
   }
 }
+
+
+/* MOBILE ONLY: keep the member-card three-dot control anchored to the
+   expanded card itself, at its lower-right corner (not the stage/viewport). */
+@media (max-width: 900px) {
+  html body .created-server-voice-tile.dl-media-expanded {
+    position: relative !important;
+    isolation: isolate !important;
+  }
+  html body .created-server-voice-tile.dl-media-expanded > .dl-card-menu {
+    position: absolute !important;
+    top: auto !important;
+    right: 7px !important;
+    bottom: 7px !important;
+    left: auto !important;
+    width: 36px !important;
+    height: 36px !important;
+    margin: 0 !important;
+    transform: none !important;
+    z-index: 2147482000 !important;
+    display: block !important;
+    pointer-events: auto !important;
+  }
+  html body .created-server-voice-tile.dl-media-expanded > .dl-card-menu > .dl-card-menu-trigger {
+    position: absolute !important;
+    top: auto !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    left: auto !important;
+    width: 36px !important;
+    height: 36px !important;
+    display: grid !important;
+    place-items: center !important;
+    pointer-events: auto !important;
+  }
+}
