@@ -17950,3 +17950,46 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     background-image: none !important;
   }
 }
+
+
+/* MOBILE FINAL: target the expanded Watch tile even when its stage uses
+   an ID-only wrapper; keep the actual player and empty-state content intact. */
+@media (max-width: 900px) {
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile)
+    .dl-watch-voice-tile.dl-media-expanded {
+    background: #08090c !important;
+    background-color: #08090c !important;
+    background-image: none !important;
+    border: 0 !important;
+    outline: 0 !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile)
+    .dl-watch-voice-tile.dl-media-expanded::before,
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile)
+    .dl-watch-voice-tile.dl-media-expanded::after {
+    content: none !important;
+    display: none !important;
+  }
+}
+
+/* MOBILE NORMAL MEMBER CARDS: names stay visible without tapping or expanding. */
+@media (max-width: 900px) {
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile)
+    > .created-server-voice-tile:not(.dl-media-expanded) > .created-server-voice-tile-footer {
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+  }
+  :is(#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile)
+    > .created-server-voice-tile:not(.dl-media-expanded) .created-server-voice-name-pill {
+    display: inline-block !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    max-width: calc(100% - 8px) !important;
+    color: #fff !important;
+    background: rgba(13,15,19,.82) !important;
+  }
+}
