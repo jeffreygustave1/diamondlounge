@@ -786,3 +786,52 @@
     backdrop-filter: none !important;
   }
 }
+
+
+/* LAPTOP ONLY — lock the server rail and channel panel into touching tracks.
+   This is deliberately last-loaded so older 901–1440px layout rules cannot
+   reintroduce a phantom gutter between the two navigation columns. */
+@media (min-width: 901px) and (max-width: 1440px) {
+  html body .dashboard > #mobileSidebar {
+    display: grid !important;
+    grid-template-columns: 76px 275px !important;
+    grid-template-rows: minmax(0, 1fr) auto !important;
+    column-gap: 0 !important;
+    row-gap: 0 !important;
+    gap: 0 !important;
+    width: 351px !important;
+    min-width: 351px !important;
+    max-width: 351px !important;
+    flex: 0 0 351px !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+  }
+  html body .dashboard > #mobileSidebar > .servers {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    justify-self: stretch !important;
+    align-self: stretch !important;
+    width: 76px !important;
+    min-width: 76px !important;
+    max-width: 76px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border-right: 0 !important;
+    transform: none !important;
+    box-sizing: border-box !important;
+  }
+  html body .dashboard > #mobileSidebar > #channelsSidebar {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    justify-self: stretch !important;
+    align-self: stretch !important;
+    width: 275px !important;
+    min-width: 275px !important;
+    max-width: 275px !important;
+    margin: 0 !important;
+    padding-left: 0 !important;
+    border-left: 0 !important;
+    transform: none !important;
+    box-sizing: border-box !important;
+  }
+}
