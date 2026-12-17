@@ -3554,6 +3554,20 @@ window.diamondWatchCreatedVoiceRoom = (customRoomId, stage, audience, context = 
                     element.style.setProperty("box-sizing", "border-box", "important");
                     element.style.setProperty("overflow", "hidden", "important");
                     element.style.setProperty("align-self", "start", "important");
+                    // The Watch tile can sit inside a generated grid wrapper.
+                    // On mobile, neutralize that wrapper's inherited beige card
+                    // surface as well as the inner Watch tile surface.
+                    if (card.matches(".dl-watch-voice-tile") && element !== card) {
+                        element.style.setProperty("background", "transparent", "important");
+                        element.style.setProperty("background-color", "transparent", "important");
+                        element.style.setProperty("background-image", "none", "important");
+                        element.style.setProperty("border", "0", "important");
+                        element.style.setProperty("outline", "0", "important");
+                        element.style.setProperty("box-shadow", "none", "important");
+                        element.style.setProperty("backdrop-filter", "none", "important");
+                        element.style.setProperty("-webkit-backdrop-filter", "none", "important");
+                        element.style.setProperty("padding", "0", "important");
+                    }
                 });
                 if (item !== card) {
                     card.style.setProperty("display", "flex", "important");
