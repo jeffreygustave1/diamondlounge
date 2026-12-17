@@ -509,13 +509,6 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
       ownTile = makeTile("Your Watch", !ownShared);
       ownTile.tile.dataset.dlWatchUid = user?.uid || "self";
       ownTile.screen.append(player);
-      // Keep the empty Watch state visible inside the actual voice-stage card.
-      // The modal's empty state is separate and is not part of this participant tile.
-      const tileEmpty = document.createElement("div");
-      tileEmpty.className = "dl-watch-empty dl-watch-tile-empty";
-      tileEmpty.innerHTML = "<span>◆</span><strong>YOUR WATCH LOUNGE</strong><small>Choose a video to get started</small>";
-      tileEmpty.setAttribute("aria-live", "polite");
-      ownTile.screen.append(tileEmpty);
       ownTile.muted = true;
       ownTile.volume = 100;
       attachWatchCardMenu(ownTile, () => ownPlayer ? {
