@@ -17937,3 +17937,16 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     padding: 0 !important;
   }
 }
+
+/* MOBILE WATCH: remove only the beige outer frame.
+   Keep the existing tile/player layout and all placeholder/player children intact. */
+@media (max-width: 900px) {
+  html body .created-server-voice-stage > .dl-watch-voice-tile.dl-media-expanded,
+  html body .created-server-voice-stage-mobile > .dl-watch-voice-tile.dl-media-expanded {
+    border-color: transparent !important;
+    outline: 0 !important;
+    box-shadow: none !important;
+    background-color: #08090c !important;
+    background-image: none !important;
+  }
+}
