@@ -3612,7 +3612,7 @@ window.diamondWatchCreatedVoiceRoom = (customRoomId, stage, audience, context = 
 
         const avatar = document.createElement("div");
         avatar.className = "created-server-voice-avatar";
-        avatar.textContent = String(member.name || "Member").trim().slice(0, 1).toUpperCase();
+        avatar.replaceChildren(createVoiceAvatarImage("/diamond.gif", "DIAMOND default profile picture"));
 
         const footer = document.createElement("div");
         footer.className = "created-server-voice-tile-footer";
