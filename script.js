@@ -5414,7 +5414,7 @@ function addMobileVoiceChrome(call, channelName) {
     // three-dot card menu; tapping the controls themselves must not dismiss them.
     const toggleVoiceChrome = event => {
         const target = event?.target instanceof Element ? event.target : event?.target?.parentElement;
-        if (target?.closest?.(".dl-card-menu, .dl-mobile-voice-controls, .dl-mobile-voice-menu-overlay")) return;
+        if (target?.closest?.(".dl-card-menu, .dl-mobile-voice-controls, .dl-mobile-voice-menu-overlay, .dl-mobile-voice-room")) return;
         call.classList.toggle("dl-auto-hide-ui");
     };
     call.addEventListener("pointerdown", toggleVoiceChrome, true);
