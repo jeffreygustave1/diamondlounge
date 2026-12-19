@@ -18159,3 +18159,62 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     zoom: 1 !important;
   }
 }
+
+
+/* MOBILE ONLY: DIAMOND AI becomes a full-screen workspace instead of a
+   narrow floating panel. Desktop and laptop positioning remain untouched. */
+@media (max-width: 900px) {
+  html body .dl-ai-assistant-panel {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    min-height: 100dvh !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+    padding:
+      calc(16px + env(safe-area-inset-top))
+      16px
+      calc(16px + env(safe-area-inset-bottom)) !important;
+    border-radius: 0 !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  html body .dl-ai-assistant-panel[hidden] {
+    display: none !important;
+  }
+
+  html body .dl-ai-assistant-panel .dl-ai-assistant-conversation {
+    flex: 1 1 auto;
+    min-height: 150px;
+    max-height: none !important;
+    overflow-y: auto;
+  }
+
+  html body .dl-ai-assistant-panel .dl-ai-assistant-header {
+    flex: 0 0 auto;
+    padding-bottom: 4px;
+  }
+
+  html body .dl-ai-assistant-panel .dl-ai-assistant-header button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  html body .dl-ai-assistant-panel .dl-ai-assistant-text-form {
+    flex: 0 0 auto;
+    padding-bottom: 4px;
+  }
+
+  html body .dl-ai-assistant-panel .dl-ai-assistant-text-form input {
+    min-height: 44px;
+    font-size: 16px;
+  }
+}
