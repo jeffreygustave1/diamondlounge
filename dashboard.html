@@ -675,9 +675,8 @@
             </div>
         </details>
         <div class="dl-ai-assistant-actions">
-            <button type="button" id="diamondAssistantListen">Start listening</button>
-            <button type="button" id="diamondAssistantStop" disabled>Stop listening</button>
-            <button type="button" id="diamondAssistantStopTalking" title="Immediately stop DIAMOND’s spoken response">Stop talking</button>
+            <button type="button" id="diamondAssistantListen" aria-pressed="false">Start listening</button>
+            <button type="button" id="diamondAssistantStopTalking" aria-pressed="false" title="Toggle DIAMOND’s spoken responses">Stop talking</button>
             <button type="button" id="diamondAssistantMicTest">Check microphone</button>
         </div>
         <form id="diamondAssistantTextForm" class="dl-ai-assistant-text-form">
@@ -1132,7 +1131,7 @@
 <script type="module" src="dm-call.js?v=17"></script>
 <script type="module" src="voice.js?v=138"></script>
 <script src="/vendor/gif.js?v=1"></script>
-<script type="module" src="assistant.js?v=16"></script>
+<script type="module" src="assistant.js?v=17"></script>
 <script type="module" src="social-apps.js?v=8"></script>
 <script type="module" src="mobile-nav.js?v=2"></script>
 <script src="watchdog.js?v=23"></script>
