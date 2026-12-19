@@ -68,3 +68,80 @@ document.getElementById("diamondAssistantVoicePreview")?.addEventListener("click
 document.querySelectorAll("[data-ai-voice-preview]").forEach(b=>b.addEventListener("click",()=>{const kind=b.dataset.aiVoicePreview;const phrase=kind==="feminine"?"Hello, I'm DIAMOND. I'm here whenever you need me.":"Hello. I'm DIAMOND, your AI assistant. What can I help you with?";const list=availableVoices.filter(v=>/^en/i.test(v.lang));const pattern=kind==="feminine"?/siri|samantha|ava|jenny|aria|zira|susan|karen|moira|tessa|female/i:/david|mark|guy|daniel|male|james/i;const voice=list.find(v=>pattern.test(v.name));if(voice){const old=selectedVoiceURI;selectedVoiceURI=voice.voiceURI;speak(phrase);selectedVoiceURI=old;}else speak(phrase);}));
 document.querySelectorAll("[data-ai-voice-buy]").forEach(b=>b.addEventListener("click",()=>{const note=document.getElementById("diamondAssistantVoiceShopStatus");if(typeof window.diamondAssistantPurchaseVoice==="function")window.diamondAssistantPurchaseVoice(b.dataset.aiVoiceBuy,b,note);else if(note)note.textContent="Secure voice-pack checkout is being connected."; }));
 document.querySelectorAll("[data-ai-light]").forEach(x=>x.addEventListener("click",()=>{const s=document.getElementById("diamondAssistantLightStatus");if(x.dataset.aiLight==="green"){if(s)s.textContent="Current indicator: Green · Free";return;}if(s)s.textContent=x.dataset.aiLight.toUpperCase()+" is a premium preview. Checkout and entitlement verification are not connected yet."; }));
+
+
+const visualStatus=document.getElementById("diamondAssistantVisualStatus");
+const cameraStart=document.getElementById("diamondAssistantCameraStart");
+const cameraCapture=document.getElementById("diamondAssistantCameraCapture");
+const cameraStop=document.getElementById("diamondAssistantCameraStop");
+const cameraPreview=document.getElementById("diamondAssistantCameraPreview");
+const videoPreview=document.getElementById("diamondAssistantVideoPreview");
+const captureCanvas=document.getElementById("diamondAssistantCaptureCanvas");
+const imageUpload=document.getElementById("diamondAssistantImageUpload");
+let visualStream=null;
+function visualMessage(message){if(visualStatus)visualStatus.textContent=message;}
+function stopVisualCamera(){
+ if(visualStream)visualStream.getTracks().forEach(track=>track.stop());
+ visualStream=null;
+ if(cameraPreview){cameraPreview.pause();cameraPreview.srcObject=null;cameraPreview.hidden=true;}
+ if(cameraStart)cameraStart.disabled=false;
+ if(cameraCapture)cameraCapture.disabled=true;
+ if(cameraStop)cameraStop.disabled=true;
+ visualMessage("Camera is off. No video is being captured.");
+}
+async function sendVisualFrame(dataUrl,question){
+ if(busy)return;
+ if(!/^data:image\/(jpeg|png|webp);base64,/i.test(dataUrl)||dataUrl.length>1200000){reply("That image is too large or uses an unsupported format. Try a smaller JPEG, PNG, or WebP image.");return;}
+ busy=true;setStatus("DIAMOND is examining the image…");
+ try{
+  const response=await fetch(AI_ENDPOINT+"/vision",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image:dataUrl,prompt:String(question||"Describe what you see and answer the user's question.").slice(0,700)})});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||"Visual analysis is unavailable.");
+  const answer=String(data.reply||"I couldn't interpret that image.");
+  history.push({role:"user",content:"[Shared image] "+String(question||"What do you see?").slice(0,500)},{role:"assistant",content:answer.slice(0,3500)});
+  history=history.slice(-12);addLine(answer);setStatus("Ready when you are.");speak(answer);
+ }catch(error){reply("I couldn't analyze that image. "+(error.message||"Please try again."));}
+ finally{busy=false;if(listenButton)listenButton.disabled=listening;}
+}
+cameraStart?.addEventListener("click",async()=>{
+ try{
+  if(!navigator.mediaDevices?.getUserMedia)throw new Error("Camera access is not supported in this browser.");
+  visualStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:1280},height:{ideal:720}},audio:false});
+  cameraPreview.srcObject=visualStream;cameraPreview.hidden=false;
+  await cameraPreview.play();cameraStart.disabled=true;cameraCapture.disabled=false;cameraStop.disabled=false;
+  visualMessage("Camera is live locally. Press Ask about this frame to send one still image to DIAMOND.");
+ }catch(error){stopVisualCamera();visualMessage(error.message||"Camera permission was denied.");}
+});
+cameraCapture?.addEventListener("click",()=>{
+ if(!cameraPreview?.videoWidth||!captureCanvas)return;
+ const scale=Math.min(1,960/cameraPreview.videoWidth);
+ captureCanvas.width=Math.round(cameraPreview.videoWidth*scale);captureCanvas.height=Math.round(cameraPreview.videoHeight*scale);
+ const ctx=captureCanvas.getContext("2d");ctx.drawImage(cameraPreview,0,0,captureCanvas.width,captureCanvas.height);
+ sendVisualFrame(captureCanvas.toDataURL("image/jpeg",.78),"Describe this camera frame and help me with what I'm looking at.");
+});
+cameraStop?.addEventListener("click",stopVisualCamera);
+imageUpload?.addEventListener("change",async()=>{
+ const file=imageUpload.files?.[0];if(!file)return;
+ try{
+  if(file.type.startsWith("image/")){
+   const img=new Image();const url=URL.createObjectURL(file);
+   await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=url;});
+   const scale=Math.min(1,960/img.width);captureCanvas.width=Math.round(img.width*scale);captureCanvas.height=Math.round(img.height*scale);
+   captureCanvas.getContext("2d").drawImage(img,0,0,captureCanvas.width,captureCanvas.height);URL.revokeObjectURL(url);
+   await sendVisualFrame(captureCanvas.toDataURL("image/jpeg",.78),"Please analyze this image and answer what is visible.");
+  }else if(file.type.startsWith("video/")){
+   const url=URL.createObjectURL(file);videoPreview.src=url;videoPreview.hidden=false;
+   visualMessage("Video loaded locally. Play or pause at the moment you want DIAMOND to inspect, then use Capture video frame.");
+   const captureVideoFrame=()=>{
+    if(!videoPreview.videoWidth)return;
+    const scale=Math.min(1,960/videoPreview.videoWidth);captureCanvas.width=Math.round(videoPreview.videoWidth*scale);captureCanvas.height=Math.round(videoPreview.videoHeight*scale);
+    captureCanvas.getContext("2d").drawImage(videoPreview,0,0,captureCanvas.width,captureCanvas.height);
+    sendVisualFrame(captureCanvas.toDataURL("image/jpeg",.78),"Analyze this selected frame from the user's video.");
+   };
+   let captureButton=document.getElementById("diamondAssistantVideoFrame");
+   if(!captureButton){captureButton=document.createElement("button");captureButton.type="button";captureButton.id="diamondAssistantVideoFrame";captureButton.textContent="Ask about current video frame";videoPreview.insertAdjacentElement("afterend",captureButton);captureButton.addEventListener("click",captureVideoFrame);}
+  }else throw new Error("Choose an image or video file.");
+ }catch(error){reply("I couldn't open that media. "+(error.message||"Try another file."));}
+ finally{imageUpload.value="";}
+});
+window.addEventListener("pagehide",stopVisualCamera);
