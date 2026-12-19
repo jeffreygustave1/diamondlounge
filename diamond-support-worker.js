@@ -122,6 +122,30 @@ export default {
           ? rawContext.recent_browser_errors.slice(-8).map(x => String(x).slice(0, 500)) : []
       };
       if (!messages.length || messages.some(m => !m || !["user", "assistant"].includes(m.role) || typeof m.content !== "string" || m.content.length > 4000)) return json({ error: "Invalid message history." }, 400, origin, allowed);
+      if (new URL(request.url).pathname === "/vision") {
+        const image = typeof body.image === "string" ? body.image : "";
+        const prompt = typeof body.prompt === "string" ? body.prompt.slice(0, 700) : "Describe this image accurately.";
+        if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(image) || image.length > 1200000) {
+          return json({ error: "Provide a JPEG, PNG, or WebP data image under the size limit." }, 400, origin, allowed);
+        }
+        const visionModel = "@cf/meta/llama-3.2-11b-vision-instruct";
+        let visual;
+        try {
+          visual = await env.AI.run(visionModel, {
+            messages: [{ role: "user", content: [
+              { type: "text", text: "You are DIAMOND's visual perception system. Describe only visible evidence. Do not identify people or infer sensitive traits. Do not claim access to anything outside this frame. User request: " + prompt },
+              { type: "image_url", image_url: { url: image } }
+            ]}],
+            max_tokens: 700
+          });
+        } catch (visionError) {
+          console.error("DIAMOND vision request failed:", visionError?.message || visionError);
+          return json({ error: "The free visual model is not ready. It may need its first-use Meta license acceptance in Cloudflare, or the free AI quota may be exhausted. No paid fallback was attempted." }, 503, origin, allowed);
+        }
+        const replyText = typeof visual?.response === "string" ? visual.response.trim() : "";
+        if (!replyText) return json({ error: "The visual model returned no description." }, 502, origin, allowed);
+        return json({ reply: replyText, provider: "Cloudflare Workers AI", model: visionModel }, 200, origin, allowed);
+      }
       const model = env.AI_MODEL || "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
       const lastUser = [...messages].reverse().find(m => m.role === "user")?.content || "";
       let searchResults = [];
