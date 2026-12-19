@@ -15,17 +15,38 @@ body.dl-assistant-background-locked>:not(#diamondAssistantPanel):not(#diamondAss
 }
 `;
 (document.head||document.documentElement).appendChild(assistantBackgroundLockStyle);
-const assistantBackgroundLocks=[];let assistantScrollLockSnapshot=null;
+const assistantBackgroundLocks=new Map();let assistantScrollLockSnapshot=null,assistantBodyObserver=null;
+function inertBackgroundElement(element){
+ if(!(element instanceof HTMLElement)||element===panel||element.id==="diamondAssistantTouchShield")return;
+ if(!assistantBackgroundLocks.has(element))assistantBackgroundLocks.set(element,element.inert);
+ element.inert=true;
+}
 function setAssistantBackgroundLocked(locked){
  if(locked){
   document.documentElement.classList.add("dl-assistant-background-locked");
   document.body.classList.add("dl-assistant-background-locked");
+  // DIAMOND is portaled directly under body. Native inert on every other body
+  // child makes the entire dashboard non-interactive without disabling DIAMOND.
+  Array.from(document.body.children).forEach(inertBackgroundElement);
+  panel?.removeAttribute("inert");
+  if(!assistantBodyObserver){
+   assistantBodyObserver=new MutationObserver(records=>{
+    for(const record of records)record.addedNodes.forEach(inertBackgroundElement);
+   });
+   assistantBodyObserver.observe(document.body,{childList:true});
+  }
   if(!assistantScrollLockSnapshot){
    assistantScrollLockSnapshot={htmlOverflow:document.documentElement.style.overflow,bodyOverflow:document.body.style.overflow};
    document.documentElement.style.overflow="hidden";
    document.body.style.overflow="hidden";
   }
  }else{
+  assistantBodyObserver?.disconnect();
+  assistantBodyObserver=null;
+  assistantBackgroundLocks.forEach((wasInert,element)=>{
+   if(element.isConnected)element.inert=wasInert;
+  });
+  assistantBackgroundLocks.clear();
   document.documentElement.classList.remove("dl-assistant-background-locked");
   document.body.classList.remove("dl-assistant-background-locked");
   if(assistantScrollLockSnapshot){
@@ -61,9 +82,10 @@ Object.assign(assistantTouchShield.style,{position:"fixed",inset:"0",zIndex:"100
 document.body.appendChild(assistantTouchShield);
 function syncAssistantTouchShield(){
   const open=!!panel&&!panel.hidden;
-  // A real viewport-wide backdrop blocks dashboard taps; DIAMOND stays above it.
-  assistantTouchShield.style.display=open?"block":"none";
-  assistantTouchShield.style.pointerEvents=open?"auto":"none";
+  // Native inert locks every dashboard body child. Keep the transparent shield
+  // out of hit-testing so it can never steal taps from DIAMOND on iOS.
+  assistantTouchShield.style.display="none";
+  assistantTouchShield.style.pointerEvents="none";
   assistantTouchShield.style.zIndex="1000000";
   if(panel&&open){
    panel.style.zIndex="1000001";
