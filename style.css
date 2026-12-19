@@ -18834,3 +18834,21 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     pointer-events: none !important;
   }
 }
+
+
+/* Hard 4x enlargement for the default animated Diamond in profile portraits.
+   Uploaded member photos are not tagged with these classes and are untouched. */
+.dl-dm-profile-avatar.is-diamond-brand-avatar .dl-dm-profile-brand-avatar {
+    transform: scale(5.4) !important;
+    transform-origin: center center !important;
+}
+.created-server-voice-tile .created-server-voice-avatar.is-diamond-brand-avatar .dl-voice-brand-avatar,
+.created-server-voice-tile .created-server-voice-avatar-image.dl-voice-brand-avatar {
+    transform: scale(128) !important;
+    transform-origin: center center !important;
+}
+.voice-row-member-avatar.is-diamond-brand-avatar img,
+.created-server-voice-sidebar-member.is-diamond-brand-avatar img {
+    transform: scale(6) !important;
+    transform-origin: center center !important;
+}
