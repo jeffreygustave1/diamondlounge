@@ -18082,3 +18082,40 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     display: none !important;
   }
 }
+
+
+/* GLOBAL MOBILE BLANK-SCREEN FAILSAFE.
+   The navigation drawer is an overlay. Never hide the underlying main view
+   merely because mobile-nav-open is set: if a drawer transition or a tap
+   handler leaves that class stale, the user must still see the website.
+   The drawer remains above the content and retains its normal open/closed
+   transform, so this does not change the two-column navigation behavior. */
+@media (max-width: 900px) {
+  html, body, .dashboard {
+    min-height: 100% !important;
+  }
+  .dashboard.mobile-nav-open .chat-area,
+  .dashboard.mobile-nav-open .created-server-chat {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+  }
+  .dashboard.mobile-nav-open .chat-area {
+    position: relative !important;
+    z-index: 1 !important;
+    flex: 1 1 0% !important;
+    width: 100% !important;
+  }
+  .dashboard.mobile-nav-open .mobile-sidebar {
+    display: grid !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    z-index: 1002 !important;
+  }
+  .dashboard.mobile-nav-open .mobile-sidebar:not([hidden]) {
+    transform: translate3d(0, 0, 0) !important;
+    pointer-events: auto !important;
+  }
+}
