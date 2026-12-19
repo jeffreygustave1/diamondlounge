@@ -1079,7 +1079,35 @@ onAuthStateChanged(auth, async (user) => {
             voiceInvite.roomId
         );
     } else {
-        openTextChannel("general");
+        // Start at the default VIP-LOUNGE channel picker, not inside #general.
+        // Members must choose a channel before the mobile navigation closes.
+        stopCreatedServerChannels();
+        stopPublicMessages();
+        stopDirectMessages();
+        activeTextChannel = null;
+        activeCreatedServerId = null;
+        activeCreatedServerRecord = null;
+        activeCreatedServerChannelId = null;
+        activeCreatedServerChannelType = null;
+        showLoungeSidebar();
+        hideMainViews();
+        if (loungeView) loungeView.hidden = false;
+        if (communitySidebar) communitySidebar.hidden = false;
+        textChannelButtons.forEach(button => {
+            button.classList.remove("selected");
+            button.setAttribute("aria-pressed", "false");
+        });
+        if (activeChannelName) activeChannelName.textContent = "Choose a channel";
+        if (activeChannelDescription) activeChannelDescription.textContent = "Select a channel from the lounge menu to get started.";
+        if (input) {
+            input.value = "";
+            input.placeholder = "Choose a channel first";
+            input.disabled = true;
+        }
+        if (sendButton) sendButton.disabled = true;
+        const messageList = document.getElementById("messages");
+        if (messageList) messageList.replaceChildren();
+        setMobileSidebar(true);
     }
 });
 
