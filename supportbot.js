@@ -42,7 +42,7 @@ async function getProjectSnapshot(focus=""){
  if(projectSnapshotPromise)return projectSnapshotPromise;
  projectSnapshotPromise=(async()=>{
   try{
-   const tr=await fetch("https://api.github.com/repos/jeffreygustave1/diamond-lounge/git/trees/main?recursive=1");
+   const tr=await fetch("https://api.github.com/repos/jeffreygustave1/diamondlounge/git/trees/main?recursive=1");
    if(!tr.ok)return {manifest:"Repository tree unavailable (HTTP "+tr.status+").",chunks:[]};
    const tree=await tr.json();
    const entries=Array.isArray(tree.tree)?tree.tree:[];
@@ -92,7 +92,7 @@ async function getProjectSnapshot(focus=""){
    for(const path of targets){
     if(!files.has(path)){manifest.push(path+": NOT PRESENT in repository tree");continue;}
     try{
-     const res=await fetch("https://raw.githubusercontent.com/jeffreygustave1/diamond-lounge/main/"+path);
+     const res=await fetch("https://raw.githubusercontent.com/jeffreygustave1/diamondlounge/main/"+path);
      if(!res.ok){manifest.push(path+": FETCH FAILED HTTP "+res.status);continue;}
      const full=await res.text();
      const picked=sampleSource(path,full);
