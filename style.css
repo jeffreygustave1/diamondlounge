@@ -18281,3 +18281,63 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     touch-action: none !important;
   }
 }
+
+
+/* DIAMOND conversation workspace: let chat history take the available space above
+   the composer; keep the composer reachable while the panel itself scrolls. */
+.dl-ai-assistant-panel {
+  display: flex !important;
+  flex-direction: column !important;
+  height: min(690px, 88vh) !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+}
+.dl-ai-assistant-panel .dl-ai-assistant-conversation {
+  flex: 1 1 auto !important;
+  min-height: 150px !important;
+  max-height: none !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain !important;
+}
+.dl-ai-assistant-panel .dl-ai-assistant-status:empty {
+  display: none !important;
+}
+.dl-ai-assistant-panel .dl-ai-assistant-text-form {
+  position: sticky !important;
+  bottom: 0 !important;
+  z-index: 12 !important;
+  flex: 0 0 auto !important;
+  background: rgba(18,21,26,.98) !important;
+  padding: 8px 0 calc(4px + env(safe-area-inset-bottom)) !important;
+}
+.dl-ai-assistant-panel .dl-ai-visual-studio {
+  flex: 0 0 auto !important;
+  max-height: min(42vh, 340px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.dl-ai-assistant-panel .dl-ai-visual-studio[open] {
+  border-color: rgba(225,201,143,.48);
+}
+.dl-ai-assistant-panel .dl-ai-visual-studio > .dl-ai-assistant-actions {
+  margin: 10px 0 12px !important;
+}
+@media (max-width: 900px) {
+  body > #diamondAssistantPanel:not([hidden]) {
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow-y: auto !important;
+  }
+  body > #diamondAssistantPanel:not([hidden]) .dl-ai-assistant-conversation {
+    flex: 1 1 0 !important;
+    min-height: 130px !important;
+    max-height: none !important;
+  }
+  body > #diamondAssistantPanel:not([hidden]) .dl-ai-visual-studio {
+    max-height: min(32dvh, 260px) !important;
+  }
+  body > #diamondAssistantPanel:not([hidden]) .dl-ai-assistant-text-form {
+    position: sticky !important;
+    bottom: 0 !important;
+  }
+}
