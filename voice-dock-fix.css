@@ -835,3 +835,41 @@
     box-sizing: border-box !important;
   }
 }
+
+
+/* FINAL MOBILE OVERRIDE — the expanded created-server Watch tile was
+   explicitly given a champagne border by an earlier rule in this file.
+   Remove that border at its source; do not alter tile geometry or content. */
+@media (max-width: 900px) {
+  html body .created-server-voice-stage.dl-media-stage-expanded
+    > article.dl-watch-voice-tile.dl-media-expanded,
+  html body .created-server-voice-stage-mobile.dl-media-stage-expanded
+    > article.dl-watch-voice-tile.dl-media-expanded,
+  html body #createdServerVoiceStage.dl-media-stage-expanded
+    > article.dl-watch-voice-tile.dl-media-expanded {
+    border: 0 !important;
+    border-color: transparent !important;
+    outline: 0 !important;
+    box-shadow: none !important;
+    background: #08090b !important;
+    background-color: #08090b !important;
+    background-image: none !important;
+  }
+  html body .created-server-voice-stage.dl-media-stage-expanded
+    > article.dl-watch-voice-tile.dl-media-expanded::before,
+  html body .created-server-voice-stage.dl-media-stage-expanded
+    > article.dl-watch-voice-tile.dl-media-expanded::after,
+  html body .created-server-voice-stage-mobile.dl-media-stage-expanded
+    > article.dl-watch-voice-tile.dl-media-expanded::before,
+  html body .created-server-voice-stage-mobile.dl-media-stage-expanded
+    > article.dl-watch-voice-tile.dl-media-expanded::after,
+  html body #createdServerVoiceStage.dl-media-stage-expanded
+    > article.dl-watch-voice-tile.dl-media-expanded::before,
+  html body #createdServerVoiceStage.dl-media-stage-expanded
+    > article.dl-watch-voice-tile.dl-media-expanded::after {
+    content: none !important;
+    display: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+}
