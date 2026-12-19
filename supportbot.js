@@ -104,7 +104,7 @@ async function getProjectSnapshot(focus=""){
    }
    const extra=entries.filter(x=>x.type==="blob"&&/\.(js|css|html|rules)$/i.test(x.path)&&!targets.includes(x.path)).map(x=>x.path);
    manifest.push("Other source files present but not sampled: "+(extra.slice(0,24).join(", ")||"none")+(extra.length>24?" … ("+extra.length+" total)":""));
-   manifest.push("Sampling/request limits: per-file excerpt up to 2100 chars plus a JavaScript function index up to 650 chars; up to 10 source excerpts; at most 16 messages total; each client message capped at 3800 chars to stay below the Worker 4000-char message validator.");
+   manifest.push("Sampling/request limits: per-file excerpt up to 2100 chars plus a JavaScript function index up to 650 chars; up to 8 source excerpts are forwarded; 4 recent chat turns are retained; system context, manifest and current request are reserved within the Worker 16-message cap; each client message is capped at 3800 chars.");
    manifest.push("The live app entry points visible in dashboard.html are script.js, watch-feature.js, supportbot.js, dm-call.js, voice.js, and watchdog.js. Main application features are consolidated in script.js; separate server.js/channels.js/dm.js/calls.js/profile.js files are not part of this repository tree.");
    return {manifest:"REPOSITORY RETRIEVAL STATUS (each source excerpt is a separate message):\n"+manifest.join("\n"),chunks};
   }catch(e){return {manifest:"Repository context unavailable: "+String(e).slice(0,180),chunks:[]};}
@@ -233,15 +233,16 @@ async function send(message){
    : {manifest:"General question: repository source was intentionally not included.",chunks:[]};
   const errorText=diamondBrowserErrors.length?diamondBrowserErrors.join("\n").slice(0,650):"No captured browser errors.";
   const currentPrompt=appRequest
-   ? DIAMOND_SUPPORT_SYSTEM+"\n\nInitial user request: "+(history[0]?.content||value).slice(0,650)+"\n\nRecent browser diagnostics (bounded):\n"+errorText
+   ? DIAMOND_SUPPORT_SYSTEM+"\n\nCurrent user request: "+value.slice(0,650)+"\n\nRecent browser diagnostics (bounded):\n"+errorText
    : DIAMOND_GENERAL_SYSTEM+"\n\nUser question: "+value;
   const messages=[{role:"user",content:currentPrompt.slice(0,3800)}];
   if(appRequest){
    messages.push({role:"user",content:snapshot.manifest.slice(0,3800)});
-   for(const chunk of snapshot.chunks.slice(0,10))messages.push({role:"user",content:chunk.slice(0,3800)});
+   for(const chunk of snapshot.chunks.slice(0,8)messages.push({role:"user",content:chunk.slice(0,3800)});
   }
   // Preserve recent conversational context, including the first exchange, without duplicating the current question.
-  const priorTurns=history.slice(0,-1).slice(-6).map(m=>({role:m.role,content:String(m.content||"").slice(0,1200)}));
+  // Reserve slots for the system context, retrieval manifest, source excerpts and current request.
+  const priorTurns=history.slice(0,-1).slice(-4).map(m=>({role:m.role,content:String(m.content||"").slice(0,900)}));
   messages.push(...priorTurns,{role:"user",content:value.slice(0,1500)});
   const response=await fetch(DIAMOND_AI_ENDPOINT,{
    method:"POST",
