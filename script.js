@@ -1834,7 +1834,37 @@ document.addEventListener("click", event => {
     closeDefaultServerMenu();
 
     if (action.id === "defaultServerOpenButton") {
-        window.openTextChannel?.("general");
+        // OPEN SERVER means enter VIP-LOUNGE's channel picker, not auto-enter #general.
+        // Keep both navigation columns visible until the member explicitly chooses a channel.
+        stopCreatedServerChannels();
+        stopPublicMessages();
+        stopDirectMessages();
+        activeTextChannel = null;
+        activeCreatedServerId = null;
+        activeCreatedServerRecord = null;
+        activeCreatedServerChannelId = null;
+        activeCreatedServerChannelType = null;
+        selectedMember = null;
+        currentConversationId = null;
+        showLoungeSidebar();
+        hideMainViews();
+        if (loungeView) loungeView.hidden = false;
+        if (communitySidebar) communitySidebar.hidden = false;
+        textChannelButtons.forEach(button => {
+            button.classList.remove("selected");
+            button.setAttribute("aria-pressed", "false");
+        });
+        if (activeChannelName) activeChannelName.textContent = "Choose a channel";
+        if (activeChannelDescription) activeChannelDescription.textContent = "Select a channel from the lounge menu to get started.";
+        if (input) {
+            input.value = "";
+            input.placeholder = "Choose a channel first";
+            input.disabled = true;
+        }
+        if (sendButton) sendButton.disabled = true;
+        const messageList = document.getElementById("messages");
+        if (messageList) messageList.replaceChildren();
+        setMobileSidebar(true);
         mainServerButton?.classList.add("selected");
         mainServerButton?.setAttribute("aria-pressed", "true");
         return;
