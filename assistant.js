@@ -4,7 +4,7 @@ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition
 let recognition=null,listening=false,mode="push",wakeArmed=false,busy=false,speechEnabled=false,history=[],availableVoices=[],selectedVoiceURI=localStorage.getItem("diamondAssistantVoiceURI")||"";
 function updateFrame(active){if(!frame)return;if(!active){frame.hidden=true;return;}const a=document.querySelector(".servers")?.getBoundingClientRect(),b=document.getElementById("communitySidebar")?.getBoundingClientRect(),m=document.querySelector(".dashboard > main")?.getBoundingClientRect(),left=a?.left??0,right=b?.width?b.left:m?.right??innerWidth;Object.assign(frame.style,{left:Math.max(2,left+3)+"px",top:"5px",width:Math.max(0,right-left-6)+"px",height:Math.max(0,innerHeight-10)+"px"});frame.hidden=false;}
 function setStatus(message,active=listening){if(statusNode){statusNode.textContent=message;statusNode.classList.toggle("is-active",active);}button?.classList.toggle("is-listening",active);if(listenButton){listenButton.textContent=active?"Stop listening":"Start listening";listenButton.setAttribute("aria-pressed",String(active));listenButton.disabled=busy;}updateFrame(active);}
-function openPanel(){if(!panel)return;panel.hidden=false;button?.setAttribute("aria-expanded","true");positionPanel();syncAssistantTouchShield();}
+const assistantBackground=document.getElementById("dashboard")||document.querySelector(".dashboard");let assistantBackgroundWasInert=false;function setAssistantBackgroundLocked(locked){if(!assistantBackground)return;if(locked){assistantBackgroundWasInert=assistantBackground.inert;assistantBackground.inert=true;}else{assistantBackground.inert=assistantBackgroundWasInert;}}function openPanel(){if(!panel)return;panel.hidden=false;setAssistantBackgroundLocked(true);button?.setAttribute("aria-expanded","true");positionPanel();syncAssistantTouchShield();}
 window.openDiamondAssistant = openPanel;
 // Portal the assistant out of the dashboard stacking context. On iOS, a fixed child
 // inside a transformed/isolated app shell can sit underneath page hit targets.
@@ -22,7 +22,7 @@ function syncAssistantTouchShield(){
  if(panel&&mobile&& !panel.hidden){panel.style.zIndex="2147483000";panel.style.pointerEvents="auto";}
 }
 if(panel){["pointerdown","pointerup","touchstart","touchend","click"].forEach(type=>panel.addEventListener(type,event=>event.stopPropagation()));}
-function closePanel(){if(panel)panel.hidden=true;assistantTouchShield.style.display="none";button?.setAttribute("aria-expanded","false");}
+function closePanel(){if(panel)panel.hidden=true;assistantTouchShield.style.display="none";setAssistantBackgroundLocked(false);button?.setAttribute("aria-expanded","false");}
 function positionPanel(){if(!panel||panel.hidden)return;if(window.matchMedia("(max-width: 900px)").matches){panel.style.left="0px";panel.style.top="0px";panel.style.right="0px";panel.style.bottom="0px";return;}if(!button)return;panel.style.right="";panel.style.bottom="";const r=button.getBoundingClientRect(),w=panel.getBoundingClientRect().width;panel.style.left=Math.min(Math.max(8,r.right+10),innerWidth-w-8)+"px";panel.style.top=Math.min(Math.max(8,r.top),innerHeight-panel.offsetHeight-8)+"px";}
 function addLine(value,kind="reply"){if(!chat)return;const p=document.createElement("p");p.className="dl-ai-line "+(kind==="user"?"dl-ai-user":"dl-ai-reply");p.textContent=value;chat.append(p);chat.scrollTop=chat.scrollHeight;}
 function populateAssistantVoices(){
