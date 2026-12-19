@@ -18610,3 +18610,43 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     margin-top: 12px !important;
   }
 }
+
+
+/* DIAMOND mobile correction: the fixed composer is out of normal flow, so
+   reserve a real slot for the tools after it and give chat a substantial
+   flexible minimum height. This keeps the tools scrollable below the composer. */
+@media (max-width: 900px) {
+  body > #diamondAssistantPanel:not([hidden]) {
+    padding-bottom: calc(68px + env(safe-area-inset-bottom)) !important;
+    overflow-y: auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  body > #diamondAssistantPanel:not([hidden]) > .dl-ai-assistant-conversation {
+    flex: 1 0 40dvh !important;
+    min-height: 40dvh !important;
+    max-height: none !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  body > #diamondAssistantPanel:not([hidden]) > .dl-ai-assistant-text-form {
+    position: fixed !important;
+    left: 16px !important;
+    right: 16px !important;
+    bottom: 0 !important;
+    width: auto !important;
+    margin: 0 !important;
+    padding: 0 0 env(safe-area-inset-bottom) !important;
+    flex: 0 0 auto !important;
+  }
+  body > #diamondAssistantPanel:not([hidden]) > .dl-ai-visual-studio {
+    margin-top: 76px !important;
+  }
+  body > #diamondAssistantPanel:not([hidden]) > .dl-ai-voice-studio,
+  body > #diamondAssistantPanel:not([hidden]) > .dl-ai-voice-shop,
+  body > #diamondAssistantPanel:not([hidden]) > .dl-ai-assistant-settings:not(.dl-ai-mode-picker),
+  body > #diamondAssistantPanel:not([hidden]) > .dl-ai-assistant-help {
+    flex: 0 0 auto !important;
+    margin-top: 12px !important;
+  }
+}
