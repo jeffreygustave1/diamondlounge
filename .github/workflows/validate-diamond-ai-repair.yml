@@ -1,0 +1,32 @@
+name: Validate Diamond AI repair code
+
+on:
+  pull_request:
+    paths:
+      - "supportbot.js"
+      - "assistant.js"
+      - "watchdog.js"
+      - "diamond-support-worker.js"
+      - "diamond-support-github-bridge.js"
+      - ".github/workflows/validate-diamond-ai-repair.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  javascript-syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out proposed changes
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate JavaScript syntax
+        run: |
+          node --check supportbot.js
+          node --check assistant.js
+          node --check watchdog.js
+          node --check diamond-support-worker.js
+          node --check diamond-support-github-bridge.js
