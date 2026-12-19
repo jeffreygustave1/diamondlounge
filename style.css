@@ -18881,3 +18881,18 @@ body.dl-assistant-background-locked>#diamondAssistantPanel{position:fixed!import
   transform-origin: center center !important;
   object-fit: contain !important;
 }
+
+
+/* The assistant's pink animated Diamond is the close control. */
+.dl-ai-assistant-header .dl-ai-assistant-gem-close{
+  display:grid!important;place-items:center!important;flex:0 0 48px!important;
+  width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;
+  padding:0!important;margin:0!important;border:0!important;border-radius:50%!important;
+  background:transparent!important;color:inherit!important;cursor:pointer!important;
+  position:relative!important;z-index:2147483001!important;pointer-events:auto!important;
+  -webkit-tap-highlight-color:transparent;
+}
+.dl-ai-assistant-header .dl-ai-assistant-gem-close:focus-visible{outline:2px solid rgba(232,164,200,.8)!important;outline-offset:3px!important}
+.dl-ai-assistant-header .dl-ai-assistant-panel-gem{pointer-events:none!important}
+body.dl-assistant-background-locked>#diamondAssistantTouchShield{display:none!important;pointer-events:none!important}
+body.dl-assistant-background-locked>#diamondAssistantPanel{z-index:2147483000!important;pointer-events:auto!important}

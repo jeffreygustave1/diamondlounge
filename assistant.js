@@ -43,11 +43,12 @@ function syncAssistantTouchShield(){
  const open=!!panel&&!panel.hidden;
  // Keep a real, viewport-wide hit-test barrier on every device size.
  // It sits immediately below DIAMOND and above every dashboard surface.
- assistantTouchShield.style.display=open?"block":"none";
- assistantTouchShield.style.pointerEvents=open?"auto":"none";
- assistantTouchShield.style.zIndex="100000";
+ // Background blocking uses inert + capture guards, never an overlay.
+ // An overlay can intercept the assistant's own taps on iOS.
+ assistantTouchShield.style.display="none";
+ assistantTouchShield.style.pointerEvents="none";
  if(panel&&open){
-  panel.style.zIndex="100001";
+  panel.style.zIndex="2147483000";
   panel.style.pointerEvents="auto";
   panel.style.position="fixed";
  }
