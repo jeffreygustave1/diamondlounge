@@ -49,12 +49,18 @@
     const safeDetails=value=>{
       let parsed={};
       try{parsed=JSON.parse(JSON.stringify(value||{}));}catch{return {};}
-      if(parsed&&typeof parsed==="object"&&!Array.isArray(parsed)){
-        for(const key of ["url","src","href","requestUrl","resourceUrl"]){
-          if(typeof parsed[key]==="string")parsed[key]=safeUrl(parsed[key]);
+      const visit=(item,key="")=>{
+        if(typeof item==="string")return ["url","src","href","requestUrl","resourceUrl"].includes(key.toLowerCase())?safeUrl(item):safeText(item);
+        if(Array.isArray(item))return item.slice(0,12).map(child=>visit(child));
+        if(item&&typeof item==="object"){
+          const out={};
+          Object.keys(item).slice(0,20).forEach(name=>{out[name.slice(0,60)]=visit(item[name],name);});
+          return out;
         }
-      }
-      return JSON.parse(redact(JSON.stringify(parsed)).replace(/https?:\/\/[^\s"'<>]+/g,'"[URL]"'));
+        if(typeof item==="number"||typeof item==="boolean"||item===null)return item;
+        return String(item).slice(0,120);
+      };
+      return visit(parsed);
     };
     const safe=recent.map(e=>{
       const type=String(e.type||"Unknown").slice(0,80);
