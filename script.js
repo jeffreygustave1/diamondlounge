@@ -37,6 +37,18 @@ const activeChannelName = document.getElementById("activeChannelName");
 const activeChannelDescription = document.getElementById("activeChannelDescription");
 const textChannelButtons = [...document.querySelectorAll(".text-channel")];
 
+// Dismiss the on-screen keyboard whenever any chat composer submits.
+// Capture phase covers public, private, server and voice chat consistently.
+document.addEventListener("submit", event => {
+    const form = event.target;
+    const focused = document.activeElement;
+    if (form instanceof HTMLFormElement && focused instanceof HTMLElement &&
+        form.contains(focused) &&
+        focused.matches('input:not([type="hidden"]), textarea, [contenteditable="true"]')) {
+        focused.blur();
+    }
+}, true);
+
 const dashboard = document.querySelector(".dashboard");
 
 const dmHomeButton = document.getElementById("dmHomeButton");
@@ -1681,7 +1693,7 @@ function handleDiamondBotCommand(rawCommand) {
     if (messagesElement) messagesElement.scrollTop = messagesElement.scrollHeight;
     input.value = "";
     clearChatReply("public");
-    input.focus();
+    input.blur();
     return true;
 }
 
@@ -1706,7 +1718,7 @@ async function sendMessage() {
 
         input.value = "";
         clearChatReply("public");
-        input.focus();
+        input.blur();
     } catch (error) {
         console.error("Message send failed:", error);
 
@@ -3470,7 +3482,7 @@ async function sendDirectMessage() {
             dmStatus.textContent = "";
             dmStatus.classList.remove("error");
         }
-        dmMessageInput.focus();
+        dmMessageInput.blur();
         return true;
     } catch (error) {
         console.error("Private message send failed:", error);
@@ -4887,7 +4899,7 @@ async function sendCreatedServerMessage() {
         ) {
             createdServerMessageInput.value = "";
             clearChatReply("server");
-            createdServerMessageInput.focus();
+            createdServerMessageInput.blur();
         }
     } catch (error) {
         console.error("Created server message failed:", error);
@@ -6037,7 +6049,7 @@ function openDefaultVoiceChat(channelName) {
                 createdAt: serverTimestamp()
             });
             field.value = "";
-            field.focus();
+            field.blur();
         } catch (error) {
             console.error("Default voice chat send failed:", error);
             alert(error.code === "permission-denied"
