@@ -15,7 +15,27 @@ body.dl-assistant-background-locked>:not(#diamondAssistantPanel):not(#diamondAss
 }
 `;
 (document.head||document.documentElement).appendChild(assistantBackgroundLockStyle);
-const assistantBackgroundLocks=[];let assistantScrollLockSnapshot=null,assistantBackgroundObserver=null;function lockDashboardElement(element){if(!element||element===panel||element===assistantTouchShield||element.id==="diamondAssistantPanel"||element.id==="diamondAssistantTouchShield")return;if(!assistantBackgroundLocks.some(entry=>entry.element===element))assistantBackgroundLocks.push({element,inert:element.inert,ariaHidden:element.getAttribute("aria-hidden")});element.inert=true;element.setAttribute("aria-hidden","true");}function setAssistantBackgroundLocked(locked){if(locked){document.documentElement.classList.add("dl-assistant-background-locked");document.body.classList.add("dl-assistant-background-locked");assistantBackgroundLocks.length=0;Array.from(document.body.children).forEach(lockDashboardElement);if(!assistantBackgroundObserver){assistantBackgroundObserver=new MutationObserver(records=>{if(!panel||panel.hidden)return;records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType===1)lockDashboardElement(node);}));});assistantBackgroundObserver.observe(document.body,{childList:true});}if(!assistantScrollLockSnapshot){assistantScrollLockSnapshot={htmlOverflow:document.documentElement.style.overflow,bodyOverflow:document.body.style.overflow,bodyPosition:document.body.style.position,bodyTop:document.body.style.top,bodyLeft:document.body.style.left,bodyRight:document.body.style.right,bodyWidth:document.body.style.width,scrollY:window.scrollY};document.documentElement.style.overflow="hidden";document.body.style.overflow="hidden";document.body.style.position="fixed";document.body.style.top=(-assistantScrollLockSnapshot.scrollY)+"px";document.body.style.left="0";document.body.style.right="0";document.body.style.width="100%";}}else{document.documentElement.classList.remove("dl-assistant-background-locked");document.body.classList.remove("dl-assistant-background-locked");if(assistantBackgroundObserver){assistantBackgroundObserver.disconnect();assistantBackgroundObserver=null;}assistantBackgroundLocks.splice(0).forEach(({element,inert,ariaHidden})=>{if(element.isConnected){element.inert=inert;if(ariaHidden===null)element.removeAttribute("aria-hidden");else element.setAttribute("aria-hidden",ariaHidden);}});if(assistantScrollLockSnapshot){const saved=assistantScrollLockSnapshot;document.documentElement.style.overflow=saved.htmlOverflow;document.body.style.overflow=saved.bodyOverflow;document.body.style.position=saved.bodyPosition;document.body.style.top=saved.bodyTop;document.body.style.left=saved.bodyLeft;document.body.style.right=saved.bodyRight;document.body.style.width=saved.bodyWidth;assistantScrollLockSnapshot=null;window.scrollTo(0,saved.scrollY);}}}function openPanel(){if(!panel)return;panel.hidden=false;setAssistantBackgroundLocked(true);button?.setAttribute("aria-expanded","true");positionPanel();syncAssistantTouchShield();}
+const assistantBackgroundLocks=[];let assistantScrollLockSnapshot=null;
+function setAssistantBackgroundLocked(locked){
+ if(locked){
+  document.documentElement.classList.add("dl-assistant-background-locked");
+  document.body.classList.add("dl-assistant-background-locked");
+  if(!assistantScrollLockSnapshot){
+   assistantScrollLockSnapshot={htmlOverflow:document.documentElement.style.overflow,bodyOverflow:document.body.style.overflow};
+   document.documentElement.style.overflow="hidden";
+   document.body.style.overflow="hidden";
+  }
+ }else{
+  document.documentElement.classList.remove("dl-assistant-background-locked");
+  document.body.classList.remove("dl-assistant-background-locked");
+  if(assistantScrollLockSnapshot){
+   document.documentElement.style.overflow=assistantScrollLockSnapshot.htmlOverflow;
+   document.body.style.overflow=assistantScrollLockSnapshot.bodyOverflow;
+   assistantScrollLockSnapshot=null;
+  }
+ }
+}
+function openPanel(){if(!panel)return;panel.hidden=false;setAssistantBackgroundLocked(true);button?.setAttribute("aria-expanded","true");positionPanel();syncAssistantTouchShield();}
 window.openDiamondAssistant = openPanel;
 // Portal the assistant out of the dashboard stacking context. On iOS, a fixed child
 // inside a transformed/isolated app shell can sit underneath page hit targets.

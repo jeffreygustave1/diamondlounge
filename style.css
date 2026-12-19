@@ -18916,3 +18916,7 @@ body.dl-assistant-background-locked>#diamondAssistantPanel{
   z-index:1000001!important;
   pointer-events:auto!important;
 }
+
+/* Modal input lock only: preserve dashboard columns and visibility. */
+html.dl-assistant-background-locked,body.dl-assistant-background-locked{overflow:hidden!important;overscroll-behavior:none!important}
+body.dl-assistant-background-locked>:not(#diamondAssistantPanel):not(#diamondAssistantTouchShield){pointer-events:none!important;user-select:none!important}
