@@ -18477,3 +18477,60 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     touch-action: manipulation !important;
   }
 }
+
+
+/* DIAMOND MOBILE: true bottom-docked composer.
+   Keep the panel fixed to the visual viewport, make the conversation consume
+   remaining space, and let the optional tools scroll above the composer.
+   The composer is the final flex child, not sticky inside a scrolling panel. */
+@media (max-width: 900px) {
+  html body > #diamondAssistantPanel:not([hidden]) {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    max-height: 100dvh !important;
+    padding: max(14px, env(safe-area-inset-top)) 14px 0 !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+  }
+  html body > #diamondAssistantPanel:not([hidden]) > #diamondAssistantConversation {
+    flex: 1 1 0px !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    margin: 6px 0 8px !important;
+  }
+  html body > #diamondAssistantPanel:not([hidden]) > .dl-ai-assistant-tools-scroll {
+    order: 2 !important;
+    flex: 0 1 auto !important;
+    min-height: 0 !important;
+    max-height: 22dvh !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior: contain !important;
+    padding: 0 0 8px !important;
+  }
+  html body > #diamondAssistantPanel:not([hidden]) > #diamondAssistantTextForm {
+    order: 3 !important;
+    position: relative !important;
+    inset: auto !important;
+    bottom: auto !important;
+    flex: 0 0 auto !important;
+    align-self: stretch !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 8px 0 calc(8px + env(safe-area-inset-bottom)) !important;
+    box-sizing: border-box !important;
+    z-index: 100 !important;
+  }
+  html body > #diamondAssistantPanel:not([hidden]) > #diamondAssistantTextForm input {
+    min-height: 54px !important;
+    font-size: 16px !important;
+  }
+}
