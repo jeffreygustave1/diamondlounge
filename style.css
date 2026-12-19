@@ -18119,3 +18119,17 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     pointer-events: auto !important;
   }
 }
+
+
+/* iOS Safari input zoom prevention — keep text-entry controls at 16px minimum.
+   Safari zooms the page when a focused form control uses smaller text; the
+   zoom often remains after Send is tapped, making the whole site look enlarged. */
+@media (max-width: 900px) {
+  html body input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]):not([type="reset"]),
+  html body textarea,
+  html body select,
+  html body [contenteditable="true"],
+  html body [contenteditable=""] {
+    font-size: 16px !important;
+  }
+}
