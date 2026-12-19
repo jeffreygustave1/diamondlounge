@@ -14,6 +14,15 @@ const assistantTools=panel?.querySelector(".dl-ai-assistant-tools-scroll");
 if(panel&&textForm&&assistantTools&&textForm.nextElementSibling!==assistantTools){
  panel.insertBefore(assistantTools,textForm.nextElementSibling);
 }
+// The composer is viewport-fixed, so reserve its exact height in the scroll flow.
+// This keeps the tools below it instead of letting them rise into the conversation area.
+let assistantComposerSpacer=panel?.querySelector(".dl-ai-composer-flow-spacer");
+if(panel&&textForm&&!assistantComposerSpacer){
+ assistantComposerSpacer=document.createElement("div");
+ assistantComposerSpacer.className="dl-ai-composer-flow-spacer";
+ assistantComposerSpacer.setAttribute("aria-hidden","true");
+ textForm.insertAdjacentElement("afterend",assistantComposerSpacer);
+}
 const assistantTouchShield=document.createElement("div");
 assistantTouchShield.id="diamondAssistantTouchShield";
 assistantTouchShield.setAttribute("aria-hidden","true");
