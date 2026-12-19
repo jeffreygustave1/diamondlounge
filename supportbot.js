@@ -258,10 +258,10 @@ async function handleDiamondMemoryCommand(value) {
  }
  if(/^remember(?:\s+(decision|fix|architecture|constraint|other))?\s*:/i.test(text)||/^save to (?:the )?(?:project )?memory\s*:/i.test(text)) {
   if(!isDiamondMemoryOwner())return "Only the verified Diamond Lounge owner can add shared project memory.";
-  const match=text.match(/^remember(?:\s+(decision|fix|architecture|constraint|other))?\s*:\s*([\s\S]+)$/i)
-   ||text.match(/^save to (?:the )?(?:project )?memory\s*:\s*([\s\S]+)$/i);
-  const category=match?.[1]||"project";
-  const raw=match?.[2]||match?.[1];
+  let match=text.match(/^remember(?:\s+(decision|fix|architecture|constraint|other))?\s*:\s*([\s\S]+)$/i);
+  let category=match?.[1]||"project";
+  let raw=match?.[2]||"";
+  if(!match){match=text.match(/^save to (?:the )?(?:project )?memory\s*:\s*([\s\S]+)$/i);category="project";raw=match?.[1]||"";}
   const entry=safeDiamondMemoryText(raw);
   const existing=await getDoc(DIAMOND_MEMORY_REF);
   const prior=existing.exists()?String(existing.data().summary||""):"";
