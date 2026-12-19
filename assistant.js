@@ -37,7 +37,7 @@ if(panel&&textForm&&!assistantComposerSpacer){
 const assistantTouchShield=document.createElement("div");
 assistantTouchShield.id="diamondAssistantTouchShield";
 assistantTouchShield.setAttribute("aria-hidden","true");
-Object.assign(assistantTouchShield.style,{position:"fixed",inset:"0",zIndex:"2147482999",display:"none",background:"rgba(0,0,0,0.001)",pointerEvents:"none",touchAction:"none",userSelect:"none"});
+Object.assign(assistantTouchShield.style,{position:"fixed",inset:"0",zIndex:"2147483646",display:"none",background:"rgba(0,0,0,0.001)",pointerEvents:"none",touchAction:"none",userSelect:"none"});
 document.body.appendChild(assistantTouchShield);
 function syncAssistantTouchShield(){
  const open=!!panel&&!panel.hidden;
@@ -47,7 +47,7 @@ function syncAssistantTouchShield(){
  assistantTouchShield.style.pointerEvents=open?"auto":"none";
  assistantTouchShield.style.zIndex="2147482999";
  if(panel&&open){
-  panel.style.zIndex="2147483000";
+  panel.style.zIndex="2147483647";
   panel.style.pointerEvents="auto";
   panel.style.position="fixed";
  }
