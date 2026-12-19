@@ -33,6 +33,17 @@
   };
   function redact(value){return String(value??"").replace(/(token|password|passwd|secret|authorization|api[_-]?key|credential)([=: ]+)[^&\\s,;]+/gi,"$1$2[REDACTED]").replace(/([?&](?:token|key|auth|password|secret)=)[^&\\s]+/gi,"$1[REDACTED]");}
   function reportText(){const header=["DIAMOND LOUNGE DIAGNOSTIC REPORT","Time: "+new Date().toISOString(),"Page: "+location.origin+location.pathname,"Browser: "+navigator.userAgent,"Events captured: "+entries.length,""];return header.concat(entries.map((e,i)=>[i+1,e.time,e.type,redact(e.message),redact(JSON.stringify(e.details))].join("\n")).join("\n\n")).join("\n");}
+  // Share only bounded, redacted diagnostic evidence with the in-app AI.
+  // Raw request bodies, credentials, query strings, and message contents are never collected here.
+  function aiReportText(){
+    const safe=entries.slice(-35).map(e=>({
+      time:e.time,
+      type:String(e.type||"").slice(0,80),
+      message:redact(e.message).replace(/https?:\/\/[^\s"'<>]+/g,"[URL]").slice(0,360),
+      details:redact(JSON.stringify(e.details||{})).replace(/https?:\/\/[^\s"'<>]+/g,"[URL]").slice(0,420)
+    }));
+    return JSON.stringify({page:location.pathname,event_count:entries.length,recent_events:safe}).slice(0,6000);
+  }
   function openPanel(){if(panel){panel.style.display="flex";render();}}
   function closePanel(){if(panel)panel.style.display="none";}
   function installUI(){
@@ -63,6 +74,6 @@
   }
   function render(){if(count)count.textContent=String(entries.length);if(panel){panel.querySelector("[data-summary]").textContent=entries.length+" captured event(s). Stored locally in this page session. Copy the report to share it.";panel.querySelector("[data-log]").textContent=entries.length?reportText():"No errors captured yet. If the app is blank, refresh and reproduce the issue, then reopen Watchdog.";}}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",installUI,{once:true});else installUI();
-  window.DiamondWatchdog={getReports:()=>entries.slice(),clear:()=>{entries.length=0;render();},open:openPanel};
+  window.DiamondWatchdog={getReports:()=>entries.slice(),getAIReport:aiReportText,clear:()=>{entries.length=0;render();},open:openPanel};
   record("Watchdog started","Diagnostics enabled for this browser session.");
 })();
