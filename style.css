@@ -18133,3 +18133,29 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     font-size: 16px !important;
   }
 }
+
+
+/* FINAL iOS SEND-ZOOM FIX.
+   The chat send handlers deliberately refocus the composer after a successful
+   send so members can keep typing. Safari zooms when the focused input's
+   computed font is below 16px. ID-level selectors override older compact
+   composer rules that used more specific 10–15px declarations. */
+@media (max-width: 900px) {
+  html body #messageInput,
+  html body #dmMessageInput,
+  html body #createdServerMessageInput,
+  html body #supportBotInput,
+  html body #supportBotMessageInput,
+  html body input#messageInput,
+  html body input#dmMessageInput,
+  html body input#createdServerMessageInput,
+  html body textarea#messageInput,
+  html body textarea#dmMessageInput,
+  html body textarea#createdServerMessageInput {
+    font-size: 16px !important;
+    -webkit-text-size-adjust: 100% !important;
+    text-size-adjust: 100% !important;
+    transform: none !important;
+    zoom: 1 !important;
+  }
+}
