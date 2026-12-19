@@ -18252,3 +18252,32 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     touch-action: manipulation !important;
   }
 }
+
+
+/* iOS mobile assistant: the panel is portalled to body and a real hit-test shield
+   sits between it and the app, preventing taps from activating the page beneath. */
+@media (max-width: 900px) {
+  body > #diamondAssistantPanel:not([hidden]) {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    max-width: 100vw !important;
+    max-height: 100vh !important;
+    max-height: 100dvh !important;
+    z-index: 2147483000 !important;
+    pointer-events: auto !important;
+    touch-action: pan-y !important;
+    overscroll-behavior: contain !important;
+    isolation: isolate !important;
+    box-sizing: border-box !important;
+  }
+  body > #diamondAssistantTouchShield {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 2147482999 !important;
+    pointer-events: auto !important;
+    touch-action: none !important;
+  }
+}
