@@ -1,6 +1,6 @@
 // Diamond Support GitHub Repair Bridge — owner-authenticated, exact-match patch PRs only.
 // GitHub credentials remain in Worker secrets. The bridge never writes to main or auto-merges.
-const REPO="jeffreygustave1/diamond-lounge";
+const REPO="jeffreygustave1/diamondlounge";
 const ORIGIN="https://diamond-lounge.pages.dev";
 const MAX_FILES=6,MAX_FILE_SIZE=120000,MAX_TOTAL=300000,MAX_EDITS=8;
 const ALLOWED=new Set([
