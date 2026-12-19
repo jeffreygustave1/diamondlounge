@@ -2302,7 +2302,7 @@ function showScreenShareMenu(trigger = screenButton) {
     menu.setAttribute("role", "dialog");
     menu.setAttribute("aria-label", screenOn ? "Screen share options" : "Screen sharing options");
     Object.assign(menu.style, {
-        position: "fixed", zIndex: "10050", minWidth: "220px", padding: "12px",
+        position: "fixed", zIndex: "2147483001", minWidth: "220px", padding: "12px", pointerEvents: "auto",
         border: "1px solid rgba(199,169,107,.34)", borderRadius: "15px",
         background: "linear-gradient(145deg, rgba(199,169,107,.13), rgba(29,30,35,.30))",
         color: "var(--gold-bright, #e1c98f)",
@@ -2487,10 +2487,13 @@ async function startScreenShare(replacing = false) {
 }
 
 async function toggleScreen(trigger) {
-    if (!localStream) return;
     const button = trigger instanceof Event
         ? (trigger.currentTarget instanceof HTMLElement ? trigger.currentTarget : screenButton)
         : (trigger instanceof HTMLElement ? trigger : screenButton);
+    if (!localStream) {
+        setStatus("Connect to voice before opening screen-share options.");
+        return;
+    }
     const existingMenu = document.getElementById("diamondScreenShareMenu");
     if (existingMenu) {
         closeScreenShareMenu(existingMenu);
