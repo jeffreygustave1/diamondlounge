@@ -13353,7 +13353,7 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     height: 100% !important;
     object-fit: cover !important;
     border-radius: 50% !important;
-    transform: scale(8) !important;
+    transform: scale(32) !important;
     transform-origin: center center !important;
 }
 
