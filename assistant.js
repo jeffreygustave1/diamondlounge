@@ -6,8 +6,10 @@ function updateFrame(active){if(!frame)return;if(!active){frame.hidden=true;retu
 function setStatus(message,active=listening){if(statusNode){statusNode.textContent=message;statusNode.classList.toggle("is-active",active);}button?.classList.toggle("is-listening",active);if(listenButton)listenButton.disabled=active||busy;if(stopButton)stopButton.disabled=!active;updateFrame(active);}
 function openPanel(){if(!panel)return;panel.hidden=false;button?.setAttribute("aria-expanded","true");positionPanel();}
 window.openDiamondAssistant = openPanel;
+// Prevent mobile touch/click events inside the assistant from reaching page-level navigation handlers.
+if(panel){["pointerdown","touchstart","click"].forEach(type=>panel.addEventListener(type,event=>event.stopPropagation()));}
 function closePanel(){if(panel)panel.hidden=true;button?.setAttribute("aria-expanded","false");}
-function positionPanel(){if(!panel||panel.hidden||!button)return;const r=button.getBoundingClientRect(),w=panel.getBoundingClientRect().width;panel.style.left=Math.min(Math.max(8,r.right+10),innerWidth-w-8)+"px";panel.style.top=Math.min(Math.max(8,r.top),innerHeight-panel.offsetHeight-8)+"px";}
+function positionPanel(){if(!panel||panel.hidden)return;if(window.matchMedia("(max-width: 900px)").matches){panel.style.left="0px";panel.style.top="0px";panel.style.right="0px";panel.style.bottom="0px";return;}if(!button)return;panel.style.right="";panel.style.bottom="";const r=button.getBoundingClientRect(),w=panel.getBoundingClientRect().width;panel.style.left=Math.min(Math.max(8,r.right+10),innerWidth-w-8)+"px";panel.style.top=Math.min(Math.max(8,r.top),innerHeight-panel.offsetHeight-8)+"px";}
 function addLine(value,kind="reply"){if(!chat)return;const p=document.createElement("p");p.className="dl-ai-line "+(kind==="user"?"dl-ai-user":"dl-ai-reply");p.textContent=value;chat.append(p);chat.scrollTop=chat.scrollHeight;}
 function populateAssistantVoices(){
  if(!("speechSynthesis"in window))return;
