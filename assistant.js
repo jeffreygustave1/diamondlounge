@@ -37,13 +37,20 @@ if(panel&&textForm&&!assistantComposerSpacer){
 const assistantTouchShield=document.createElement("div");
 assistantTouchShield.id="diamondAssistantTouchShield";
 assistantTouchShield.setAttribute("aria-hidden","true");
-Object.assign(assistantTouchShield.style,{position:"fixed",inset:"0",zIndex:"2147482999",display:"none",background:"transparent",pointerEvents:"auto",touchAction:"none"});
+Object.assign(assistantTouchShield.style,{position:"fixed",inset:"0",zIndex:"2147482999",display:"none",background:"rgba(0,0,0,0.001)",pointerEvents:"none",touchAction:"none",userSelect:"none"});
 document.body.appendChild(assistantTouchShield);
 function syncAssistantTouchShield(){
- const mobile=window.matchMedia("(max-width: 900px)").matches;
- const open=!!panel&&!panel.hidden&&mobile;
+ const open=!!panel&&!panel.hidden;
+ // Keep a real, viewport-wide hit-test barrier on every device size.
+ // It sits immediately below DIAMOND and above every dashboard surface.
  assistantTouchShield.style.display=open?"block":"none";
- if(panel&&mobile&& !panel.hidden){panel.style.zIndex="2147483000";panel.style.pointerEvents="auto";}
+ assistantTouchShield.style.pointerEvents=open?"auto":"none";
+ assistantTouchShield.style.zIndex="2147482999";
+ if(panel&&open){
+  panel.style.zIndex="2147483000";
+  panel.style.pointerEvents="auto";
+  panel.style.position="fixed";
+ }
 }
 if(panel){["pointerdown","pointerup","touchstart","touchend","click"].forEach(type=>panel.addEventListener(type,event=>event.stopPropagation()));}
 // iOS can occasionally hit-test a stale underlying layer on the first tap.
@@ -52,6 +59,13 @@ if(panel){["pointerdown","pointerup","touchstart","touchend","click"].forEach(ty
 function blockOutsideAssistantEvent(event){if(!panel||panel.hidden||panel.contains(event.target))return;if(event.cancelable)event.preventDefault();event.stopImmediatePropagation();}
 ["pointerdown","pointerup","mousedown","mouseup","touchstart","touchend","touchmove","wheel","click","dblclick","contextmenu"].forEach(type=>document.addEventListener(type,blockOutsideAssistantEvent,{capture:true,passive:false}));
 document.addEventListener("keydown",event=>{if(!panel||panel.hidden||panel.contains(event.target))return;if(["Tab","Enter"," ","ArrowUp","ArrowDown","ArrowLeft","ArrowRight","PageUp","PageDown","Home","End","Backspace"].includes(event.key)){event.preventDefault();event.stopImmediatePropagation();}},{capture:true});
+document.addEventListener("focusin",event=>{
+ if(!panel||panel.hidden||panel.contains(event.target))return;
+ event.stopImmediatePropagation();
+ try{event.target.blur();}catch{}
+ const first=panel.querySelector('button:not([disabled]),input:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])');
+ first?.focus({preventScroll:true});
+},{capture:true});
 function closePanel(){if(panel)panel.hidden=true;assistantTouchShield.style.display="none";setAssistantBackgroundLocked(false);button?.setAttribute("aria-expanded","false");}
 function positionPanel(){if(!panel||panel.hidden)return;if(window.matchMedia("(max-width: 900px)").matches){panel.style.left="0px";panel.style.top="0px";panel.style.right="0px";panel.style.bottom="0px";return;}if(!button)return;panel.style.right="";panel.style.bottom="";const r=button.getBoundingClientRect(),w=panel.getBoundingClientRect().width;panel.style.left=Math.min(Math.max(8,r.right+10),innerWidth-w-8)+"px";panel.style.top=Math.min(Math.max(8,r.top),innerHeight-panel.offsetHeight-8)+"px";}
 function addLine(value,kind="reply"){if(!chat)return;const p=document.createElement("p");p.className="dl-ai-line "+(kind==="user"?"dl-ai-user":"dl-ai-reply");p.textContent=value;chat.append(p);chat.scrollTop=chat.scrollHeight;}
