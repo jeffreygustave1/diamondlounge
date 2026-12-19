@@ -39,8 +39,8 @@
     const safe=entries.slice(-35).map(e=>({
       time:e.time,
       type:String(e.type||"").slice(0,80),
-      message:redact(e.message).replace(/https?:\\/\\/[^\\s"'<>]+/g,"[URL]").slice(0,360),
-      details:redact(JSON.stringify(e.details||{})).replace(/https?:\\/\\/[^\\s"'<>]+/g,"[URL]").slice(0,420)
+      message:redact(e.message).replace(/https?:\/\/[^\s"'<>]+/g,"[URL]").slice(0,360),
+      details:redact(JSON.stringify(e.details||{})).replace(/https?:\/\/[^\s"'<>]+/g,"[URL]").slice(0,420)
     }));
     return JSON.stringify({page:location.pathname,event_count:entries.length,recent_events:safe}).slice(0,6000);
   }
