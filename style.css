@@ -18534,3 +18534,79 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     margin-top: 12px !important;
   }
 }
+
+
+/* DIAMOND MOBILE FINAL: composer is genuinely viewport-anchored; the chat
+   takes the remaining space and secondary panels remain scrollable beneath it.
+   This final block intentionally supersedes earlier sticky/fixed experiments. */
+@media (max-width: 900px) {
+  body > #diamondAssistantPanel:not([hidden]) {
+    position: fixed !important;
+    inset: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    min-height: 100dvh !important;
+    max-height: 100dvh !important;
+    box-sizing: border-box !important;
+    padding: max(16px, env(safe-area-inset-top)) 16px 68px !important;
+    margin: 0 !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+    scroll-padding-bottom: 72px !important;
+  }
+  body > #diamondAssistantPanel:not([hidden]) > .dl-ai-assistant-header,
+  body > #diamondAssistantPanel:not([hidden]) > .dl-ai-mode-picker {
+    flex: 0 0 auto !important;
+  }
+  body > #diamondAssistantPanel:not([hidden]) > .dl-ai-assistant-conversation {
+    flex: 1 0 0 !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 8px 0 10px !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+  }
+  body > #diamondAssistantPanel:not([hidden]) > .dl-ai-assistant-status:empty {
+    display: none !important;
+  }
+  body > #diamondAssistantPanel:not([hidden]) > .dl-ai-assistant-text-form {
+    position: fixed !important;
+    left: 16px !important;
+    right: 16px !important;
+    bottom: 0 !important;
+    width: auto !important;
+    flex: 0 0 auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    z-index: 2147483001 !important;
+  }
+  body > #diamondAssistantPanel:not([hidden]) > .dl-ai-assistant-text-form::before,
+  body > #diamondAssistantPanel:not([hidden]) > .dl-ai-assistant-text-form::after {
+    display: none !important;
+    content: none !important;
+  }
+  body > #diamondAssistantPanel:not([hidden]) > .dl-ai-assistant-text-form input {
+    display: block !important;
+    width: 100% !important;
+    min-height: 58px !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    font-size: 17px !important;
+    border-radius: 12px 12px 0 0 !important;
+  }
+  body > #diamondAssistantPanel:not([hidden]) > .dl-ai-assistant-settings:not(.dl-ai-mode-picker),
+  body > #diamondAssistantPanel:not([hidden]) > .dl-ai-assistant-help {
+    order: 5 !important;
+    flex: 0 0 auto !important;
+    margin-top: 12px !important;
+  }
+}

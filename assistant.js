@@ -12,8 +12,7 @@ if(panel && panel.parentElement!==document.body)document.body.appendChild(panel)
 const assistantTouchShield=document.createElement("div");
 assistantTouchShield.id="diamondAssistantTouchShield";
 assistantTouchShield.setAttribute("aria-hidden","true");
-Object.assign(assistantTouchShield.style,{position:"fixed",inset:"0",zIndex:"2147482999",display:"none",background:"transparent",pointerEvents:"auto",touchAction:"none"});
-["pointerdown","pointerup","touchstart","touchend","click"].forEach(type=>assistantTouchShield.addEventListener(type,event=>{event.preventDefault();event.stopPropagation();},{passive:false}));
+Object.assign(assistantTouchShield.style,{position:"fixed",inset:"0",zIndex:"2147482999",display:"none",background:"transparent",pointerEvents:"none",touchAction:"none"});
 document.body.appendChild(assistantTouchShield);
 function syncAssistantTouchShield(){
  const mobile=window.matchMedia("(max-width: 900px)").matches;
@@ -22,6 +21,11 @@ function syncAssistantTouchShield(){
  if(panel&&mobile&& !panel.hidden){panel.style.zIndex="2147483000";panel.style.pointerEvents="auto";}
 }
 if(panel){["pointerdown","pointerup","touchstart","touchend","click"].forEach(type=>panel.addEventListener(type,event=>event.stopPropagation()));}
+// iOS can occasionally hit-test a stale underlying layer on the first tap.
+// Guard document capture only for events whose target is outside the open assistant;
+// controls and native disclosure summaries inside DIAMOND keep their first tap.
+function blockOutsideAssistantEvent(event){if(!panel||panel.hidden||!window.matchMedia("(max-width: 900px)").matches||panel.contains(event.target))return;event.preventDefault();event.stopImmediatePropagation();}
+["pointerdown","pointerup","touchstart","touchend","click"].forEach(type=>document.addEventListener(type,blockOutsideAssistantEvent,{capture:true,passive:false}));
 function closePanel(){if(panel)panel.hidden=true;assistantTouchShield.style.display="none";setAssistantBackgroundLocked(false);button?.setAttribute("aria-expanded","false");}
 function positionPanel(){if(!panel||panel.hidden)return;if(window.matchMedia("(max-width: 900px)").matches){panel.style.left="0px";panel.style.top="0px";panel.style.right="0px";panel.style.bottom="0px";return;}if(!button)return;panel.style.right="";panel.style.bottom="";const r=button.getBoundingClientRect(),w=panel.getBoundingClientRect().width;panel.style.left=Math.min(Math.max(8,r.right+10),innerWidth-w-8)+"px";panel.style.top=Math.min(Math.max(8,r.top),innerHeight-panel.offsetHeight-8)+"px";}
 function addLine(value,kind="reply"){if(!chat)return;const p=document.createElement("p");p.className="dl-ai-line "+(kind==="user"?"dl-ai-user":"dl-ai-reply");p.textContent=value;chat.append(p);chat.scrollTop=chat.scrollHeight;}
