@@ -36,13 +36,46 @@
   // Share only bounded, redacted diagnostic evidence with the in-app AI.
   // Raw request bodies, credentials, query strings, and message contents are never collected here.
   function aiReportText(){
-    const safe=entries.slice(-35).map(e=>({
-      time:e.time,
-      type:String(e.type||"").slice(0,80),
-      message:redact(e.message).replace(/https?:\/\/[^\s"'<>]+/g,"[URL]").slice(0,360),
-      details:redact(JSON.stringify(e.details||{})).replace(/https?:\/\/[^\s"'<>]+/g,"[URL]").slice(0,420)
-    }));
-    return JSON.stringify({page:location.pathname,event_count:entries.length,recent_events:safe}).slice(0,6000);
+    const recent=entries.slice(-35);
+    const typeCounts={};
+    const signatures=new Map();
+    const safeUrl=value=>{
+      try{
+        const parsed=new URL(String(value||""),location.href);
+        return parsed.origin===location.origin?parsed.pathname.slice(0,180):"[external resource]";
+      }catch{return "";}
+    };
+    const safeText=value=>redact(value).replace(/https?:\/\/[^\s"'<>]+/g,"[URL]").slice(0,360);
+    const safeDetails=value=>{
+      let parsed={};
+      try{parsed=JSON.parse(JSON.stringify(value||{}));}catch{return {};}
+      if(parsed&&typeof parsed==="object"&&!Array.isArray(parsed)){
+        for(const key of ["url","src","href","requestUrl","resourceUrl"]){
+          if(typeof parsed[key]==="string")parsed[key]=safeUrl(parsed[key]);
+        }
+      }
+      return JSON.parse(redact(JSON.stringify(parsed)).replace(/https?:\/\/[^\s"'<>]+/g,'"[URL]"'));
+    };
+    const safe=recent.map(e=>{
+      const type=String(e.type||"Unknown").slice(0,80);
+      typeCounts[type]=(typeCounts[type]||0)+1;
+      const message=safeText(e.message);
+      const signature=(type+" | "+message).replace(/\b\d{2,}\b/g,"#").slice(0,180);
+      const item=signatures.get(signature)||{signature,count:0,first_seen:e.time,last_seen:e.time};
+      item.count++;item.last_seen=e.time;signatures.set(signature,item);
+      return {time:e.time,type,message,details:safeDetails(e.details)};
+    });
+    const recurring=[...signatures.values()].filter(x=>x.count>1).sort((a,b)=>b.count-a.count).slice(0,8);
+    return JSON.stringify({
+      schema:"diamond-watchdog-diagnostics-v2",
+      page:location.pathname,
+      captured_at:new Date().toISOString(),
+      session_event_count:entries.length,
+      included_event_count:safe.length,
+      event_type_counts:typeCounts,
+      recurring_patterns:recurring,
+      recent_events:safe
+    }).slice(0,6000);
   }
   function openPanel(){if(panel){panel.style.display="flex";render();}}
   function closePanel(){if(panel)panel.style.display="none";}
