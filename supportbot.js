@@ -13,7 +13,8 @@ const DIAMOND_REPAIR_PATHS = new Set([
   "branding-polish.css","brand.css","dm.css","dm-call.css","firestore.rules","storage.rules",
   "diamond-support-worker.js","diamond-support-github-bridge.js","README.md"
 ]);
-import { auth } from "./firebase.js";
+import { auth, db } from "./firebase.js";
+import { doc as firestoreDoc, getDoc, setDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
 const DIAMOND_GENERAL_SYSTEM = `You are Diamond Support, a capable, thoughtful, conversational AI assistant inside Diamond Lounge—not merely a web-search chatbot.
 Use strong reasoning to solve problems, explain, compare, plan, brainstorm, write, code, teach, troubleshoot, and carry context across turns. Understand what the user means, infer reasonable intent, and ask one concise clarifying question only when genuinely needed.
 Use live web search when freshness, verification, or source evidence matters (current news, schedules, prices, policies, releases, live events, etc.). Do not search for every question: solve stable knowledge and reasoning tasks directly. When searching, synthesize multiple useful sources, prefer official sources, include citations, and clearly separate facts from uncertainty.
@@ -213,10 +214,99 @@ function getDiamondLiveContext(){
    server:String(voice.serverName||"").slice(0,100),status:String(voice.status||"").slice(0,140),participant_count:participantCount.slice(0,24)},
   recent_browser_errors:diamondBrowserErrors.slice(-8)};
 }
+const DIAMOND_MEMORY_OWNER_UID = "NlOxj6tdInP9SMKcYIUtz1MeZ2z2";
+const DIAMOND_MEMORY_REF = firestoreDoc(db, "diamondAiMemory", "project");
+let diamondProjectMemoryCache = "";
+let diamondProjectMemoryLoadedAt = 0;
+function isDiamondMemoryOwner() {
+ const user=auth.currentUser;
+ return Boolean(user && !user.isAnonymous && user.uid===DIAMOND_MEMORY_OWNER_UID
+  && user.emailVerified && user.providerData?.some(p=>p.providerId==="google.com"));
+}
+function isDiamondMemoryCommand(value) {
+ return /^(?:remember(?:\s+(?:decision|fix|architecture|constraint|other))?\s*:|save to (?:the )?(?:project )?memory\s*:|show (?:the )?(?:diamond lounge )?(?:project )?memory\??$|view (?:the )?(?:diamond lounge )?(?:project )?memory\??$|what do you remember about (?:diamond lounge|the project)\??$|forget\s*:|forget (?:the )?(?:diamond lounge )?(?:project )?memory$|clear (?:the )?(?:diamond lounge )?(?:project )?memory$|memory help$)/i.test(value.trim());
+}
+async function loadDiamondProjectMemory(force=false) {
+ const user=auth.currentUser;
+ if(!user||user.isAnonymous)return "";
+ if(!force && Date.now()-diamondProjectMemoryLoadedAt<60000)return diamondProjectMemoryCache;
+ try {
+  const snapshot=await getDoc(DIAMOND_MEMORY_REF);
+  diamondProjectMemoryCache=snapshot.exists()?String(snapshot.data().summary||"").slice(-3500):"";
+  diamondProjectMemoryLoadedAt=Date.now();
+  return diamondProjectMemoryCache;
+ } catch(error) {
+  console.warn("DIAMOND project memory could not be loaded:",error?.message||error);
+  return "";
+ }
+}
+function safeDiamondMemoryText(value) {
+ const text=String(value||"").replace(/[\r\n]+/g," ").replace(/\s+/g," ").trim();
+ if(/\b(?:password|passwd|secret|api[_ -]?key|access[_ -]?token|bearer|private[_ -]?key|authorization|credential)\s*[:=]\s*\S+/i.test(text)) {
+  throw new Error("I won't save text that appears to contain a password, token, key, or credential.");
+ }
+ if(text.length<12||text.length>900)throw new Error("Memory entries must be between 12 and 900 characters.");
+ return text;
+}
+async function handleDiamondMemoryCommand(value) {
+ const text=value.trim();
+ if(/^memory help$/i.test(text))return "DIAMOND memory commands:\n• remember: [project fact or decision] — save a shared note (verified owner only).\n• remember fix: [confirmed fix] — save a confirmed resolution.\n• show memory — view approved project notes.\n• forget: [phrase] — remove matching note(s).\n• forget memory — clear all project notes.";
+ if(/^(?:show|view) (?:the )?(?:diamond lounge )?(?:project )?memory\??$|^what do you remember about (?:diamond lounge|the project)\??$/i.test(text)) {
+  if(!auth.currentUser||auth.currentUser.isAnonymous)return "Sign in with a member account to view shared project memory.";
+  const memory=await loadDiamondProjectMemory(true);
+  return memory?"Here is DIAMOND's approved shared project memory:\n\n"+memory:"There are no saved project notes yet.";
+ }
+ if(/^remember(?:\s+(decision|fix|architecture|constraint|other))?\s*:/i.test(text)||/^save to (?:the )?(?:project )?memory\s*:/i.test(text)) {
+  if(!isDiamondMemoryOwner())return "Only the verified Diamond Lounge owner can add shared project memory.";
+  let match=text.match(/^remember(?:\s+(decision|fix|architecture|constraint|other))?\s*:\s*([\s\S]+)$/i);
+  let category=match?.[1]||"project";
+  let raw=match?.[2]||"";
+  if(!match){match=text.match(/^save to (?:the )?(?:project )?memory\s*:\s*([\s\S]+)$/i);category="project";raw=match?.[1]||"";}
+  const entry=safeDiamondMemoryText(raw);
+  const existing=await getDoc(DIAMOND_MEMORY_REF);
+  const prior=existing.exists()?String(existing.data().summary||""):"";
+  const line="["+new Date().toISOString()+"]["+category.toLowerCase()+"] "+entry;
+  let summary=[prior,line].filter(Boolean).join("\n");
+  if(summary.length>8000){summary=summary.slice(-8000);const firstBreak=summary.indexOf("\n");if(firstBreak>=0)summary=summary.slice(firstBreak+1);}
+  await setDoc(DIAMOND_MEMORY_REF,{summary,updatedAt:serverTimestamp(),updatedBy:auth.currentUser.uid,schemaVersion:1});
+  diamondProjectMemoryCache=summary.slice(-3500);diamondProjectMemoryLoadedAt=Date.now();
+  return "Saved to DIAMOND's shared project memory. Signed-in members can now use this note in future sessions.";
+ }
+ if(/^forget (?:the )?(?:diamond lounge )?(?:project )?memory$/i.test(text)||/^clear (?:the )?(?:diamond lounge )?(?:project )?memory$/i.test(text)) {
+  if(!isDiamondMemoryOwner())return "Only the verified Diamond Lounge owner can clear shared project memory.";
+  await deleteDoc(DIAMOND_MEMORY_REF);diamondProjectMemoryCache="";diamondProjectMemoryLoadedAt=Date.now();
+  return "Shared project memory has been cleared.";
+ }
+ const forget=text.match(/^forget\s*:\s*(.+)$/i);
+ if(forget) {
+  if(!isDiamondMemoryOwner())return "Only the verified Diamond Lounge owner can remove shared project memories.";
+  const needle=forget[1].trim().toLowerCase();
+  if(needle.length<3)return "Give me at least three characters to identify the note to remove.";
+  const existing=await getDoc(DIAMOND_MEMORY_REF);
+  if(!existing.exists())return "There are no saved project notes.";
+  const lines=String(existing.data().summary||"").split("\n");
+  const kept=lines.filter(line=>!line.toLowerCase().includes(needle));
+  if(kept.length===lines.length)return "I couldn't find a saved note containing that phrase.";
+  const summary=kept.join("\n").trim();
+  if(!summary)await deleteDoc(DIAMOND_MEMORY_REF);
+  else await setDoc(DIAMOND_MEMORY_REF,{summary,updatedAt:serverTimestamp(),updatedBy:auth.currentUser.uid,schemaVersion:1});
+  diamondProjectMemoryCache=summary.slice(-3500);diamondProjectMemoryLoadedAt=Date.now();
+  return "Removed "+(lines.length-kept.length)+" matching project note(s).";
+ }
+ return null;
+}
 function topicButtons(){choices.replaceChildren();topics.forEach(topic=>{const b=document.createElement("button");b.type="button";b.textContent=topic;b.addEventListener("click",()=>send(topic));choices.appendChild(b);});}
 async function send(message){
  const value=(message||"").trim();
  if(!value||busy)return;
+ if(isDiamondMemoryCommand(value)){
+  bubble(value,"user");input.value="";busy=true;
+  if(sendButton)sendButton.disabled=true;input.disabled=true;choices.replaceChildren();
+  try{const result=await handleDiamondMemoryCommand(value);bubble(result||"I couldn't process that memory command.","bot");}
+  catch(error){bubble("I couldn't update project memory. "+(error?.message||"Please try again."),"bot");}
+  finally{busy=false;input.disabled=false;if(sendButton)sendButton.disabled=false;topicButtons();input.focus();}
+  return;
+ }
  bubble(value,"user");
  history.push({role:"user",content:value});
  input.value="";
@@ -227,6 +317,7 @@ async function send(message){
  bubble("Diamond is investigating…","bot");
  const thinking=chat.lastElementChild;
  try{
+  const projectMemory=await loadDiamondProjectMemory();
   const appRequest=isDiamondLoungeRequest(value);
   const snapshot=appRequest
    ? await getProjectSnapshot(value)
@@ -251,6 +342,7 @@ async function send(message){
        messages:messages.slice(-16),
        app_context:appRequest?getDiamondLiveContext():null,
        watchdog_report:appRequest?(window.DiamondWatchdog?.getAIReport?.()||diamondBrowserErrors.join("\n").slice(0,2500)):"",
+       project_memory:projectMemory.slice(-3500),
        client_time:{captured_at:new Date().toISOString(),time_zone:Intl.DateTimeFormat().resolvedOptions().timeZone||""}
       })
   });
@@ -282,7 +374,7 @@ function start(force=false){
  if(supportConversationStarted&&!force)return;
  supportConversationStarted=true;
  chat.replaceChildren();history=[];
- bubble("Hi! I'm Diamond Support 💎. Ask me anything, or tell me what you need help with in Diamond Lounge.","bot");
+ bubble("Hi! I'm Diamond Support 💎. Ask me anything, or tell me what you need help with in Diamond Lounge.\n\nOwner memory commands: remember: ..., show memory, and forget memory.","bot");
  topicButtons();input.value="";
 }
 form?.addEventListener("submit",e=>{e.preventDefault();send(input.value);});
