@@ -71,6 +71,30 @@ document.querySelectorAll("[data-ai-light]").forEach(x=>x.addEventListener("clic
 
 
 const visualStatus=document.getElementById("diamondAssistantVisualStatus");
+const imagePrompt=document.getElementById("diamondAssistantImagePrompt");
+const generateImageButton=document.getElementById("diamondAssistantGenerateImage");
+const generateImageStatus=document.getElementById("diamondAssistantGenerateStatus");
+const generatedImage=document.getElementById("diamondAssistantGeneratedImage");
+const downloadGeneratedImage=document.getElementById("diamondAssistantDownloadImage");
+function imageGenerationMessage(message){if(generateImageStatus)generateImageStatus.textContent=message;}
+generateImageButton?.addEventListener("click",async()=>{
+ const prompt=String(imagePrompt?.value||"").trim();
+ if(!prompt){imageGenerationMessage("Describe the image first, then press Generate image.");imagePrompt?.focus();return;}
+ if(busy){imageGenerationMessage("DIAMOND is finishing another request. Try again in a moment.");return;}
+ busy=true;generateImageButton.disabled=true;imageGenerationMessage("Creating your image with the free FLUX model…");
+ try{
+  const response=await fetch(AI_ENDPOINT+"/generate-image",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt})});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||"Image generation is unavailable.");
+  const imageUrl=String(data.image_url||"");
+  if(!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(imageUrl))throw new Error("The image service returned an invalid image.");
+  generatedImage.src=imageUrl;generatedImage.hidden=false;
+  downloadGeneratedImage.href=imageUrl;downloadGeneratedImage.hidden=false;
+  addLine("I created your image. You can view it above and save it to your device.");
+  imageGenerationMessage("Image created. Save it before closing this panel if you want to keep a copy.");
+ }catch(error){imageGenerationMessage("I couldn't create that image. "+(error.message||"Please try again.")+" No paid fallback was used.");}
+ finally{busy=false;generateImageButton.disabled=false;if(listenButton)listenButton.disabled=listening;}
+});
 const cameraStart=document.getElementById("diamondAssistantCameraStart");
 const cameraCapture=document.getElementById("diamondAssistantCameraCapture");
 const cameraStop=document.getElementById("diamondAssistantCameraStop");

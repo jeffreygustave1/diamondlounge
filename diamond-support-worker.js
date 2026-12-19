@@ -1,5 +1,5 @@
 // Diamond Lounge AI agent backend. Free Cloudflare Workers AI + resilient dual-provider web search.
-const BUILD_VERSION = "diamond-support-free-agent-v13-project-memory-2026-12-19";
+const BUILD_VERSION = "diamond-support-free-agent-v14-image-generation-2026-12-19";
 const SYSTEM_PROMPT = `You are Diamond Support, the general-purpose AI assistant inside Diamond Lounge. Be capable, thoughtful, technically precise, resourceful, and conversational. You can explain, investigate, reason, troubleshoot, plan, compare, calculate, code, write, teach, brainstorm, and help users make decisions. Aim for expert-level usefulness, not generic filler.
 
 STYLE AND MEDIA CAPABILITIES
@@ -125,8 +125,23 @@ export default {
         recent_browser_errors: Array.isArray(rawContext.recent_browser_errors)
           ? rawContext.recent_browser_errors.slice(-8).map(x => String(x).slice(0, 500)) : []
       };
-      if (new URL(request.url).pathname !== "/vision" && (!messages.length || messages.some(m => !m || !["user", "assistant"].includes(m.role) || typeof m.content !== "string" || m.content.length > 4000))) return json({ error: "Invalid message history." }, 400, origin, allowed);
-      if (new URL(request.url).pathname === "/vision") {
+      const pathname = new URL(request.url).pathname;
+      if (pathname !== "/vision" && pathname !== "/generate-image" && (!messages.length || messages.some(m => !m || !["user", "assistant"].includes(m.role) || typeof m.content !== "string" || m.content.length > 4000))) return json({ error: "Invalid message history." }, 400, origin, allowed);
+      if (pathname === "/generate-image") {
+        const prompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
+        if (!prompt || prompt.length > 2048) return json({ error: "Enter an image description between 1 and 2,048 characters." }, 400, origin, allowed);
+        const imageModel = "@cf/black-forest-labs/flux-1-schnell";
+        try {
+          const generated = await env.AI.run(imageModel, { prompt, steps: 4 });
+          const encoded = typeof generated?.image === "string" ? generated.image : "";
+          if (!encoded || !/^[A-Za-z0-9+/=]+$/.test(encoded)) return json({ error: "The image model returned no valid image data." }, 502, origin, allowed);
+          return json({ image_url: "data:image/jpeg;base64," + encoded, provider: "Cloudflare Workers AI", model: imageModel }, 200, origin, allowed);
+        } catch (generationError) {
+          console.error("DIAMOND image generation failed:", generationError?.message || generationError);
+          return json({ error: "Free image generation is temporarily unavailable. The daily free AI allowance may be exhausted or the model may be at capacity. No paid fallback was attempted." }, 503, origin, allowed);
+        }
+      }
+      if (pathname === "/vision") {
         const image = typeof body.image === "string" ? body.image : "";
         const prompt = typeof body.prompt === "string" ? body.prompt.slice(0, 700) : "Describe this image accurately.";
         if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(image) || image.length > 1200000) {
