@@ -217,6 +217,7 @@ async function send(message){
    body:JSON.stringify({
        messages:messages.slice(-16),
        app_context:appRequest?getDiamondLiveContext():null,
+       watchdog_report:appRequest?(window.DiamondWatchdog?.getAIReport?.()||diamondBrowserErrors.join("\n").slice(0,2500)):"",
        client_time:{captured_at:new Date().toISOString(),time_zone:Intl.DateTimeFormat().resolvedOptions().timeZone||""}
       })
   });
