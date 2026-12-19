@@ -5030,6 +5030,26 @@ window.addEventListener("diamond-voice-state", event => {
 const mainVoiceConnectionRoom = document.getElementById("mainVoiceConnectionRoom");
 mainVoiceConnectionRoom?.addEventListener("click", returnToActiveVoiceChat);
 
+// Bind the Voice Connected dock's screen dropdown directly in capture phase.
+// This avoids depending on the dashboard-wide delegated click handler, which
+// can be bypassed by nested SVG/icon handlers or other dock-level listeners.
+const mainVoiceConnectionPanel = document.getElementById("mainVoiceConnectionPanel");
+mainVoiceConnectionPanel?.addEventListener("click", event => {
+    const button = event.target instanceof Element
+        ? event.target.closest('[data-voice-action="screen"]')
+        : null;
+    if (!button || !mainVoiceConnectionPanel.contains(button)) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const controls = window.diamondVoiceControls;
+    if (typeof controls?.toggleScreen !== "function") {
+        const status = document.getElementById("mainVoiceConnectionState");
+        if (status) status.textContent = "Voice controls are still loading. Try again.";
+        return;
+    }
+    void controls.toggleScreen(button);
+}, true);
+
 
 function makeCreatedServerVoiceButton(action, icon, label, className = "") {
     const button = document.createElement("button");
