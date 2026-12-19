@@ -9,9 +9,7 @@ window.openDiamondAssistant = openPanel;
 // Portal the assistant out of the dashboard stacking context. On iOS, a fixed child
 // inside a transformed/isolated app shell can sit underneath page hit targets.
 if(panel && panel.parentElement!==document.body)document.body.appendChild(panel);
-// Keep the mobile composer as the final flex child so it can sit at the viewport bottom.
-const assistantTools=panel?.querySelector(".dl-ai-assistant-tools-scroll");
-if(panel&&textForm&&assistantTools&&textForm.nextElementSibling!==assistantTools)panel.insertBefore(assistantTools,textForm);
+// Preserve the markup order: the tools remain after the composer in the scrollable content.
 const assistantTouchShield=document.createElement("div");
 assistantTouchShield.id="diamondAssistantTouchShield";
 assistantTouchShield.setAttribute("aria-hidden","true");
