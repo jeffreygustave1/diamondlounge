@@ -18425,3 +18425,39 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     margin: 0 !important;
   }
 }
+
+
+/* DIAMOND mobile: keep the composer fixed to the viewport edge, not sticky
+   inside the scrolling panel. The form itself stays visually transparent. */
+@media (max-width: 900px) {
+  body > #diamondAssistantPanel:not([hidden]) {
+    padding-bottom: calc(88px + env(safe-area-inset-bottom)) !important;
+    overflow-y: auto !important;
+  }
+  body > #diamondAssistantPanel:not([hidden]) .dl-ai-assistant-text-form {
+    position: fixed !important;
+    left: 16px !important;
+    right: 16px !important;
+    bottom: 0 !important;
+    width: auto !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    z-index: 2147483001 !important;
+  }
+  body > #diamondAssistantPanel:not([hidden]) .dl-ai-assistant-text-form::before,
+  body > #diamondAssistantPanel:not([hidden]) .dl-ai-assistant-text-form::after {
+    display: none !important;
+    content: none !important;
+  }
+  body > #diamondAssistantPanel:not([hidden]) .dl-ai-assistant-text-form input {
+    width: 100% !important;
+    min-height: 58px !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+  }
+}
