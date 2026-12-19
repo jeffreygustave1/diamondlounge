@@ -102,6 +102,11 @@ const cameraPreview=document.getElementById("diamondAssistantCameraPreview");
 const videoPreview=document.getElementById("diamondAssistantVideoPreview");
 const captureCanvas=document.getElementById("diamondAssistantCaptureCanvas");
 const imageUpload=document.getElementById("diamondAssistantImageUpload");
+const exportGifButton=document.getElementById("diamondAssistantExportGif");
+const gifDownload=document.getElementById("diamondAssistantGifDownload");
+const gifStatus=document.getElementById("diamondAssistantGifStatus");
+let selectedVideoUrl=null;
+function gifMessage(message){if(gifStatus)gifStatus.textContent=message;}
 let visualStream=null;
 function visualMessage(message){if(visualStatus)visualStatus.textContent=message;}
 function stopVisualCamera(){
@@ -154,8 +159,16 @@ imageUpload?.addEventListener("change",async()=>{
    captureCanvas.getContext("2d").drawImage(img,0,0,captureCanvas.width,captureCanvas.height);URL.revokeObjectURL(url);
    await sendVisualFrame(captureCanvas.toDataURL("image/jpeg",.78),"Please analyze this image and answer what is visible.");
   }else if(file.type.startsWith("video/")){
-   const url=URL.createObjectURL(file);videoPreview.src=url;videoPreview.hidden=false;
-   visualMessage("Video loaded locally. Play or pause at the moment you want DIAMOND to inspect, then use Capture video frame.");
+   if(selectedVideoUrl)URL.revokeObjectURL(selectedVideoUrl);
+   selectedVideoUrl=URL.createObjectURL(file);videoPreview.src=selectedVideoUrl;videoPreview.hidden=false;
+   if(exportGifButton)exportGifButton.hidden=false;
+   if(gifDownload){gifDownload.hidden=true;gifDownload.removeAttribute("href");}
+   if(exportGifButton)exportGifButton.disabled=true;
+   videoPreview.onloadedmetadata=()=>{
+    if(exportGifButton)exportGifButton.disabled=!(Number.isFinite(videoPreview.duration)&&videoPreview.duration>0);
+    gifMessage("Ready. Export up to 4 seconds from the current playhead position. Frames stay on this device.");
+   };
+   visualMessage("Video loaded locally. Play or pause at the moment you want DIAMOND to inspect, then use Capture video frame or export an animated GIF.");
    const captureVideoFrame=()=>{
     if(!videoPreview.videoWidth)return;
     const scale=Math.min(1,960/videoPreview.videoWidth);captureCanvas.width=Math.round(videoPreview.videoWidth*scale);captureCanvas.height=Math.round(videoPreview.videoHeight*scale);
@@ -168,4 +181,63 @@ imageUpload?.addEventListener("change",async()=>{
  }catch(error){reply("I couldn't open that media. "+(error.message||"Try another file."));}
  finally{imageUpload.value="";}
 });
-window.addEventListener("pagehide",stopVisualCamera);
+exportGifButton?.addEventListener("click",async()=>{
+ if(!videoPreview?.src||!Number.isFinite(videoPreview.duration)||videoPreview.duration<=0){gifMessage("Choose a playable video first.");return;}
+ if(typeof window.GIF!=="function"){gifMessage("The GIF encoder did not load. Refresh the page and try again.");return;}
+ const video=videoPreview;
+ const oldTime=video.currentTime;
+ const wasPlaying=!video.paused;
+ video.pause();
+ exportGifButton.disabled=true;
+ if(gifDownload){gifDownload.hidden=true;gifDownload.removeAttribute("href");}
+ let encoder=null;
+ try{
+  const start=Math.min(oldTime,Math.max(0,video.duration-0.25));
+  const clipDuration=Math.min(4,Math.max(0.25,video.duration-start));
+  const delay=250;
+  const frameCount=Math.max(2,Math.min(16,Math.ceil(clipDuration*1000/delay)));
+  const scale=Math.min(1,480/video.videoWidth,360/video.videoHeight);
+  const width=Math.max(1,Math.round(video.videoWidth*scale));
+  const height=Math.max(1,Math.round(video.videoHeight*scale));
+  const frameCanvas=document.createElement("canvas");
+  frameCanvas.width=width;frameCanvas.height=height;
+  const frameContext=frameCanvas.getContext("2d",{willReadFrequently:true});
+  encoder=new window.GIF({workers:2,quality:12,width,height,repeat:0,workerScript:"/vendor/gif.worker.js"});
+  for(let index=0;index<frameCount;index++){
+   const target=Math.min(video.duration-0.04,start+index*delay/1000);
+   if(Math.abs(video.currentTime-target)>0.035){
+    await new Promise((resolve,reject)=>{
+     const done=()=>{clearTimeout(timer);resolve();};
+     const timer=setTimeout(()=>{video.removeEventListener("seeked",done);reject(new Error("The video could not seek to every frame."));},5000);
+     video.addEventListener("seeked",done,{once:true});
+     video.currentTime=target;
+    });
+   }
+   frameContext.drawImage(video,0,0,width,height);
+   encoder.addFrame(frameCanvas,{delay,copy:true});
+   gifMessage("Preparing GIF frames… "+(index+1)+" of "+frameCount);
+  }
+  const blob=await new Promise((resolve,reject)=>{
+   encoder.on("progress",value=>gifMessage("Encoding animated GIF… "+Math.round(value*100)+"%"));
+   encoder.on("finished",resolve);
+   encoder.on("abort",()=>reject(new Error("GIF export was cancelled.")));
+   try{encoder.render();}catch(error){reject(error);}
+  });
+  const outputUrl=URL.createObjectURL(blob);
+  if(gifDownload.dataset.objectUrl)URL.revokeObjectURL(gifDownload.dataset.objectUrl);
+  gifDownload.href=outputUrl;gifDownload.dataset.objectUrl=outputUrl;gifDownload.hidden=false;
+  gifMessage("Animated GIF ready. Save it to your device. Exported "+frameCount+" real video frames.");
+ }catch(error){
+  if(encoder?.abort)try{encoder.abort();}catch(_){}
+  gifMessage("GIF export failed: "+(error.message||"Try a shorter or smaller video."));
+ }finally{
+  try{video.currentTime=oldTime;}catch(_){}
+  if(wasPlaying)video.play().catch(()=>{});
+  exportGifButton.disabled=false;
+ }
+});
+window.addEventListener("pagehide",()=>{
+ stopVisualCamera();
+ if(selectedVideoUrl)URL.revokeObjectURL(selectedVideoUrl);
+ if(gifDownload?.dataset.objectUrl)URL.revokeObjectURL(gifDownload.dataset.objectUrl);
+});
