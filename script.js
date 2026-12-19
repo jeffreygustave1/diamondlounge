@@ -4106,38 +4106,26 @@ if (selectedChannel) {
                 return;
             }
 
-            const firstTextChannel = createdServerChannels.find(
-                (channel) => channel.type === "text"
-            );
+            // Opening a server should only reveal its channel list. Do not
+            // auto-open the first text channel: that closes the mobile drawer
+            // before members can choose the channel they actually want.
+            stopCreatedServerMessages();
+            activeCreatedServerChannelId = null;
+            activeCreatedServerChannelType = null;
 
-            if (firstTextChannel) {
-                openCreatedServerChannel(firstTextChannel);
-            } else {
-                stopCreatedServerMessages();
-
-                activeCreatedServerChannelId = null;
-
-                if (createdServerActiveChannel) {
-                    createdServerActiveChannel.textContent = "No text channels";
-                }
-
-                if (createdServerChannelSymbol) {
-                    createdServerChannelSymbol.textContent = "#";
-                }
-
-                if (createdServerMessages) {
-                    createdServerMessages.textContent =
-                        "This server has no text channels yet. Create one to start chatting.";
-                }
-
-                if (createdServerMessageInput) {
-                    createdServerMessageInput.disabled = true;
-                }
-
-                if (createdServerSendButton) {
-                    createdServerSendButton.disabled = true;
-                }
+            if (createdServerActiveChannel) {
+                createdServerActiveChannel.textContent = "Choose a channel";
             }
+            if (createdServerChannelSymbol) {
+                createdServerChannelSymbol.textContent = "#";
+            }
+            if (createdServerMessages) {
+                createdServerMessages.textContent = createdServerChannels.some(channel => channel.type === "text")
+                    ? "Choose a channel from the server menu to get started."
+                    : "This server has no text channels yet. Create one to start chatting.";
+            }
+            if (createdServerMessageInput) createdServerMessageInput.disabled = true;
+            if (createdServerSendButton) createdServerSendButton.disabled = true;
         },
         (error) => {
             // Ignore late errors from a server that is no longer active.
