@@ -18588,3 +18588,40 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     margin-bottom: 12px !important;
   }
 }
+
+
+/* DIAMOND mobile: the composer is fixed to the viewport; reserve its footprint
+   in the scroll content so tools begin below it and require a downward scroll. */
+@media (max-width: 900px) {
+  html body > #diamondAssistantPanel:not([hidden]) > #diamondAssistantTextForm {
+    position: fixed !important;
+    left: 14px !important;
+    right: 14px !important;
+    bottom: 0 !important;
+    z-index: 2147483001 !important;
+  }
+  html body > #diamondAssistantPanel:not([hidden]) > .dl-ai-composer-flow-spacer {
+    display: block !important;
+    flex: none !important;
+    width: 100% !important;
+    height: calc(86px + env(safe-area-inset-bottom)) !important;
+    min-height: calc(86px + env(safe-area-inset-bottom)) !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    pointer-events: none !important;
+  }
+  html body > #diamondAssistantPanel:not([hidden]) > .dl-ai-assistant-tools-scroll {
+    order: initial !important;
+    position: relative !important;
+    flex: none !important;
+    max-height: none !important;
+    overflow: visible !important;
+    margin: 12px 0 24px !important;
+    padding-bottom: 24px !important;
+  }
+  html body > #diamondAssistantPanel:not([hidden]) > #diamondAssistantConversation {
+    flex: none !important;
+    min-height: 0 !important;
+    max-height: none !important;
+  }
+}
