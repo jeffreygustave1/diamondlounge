@@ -18899,3 +18899,20 @@ body.dl-assistant-background-locked>#diamondAssistantPanel{z-index:2147483000!im
 
 /* Bottom account dock uses a CSS background, not an IMG element. Zoom the default animated Diamond 4x inside its existing circle. */
 #myProfilePicture.member-picture.dl-default-diamond-dock{background-size:auto 300%!important;background-position:center center!important;background-repeat:no-repeat!important;}
+
+/* Final assistant modal stacking contract: blocker below DIAMOND, above dashboard. */
+body.dl-assistant-background-locked>#diamondAssistantTouchShield{
+  display:block!important;
+  position:fixed!important;
+  inset:0!important;
+  z-index:1000000!important;
+  pointer-events:auto!important;
+  touch-action:none!important;
+  user-select:none!important;
+  background:rgba(0,0,0,.001)!important;
+}
+body.dl-assistant-background-locked>#diamondAssistantPanel{
+  position:fixed!important;
+  z-index:1000001!important;
+  pointer-events:auto!important;
+}
