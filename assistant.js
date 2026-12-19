@@ -37,23 +37,21 @@ if(panel&&textForm&&!assistantComposerSpacer){
 const assistantTouchShield=document.createElement("div");
 assistantTouchShield.id="diamondAssistantTouchShield";
 assistantTouchShield.setAttribute("aria-hidden","true");
-Object.assign(assistantTouchShield.style,{position:"fixed",inset:"0",zIndex:"100000",display:"none",background:"rgba(0,0,0,0.001)",pointerEvents:"none",touchAction:"none",userSelect:"none"});
+Object.assign(assistantTouchShield.style,{position:"fixed",inset:"0",zIndex:"1000000",display:"none",background:"rgba(0,0,0,0.001)",pointerEvents:"none",touchAction:"none",userSelect:"none"});
 document.body.appendChild(assistantTouchShield);
 function syncAssistantTouchShield(){
- const open=!!panel&&!panel.hidden;
- // Keep a real, viewport-wide hit-test barrier on every device size.
- // It sits immediately below DIAMOND and above every dashboard surface.
- // Background blocking uses inert + capture guards, never an overlay.
- // An overlay can intercept the assistant's own taps on iOS.
- assistantTouchShield.style.display="none";
- assistantTouchShield.style.pointerEvents="none";
- if(panel&&open){
-  panel.style.zIndex="2147483000";
-  panel.style.pointerEvents="auto";
-  panel.style.position="fixed";
+  const open=!!panel&&!panel.hidden;
+  // A real viewport-wide backdrop blocks dashboard taps; DIAMOND stays above it.
+  assistantTouchShield.style.display=open?"block":"none";
+  assistantTouchShield.style.pointerEvents=open?"auto":"none";
+  assistantTouchShield.style.zIndex="1000000";
+  if(panel&&open){
+   panel.style.zIndex="1000001";
+   panel.style.pointerEvents="auto";
+   panel.style.position="fixed";
+  }
  }
-}
-if(panel){["pointerdown","pointerup","touchstart","touchend","click"].forEach(type=>panel.addEventListener(type,event=>event.stopPropagation()));}
+ if(panel){["pointerdown","pointerup","touchstart","touchend","click"].forEach(type=>panel.addEventListener(type,event=>event.stopPropagation()));}
 // iOS can occasionally hit-test a stale underlying layer on the first tap.
 // Guard document capture only for events whose target is outside the open assistant;
 // controls and native disclosure summaries inside DIAMOND keep their first tap.
@@ -71,7 +69,7 @@ document.addEventListener("focusin",event=>{
  const first=panel.querySelector('button:not([disabled]),input:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])');
  first?.focus({preventScroll:true});
 },{capture:true});
-function closePanel(){if(panel)panel.hidden=true;assistantTouchShield.style.display="none";setAssistantBackgroundLocked(false);button?.setAttribute("aria-expanded","false");}
+function closePanel(){if(panel)panel.hidden=true;assistantTouchShield.style.display="none";assistantTouchShield.style.pointerEvents="none";setAssistantBackgroundLocked(false);button?.setAttribute("aria-expanded","false");}
 function positionPanel(){if(!panel||panel.hidden)return;if(window.matchMedia("(max-width: 900px)").matches){panel.style.left="0px";panel.style.top="0px";panel.style.right="0px";panel.style.bottom="0px";return;}if(!button)return;panel.style.right="";panel.style.bottom="";const r=button.getBoundingClientRect(),w=panel.getBoundingClientRect().width;panel.style.left=Math.min(Math.max(8,r.right+10),innerWidth-w-8)+"px";panel.style.top=Math.min(Math.max(8,r.top),innerHeight-panel.offsetHeight-8)+"px";}
 function addLine(value,kind="reply"){if(!chat)return;const p=document.createElement("p");p.className="dl-ai-line "+(kind==="user"?"dl-ai-user":"dl-ai-reply");p.textContent=value;chat.append(p);chat.scrollTop=chat.scrollHeight;}
 function populateAssistantVoices(){
