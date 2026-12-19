@@ -19,10 +19,10 @@ jobs:
         run: |
           set -euo pipefail
 
-          BASE_URL="https://diamondlounge-d80.pages.dev"
-          JS_URL="$BASE_URL/watch-feature.js?v=78"
-          CSS_URL="$BASE_URL/style.css?v=355"
-          VOICE_URL="$BASE_URL/voice.js?v=131"
+          BASE_URL="https://diamond-lounge.pages.dev"
+          JS_URL="$BASE_URL/watch-feature.js?v=91"
+          CSS_URL="$BASE_URL/style.css?v=380"
+          VOICE_URL="$BASE_URL/voice.js?v=138"
           HOME_URL="$BASE_URL/"
           PROFILE_URL="$BASE_URL/jeffrey-gustave.html"
           SITEMAP_URL="$BASE_URL/sitemap.xml"
@@ -63,11 +63,11 @@ jobs:
             check_marker "Homepage founder section" 'Meet the founder' "$home"
             check_marker "Homepage founder name and role" 'Founder &amp; CEO of Diamond Lounge' "$home"
             check_marker "Homepage founder portrait reference" '/assets/jeffrey-gustave-sunglasses.jpg' "$home"
-            check_marker "Founder page canonical URL" '<link rel="canonical" href="https://diamondlounge-d80.pages.dev/jeffrey-gustave.html">' "$profile"
+            check_marker "Founder page canonical URL" '<link rel="canonical" href="https://diamond-lounge.pages.dev/jeffrey-gustave.html">' "$profile"
             check_marker "Founder ProfilePage structured data" '"@type": "ProfilePage"' "$profile"
             check_marker "Founder Person structured data" '"@type": "Person"' "$profile"
             check_marker "Founder social profile links" 'https://www.instagram.com/iamagent786/' "$profile"
-            check_marker "Founder page included in sitemap" '<loc>https://diamondlounge-d80.pages.dev/jeffrey-gustave.html</loc>' "$sitemap"
+            check_marker "Founder page included in sitemap" '<loc>https://diamond-lounge.pages.dev/jeffrey-gustave.html</loc>' "$sitemap"
             check_marker "Robots sitemap declaration" "Sitemap: $SITEMAP_URL" "$robots"
 
             if [[ "$photo_status" == "200" ]]; then

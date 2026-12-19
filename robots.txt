@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://diamondlounge-d80.pages.dev/sitemap.xml
+Sitemap: https://diamond-lounge.pages.dev/sitemap.xml
