@@ -656,6 +656,11 @@
             </div>
             <video id="diamondAssistantCameraPreview" autoplay muted playsinline hidden></video>
             <video id="diamondAssistantVideoPreview" controls playsinline hidden></video>
+            <div class="dl-ai-gif-actions">
+                <button type="button" id="diamondAssistantExportGif" hidden disabled>Export animated GIF · 4 sec</button>
+                <a id="diamondAssistantGifDownload" hidden download="diamond-lounge-animation.gif">Save animated GIF</a>
+                <small id="diamondAssistantGifStatus" role="status">Choose a video to export a real animated GIF locally in your browser.</small>
+            </div>
             <canvas id="diamondAssistantCaptureCanvas" hidden></canvas>
             <small id="diamondAssistantVisualStatus" role="status">Camera is off. Image/video analysis is on-demand.</small>
             <div class="dl-ai-image-generator">
@@ -1127,6 +1132,7 @@
     <script type="module" src="supportbot.js?v=25"></script>
 <script type="module" src="dm-call.js?v=17"></script>
 <script type="module" src="voice.js?v=138"></script>
+<script src="/vendor/gif.js?v=1"></script>
 <script type="module" src="assistant.js?v=14"></script>
 <script type="module" src="social-apps.js?v=8"></script>
 <script type="module" src="mobile-nav.js?v=2"></script>
