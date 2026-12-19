@@ -381,6 +381,7 @@ function createVoiceAvatarImage(url, alt = "") {
     image.src = url;
     image.alt = alt;
     image.className = "created-server-voice-avatar-image";
+    if (/\/diamond\.gif(?:[?#]|$)/i.test(url)) image.classList.add("dl-voice-brand-avatar");
     return image;
 }
 
