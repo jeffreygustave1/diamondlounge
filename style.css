@@ -18837,3 +18837,17 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     z-index: 1 !important;
   }
 }
+
+
+/* DIAMOND MOBILE: remove the panel's bottom reserve so the sticky composer
+   sits flush on the viewport edge while tool accordions remain after it. */
+@media (max-width: 900px) {
+  html body > #diamondAssistantPanel:not([hidden]) {
+    padding-bottom: 0 !important;
+  }
+  html body > #diamondAssistantPanel:not([hidden]) > .dl-ai-assistant-text-form {
+    inset-block-end: 0 !important;
+    margin-block-end: 0 !important;
+    padding-block-end: 0 !important;
+  }
+}
