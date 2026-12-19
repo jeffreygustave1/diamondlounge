@@ -18860,3 +18860,24 @@ body.dl-assistant-background-locked>#diamondAssistantTouchShield{display:block!i
 body.dl-assistant-background-locked>#diamondAssistantPanel{position:fixed!important;z-index:2147483647!important;pointer-events:auto!important}
 #profileModal .profile-modal-preview{overflow:hidden!important;border-radius:50%!important}
 #profileModal .profile-modal-preview img.dl-default-diamond-preview{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain!important;transform:scale(4)!important;transform-origin:center center!important}
+
+
+/* Keep default Diamond portraits enlarged in both compact member tiles and expanded cards.
+   Only the default animated brand image is scaled; uploaded photos are unaffected. */
+.created-server-voice-avatar.is-diamond-brand-avatar .created-server-voice-avatar-image.dl-voice-brand-avatar,
+.created-server-voice-avatar-image.dl-voice-brand-avatar {
+  transform: scale(4) !important;
+  transform-origin: center center !important;
+  object-fit: contain !important;
+}
+.dl-dm-profile-avatar.is-diamond-brand-avatar .dl-dm-profile-brand-avatar {
+  transform: scale(4) !important;
+  transform-origin: center center !important;
+  object-fit: contain !important;
+}
+.voice-row-member-avatar.is-diamond-brand-avatar .dl-voice-brand-avatar,
+.created-server-voice-sidebar-member.is-diamond-brand-avatar .dl-voice-brand-avatar {
+  transform: scale(4) !important;
+  transform-origin: center center !important;
+  object-fit: contain !important;
+}
