@@ -1845,6 +1845,35 @@ service cloud.firestore {
       allow delete: if isVoiceParticipant() && resource.data.uid == request.auth.uid;
     }
 
+
+    // Shared DIAMOND project memory: signed-in members may read; only the verified owner may write.
+    // One bounded document keeps storage predictable and avoids introducing another service.
+    match /diamondAiMemory/{memoryId} {
+      allow get: if isMemberAccount() && memoryId == 'project';
+      allow list: if false;
+      allow create: if isDiamondLoungeOwner()
+        && memoryId == 'project'
+        && request.resource.data.keys().hasOnly(['summary', 'updatedAt', 'updatedBy', 'schemaVersion'])
+        && request.resource.data.keys().hasAll(['summary', 'updatedAt', 'updatedBy', 'schemaVersion'])
+        && request.resource.data.summary is string
+        && request.resource.data.summary.size() > 0
+        && request.resource.data.summary.size() <= 8000
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.schemaVersion == 1;
+      allow update: if isDiamondLoungeOwner()
+        && memoryId == 'project'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['summary', 'updatedAt', 'updatedBy', 'schemaVersion'])
+        && request.resource.data.keys().hasOnly(['summary', 'updatedAt', 'updatedBy', 'schemaVersion'])
+        && request.resource.data.summary is string
+        && request.resource.data.summary.size() > 0
+        && request.resource.data.summary.size() <= 8000
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.schemaVersion == 1;
+      allow delete: if isDiamondLoungeOwner() && memoryId == 'project';
+    }
+
     // Premium cosmetics entitlements: user can read their own flags; client writes forbidden.
     match /premiumEntitlements/{userId} {
       allow read: if request.auth != null && request.auth.uid == userId;
