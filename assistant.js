@@ -87,7 +87,7 @@ generateImageButton?.addEventListener("click",async()=>{
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||"Image generation is unavailable.");
   const imageUrl=String(data.image_url||"");
-  if(!/^data:image\\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(imageUrl))throw new Error("The image service returned an invalid image.");
+  if(!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(imageUrl))throw new Error("The image service returned an invalid image.");
   generatedImage.src=imageUrl;generatedImage.hidden=false;
   downloadGeneratedImage.href=imageUrl;downloadGeneratedImage.hidden=false;
   addLine("I created your image. You can view it above and save it to your device.");
