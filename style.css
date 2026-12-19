@@ -18898,4 +18898,4 @@ body.dl-assistant-background-locked>#diamondAssistantTouchShield{display:none!im
 body.dl-assistant-background-locked>#diamondAssistantPanel{z-index:2147483000!important;pointer-events:auto!important}
 
 /* Bottom account dock uses a CSS background, not an IMG element. Zoom the default animated Diamond 4x inside its existing circle. */
-#myProfilePicture.member-picture.dl-default-diamond-dock{background-size:auto 400%!important;background-position:center center!important;background-repeat:no-repeat!important;}
+#myProfilePicture.member-picture.dl-default-diamond-dock{background-size:auto 300%!important;background-position:center center!important;background-repeat:no-repeat!important;}
