@@ -121,7 +121,7 @@ export default {
         recent_browser_errors: Array.isArray(rawContext.recent_browser_errors)
           ? rawContext.recent_browser_errors.slice(-8).map(x => String(x).slice(0, 500)) : []
       };
-      if (!messages.length || messages.some(m => !m || !["user", "assistant"].includes(m.role) || typeof m.content !== "string" || m.content.length > 4000)) return json({ error: "Invalid message history." }, 400, origin, allowed);
+      if (new URL(request.url).pathname !== "/vision" && (!messages.length || messages.some(m => !m || !["user", "assistant"].includes(m.role) || typeof m.content !== "string" || m.content.length > 4000))) return json({ error: "Invalid message history." }, 400, origin, allowed);
       if (new URL(request.url).pathname === "/vision") {
         const image = typeof body.image === "string" ? body.image : "";
         const prompt = typeof body.prompt === "string" ? body.prompt.slice(0, 700) : "Describe this image accurately.";
