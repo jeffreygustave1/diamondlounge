@@ -644,6 +644,21 @@
         </div>
         <div class="dl-ai-assistant-conversation" id="diamondAssistantConversation" aria-live="polite"><p class="dl-ai-line dl-ai-reply">Hi! I’m DIAMOND. Ask me the time, say hello, or tell me what you need.</p></div>
         <div class="dl-ai-assistant-status" id="diamondAssistantStatus" role="status" aria-live="polite">Ready when you are</div>
+        <details class="dl-ai-assistant-settings dl-ai-visual-studio">
+            <summary>Visual Studio · Camera &amp; Video</summary>
+            <p>Share a still image or a camera frame with DIAMOND when you choose. Nothing is captured until you press a button.</p>
+            <div class="dl-ai-visual-actions">
+                <button type="button" id="diamondAssistantCameraStart">Start camera</button>
+                <button type="button" id="diamondAssistantCameraCapture" disabled>Ask about this frame</button>
+                <button type="button" id="diamondAssistantCameraStop" disabled>Stop camera</button>
+                <label class="dl-ai-upload-label" for="diamondAssistantImageUpload">Choose image or video</label>
+                <input id="diamondAssistantImageUpload" type="file" accept="image/*,video/*" hidden>
+            </div>
+            <video id="diamondAssistantCameraPreview" autoplay muted playsinline hidden></video>
+            <video id="diamondAssistantVideoPreview" controls playsinline hidden></video>
+            <canvas id="diamondAssistantCaptureCanvas" hidden></canvas>
+            <small id="diamondAssistantVisualStatus" role="status">Camera is off. Image/video analysis is on-demand.</small>
+        </details>
         <div class="dl-ai-assistant-actions">
             <button type="button" id="diamondAssistantListen">Start listening</button>
             <button type="button" id="diamondAssistantStop" disabled>Stop listening</button>
