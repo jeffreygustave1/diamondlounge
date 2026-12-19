@@ -420,7 +420,8 @@ function renderVoiceRowMiniMembers(row, members) {
     live.forEach(person => {
         const avatar = document.createElement("span");
         avatar.className = "voice-row-member-avatar";
-        avatar.textContent = person.isVoiceBot ? "✦" : String(person.name || "M").trim().slice(0, 1).toUpperCase();
+        if (person.isVoiceBot) avatar.textContent = "✦";
+        else avatar.replaceChildren(createVoiceAvatarImage("/diamond.gif", "DIAMOND default profile picture"));
         avatar.title = person.name || "Member";
         strip.append(avatar);
         if (person.isVoiceBot) {
@@ -3310,7 +3311,7 @@ window.diamondWatchCreatedVoiceSidebarRoom = (customRoomId, strip) => {
 
                 const avatar = document.createElement("span");
                 avatar.className = "created-server-voice-sidebar-member";
-                avatar.textContent = String(member.name || "M").trim().slice(0, 1).toUpperCase();
+                avatar.replaceChildren(createVoiceAvatarImage("/diamond.gif", "DIAMOND default profile picture"));
                 avatar.title = member.name || "Member";
 
                 const label = document.createElement("span");
@@ -3611,7 +3612,7 @@ window.diamondWatchCreatedVoiceRoom = (customRoomId, stage, audience, context = 
 
         const avatar = document.createElement("div");
         avatar.className = "created-server-voice-avatar";
-        avatar.textContent = String(member.name || "Member").trim().slice(0, 1).toUpperCase();
+        avatar.replaceChildren(createVoiceAvatarImage("/diamond.gif", "DIAMOND default profile picture"));
 
         const footer = document.createElement("div");
         footer.className = "created-server-voice-tile-footer";
@@ -3688,16 +3689,14 @@ window.diamondWatchCreatedVoiceRoom = (customRoomId, stage, audience, context = 
         const name = profile.displayName || member.name || "Member";
         parts.name.textContent = name;
 
-        const preset = avatarPresets[profile.avatar] || avatarPresets.diamond;
         const picture = getVoiceProfilePicture(profile);
         const uidText = String(member.uid || name);
         const uidHash = [...uidText].reduce((value, character) => value + character.charCodeAt(0), 0);
         const fallbackTone = cardColors[uidHash % cardColors.length];
 
-        parts.tile.style.setProperty(
-            "--voice-card-background",
-            profile.avatar && profile.avatar !== "diamond" ? preset.tile : fallbackTone
-        );
+        // Avatar presets are not uploaded profile pictures. Use the same
+        // animated Diamond default for every member without a real photo.
+        parts.tile.style.setProperty("--voice-card-background", fallbackTone);
         [...parts.tile.classList].filter(className => className.startsWith("dl-backdrop-"))
             .forEach(className => parts.tile.classList.remove(className));
         [...parts.name.classList].filter(className => className.startsWith("dl-nameplate-"))
@@ -3707,22 +3706,15 @@ window.diamondWatchCreatedVoiceRoom = (customRoomId, stage, audience, context = 
             className.startsWith("dl-aura-") || className.startsWith("dl-frame-")
         ).forEach(className => parts.avatar.classList.remove(className));
 
-        // Custom profile photos stay in the portrait slot. Members without
-        // a photo get the animated Diamond mark as a full-card background layer.
+        // Portrait slot always shows the uploaded photo or animated Diamond GIF.
         parts.tile.querySelector(":scope > .dl-voice-brand-card-image")?.remove();
         parts.tile.classList.remove("dl-has-brand-card-image");
-        if (picture) {
-            parts.avatar.append(createVoiceAvatarImage(picture, name + " avatar"));
-            parts.avatar.classList.remove("is-diamond-brand-avatar");
-            parts.avatar.style.background = "";
-        } else {
-            const image = createVoiceAvatarImage("/diamond.gif", name + " Diamond background");
-            image.classList.add("dl-voice-brand-card-image");
-            parts.tile.insertBefore(image, parts.tile.firstChild);
-            parts.tile.classList.add("dl-has-brand-card-image");
-            parts.avatar.classList.remove("is-diamond-brand-avatar");
-            parts.avatar.style.background = "transparent";
-        }
+        parts.avatar.replaceChildren(createVoiceAvatarImage(
+            picture || "/diamond.gif",
+            picture ? name + " profile picture" : "DIAMOND default profile picture"
+        ));
+        parts.avatar.classList.toggle("is-diamond-brand-avatar", !picture);
+        parts.avatar.style.background = picture ? "" : "transparent";
 
         const cosmetics = profile.cosmetics && typeof profile.cosmetics === "object" ? profile.cosmetics : {};
         applyVoiceAvatarCosmetics(parts.avatar, cosmetics);
