@@ -18625,3 +18625,55 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     max-height: none !important;
   }
 }
+
+
+/* Final mobile ordering: reserve a full viewport of scroll distance after the
+   fixed composer. The options therefore cannot appear between the chat and composer. */
+@media (max-width: 900px) {
+  html body > #diamondAssistantPanel:not([hidden]) {
+    display: block !important;
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior-y: contain !important;
+    padding: max(14px, env(safe-area-inset-top)) 14px calc(100dvh + env(safe-area-inset-bottom)) !important;
+    box-sizing: border-box !important;
+  }
+  html body > #diamondAssistantPanel:not([hidden]) > #diamondAssistantConversation {
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    margin-bottom: 12px !important;
+  }
+  html body > #diamondAssistantPanel:not([hidden]) > #diamondAssistantTextForm {
+    position: fixed !important;
+    left: 14px !important;
+    right: 14px !important;
+    bottom: 0 !important;
+    z-index: 2147483001 !important;
+  }
+  html body > #diamondAssistantPanel:not([hidden]) > .dl-ai-composer-flow-spacer {
+    display: block !important;
+    height: calc(100dvh + 100px) !important;
+    min-height: calc(100dvh + 100px) !important;
+    flex: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  html body > #diamondAssistantPanel:not([hidden]) > .dl-ai-assistant-tools-scroll {
+    display: block !important;
+    position: relative !important;
+    max-height: none !important;
+    height: auto !important;
+    overflow: visible !important;
+    margin: 12px 0 24px !important;
+    padding-bottom: 24px !important;
+  }
+}
