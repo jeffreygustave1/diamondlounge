@@ -18677,3 +18677,69 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     padding-bottom: 24px !important;
   }
 }
+
+
+/* DIAMOND mobile final refinement: let chat fill the area above the docked
+   composer; keep only the composer's footprint between it and the tools. */
+@media (max-width: 900px) {
+  html body > #diamondAssistantPanel:not([hidden]) {
+    display: block !important;
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior-y: contain !important;
+    padding: max(14px, env(safe-area-inset-top)) 14px 18px !important;
+    box-sizing: border-box !important;
+  }
+
+  html body > #diamondAssistantPanel:not([hidden]) > #diamondAssistantConversation {
+    display: block !important;
+    width: 100% !important;
+    min-height: calc(100dvh - 230px) !important;
+    height: auto !important;
+    max-height: none !important;
+    margin: 6px 0 8px !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    box-sizing: border-box !important;
+  }
+
+  html body > #diamondAssistantPanel:not([hidden]) > #diamondAssistantTextForm {
+    position: fixed !important;
+    left: 14px !important;
+    right: 14px !important;
+    bottom: 0 !important;
+    z-index: 2147483001 !important;
+    width: auto !important;
+    margin: 0 !important;
+  }
+
+  /* This spacer is exactly the docked composer's footprint, not a full screen. */
+  html body > #diamondAssistantPanel:not([hidden]) > .dl-ai-composer-flow-spacer {
+    display: block !important;
+    width: 100% !important;
+    height: calc(86px + env(safe-area-inset-bottom)) !important;
+    min-height: calc(86px + env(safe-area-inset-bottom)) !important;
+    flex: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    pointer-events: none !important;
+  }
+
+  html body > #diamondAssistantPanel:not([hidden]) > .dl-ai-assistant-tools-scroll {
+    display: block !important;
+    position: relative !important;
+    width: 100% !important;
+    max-height: none !important;
+    height: auto !important;
+    overflow: visible !important;
+    margin: 0 0 24px !important;
+    padding: 0 0 24px !important;
+    box-sizing: border-box !important;
+  }
+}
