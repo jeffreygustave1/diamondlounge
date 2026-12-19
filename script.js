@@ -8325,6 +8325,7 @@ function applyAvatar(key) {
 
         if (profilePreviewImage) {
             profilePreviewImage.classList.remove("dl-default-diamond-preview");
+            profilePreviewImage.style.removeProperty("transform");
             profilePreviewImage.src = uploadedPicture;
             profilePreviewImage.alt = "Your profile picture";
             profilePreviewImage.style.display = "block";
@@ -8351,6 +8352,7 @@ function applyAvatar(key) {
 
     if (profilePreviewImage) {
         profilePreviewImage.classList.add("dl-default-diamond-preview");
+        profilePreviewImage.style.setProperty("transform","scale(8)","important");
         profilePreviewImage.src = "/diamond.gif";
         profilePreviewImage.alt = "DIAMOND default profile picture";
         profilePreviewImage.style.display = "block";
@@ -8379,6 +8381,7 @@ function renderProfileAvatarDraft(key, picture = "") {
             profilePreviewImage.style.objectFit = "contain";
         } else {
             profilePreviewImage.classList.toggle("dl-default-diamond-preview", avatarKey === "diamond");
+            if (avatarKey === "diamond") profilePreviewImage.style.setProperty("transform","scale(8)","important"); else profilePreviewImage.style.removeProperty("transform");
             if (avatarKey === "diamond") profilePreviewImage.src = "/diamond.gif"; else profilePreviewImage.removeAttribute("src");
             profilePreviewImage.alt = avatarKey + " avatar preview";
             profilePreviewImage.style.background = style.background;

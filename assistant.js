@@ -44,11 +44,12 @@ function syncAssistantTouchShield(){
  // Keep a real, viewport-wide hit-test barrier on every device size.
  // It sits immediately below DIAMOND and above every dashboard surface.
  assistantTouchShield.style.display=open?"block":"none";
- assistantTouchShield.style.pointerEvents=open?"auto":"none";
+ assistantTouchShield.style.pointerEvents="none";
  assistantTouchShield.style.zIndex="2147482999";
  if(panel&&open){
   panel.style.zIndex="2147483647";
   panel.style.pointerEvents="auto";
+  panel.style.touchAction="pan-y";
   panel.style.position="fixed";
  }
 }

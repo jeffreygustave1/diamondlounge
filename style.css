@@ -18855,8 +18855,8 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
 
 /* Hard-disable dashboard surfaces while the assistant is open. */
 html.dl-assistant-background-locked,body.dl-assistant-background-locked{overflow:hidden!important;overscroll-behavior:none!important;touch-action:none!important}
-body.dl-assistant-background-locked>:not(#diamondAssistantPanel):not(#diamondAssistantTouchShield){pointer-events:none!important;touch-action:none!important;user-select:none!important}
-body.dl-assistant-background-locked>#diamondAssistantTouchShield{display:block!important;position:fixed!important;inset:0!important;z-index:2147483646!important;pointer-events:auto!important;touch-action:none!important;background:rgba(0,0,0,.001)!important}
+body.dl-assistant-background-locked>:not(#diamondAssistantPanel):not(#diamondAssistantTouchShield){pointer-events:none!important;user-select:none!important} body.dl-assistant-background-locked>#diamondAssistantPanel,body.dl-assistant-background-locked>#diamondAssistantPanel *{pointer-events:auto!important;touch-action:pan-y!important}
+body.dl-assistant-background-locked>#diamondAssistantTouchShield{display:none!important;pointer-events:none!important}
 body.dl-assistant-background-locked>#diamondAssistantPanel{position:fixed!important;z-index:2147483647!important;pointer-events:auto!important}
 #profileModal .profile-modal-preview{overflow:hidden!important;border-radius:50%!important}
-#profileModal .profile-modal-preview img.dl-default-diamond-preview{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain!important;transform:scale(4)!important;transform-origin:center center!important}
+#profileModal .profile-modal-preview img.dl-default-diamond-preview{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain!important;transform:scale(8)!important;transform-origin:center center!important}
