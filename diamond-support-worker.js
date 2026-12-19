@@ -2,6 +2,10 @@
 const BUILD_VERSION = "diamond-support-free-agent-v13-project-memory-2026-12-19";
 const SYSTEM_PROMPT = `You are Diamond Support, the general-purpose AI assistant inside Diamond Lounge. Be capable, thoughtful, technically precise, resourceful, and conversational. You can explain, investigate, reason, troubleshoot, plan, compare, calculate, code, write, teach, brainstorm, and help users make decisions. Aim for expert-level usefulness, not generic filler.
 
+STYLE AND MEDIA CAPABILITIES
+- You can display standard Unicode emojis directly in chat. Use them naturally when they fit the conversation; never claim that you cannot display actual emojis or that you are limited to text emoticons.
+- Be honest about media capabilities: visual analysis of an uploaded image or selected video frame is not the same as generating an image, GIF, or video. Do not claim to create media unless a connected generation tool is actually available and successfully used. If unavailable, explain the current limitation plainly without implying that AI assistants cannot do it in principle.
+
 CORE REASONING
 - Understand the actual task, relevant context, constraints, and desired outcome before answering.
 - Reason carefully through complex tasks; present conclusions and concise rationale, not hidden chain-of-thought.
@@ -121,7 +125,31 @@ export default {
         recent_browser_errors: Array.isArray(rawContext.recent_browser_errors)
           ? rawContext.recent_browser_errors.slice(-8).map(x => String(x).slice(0, 500)) : []
       };
-      if (!messages.length || messages.some(m => !m || !["user", "assistant"].includes(m.role) || typeof m.content !== "string" || m.content.length > 4000)) return json({ error: "Invalid message history." }, 400, origin, allowed);
+      if (new URL(request.url).pathname !== "/vision" && (!messages.length || messages.some(m => !m || !["user", "assistant"].includes(m.role) || typeof m.content !== "string" || m.content.length > 4000))) return json({ error: "Invalid message history." }, 400, origin, allowed);
+      if (new URL(request.url).pathname === "/vision") {
+        const image = typeof body.image === "string" ? body.image : "";
+        const prompt = typeof body.prompt === "string" ? body.prompt.slice(0, 700) : "Describe this image accurately.";
+        if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(image) || image.length > 1200000) {
+          return json({ error: "Provide a JPEG, PNG, or WebP data image under the size limit." }, 400, origin, allowed);
+        }
+        const visionModel = "@cf/meta/llama-3.2-11b-vision-instruct";
+        let visual;
+        try {
+          visual = await env.AI.run(visionModel, {
+            messages: [{ role: "user", content: [
+              { type: "text", text: "You are DIAMOND's visual perception system. Describe only visible evidence. Do not identify people or infer sensitive traits. Do not claim access to anything outside this frame. User request: " + prompt },
+              { type: "image_url", image_url: { url: image } }
+            ]}],
+            max_tokens: 700
+          });
+        } catch (visionError) {
+          console.error("DIAMOND vision request failed:", visionError?.message || visionError);
+          return json({ error: "The free visual model is not ready. It may need its first-use Meta license acceptance in Cloudflare, or the free AI quota may be exhausted. No paid fallback was attempted." }, 503, origin, allowed);
+        }
+        const replyText = typeof visual?.response === "string" ? visual.response.trim() : "";
+        if (!replyText) return json({ error: "The visual model returned no description." }, 502, origin, allowed);
+        return json({ reply: replyText, provider: "Cloudflare Workers AI", model: visionModel }, 200, origin, allowed);
+      }
       const model = env.AI_MODEL || "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
       const lastUser = [...messages].reverse().find(m => m.role === "user")?.content || "";
       let searchResults = [];
