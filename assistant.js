@@ -12,7 +12,7 @@ if(panel && panel.parentElement!==document.body)document.body.appendChild(panel)
 const assistantTouchShield=document.createElement("div");
 assistantTouchShield.id="diamondAssistantTouchShield";
 assistantTouchShield.setAttribute("aria-hidden","true");
-Object.assign(assistantTouchShield.style,{position:"fixed",inset:"0",zIndex:"2147482999",display:"none",background:"transparent",pointerEvents:"none",touchAction:"none"});
+Object.assign(assistantTouchShield.style,{position:"fixed",inset:"0",zIndex:"2147482999",display:"none",background:"transparent",pointerEvents:"auto",touchAction:"none"});
 document.body.appendChild(assistantTouchShield);
 function syncAssistantTouchShield(){
  const mobile=window.matchMedia("(max-width: 900px)").matches;
