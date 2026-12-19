@@ -2490,10 +2490,10 @@ async function toggleScreen(trigger) {
     const button = trigger instanceof Event
         ? (trigger.currentTarget instanceof HTMLElement ? trigger.currentTarget : screenButton)
         : (trigger instanceof HTMLElement ? trigger : screenButton);
-    if (!localStream) {
-        setStatus("Connect to voice before opening screen-share options.");
-        return;
-    }
+    // The Voice Connected dock can be rendered from the shared voice state
+    // before this module's local media stream reference is ready. Opening the
+    // menu must not depend on capture being initialized; individual actions
+    // already validate whether screen sharing can start.
     const existingMenu = document.getElementById("diamondScreenShareMenu");
     if (existingMenu) {
         closeScreenShareMenu(existingMenu);
