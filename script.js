@@ -2566,10 +2566,10 @@ function loadDmMemberPhoto(member, onPhoto) {
     });
 }
 
-function setDmAvatarImage(avatar, photoUrl, alt = "") {
-    if (!avatar || !photoUrl) return;
+function setDmAvatarImage(avatar, photoUrl = "", alt = "") {
+    if (!avatar) return;
     const image = document.createElement("img");
-    image.src = photoUrl;
+    image.src = photoUrl || "/diamond.gif";
     image.alt = alt;
     image.loading = "lazy";
     image.referrerPolicy = "no-referrer";
@@ -2999,15 +2999,8 @@ function renderMembers() {
                 member.photoURL = resolvedPhoto;
                 setDmAvatarImage(avatar, resolvedPhoto, "Profile picture of " + (member.displayName || "member"));
             } else {
-                const presets = {
-                    gold: ["#c7a96b", "#1a1610", "G"], silver: ["#c9ccd2", "#191a1d", "S"],
-                    emerald: ["#4f8a63", "#eef7f0", "E"], ruby: ["#a5535a", "#fbeeee", "R"],
-                    royal: ["#5a5fa5", "#eeeffb", "V"], diamond: ["#2b2924", "#e1c98f", "✦"]
-                };
-                const preset = presets[profile.avatar] || presets.diamond;
-                avatar.style.background = preset[0];
-                avatar.style.color = preset[1];
-                avatar.textContent = preset[2];
+                setDmAvatarImage(avatar, "/diamond.gif", "DIAMOND default profile picture");
+                avatar.style.background = "transparent";
             }
             cosmeticClassNames(profile.cosmetics).forEach(className => {
                 if (className.startsWith("dl-aura-") || className.startsWith("dl-frame-")) avatar.classList.add(className);
@@ -8334,18 +8327,25 @@ function applyAvatar(key) {
     }
 
     if (myProfilePicture) {
-        myProfilePicture.style.backgroundImage = "none";
-        myProfilePicture.style.background = style.background;
-        myProfilePicture.style.color = style.color;
-        myProfilePicture.textContent =
-            currentAvatar === "diamond" ? "\u2726" : style.glyph;
+        myProfilePicture.style.background = "transparent";
+        myProfilePicture.style.backgroundImage = currentAvatar === "diamond" ? 'url("/diamond.gif")' : "none";
+        myProfilePicture.style.backgroundSize = "contain";
+        myProfilePicture.style.backgroundPosition = "center";
+        myProfilePicture.style.backgroundRepeat = "no-repeat";
+        myProfilePicture.style.color = currentAvatar === "diamond" ? "transparent" : style.color;
+        myProfilePicture.textContent = currentAvatar === "diamond" ? "" : style.glyph;
     }
 
     if (profilePreviewImage) {
-        profilePreviewImage.removeAttribute("src");
-        profilePreviewImage.alt = `${currentAvatar} avatar`;
+        if (currentAvatar === "diamond") {
+            profilePreviewImage.src = "/diamond.gif";
+            profilePreviewImage.alt = "DIAMOND default profile picture";
+        } else {
+            profilePreviewImage.removeAttribute("src");
+            profilePreviewImage.alt = `${currentAvatar} avatar`;
+        }
         profilePreviewImage.style.display = "block";
-        profilePreviewImage.style.background = style.background;
+        profilePreviewImage.style.background = currentAvatar === "diamond" ? "transparent" : style.background;
         profilePreviewImage.style.objectFit = "contain";
     }
 
