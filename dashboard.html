@@ -485,7 +485,7 @@
                         maxlength="2000"
                         autocomplete="off">
 
-                    <button type="submit" id="sendMessageButton">Send</button>
+                    <button type="submit" id="sendMessageButton" hidden aria-hidden="true" tabindex="-1">Send</button>
 
                 </form>
 
@@ -684,7 +684,7 @@
             <input id="diamondAssistantText" type="text" maxlength="500" autocomplete="off" placeholder="Type a command…" aria-label="Type a command">
             <button type="submit">Send</button>
         </form>
-        <details class="dl-ai-assistant-settings dl-ai-voice-studio" open>
+        <details class="dl-ai-assistant-settings dl-ai-voice-studio">
             <summary>Voice Studio</summary>
             <label>Assistant voice <select id="diamondAssistantVoiceSelect"><option value="">Automatic · best available</option></select></label>
             <div class="dl-ai-voice-controls">
@@ -714,7 +714,7 @@
             <label>Language <select id="diamondAssistantLanguage"><option value="en-US">English (US)</option><option value="en-GB">English (UK)</option><option value="fr-FR">Français</option><option value="es-US">Español</option></select></label>
             <p>Hands-free listening works only while this page is open and the browser keeps microphone access active. It is not a background always-on service.</p>
         </details>
-        <div class="dl-ai-assistant-help"><strong>Try saying</strong><span>“Hey DIAMOND, what time is it?”</span><span>“Hey DIAMOND, how are you doing today?”</span><span>“Hey DIAMOND, minimize all cards”</span><span>“Hey DIAMOND, expand screen sharing”</span><span>“Hey DIAMOND, send a message”</span><span>“Hey DIAMOND, set AGENT786’s volume to 7”</span><span>“Hey DIAMOND, help”</span></div>
+        <details class="dl-ai-assistant-help"><summary>Try saying</summary><span>“Hey DIAMOND, what time is it?”</span><span>“Hey DIAMOND, how are you doing today?”</span><span>“Hey DIAMOND, minimize all cards”</span><span>“Hey DIAMOND, expand screen sharing”</span><span>“Hey DIAMOND, send a message”</span><span>“Hey DIAMOND, set AGENT786’s volume to 7”</span><span>“Hey DIAMOND, help”</span></details>
         <details class="dl-ai-assistant-settings dl-ai-indicator-shop"><summary>AI indicator light shop</summary><p>Green stays free and is the default. Premium options are previews until secure checkout and ownership checks are connected.</p><div class="dl-ai-indicator-options"><button type="button" data-ai-light="green">Green · Free</button><button type="button" data-ai-light="red">Red · Premium</button><button type="button" data-ai-light="pink">Pink · Premium</button><button type="button" data-ai-light="purple">Purple · Premium</button><button type="button" data-ai-light="neon">Neon · Premium</button><button type="button" data-ai-light="rgb">RGB · Premium</button></div><small id="diamondAssistantLightStatus">Current indicator: Green</small></details>
     </section>
     <div class="dl-ai-listening-frame" id="diamondAssistantListeningFrame" aria-hidden="true" hidden></div>
