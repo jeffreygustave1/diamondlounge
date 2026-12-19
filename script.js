@@ -2342,7 +2342,7 @@ async function openDmMemberProfile(member) {
     } catch (error) {
         console.error("Member profile could not be loaded:", error);
         status.textContent = "Profile details are unavailable right now.";
-        avatar.textContent = String(member.displayName || "M").trim().slice(0, 1).toUpperCase();
+        setDmAvatarImage(avatar, "", "DIAMOND default profile picture");
     }
 }
 
@@ -2627,7 +2627,7 @@ function renderDmMemberSuggestions() {
             if (avatarUrl) {
                 setDmAvatarImage(avatar, avatarUrl);
             } else {
-                avatar.textContent = String(member.displayName || "M").trim().slice(0, 1).toUpperCase();
+                setDmAvatarImage(avatar, "", "DIAMOND default profile picture");
                 loadDmMemberPhoto(member, photo => {
                     if (button.isConnected) setDmAvatarImage(avatar, photo, "Profile picture of " + (member.displayName || "member"));
                 });
@@ -2724,7 +2724,7 @@ function renderIncomingFriendRequests() {
         const row = document.createElement("article"); row.className = "dl-friend-request-row dl-dm-request-row";
         const avatar = document.createElement("span"); avatar.className = "dm-member-avatar dl-friend-request-avatar";
         const photo = getDmMemberPhotoUrl({}, member.photoURL || "");
-        if (photo) setDmAvatarImage(avatar, photo); else avatar.textContent = String(member.displayName || "M").trim().slice(0,1).toUpperCase();
+        if (photo) setDmAvatarImage(avatar, photo); else setDmAvatarImage(avatar, "", "DIAMOND default profile picture");
         const identity = document.createElement("div"); identity.className = "dl-friend-request-identity";
         const name = document.createElement("strong"); name.textContent = member.fullName || member.displayName || "Diamond Lounge member";
         const detail = document.createElement("small"); detail.textContent = "Wants to send you private messages"; identity.append(name,detail);
@@ -2765,7 +2765,7 @@ function renderIncomingFriendRequests() {
         if (avatarUrl) {
             setDmAvatarImage(avatar, avatarUrl);
         } else {
-            avatar.textContent = String(member.displayName || "M").trim().slice(0, 1).toUpperCase();
+            setDmAvatarImage(avatar, "", "DIAMOND default profile picture");
         }
         avatar.addEventListener("click", () => {
             const photo = member.photoURL || avatar.querySelector("img")?.src || "";
@@ -2860,7 +2860,7 @@ function renderIncomingFriendRequests() {
                     image.referrerPolicy = "no-referrer";
                     avatar.replaceChildren(image);
                 } else {
-                    avatar.textContent = member.displayName.slice(0, 1).toUpperCase();
+                    setDmAvatarImage(avatar, "", "DIAMOND default profile picture");
                 }
             }).catch(error => console.warn("Friend-request sender profile could not load:", error));
         }
@@ -2941,7 +2941,7 @@ function renderMembers() {
         if (avatarUrl) {
             setDmAvatarImage(avatar, avatarUrl);
         } else {
-            avatar.textContent = String(member.displayName || "M").trim().slice(0, 1).toUpperCase();
+            setDmAvatarImage(avatar, "", "DIAMOND default profile picture");
         }
         avatar.setAttribute("aria-hidden", "true");
         const name = document.createElement("span");
@@ -6175,7 +6175,7 @@ function renderServerJoinRequestsDialog() {
         const avatar = document.createElement("button");
         avatar.type = "button";
         avatar.className = "dl-server-join-request-avatar";
-        avatar.textContent = String(request.displayName || "M").trim().slice(0, 1).toUpperCase();
+        setDmAvatarImage(avatar, "", "DIAMOND default profile picture");
         const identity = document.createElement("div");
         identity.className = "dl-server-join-request-identity";
         const name = document.createElement("button");
@@ -6229,7 +6229,7 @@ function renderServerJoinRequestsDialog() {
                 image.alt = "";
                 image.referrerPolicy = "no-referrer";
                 avatar.replaceChildren(image);
-            } else avatar.textContent = member.displayName.slice(0, 1).toUpperCase();
+            } else setDmAvatarImage(avatar, "", "DIAMOND default profile picture");
         }).catch(error => console.warn("Join-request profile could not load:", uid, error));
         approve.addEventListener("click", async () => {
             approve.disabled = decline.disabled = view.disabled = true;
@@ -6356,7 +6356,7 @@ async function serverInviteDialog(channel=null,options={}){
             avatar.className="dl-voice-invite-avatar";
             const photo=String(member.photoURL||"");
             if(photo){const img=document.createElement("img");img.src=photo;img.alt="";avatar.append(img);}
-            else avatar.textContent=String(member.displayName||"M").trim().slice(0,1).toUpperCase();
+            else setDmAvatarImage(avatar,"","DIAMOND default profile picture");
             const identity=document.createElement("span");
             identity.className="dl-voice-invite-identity";
             identity.append(sfNode("strong",member.displayName||"Member"));
@@ -8328,24 +8328,19 @@ function applyAvatar(key) {
 
     if (myProfilePicture) {
         myProfilePicture.style.background = "transparent";
-        myProfilePicture.style.backgroundImage = currentAvatar === "diamond" ? 'url("/diamond.gif")' : "none";
+        myProfilePicture.style.backgroundImage = 'url("/diamond.gif")';
         myProfilePicture.style.backgroundSize = "contain";
         myProfilePicture.style.backgroundPosition = "center";
         myProfilePicture.style.backgroundRepeat = "no-repeat";
-        myProfilePicture.style.color = currentAvatar === "diamond" ? "transparent" : style.color;
-        myProfilePicture.textContent = currentAvatar === "diamond" ? "" : style.glyph;
+        myProfilePicture.style.color = "transparent";
+        myProfilePicture.textContent = "";
     }
 
     if (profilePreviewImage) {
-        if (currentAvatar === "diamond") {
-            profilePreviewImage.src = "/diamond.gif";
-            profilePreviewImage.alt = "DIAMOND default profile picture";
-        } else {
-            profilePreviewImage.removeAttribute("src");
-            profilePreviewImage.alt = `${currentAvatar} avatar`;
-        }
+        profilePreviewImage.src = "/diamond.gif";
+        profilePreviewImage.alt = "DIAMOND default profile picture";
         profilePreviewImage.style.display = "block";
-        profilePreviewImage.style.background = currentAvatar === "diamond" ? "transparent" : style.background;
+        profilePreviewImage.style.background = "transparent";
         profilePreviewImage.style.objectFit = "contain";
     }
 
