@@ -8313,6 +8313,7 @@ function applyAvatar(key) {
 
     if (uploadedPicture) {
         if (myProfilePicture) {
+            myProfilePicture.classList.remove("dl-default-diamond-dock");
             myProfilePicture.style.background = "transparent";
             myProfilePicture.style.backgroundImage =
                 `url("${uploadedPicture}")`;
@@ -8340,6 +8341,7 @@ function applyAvatar(key) {
     }
 
     if (myProfilePicture) {
+        myProfilePicture.classList.add("dl-default-diamond-dock");
         myProfilePicture.style.background = "transparent";
         myProfilePicture.style.backgroundImage = 'url("/diamond.gif")';
         myProfilePicture.style.backgroundSize = "contain";
