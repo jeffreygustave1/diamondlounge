@@ -18818,3 +18818,19 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     box-sizing: border-box !important;
   }
 }
+
+
+/* DIAMOND mobile: reserve clear space after the composer before tool controls.
+   Deliberately does not alter conversation or composer rules. */
+@media (max-width: 900px) {
+  html body > #diamondAssistantPanel:not([hidden]) > .dl-ai-composer-flow-spacer {
+    display: block !important;
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    height: calc(170px + env(safe-area-inset-bottom)) !important;
+    min-height: calc(170px + env(safe-area-inset-bottom)) !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    pointer-events: none !important;
+  }
+}
