@@ -18341,3 +18341,64 @@ form.dm-message-box.dl-discord-composer > .dl-composer-tools {
     bottom: 0 !important;
   }
 }
+
+
+/* DIAMOND assistant: keep the conversation and composer as the primary mobile view.
+   All secondary tools remain below the composer and are reachable by scrolling. */
+.dl-ai-mode-picker { margin: 12px 0 4px !important; padding: 0 !important; border: 0 !important; background: transparent !important; }
+.dl-ai-mode-picker summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; color: #eaf6ff; font-size: 15px; }
+.dl-ai-mode-picker summary::-webkit-details-marker { display: none; }
+.dl-ai-mode-picker summary::after { content: "▾"; margin-left: auto; color: #e1c98f; font-size: 18px; }
+.dl-ai-mode-picker[open] summary::after { content: "▴"; }
+.dl-ai-mode-picker .dl-ai-assistant-modes { margin: 10px 0 4px !important; }
+@media (max-width: 900px) {
+  body > #diamondAssistantPanel:not([hidden]) {
+    display: flex !important;
+    flex-direction: column !important;
+    box-sizing: border-box !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+    padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)) !important;
+  }
+  body > #diamondAssistantPanel:not([hidden]) .dl-ai-assistant-header,
+  body > #diamondAssistantPanel:not([hidden]) .dl-ai-mode-picker,
+  body > #diamondAssistantPanel:not([hidden]) .dl-ai-assistant-status,
+  body > #diamondAssistantPanel:not([hidden]) .dl-ai-assistant-text-form {
+    flex: 0 0 auto !important;
+  }
+  body > #diamondAssistantPanel:not([hidden]) .dl-ai-assistant-conversation {
+    flex: 1 0 48dvh !important;
+    min-height: 48dvh !important;
+    max-height: none !important;
+    overflow-y: auto !important;
+    margin: 12px 0 8px !important;
+    padding: 14px !important;
+  }
+  body > #diamondAssistantPanel:not([hidden]) .dl-ai-line {
+    font-size: 16px !important;
+    line-height: 1.55 !important;
+    padding: 11px 13px !important;
+  }
+  body > #diamondAssistantPanel:not([hidden]) .dl-ai-assistant-text-form {
+    position: sticky !important;
+    bottom: 0 !important;
+    z-index: 20 !important;
+    margin: 4px 0 12px !important;
+    padding: 8px 0 calc(8px + env(safe-area-inset-bottom)) !important;
+    background: linear-gradient(180deg, rgba(25,28,35,0), rgba(25,28,35,.98) 24%) !important;
+  }
+  body > #diamondAssistantPanel:not([hidden]) .dl-ai-assistant-text-form input {
+    min-height: 54px !important;
+    font-size: 17px !important;
+  }
+  body > #diamondAssistantPanel:not([hidden]) .dl-ai-visual-studio,
+  body > #diamondAssistantPanel:not([hidden]) .dl-ai-voice-studio,
+  body > #diamondAssistantPanel:not([hidden]) .dl-ai-voice-shop,
+  body > #diamondAssistantPanel:not([hidden]) > .dl-ai-assistant-settings:not(.dl-ai-mode-picker),
+  body > #diamondAssistantPanel:not([hidden]) .dl-ai-assistant-help {
+    flex: 0 0 auto !important;
+  }
+}
