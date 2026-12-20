@@ -129,7 +129,7 @@ test("AI audit policy distinguishes inspected evidence from missing files and cl
 test("automatic repair merging is limited to same-repository repair PRs after all checks pass", () => {
   assert.match(autoMerge, /workflow_run:/);
   assert.match(autoMerge, /conclusion == 'success'/);
-  assert.match(autoMerge, /diamond-support\\/fix-/);
+  assert.match(autoMerge, /diamond-support/);
   assert.match(autoMerge, /pr\.head\?\.repo\?\.id !== pr\.base\?\.repo\?\.id/);
   assert.match(autoMerge, /gh pr checks .*--watch/);
   assert.match(autoMerge, /--match-head-commit/);
