@@ -31,7 +31,7 @@ test("repair context references remain bounded and explicitly heuristic", () => 
 test("AI instructions require source verification before trusting reference matches", () => {
   assert.match(worker, /Repair-context cross-reference rules:/);
   assert.match(worker, /static heuristic only/);
-  assert.match(worker, /Do not propose a repair based only on a reference hit/);
+  assert.match(worker, /do not propose a repair based only on a reference hit/i);
   assert.match(worker, /request that specific file or retrieve it/);
 });
 
