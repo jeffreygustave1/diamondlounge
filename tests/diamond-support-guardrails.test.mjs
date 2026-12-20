@@ -115,7 +115,10 @@ test("DIAMOND assistant replies provide functional Edit, Copy, and Share actions
 test("project audits retrieve relevant runtime and styling sources", () => {
   assert.match(supportbot, /inspect\|diagnose\|investigate/);
   assert.match(supportbot, /const auditRequest=/);
-  assert.match(supportbot, /"watchdog\.js","firebase\.js","firestore\.rules","storage\.rules","media\.js","supportbot\.js"/);\n  assert.match(supportbot, /slice\(0,auditRequest\?14:8\)/);\n  assert.match(supportbot, /SAMPLED LINE-NUMBERED SOURCE/);\n  assert.match(supportbot, /numberWindow\(0,sourceLines\.length\)/);
+  assert.match(supportbot, /"watchdog\.js","firebase\.js","firestore\.rules","storage\.rules","media\.js","supportbot\.js"/);;
+  assert.match(supportbot, /slice\(0,auditRequest\?14:8\)/);;
+  assert.match(supportbot, /SAMPLED LINE-NUMBERED SOURCE/);;
+  assert.match(supportbot, /numberWindow\(0,sourceLines\.length\)/);
 });
 
 test("AI audit policy distinguishes inspected evidence from missing files and clean Watchdog sessions", () => {
