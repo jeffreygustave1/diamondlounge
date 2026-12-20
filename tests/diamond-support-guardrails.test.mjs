@@ -115,7 +115,10 @@ test("DIAMOND assistant replies provide functional Edit, Copy, and Share actions
 test("project audits retrieve relevant runtime and styling sources", () => {
   assert.match(supportbot, /inspect\|diagnose\|investigate/);
   assert.match(supportbot, /const auditRequest=/);
-  assert.match(supportbot, /"watchdog\.js","supportbot\.js","style\.css"/);
+  assert.match(supportbot, /"watchdog\.js","firebase\.js","firestore\.rules","storage\.rules","media\.js","supportbot\.js"/);
+  assert.match(supportbot, /slice\(0,auditRequest\?14:8\)/);
+  assert.match(supportbot, /SAMPLED LINE-NUMBERED SOURCE/);
+  assert.match(supportbot, /numberWindow\(0,sourceLines\.length\)/);
 });
 
 test("AI audit policy distinguishes inspected evidence from missing files and clean Watchdog sessions", () => {
@@ -123,6 +126,11 @@ test("AI audit policy distinguishes inspected evidence from missing files and cl
   assert.match(worker, /does not prove that the app has no bugs/);
   assert.match(worker, /CSS can establish styling.*cannot establish whether JavaScript event handlers/s);
   assert.match(worker, /CONFIRMED, POSSIBLE, and NOT VERIFIED/);
+  assert.match(worker, /DIAGNOSTIC AUDIT OUTPUT CONTRACT/);
+  assert.match(worker, /exact source line or line range/);
+  assert.match(worker, /Event-listener counts alone do not prove/);
+  assert.match(worker, /hardcoded owner UID or email.*not automatically a vulnerability/s);
+  assert.match(worker, /messages\.slice\(-18\)/);
 });
 
 
@@ -139,5 +147,5 @@ test("automatic repair merging is limited to same-repository repair PRs after al
 
 
 test("AI Worker source advertises the audit-evidence build that will be deployed", () => {
-  assert.match(worker, /diamond-support-free-agent-v18-audit-evidence-2026-12-20/);
+  assert.match(worker, /diamond-support-free-agent-v19-audit-contract-2026-12-20/);
 });
