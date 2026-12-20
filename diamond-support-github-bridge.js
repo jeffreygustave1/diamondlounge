@@ -26,23 +26,24 @@ function decodeUtf8Base64(value){
  return new TextDecoder().decode(bytes);
 }
 export async function applyExactMatchEdits(edits,readSource){
- if(!Array.isArray(edits)||edits.length<1||edits.length>MAX_EDITS)throw Error("Provide 1–8 exact-match edits");
- if(typeof readSource!=="function")throw Error("A source reader is required");
+ const fail=(message,status=400)=>{throw Object.assign(Error(message),{status});};
+ if(!Array.isArray(edits)||edits.length<1||edits.length>MAX_EDITS)fail("Provide 1–8 exact-match edits");
+ if(typeof readSource!=="function")fail("A source reader is required");
  let total=0;
  const files=new Map();
  for(const edit of edits){
   const path=edit?.path,find=edit?.find,replace=edit?.replace;
-  if(typeof path!=="string"||!ALLOWED.has(path)||typeof find!=="string"||!find.length||typeof replace!=="string"||find.length>16000||replace.length>32000)throw Error("Invalid exact-match edit");
+  if(typeof path!=="string"||!ALLOWED.has(path)||typeof find!=="string"||!find.length||typeof replace!=="string"||find.length>16000||replace.length>32000)fail("Invalid exact-match edit");
   total+=find.length+replace.length;
-  if(total>100000)throw Error("Patch size limit");
+  if(total>100000)fail("Patch size limit",413);
   let current=files.get(path);
   if(current===undefined){
    current=await readSource(path);
-   if(typeof current!=="string")throw Error("File is not a readable text file: "+path);
+   if(typeof current!=="string")fail("File is not a readable text file: "+path);
   }
   const first=current.indexOf(find);
-  if(first<0)throw Error("Patch context no longer matches "+path+". Refresh the source and prepare a new repair.");
-  if(current.indexOf(find,first+find.length)>=0)throw Error("Patch context is ambiguous in "+path+". Narrow the exact-match text.");
+  if(first<0)fail("Patch context no longer matches "+path+". Refresh the source and prepare a new repair.",409);
+  if(current.indexOf(find,first+find.length)>=0)fail("Patch context is ambiguous in "+path+". Narrow the exact-match text.",409);
   files.set(path,current.slice(0,first)+replace+current.slice(first+find.length));
  }
  return files;
