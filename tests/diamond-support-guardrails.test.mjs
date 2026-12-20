@@ -136,3 +136,8 @@ test("automatic repair merging is limited to same-repository repair PRs after al
   assert.match(autoMerge, /gh pr merge .*--squash/);
   assert.match(autoMerge, /if \[ ! -s \/tmp\/pr-number \]/);
 });
+
+
+test("AI Worker source advertises the audit-evidence build that will be deployed", () => {
+  assert.match(worker, /diamond-support-free-agent-v18-audit-evidence-2026-12-20/);
+});
