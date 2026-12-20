@@ -125,7 +125,8 @@ test("AI audit policy distinguishes inspected evidence from missing files and cl
   assert.match(worker, /REPOSITORY RETRIEVAL STATUS as the authoritative inventory/);
   assert.match(worker, /does not prove that the app has no bugs/);
   assert.match(worker, /CSS can establish styling.*cannot establish whether JavaScript event handlers/s);
-  assert.match(worker, /CONFIRMED, POSSIBLE, and NOT VERIFIED/);\n  assert.match(worker, /DIAGNOSTIC AUDIT OUTPUT CONTRACT/);\n  assert.match(worker, /exact source line or line range/);\n  assert.match(worker, /Event-listener counts alone do not prove/);\n  assert.match(worker, /hardcoded owner UID or email.*not automatically a vulnerability/s);\n  assert.match(worker, /messages\.slice\(-18\)/);
+  assert.match(worker, /CONFIRMED, POSSIBLE, and NOT VERIFIED/);
+  assert.match(worker, /DIAGNOSTIC AUDIT OUTPUT CONTRACT/);\n  assert.match(worker, /exact source line or line range/);\n  assert.match(worker, /Event-listener counts alone do not prove/);\n  assert.match(worker, /hardcoded owner UID or email.*not automatically a vulnerability/s);\n  assert.match(worker, /messages\.slice\(-18\)/);
 });
 
 
