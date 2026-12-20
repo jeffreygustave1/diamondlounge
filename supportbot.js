@@ -155,7 +155,7 @@ async function getProjectSnapshot(focus="",diagnosticReport=""){
    if(tracedFunctions.length){
     const links=[];
     for(const candidate of tracedFunctions){
-     const escaped=candidate.name.replace(/[.*+?^${}()|[\]\\]/g,"\\   const extra=entries.filter(x=>x.type==="blob"&&/\.(js|css|html|rules)$/i.test(x.path)&&!targets.includes(x.path)).map(x=>x.path);");
+     const escaped=candidate.name.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
      const callPattern=new RegExp("\\b"+escaped+"\\s*\\(");
      const handlerPattern=new RegExp("(?:addEventListener\\s*\\([^\\n]*,\\s*|\\.on[a-z]+\\s*=\\s*)"+escaped+"\\b","i");
      const refs=[];
