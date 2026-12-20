@@ -58,7 +58,7 @@ async function getProjectSnapshot(focus="",diagnosticReport=""){
    }else{
     targets=["dashboard.html","firebase.js","script.js","voice.js","dm-call.js","firestore.rules","storage.rules","supportbot.js","diamond-support-worker.js","diamond-support-github-bridge.js"];
    }
-   const manifest=[],chunks=[];
+   const manifest=[],chunks=[],sourceRecords=[];
    const MAX_SAMPLE=2100,MAX_INDEX=650;
    const traceHints=[];
    try{
@@ -91,10 +91,10 @@ async function getProjectSnapshot(focus="",diagnosticReport=""){
      const excerpt=lines.slice(start-1,end).map((line,index)=>(start+index)+": "+line).join("\n");
      let nearest="";
      for(let i=0;i<center;i++){
-      const match=lines[i].match(/^\s*(?:export\s+)?(?:async\s+)?function\s+([A-Za-z_$][\w$]*)/);
+      const match=lines[i].match(/^\s*(?:export\s+)?(?:async\s+)?function\s+([A-Za-z_$][\w$]*)/)||lines[i].match(/^\s*(?:export\s+)?(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=.*(?:=>|\bfunction\b)/);
       if(match)nearest=(i+1)+":"+match[1];
      }
-     return {sample:"ERROR-LOCATION SOURCE EXCERPT for "+path+":"+center+" (line-numbered, current main source)\n"+excerpt.slice(0,2500),index:nearest?"Nearest preceding named function declaration (candidate only): "+nearest:"No preceding named function declaration found."};
+     return {sample:"ERROR-LOCATION SOURCE EXCERPT for "+path+":"+center+" (line-numbered, current main source)\n"+excerpt.slice(0,2500),index:nearest?"Nearest preceding named function or arrow-function assignment (candidate only): "+nearest:"No preceding named function or arrow-function assignment found."};
     }
     if(path==="supportbot.js"){
      const pieces=[];
@@ -131,12 +131,49 @@ async function getProjectSnapshot(focus="",diagnosticReport=""){
      const res=await fetch("https://raw.githubusercontent.com/jeffreygustave1/diamondlounge/main/"+path);
      if(!res.ok){manifest.push(path+": FETCH FAILED HTTP "+res.status);continue;}
      const full=await res.text();
+     sourceRecords.push({path,full});
      const picked=sampleSource(path,full,traceByPath.get(path)?.line||0);
      const excerpt=picked.sample+(picked.index?"\n\n"+picked.index:"");
      const complete=full.length<=MAX_SAMPLE;
      manifest.push(path+": fetched "+full.length+" chars; sent "+excerpt.length+" chars ("+(complete?"COMPLETE":"SAMPLED; omitted source is not analyzed")+")");
      chunks.push("REPOSITORY SOURCE: "+path+"\n"+excerpt);
     }catch(e){manifest.push(path+": FETCH ERROR "+String(e).slice(0,120));}
+   }
+   const tracedFunctions=[];
+   for(const hint of traceHints){
+    const record=sourceRecords.find(x=>x.path===hint.path);
+    if(!record)continue;
+    const lines=record.full.split("\n");
+    const upto=Math.min(lines.length,hint.line);
+    let candidate="";
+    for(let i=0;i<upto;i++){
+     const match=lines[i].match(/^\s*(?:export\s+)?(?:async\s+)?function\s+([A-Za-z_$][\w$]*)/)||lines[i].match(/^\s*(?:export\s+)?(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=.*(?:=>|\bfunction\b)/);
+     if(match)candidate=match[1];
+    }
+    if(candidate&&!tracedFunctions.some(x=>x.name===candidate&&x.path===hint.path))tracedFunctions.push({name:candidate,path:hint.path,line:hint.line});
+   }
+   if(tracedFunctions.length){
+    const links=[];
+    for(const candidate of tracedFunctions){
+     const escaped=candidate.name.replace(/[.*+?^${}()|[\]\\]/g,"\\   const extra=entries.filter(x=>x.type==="blob"&&/\.(js|css|html|rules)$/i.test(x.path)&&!targets.includes(x.path)).map(x=>x.path);");
+     const callPattern=new RegExp("\\b"+escaped+"\\s*\\(");
+     const handlerPattern=new RegExp("(?:addEventListener\\s*\\([^\\n]*,\\s*|\\.on[a-z]+\\s*=\\s*)"+escaped+"\\b","i");
+     const refs=[];
+     for(const record of sourceRecords){
+      const lines=record.full.split("\n");
+      for(let i=0;i<lines.length;i++){
+       const line=lines[i];
+       if(record.path===candidate.path&&i+1===candidate.line)continue;
+       if(!callPattern.test(line)&&!handlerPattern.test(line))continue;
+       if(new RegExp("^\\s*(?:export\\s+)?(?:async\\s+)?function\\s+"+escaped+"\\b").test(line))continue;
+       refs.push(record.path+":"+(i+1)+" "+line.trim().slice(0,150));
+       if(refs.length>=10)break;
+      }
+      if(refs.length>=10)break;
+     }
+     links.push("Candidate function "+candidate.name+" near "+candidate.path+":"+candidate.line+"; static identifier/callback references (heuristic, not a complete call graph):\n"+(refs.length?refs.join("\n"):"No matching references found in the fetched source files."));
+    }
+    manifest.push("REPAIR CONTEXT CROSS-REFERENCES:\n"+links.join("\n\n").slice(0,2100));
    }
    const extra=entries.filter(x=>x.type==="blob"&&/\.(js|css|html|rules)$/i.test(x.path)&&!targets.includes(x.path)).map(x=>x.path);
    manifest.push("Other source files present but not sampled: "+(extra.slice(0,24).join(", ")||"none")+(extra.length>24?" … ("+extra.length+" total)":""));
