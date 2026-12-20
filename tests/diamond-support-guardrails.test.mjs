@@ -100,3 +100,26 @@ test("repair patch engine rejects excessive edits and oversized anchors before s
   );
   assert.equal(reads, 0);
 });
+
+
+test("DIAMOND assistant replies provide functional Edit, Copy, and Share actions", () => {
+  assert.match(supportbot, /support-bot-message-actions/);
+  assert.match(supportbot, /actionButton\("Edit"/);
+  assert.match(supportbot, /actionButton\("Copy"/);
+  assert.match(supportbot, /actionButton\("Share"/);
+  assert.match(supportbot, /navigator\.share/);
+  assert.match(supportbot, /navigator\.clipboard\?\.writeText/);
+});
+
+test("project audits retrieve relevant runtime and styling sources", () => {
+  assert.match(supportbot, /inspect\|diagnose\|investigate/);
+  assert.match(supportbot, /const auditRequest=/);
+  assert.match(supportbot, /"watchdog\.js","supportbot\.js","style\.css"/);
+});
+
+test("AI audit policy distinguishes inspected evidence from missing files and clean Watchdog sessions", () => {
+  assert.match(worker, /REPOSITORY RETRIEVAL STATUS as the authoritative inventory/);
+  assert.match(worker, /does not prove that the app has no bugs/);
+  assert.match(worker, /CSS can establish styling.*cannot establish whether JavaScript event handlers/s);
+  assert.match(worker, /CONFIRMED, POSSIBLE, and NOT VERIFIED/);
+});
