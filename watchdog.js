@@ -36,9 +36,23 @@
   // Share only bounded, redacted diagnostic evidence with the in-app AI.
   // Raw request bodies, credentials, query strings, and message contents are never collected here.
   function aiReportText(){
-    const recent=entries.slice(-35);
+    // Navigation taps are useful context, but can otherwise crowd actual failures out of the AI report.
+    const diagnosticEvents=entries.filter(e=>e.type!=="Navigation tap").slice(-30);
+    const navigationEvents=entries.filter(e=>e.type==="Navigation tap").slice(-5);
+    const recent=[...diagnosticEvents,...navigationEvents].sort((a,b)=>String(a.time).localeCompare(String(b.time)));
     const typeCounts={};
     const signatures=new Map();
+    const severityFor=type=>({
+      "JavaScript error":"critical",
+      "Unhandled promise rejection":"critical",
+      "Network failure":"error",
+      "HTTP request failure":"warning",
+      "Resource load failure":"warning",
+      "Console error":"warning",
+      "Request cancelled":"info",
+      "Navigation tap":"info",
+      "Watchdog started":"info"
+    }[type]||"info");
     const safeUrl=value=>{
       try{
         const parsed=new URL(String(value||""),location.href);
@@ -66,10 +80,12 @@
       const type=String(e.type||"Unknown").slice(0,80);
       typeCounts[type]=(typeCounts[type]||0)+1;
       const message=safeText(e.message);
-      const signature=(type+" | "+message).replace(/\b\d{2,}\b/g,"#").slice(0,180);
+      const details=safeDetails(e.details);
+      const resource=String(details.url||details.src||details.href||"").slice(0,180);
+      const signature=(type+" | "+message+" | "+resource).replace(/\b\d{2,}\b/g,"#").slice(0,240);
       const item=signatures.get(signature)||{signature,count:0,first_seen:e.time,last_seen:e.time};
       item.count++;item.last_seen=e.time;signatures.set(signature,item);
-      return {time:e.time,type,message,details:safeDetails(e.details)};
+      return {time:e.time,type,severity:severityFor(type),message,details};
     });
     const recurring=[...signatures.values()].filter(x=>x.count>1).sort((a,b)=>b.count-a.count).slice(0,8);
     return JSON.stringify({
