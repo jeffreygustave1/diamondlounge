@@ -8,6 +8,7 @@ const watchdog = read("../watchdog.js");
 const supportbot = read("../supportbot.js");
 const worker = read("../diamond-support-worker.js");
 const bridge = read("../diamond-support-github-bridge.js");
+const autoMerge = read("../.github/workflows/diamond-support-safe-automerge.yml");
 
 test("Watchdog preserves safe same-origin source paths for diagnostics", () => {
   assert.match(watchdog, /parsed\.origin===location\.origin\?parsed\.pathname/);
@@ -122,4 +123,16 @@ test("AI audit policy distinguishes inspected evidence from missing files and cl
   assert.match(worker, /does not prove that the app has no bugs/);
   assert.match(worker, /CSS can establish styling.*cannot establish whether JavaScript event handlers/s);
   assert.match(worker, /CONFIRMED, POSSIBLE, and NOT VERIFIED/);
+});
+
+
+test("automatic repair merging is limited to same-repository repair PRs after all checks pass", () => {
+  assert.match(autoMerge, /workflow_run:/);
+  assert.match(autoMerge, /conclusion == 'success'/);
+  assert.match(autoMerge, /diamond-support/);
+  assert.match(autoMerge, /pr\.head\?\.repo\?\.id !== pr\.base\?\.repo\?\.id/);
+  assert.match(autoMerge, /gh pr checks .*--watch/);
+  assert.match(autoMerge, /--match-head-commit/);
+  assert.match(autoMerge, /gh pr merge .*--squash/);
+  assert.match(autoMerge, /if \[ ! -s \/tmp\/pr-number \]/);
 });
