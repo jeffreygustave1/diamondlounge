@@ -115,9 +115,9 @@ test("DIAMOND assistant replies provide functional Edit, Copy, and Share actions
 test("project audits retrieve relevant runtime and styling sources", () => {
   assert.match(supportbot, /inspect\|diagnose\|investigate/);
   assert.match(supportbot, /const auditRequest=/);
-  assert.match(supportbot, /"watchdog\.js","firebase\.js","firestore\.rules","storage\.rules","media\.js","supportbot\.js"/);;
-  assert.match(supportbot, /slice\(0,auditRequest\?14:8\)/);;
-  assert.match(supportbot, /SAMPLED LINE-NUMBERED SOURCE/);;
+  assert.match(supportbot, /"watchdog\.js","firebase\.js","firestore\.rules","storage\.rules","media\.js","supportbot\.js"/);
+  assert.match(supportbot, /slice\(0,auditRequest\?14:8\)/);
+  assert.match(supportbot, /SAMPLED LINE-NUMBERED SOURCE/);
   assert.match(supportbot, /numberWindow\(0,sourceLines\.length\)/);
 });
 
@@ -126,7 +126,11 @@ test("AI audit policy distinguishes inspected evidence from missing files and cl
   assert.match(worker, /does not prove that the app has no bugs/);
   assert.match(worker, /CSS can establish styling.*cannot establish whether JavaScript event handlers/s);
   assert.match(worker, /CONFIRMED, POSSIBLE, and NOT VERIFIED/);
-  assert.match(worker, /DIAGNOSTIC AUDIT OUTPUT CONTRACT/);\n  assert.match(worker, /exact source line or line range/);\n  assert.match(worker, /Event-listener counts alone do not prove/);\n  assert.match(worker, /hardcoded owner UID or email.*not automatically a vulnerability/s);\n  assert.match(worker, /messages\.slice\(-18\)/);
+  assert.match(worker, /DIAGNOSTIC AUDIT OUTPUT CONTRACT/);
+  assert.match(worker, /exact source line or line range/);
+  assert.match(worker, /Event-listener counts alone do not prove/);
+  assert.match(worker, /hardcoded owner UID or email.*not automatically a vulnerability/s);
+  assert.match(worker, /messages\.slice\(-18\)/);
 });
 
 
