@@ -7,7 +7,7 @@ on:
       - completed
 
 permissions:
-  contents: read
+  contents: write
   pull-requests: write
 
 jobs:
@@ -41,5 +41,21 @@ jobs:
           require("fs").writeFileSync("/tmp/pr-number", String(pr.number));
           NODE
           PR_NUMBER="$(cat /tmp/pr-number)"
-          gh pr merge "$PR_NUMBER" --repo "$REPOSITORY" --squash --auto
-          echo "GitHub auto-merge enabled. GitHub will merge only after its required checks and rules permit it."
+          EXPECTED_HEAD="$(node -e 'const r=JSON.parse(process.env.WORKFLOW_RUN);process.stdout.write(r.head_sha)')"
+          EXPECTED_BRANCH="$(node -e 'const r=JSON.parse(process.env.WORKFLOW_RUN);process.stdout.write(r.pull_requests[0].head.ref)')"
+          PR_STATE="$(gh pr view "$PR_NUMBER" --repo "$REPOSITORY" --json headRefOid,baseRefName,headRefName --jq '[.headRefOid,.baseRefName,.headRefName] | @tsv')"
+          IFS=
+\t' read -r CURRENT_HEAD CURRENT_BASE CURRENT_BRANCH <<< "$PR_STATE"
+          if [ "$CURRENT_HEAD" != "$EXPECTED_HEAD" ] || [ "$CURRENT_BASE" != "main" ] || [ "$CURRENT_BRANCH" != "$EXPECTED_BRANCH" ]; then
+            echo "Skip: pull request changed after the successful guardrail run."
+            exit 1
+          fi
+          gh pr checks "$PR_NUMBER" --repo "$REPOSITORY" --watch --interval 10
+          # Recheck the tested head after waiting for every reported check.
+          LATEST_HEAD="$(gh pr view "$PR_NUMBER" --repo "$REPOSITORY" --json headRefOid --jq .headRefOid)"
+          if [ "$LATEST_HEAD" != "$EXPECTED_HEAD" ]; then
+            echo "Skip: pull request head changed while checks were running."
+            exit 1
+          fi
+          gh pr merge "$PR_NUMBER" --repo "$REPOSITORY" --squash --match-head-commit "$EXPECTED_HEAD"
+          echo "Verified repair PR merged after all reported checks passed."
