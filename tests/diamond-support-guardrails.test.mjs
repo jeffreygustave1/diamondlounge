@@ -1,4 +1,5 @@
 import test from "node:test";
+import { applyExactMatchEdits } from "../diamond-support-github-bridge.js";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
@@ -57,4 +58,45 @@ test("repair bridge requires each exact-match anchor to occur exactly once", () 
 test("repair bridge pins source reads to the branch base commit", () => {
   assert.match(bridge, /ref=\"\+base\.object\.sha/);
   assert.match(bridge, /refs\/heads\/\"\+branch,sha:base\.object\.sha/);
+});
+
+test("repair patch engine applies a unique exact match without mutating its source", async () => {
+  const source = "function harmlessFixture() { return 1; }\n";
+  const reads = [];
+  const result = await applyExactMatchEdits([
+    { path: "supportbot.js", find: "return 1", replace: "return 2" }
+  ], async path => { reads.push(path); return source; });
+  assert.equal(result.get("supportbot.js"), "function harmlessFixture() { return 2; }\n");
+  assert.deepEqual(reads, ["supportbot.js"]);
+  assert.equal(source, "function harmlessFixture() { return 1; }\n");
+});
+
+test("repair patch engine rejects missing, duplicate, and unapproved anchors", async () => {
+  const read = async () => "alpha beta alpha";
+  await assert.rejects(
+    applyExactMatchEdits([{ path: "supportbot.js", find: "missing", replace: "x" }], read),
+    /no longer matches/
+  );
+  await assert.rejects(
+    applyExactMatchEdits([{ path: "supportbot.js", find: "alpha", replace: "x" }], read),
+    /ambiguous/
+  );
+  await assert.rejects(
+    applyExactMatchEdits([{ path: "index.html", find: "alpha", replace: "x" }], read),
+    /Invalid exact-match edit/
+  );
+});
+
+test("repair patch engine rejects excessive edits and oversized anchors before source reads", async () => {
+  let reads = 0;
+  const read = async () => { reads++; return "safe anchor"; };
+  await assert.rejects(
+    applyExactMatchEdits(Array.from({ length: 9 }, () => ({ path: "supportbot.js", find: "safe anchor", replace: "safe" })), read),
+    /1–8/
+  );
+  await assert.rejects(
+    applyExactMatchEdits([{ path: "supportbot.js", find: "a".repeat(16001), replace: "x" }], read),
+    /Invalid exact-match edit/
+  );
+  assert.equal(reads, 0);
 });
