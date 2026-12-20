@@ -1,0 +1,59 @@
+name: Diamond Support live Worker smoke tests
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/diamond-support-live-smoke.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  live-worker-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check deployed AI Worker build
+        run: |
+          set -euo pipefail
+          response="$(curl --fail --silent --show-error "https://diamond-support-ai.jeffreygustave1.workers.dev/health")"
+          echo "$response" | node -e '
+            let s=""; process.stdin.on("data",d=>s+=d).on("end",()=>{
+              const d=JSON.parse(s);
+              if(!d.ok || d.build!=="diamond-support-free-agent-v17-repair-context-2026-12-20") {
+                console.error("Unexpected AI Worker health response:",d); process.exit(1);
+              }
+              console.log("AI Worker build verified:",d.build);
+            });'
+      - name: Verify live AI inference
+        run: |
+          set -euo pipefail
+          response="$(curl --fail --silent --show-error \
+            -H "Origin: https://diamond-lounge.pages.dev" \
+            -H "Content-Type: application/json" \
+            --data '{"messages":[{"role":"user","content":"Reply with exactly: DIAMOND LIVE AI OK"}]}' \
+            "https://diamond-support-ai.jeffreygustave1.workers.dev/")"
+          echo "$response" | node -e '
+            let s=""; process.stdin.on("data",d=>s+=d).on("end",()=>{
+              const d=JSON.parse(s);
+              if(typeof d.reply!=="string" || !d.reply.trim() || d.provider!=="Cloudflare Workers AI") {
+                console.error("AI inference did not return a valid reply:",d); process.exit(1);
+              }
+              console.log("Live AI inference succeeded:",d.reply.slice(0,180));
+            });'
+      - name: Verify repair bridge rejects unauthenticated submissions
+        run: |
+          set -euo pipefail
+          status="$(curl --silent --show-error -o /tmp/bridge-response.json -w '%{http_code}' \
+            -X POST \
+            -H "Origin: https://diamond-lounge.pages.dev" \
+            -H "Content-Type: application/json" \
+            --data '{}' \
+            "https://diamond-support-github-bridge.jeffreygustave1.workers.dev")"
+          if [ "$status" != "401" ] && [ "$status" != "403" ]; then
+            echo "Expected owner-auth rejection, received HTTP $status"
+            cat /tmp/bridge-response.json
+            exit 1
+          fi
+          echo "Repair bridge owner-auth gate verified (HTTP $status); no PR or repository write attempted."
