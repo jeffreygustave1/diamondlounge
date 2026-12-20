@@ -1,0 +1,45 @@
+name: Diamond Support safe auto-merge
+on:
+  workflow_run:
+    workflows:
+      - Diamond Support guardrails
+    types:
+      - completed
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  enable-safe-auto-merge:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enable squash auto-merge for verified DIAMOND repair PRs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          WORKFLOW_RUN: ${{ toJson(github.event.workflow_run) }}
+        run: |
+          set -euo pipefail
+          node <<'NODE'
+          const run = JSON.parse(process.env.WORKFLOW_RUN);
+          const prs = Array.isArray(run.pull_requests) ? run.pull_requests : [];
+          if (prs.length !== 1) {
+            console.log("Skip: guardrail run is not attached to exactly one pull request.");
+            process.exit(0);
+          }
+          const pr = prs[0];
+          if (!/^diamond-support\/fix-[A-Za-z0-9-]+$/.test(pr.head?.ref || "") ||
+              pr.base?.ref !== "main" ||
+              pr.head?.repo?.full_name !== process.env.REPOSITORY ||
+              pr.head?.sha !== run.head_sha) {
+            console.log("Skip: pull request is outside the verified DIAMOND repair branch policy.");
+            process.exit(0);
+          }
+          console.log("Verified DIAMOND repair PR #" + pr.number + " at " + run.head_sha);
+          require("fs").writeFileSync("/tmp/pr-number", String(pr.number));
+          NODE
+          PR_NUMBER="$(cat /tmp/pr-number)"
+          gh pr merge "$PR_NUMBER" --repo "$REPOSITORY" --squash --auto
+          echo "GitHub auto-merge enabled. GitHub will merge only after its required checks and rules permit it."
