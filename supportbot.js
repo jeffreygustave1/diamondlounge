@@ -50,11 +50,17 @@ async function getProjectSnapshot(focus="",diagnosticReport=""){
    const files=new Set(entries.filter(x=>x.type==="blob").map(x=>x.path));
    const styleRequest=/(css|style|layout|appearance|visual|spacing|color|font)/i.test(focus);
    const watchRequest=/(watch|youtube|media|video activity)/i.test(focus);
+   const firebaseRequest=/(firebase|firestore|authentication|auth|database|permission|rules)/i.test(focus);
+   const auditRequest=/(audit|diagnos|inspect|investigat|technical|review|issue|problem)/i.test(focus);
    let targets;
    if(styleRequest){
     targets=["dashboard.html","style.css","luxury.css","branding-polish.css","brand.css","dm.css","dm-call.css","supportbot.css","script.js","firebase.js"];
    }else if(watchRequest){
-    targets=["dashboard.html","firebase.js","script.js","voice.js","watch-feature.js","media.js","voice-sounds.js","firestore.rules","storage.rules","supportbot.js"];
+    targets=["dashboard.html","firebase.js","script.js","watch-feature.js","media.js","voice.js","firestore.rules","storage.rules","supportbot.js"];
+   }else if(firebaseRequest){
+    targets=["dashboard.html","firebase.js","script.js","firestore.rules","storage.rules","watchdog.js","supportbot.js","style.css"];
+   }else if(auditRequest){
+    targets=["dashboard.html","script.js","voice.js","dm-call.js","watch-feature.js","watchdog.js","supportbot.js","style.css"];
    }else{
     targets=["dashboard.html","firebase.js","script.js","voice.js","dm-call.js","firestore.rules","storage.rules","supportbot.js","diamond-support-worker.js","diamond-support-github-bridge.js"];
    }
@@ -209,6 +215,51 @@ function bubble(text,kind="bot",sources=[],toolsUsed=[]){
   });
   if(wrap.querySelector("a"))stack.appendChild(wrap);
  }
+ if(kind!=="user"){
+  const actions=document.createElement("div");actions.className="support-bot-message-actions";
+  const actionButton=(label,handler)=>{
+   const button=document.createElement("button");button.type="button";button.textContent=label;
+   button.setAttribute("aria-label",label+" DIAMOND message");button.addEventListener("click",handler);actions.appendChild(button);return button;
+  };
+  const copyText=async(value)=>{
+   if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(value);return;}
+   const helper=document.createElement("textarea");helper.value=value;helper.setAttribute("readonly","");
+   helper.style.position="fixed";helper.style.opacity="0";document.body.appendChild(helper);helper.select();
+   const copied=document.execCommand("copy");helper.remove();if(!copied)throw new Error("Copy is unavailable in this browser.");
+  };
+  actionButton("Edit",()=>{
+   if(stack.querySelector(".support-bot-message-editor"))return;
+   const editor=document.createElement("textarea");editor.className="support-bot-message-editor";
+   editor.setAttribute("aria-label","Edit DIAMOND's response");editor.value=message.textContent;
+   const controls=document.createElement("div");controls.className="support-bot-edit-controls";
+   const save=document.createElement("button");save.type="button";save.textContent="Save";
+   const cancel=document.createElement("button");cancel.type="button";cancel.textContent="Cancel";
+   save.addEventListener("click",()=>{
+    const revised=editor.value.trim();if(!revised)return;
+    message.textContent=revised;
+    for(let i=history.length-1;i>=0;i--){if(history[i].role==="assistant"&&history[i].content===text){history[i].content=revised;break;}}
+    editor.remove();controls.remove();
+   });
+   cancel.addEventListener("click",()=>{editor.remove();controls.remove();});
+   stack.insertBefore(editor,actions);controls.append(save,cancel);stack.insertBefore(controls,actions);editor.focus();
+  });
+  actionButton("Copy",async event=>{
+   const button=event.currentTarget;try{await copyText(message.textContent);button.textContent="Copied";
+    setTimeout(()=>{button.textContent="Copy";},1400);
+   }catch(error){button.textContent="Copy failed";setTimeout(()=>{button.textContent="Copy";},1800);}
+  });
+  actionButton("Share",async event=>{
+   const button=event.currentTarget;const payload={title:"DIAMOND Support",text:message.textContent};
+   try{
+    if(navigator.share)await navigator.share(payload);
+    else{await copyText(payload.text);button.textContent="Copied to share";}
+   }catch(error){
+    if(error?.name!=="AbortError"){try{await copyText(payload.text);button.textContent="Copied to share";}catch{button.textContent="Share unavailable";}}
+   }
+   setTimeout(()=>{button.textContent="Share";},1800);
+  });
+  stack.appendChild(actions);
+ }
  row.appendChild(stack);chat.appendChild(row);chat.scrollTop=chat.scrollHeight;
 }
 function proposalCard(proposal){
@@ -263,7 +314,7 @@ function parseRepairAnswer(answer){
  return answer;
 }
 function isDiamondLoungeRequest(message){
- return /\b(diamond lounge|website|web site|dashboard|login|log in|account|profile|avatar|messages|direct message|\bdm\b|voice|microphone|camera|screen share|screen sharing|server|channel|firebase|firestore|support bot|supportbot|code|bug|error|crash|repair|audit|worker|app)\b/i.test(String(message||""));
+ return /\b(diamond lounge|website|web site|dashboard|login|log in|account|profile|avatar|messages|direct message|\bdm\b|voice|microphone|camera|screen share|screen sharing|server|channel|firebase|firestore|support bot|supportbot|code|bug|error|crash|repair|audit|worker|app|inspect|diagnose|investigate|technical|issue|problem)\b/i.test(String(message||""));
 }
 function getDiamondLiveContext(){
  let voice={};try{voice=window.diamondVoiceControls?.getState?.()||{};}catch{}
