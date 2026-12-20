@@ -72,7 +72,7 @@ async function getProjectSnapshot(focus="",diagnosticReport=""){
      try{const parsed=new URL(rawPath,location.origin);if(parsed.origin!==location.origin)continue;pathname=decodeURIComponent(parsed.pathname);}catch{continue;}
      const basename=pathname.split("/").filter(Boolean).pop()||"";
      const matches=[...files].filter(path=>path===basename||path.endsWith("/"+basename));
-     if(matches.length!==1||! /\\.(?:js|mjs|html)$/i.test(matches[0]))continue;
+     if(matches.length!==1||! /\.(?:js|mjs|html)$/i.test(matches[0]))continue;
      if(!traceHints.some(h=>h.path===matches[0]&&h.line===line))traceHints.push({path:matches[0],line,event:event.time||""});
     }
    }catch{}
@@ -85,15 +85,16 @@ async function getProjectSnapshot(focus="",diagnosticReport=""){
    function sampleSource(path,full,traceLine=0){
     if(traceLine>0){
      const lines=full.split("\n");
-     const center=Math.min(lines.length,Math.max(1,Math.floor(traceLine)));
+     if(traceLine>lines.length)return {sample:"Reported browser line "+traceLine+" is beyond the current main source length ("+lines.length+" lines); exact source mapping is unavailable.",index:""};
+     const center=Math.max(1,Math.floor(traceLine));
      const start=Math.max(1,center-18),end=Math.min(lines.length,center+18);
      const excerpt=lines.slice(start-1,end).map((line,index)=>(start+index)+": "+line).join("\n");
      let nearest="";
      for(let i=0;i<center;i++){
-      const match=lines[i].match(/^\\s*(?:export\\s+)?(?:async\\s+)?function\\s+([A-Za-z_$][\\w$]*)/);
+      const match=lines[i].match(/^\s*(?:export\s+)?(?:async\s+)?function\s+([A-Za-z_$][\w$]*)/);
       if(match)nearest=(i+1)+":"+match[1];
      }
-     return {sample:"ERROR-LOCATION SOURCE EXCERPT for "+path+":"+center+" (line-numbered, current main source)\\n"+excerpt.slice(0,2500),index:nearest?"Nearest preceding named function declaration (candidate only): "+nearest:"No preceding named function declaration found."};
+     return {sample:"ERROR-LOCATION SOURCE EXCERPT for "+path+":"+center+" (line-numbered, current main source)\n"+excerpt.slice(0,2500),index:nearest?"Nearest preceding named function declaration (candidate only): "+nearest:"No preceding named function declaration found."};
     }
     if(path==="supportbot.js"){
      const pieces=[];
