@@ -131,7 +131,7 @@ async function getProjectSnapshot(focus="",diagnosticReport=""){
      const res=await fetch("https://raw.githubusercontent.com/jeffreygustave1/diamondlounge/main/"+path);
      if(!res.ok){manifest.push(path+": FETCH FAILED HTTP "+res.status);continue;}
      const full=await res.text();
-     sourceRecords.push({path,full});
+     if(/\.(?:js|mjs|html)$/i.test(path)&&full.length<=500000)sourceRecords.push({path,full});
      const picked=sampleSource(path,full,traceByPath.get(path)?.line||0);
      const excerpt=picked.sample+(picked.index?"\n\n"+picked.index:"");
      const complete=full.length<=MAX_SAMPLE;
