@@ -64,7 +64,7 @@
       let parsed={};
       try{parsed=JSON.parse(JSON.stringify(value||{}));}catch{return {};}
       const visit=(item,key="")=>{
-        if(typeof item==="string")return ["url","src","href","requestUrl","resourceUrl"].includes(key.toLowerCase())?safeUrl(item):safeText(item);
+        if(typeof item==="string")return ["url","src","href","requestUrl","resourceUrl","file","filename"].includes(key.toLowerCase())?safeUrl(item):safeText(item);
         if(Array.isArray(item))return item.slice(0,12).map(child=>visit(child));
         if(item&&typeof item==="object"){
           const out={};
