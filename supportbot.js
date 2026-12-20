@@ -471,7 +471,8 @@ async function send(message){
   }
   // Preserve recent conversational context, including the first exchange, without duplicating the current question.
   // Reserve slots for the system context, retrieval manifest, source excerpts and current request.
-  const auditRequest=/(audit|diagnos|inspect|investigat|technical|review)/i.test(value);\n  const priorTurns=history.slice(0,-1).slice(-(auditRequest?1:4)).map(m=>({role:m.role,content:String(m.content||"").slice(0,900)}));
+  const auditRequest=/(audit|diagnos|inspect|investigat|technical|review)/i.test(value);
+  const priorTurns=history.slice(0,-1).slice(-(auditRequest?1:4)).map(m=>({role:m.role,content:String(m.content||"").slice(0,900)}));
   messages.push(...priorTurns,{role:"user",content:value.slice(0,1500)});
   const response=await fetch(DIAMOND_AI_ENDPOINT,{
    method:"POST",
