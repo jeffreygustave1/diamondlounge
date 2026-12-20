@@ -39,7 +39,7 @@ Website includes profiles, messages/DMs, servers/channels, voice, video, screens
 const view=document.getElementById("supportBotView"),openBtn=document.getElementById("supportBotOpen"),chat=document.getElementById("supportBotChat"),choices=document.getElementById("supportBotChoices"),reset=document.getElementById("supportBotReset"),form=document.getElementById("supportBotForm"),input=document.getElementById("supportBotInput"),sendButton=document.getElementById("supportBotSend");
 const topics=["Account or login","Profile or avatar","Messages and DMs","Voice or microphone","Camera or video","Screen sharing","Servers or channels","Website bugs"];
 let history=[],busy=false,projectSnapshotPromise=null;
-async function getProjectSnapshot(focus=""){
+async function getProjectSnapshot(focus="",diagnosticReport=""){
  if(projectSnapshotPromise)return projectSnapshotPromise;
  projectSnapshotPromise=(async()=>{
   try{
@@ -60,7 +60,41 @@ async function getProjectSnapshot(focus=""){
    }
    const manifest=[],chunks=[];
    const MAX_SAMPLE=2100,MAX_INDEX=650;
-   function sampleSource(path,full){
+   const traceHints=[];
+   try{
+    const report=JSON.parse(String(diagnosticReport||""));
+    for(const event of (Array.isArray(report.recent_events)?report.recent_events:[]).filter(e=>e&&e.type==="JavaScript error").slice(-5)){
+     const details=event.details&&typeof event.details==="object"?event.details:{};
+     const rawPath=typeof details.file==="string"?details.file:typeof details.filename==="string"?details.filename:"";
+     const line=Number(details.line)||0;
+     if(!rawPath||line<1)continue;
+     let pathname="";
+     try{const parsed=new URL(rawPath,location.origin);if(parsed.origin!==location.origin)continue;pathname=decodeURIComponent(parsed.pathname);}catch{continue;}
+     const basename=pathname.split("/").filter(Boolean).pop()||"";
+     const matches=[...files].filter(path=>path===basename||path.endsWith("/"+basename));
+     if(matches.length!==1||! /\\.(?:js|mjs|html)$/i.test(matches[0]))continue;
+     if(!traceHints.some(h=>h.path===matches[0]&&h.line===line))traceHints.push({path:matches[0],line,event:event.time||""});
+    }
+   }catch{}
+   const MAX_TRACE_HINTS=3;
+   traceHints.splice(MAX_TRACE_HINTS);
+   const traceByPath=new Map(traceHints.map(h=>[h.path,h]));
+   const originalTargets=targets;
+   targets=[...new Set([...traceHints.map(h=>h.path),...originalTargets])].slice(0,8);
+   if(traceHints.length)manifest.push("SOURCE TRACE HINTS: "+traceHints.map(h=>h.path+":"+h.line+(h.event?" at "+h.event:"")).join("; ")+". These are browser-reported locations, not proof of root cause.");
+   function sampleSource(path,full,traceLine=0){
+    if(traceLine>0){
+     const lines=full.split("\n");
+     const center=Math.min(lines.length,Math.max(1,Math.floor(traceLine)));
+     const start=Math.max(1,center-18),end=Math.min(lines.length,center+18);
+     const excerpt=lines.slice(start-1,end).map((line,index)=>(start+index)+": "+line).join("\n");
+     let nearest="";
+     for(let i=0;i<center;i++){
+      const match=lines[i].match(/^\\s*(?:export\\s+)?(?:async\\s+)?function\\s+([A-Za-z_$][\\w$]*)/);
+      if(match)nearest=(i+1)+":"+match[1];
+     }
+     return {sample:"ERROR-LOCATION SOURCE EXCERPT for "+path+":"+center+" (line-numbered, current main source)\\n"+excerpt.slice(0,2500),index:nearest?"Nearest preceding named function declaration (candidate only): "+nearest:"No preceding named function declaration found."};
+    }
     if(path==="supportbot.js"){
      const pieces=[];
      const add=(label,anchor,max)=>{
@@ -96,7 +130,7 @@ async function getProjectSnapshot(focus=""){
      const res=await fetch("https://raw.githubusercontent.com/jeffreygustave1/diamondlounge/main/"+path);
      if(!res.ok){manifest.push(path+": FETCH FAILED HTTP "+res.status);continue;}
      const full=await res.text();
-     const picked=sampleSource(path,full);
+     const picked=sampleSource(path,full,traceByPath.get(path)?.line||0);
      const excerpt=picked.sample+(picked.index?"\n\n"+picked.index:"");
      const complete=full.length<=MAX_SAMPLE;
      manifest.push(path+": fetched "+full.length+" chars; sent "+excerpt.length+" chars ("+(complete?"COMPLETE":"SAMPLED; omitted source is not analyzed")+")");
@@ -313,7 +347,7 @@ async function send(message){
   const projectMemory=await loadDiamondProjectMemory();
   const appRequest=isDiamondLoungeRequest(value);
   const snapshot=appRequest
-   ? await getProjectSnapshot(value)
+   ? await getProjectSnapshot(value,window.DiamondWatchdog?.getAIReport?.()||"")
    : {manifest:"General question: repository source was intentionally not included.",chunks:[]};
   const errorText=diamondBrowserErrors.length?diamondBrowserErrors.join("\n").slice(0,650):"No captured browser errors.";
   const currentPrompt=appRequest
