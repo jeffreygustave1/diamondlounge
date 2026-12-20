@@ -1,0 +1,36 @@
+name: Diamond Support guardrails
+on:
+  pull_request:
+    paths:
+      - "supportbot.js"
+      - "watchdog.js"
+      - "diamond-support-worker.js"
+      - "diamond-support-github-bridge.js"
+      - "tests/**"
+      - ".github/workflows/diamond-support-guardrails.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "supportbot.js"
+      - "watchdog.js"
+      - "diamond-support-worker.js"
+      - "diamond-support-github-bridge.js"
+      - "tests/**"
+      - ".github/workflows/diamond-support-guardrails.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  guardrails:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run Diamond Support regression tests
+        run: node --test tests/*.test.mjs
