@@ -243,3 +243,11 @@ body.dm-mode #supportBotView .sub-header{display:block!important;visibility:visi
 .dl-ai-gif-actions button,.dl-ai-gif-actions a{border:1px solid rgba(194,157,91,.5);border-radius:10px;padding:8px 12px;background:rgba(255,255,255,.045);color:inherit;font:inherit;text-decoration:none}
 .dl-ai-gif-actions button:disabled{opacity:.5;cursor:not-allowed}
 .dl-ai-gif-actions [hidden]{display:none}
+
+
+/* DIAMOND assistant message actions: compact, accessible controls beneath each reply. */
+.support-bot-message-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:5px 0 2px 2px}
+.support-bot-message-actions button,.support-bot-edit-controls button{border:1px solid rgba(194,157,91,.42);border-radius:8px;padding:5px 10px;background:rgba(255,255,255,.035);color:inherit;font:inherit;font-size:11px;cursor:pointer}
+.support-bot-message-actions button:hover,.support-bot-edit-controls button:hover{background:rgba(194,157,91,.12);border-color:rgba(194,157,91,.72)}
+.support-bot-message-editor{display:block;box-sizing:border-box;width:min(85%,560px);min-height:100px;margin:8px 0;padding:10px;border:1px solid rgba(194,157,91,.5);border-radius:10px;background:rgba(255,255,255,.045);color:inherit;font:inherit;resize:vertical}
+.support-bot-edit-controls{display:flex;gap:7px;margin:5px 0 8px}
