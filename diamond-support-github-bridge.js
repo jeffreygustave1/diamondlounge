@@ -25,6 +25,28 @@ function decodeUtf8Base64(value){
  const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
  return new TextDecoder().decode(bytes);
 }
+export async function applyExactMatchEdits(edits,readSource){
+ if(!Array.isArray(edits)||edits.length<1||edits.length>MAX_EDITS)throw Error("Provide 1–8 exact-match edits");
+ if(typeof readSource!=="function")throw Error("A source reader is required");
+ let total=0;
+ const files=new Map();
+ for(const edit of edits){
+  const path=edit?.path,find=edit?.find,replace=edit?.replace;
+  if(typeof path!=="string"||!ALLOWED.has(path)||typeof find!=="string"||!find.length||typeof replace!=="string"||find.length>16000||replace.length>32000)throw Error("Invalid exact-match edit");
+  total+=find.length+replace.length;
+  if(total>100000)throw Error("Patch size limit");
+  let current=files.get(path);
+  if(current===undefined){
+   current=await readSource(path);
+   if(typeof current!=="string")throw Error("File is not a readable text file: "+path);
+  }
+  const first=current.indexOf(find);
+  if(first<0)throw Error("Patch context no longer matches "+path+". Refresh the source and prepare a new repair.");
+  if(current.indexOf(find,first+find.length)>=0)throw Error("Patch context is ambiguous in "+path+". Narrow the exact-match text.");
+  files.set(path,current.slice(0,first)+replace+current.slice(first+find.length));
+ }
+ return files;
+}
 function encodeUtf8Base64(value){
  const bytes=new TextEncoder().encode(value);
  let binary="";
@@ -59,29 +81,14 @@ export default {async fetch(req,env){
   const summary=String(d.summary||"Proposed code fix").slice(0,3000);
   const base=await api(env,"/git/ref/heads/main");
   const branch="diamond-support/fix-"+Date.now()+"-"+crypto.randomUUID().slice(0,8);
-  const files=new Map();
-
-  // Exact-match edits only. Read from the exact commit used to create the repair branch,
-  // so a concurrent main update cannot mix source from one revision with another.
+  // Full-file replacement payloads are rejected before any GitHub write.
   if(!Array.isArray(d.edits)||"files" in d)return out({error:"Full-file replacements are disabled. Provide exact-match edits only."},400);
   if(d.edits.length<1||d.edits.length>MAX_EDITS)return out({error:"Provide 1–8 exact-match edits"},400);
-  let total=0;
-  for(const edit of d.edits){
-   const path=edit?.path,find=edit?.find,replace=edit?.replace;
-   if(typeof path!=="string"||!ALLOWED.has(path)||typeof find!=="string"||!find.length||typeof replace!=="string"||find.length>16000||replace.length>32000)return out({error:"Invalid exact-match edit"},400);
-   total+=find.length+replace.length;
-   if(total>100000)return out({error:"Patch size limit"},413);
-   let current=files.get(path);
-   if(current===undefined){
-    const item=await api(env,"/contents/"+path+"?ref="+base.object.sha);
-    if(item.type!=="file"||typeof item.content!=="string")return out({error:"File is not a readable text file: "+path},400);
-    current=decodeUtf8Base64(item.content);
-   }
-   const first=current.indexOf(find);
-   if(first<0)return out({error:"Patch context no longer matches "+path+". Refresh the source and prepare a new repair."},409);
-   if(current.indexOf(find,first+find.length)>=0)return out({error:"Patch context is ambiguous in "+path+". Narrow the exact-match text."},409);
-   files.set(path,current.slice(0,first)+replace+current.slice(first+find.length));
-  }
+  const files=await applyExactMatchEdits(d.edits,async path=>{
+   const item=await api(env,"/contents/"+path+"?ref="+base.object.sha);
+   if(item.type!=="file"||typeof item.content!=="string")throw Error("File is not a readable text file: "+path);
+   return decodeUtf8Base64(item.content);
+  });
 
   await api(env,"/git/refs","POST",{ref:"refs/heads/"+branch,sha:base.object.sha});
   for(const [path,content] of files){
