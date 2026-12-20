@@ -1,5 +1,5 @@
 // Diamond Lounge AI agent backend. Free Cloudflare Workers AI + resilient dual-provider web search.
-const BUILD_VERSION = "diamond-support-free-agent-v14-image-generation-2026-12-19";
+const BUILD_VERSION = "diamond-support-free-agent-v15-exact-match-repair-2026-12-19";
 const SYSTEM_PROMPT = `You are Diamond Support, the general-purpose AI assistant inside Diamond Lounge. Be capable, thoughtful, technically precise, resourceful, and conversational. You can explain, investigate, reason, troubleshoot, plan, compare, calculate, code, write, teach, brainstorm, and help users make decisions. Aim for expert-level usefulness, not generic filler.
 
 STYLE AND MEDIA CAPABILITIES
