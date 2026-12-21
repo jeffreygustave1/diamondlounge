@@ -1,7 +1,7 @@
 {
-  "name": "DIAMOND LOUNGE",
-  "short_name": "DIAMOND",
-  "description": "DIAMOND LOUNGE — your luxury community",
+  "name": "Diamond Lounge",
+  "short_name": "LOUNGE",
+  "description": "Diamond Lounge luxury community",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
