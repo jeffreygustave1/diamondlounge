@@ -5,18 +5,12 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#101114",
-  "theme_color": "#101114",
+  "background_color": "#171613",
+  "theme_color": "#171613",
   "icons": [
     {
-      "src": "/diamond-app-icon.png?v=lounge-20261222",
-      "sizes": "180x180",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/diamond-app-icon.svg?v=lounge-20261222",
-      "sizes": "512x512",
+      "src": "/diamond-app-icon.svg?v=clear-crystal-20261222",
+      "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
     }
