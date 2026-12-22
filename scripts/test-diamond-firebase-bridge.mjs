@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { createSign, generateKeyPairSync } from "node:crypto";
+import { generateKeyPairSync, verify } from "node:crypto";
 import worker from "../premium-worker/src/index.js";
 
 const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
@@ -56,11 +56,7 @@ assert.equal(payload.claims.diamondSub, "test-central-subject-01");
 assert.equal(payload.claims.identityProvider, "diamond");
 assert.ok(!("email" in payload.claims));
 
-const verifier = createSign("RSA-SHA256");
-verifier.update(encodedHeader + "." + encodedPayload);
-verifier.end();
-assert.equal(verifier.sign ? true : false, true);
-const validSignature = (await import("node:crypto")).verify(
+const validSignature = verify(
   "RSA-SHA256",
   Buffer.from(encodedHeader + "." + encodedPayload),
   publicKey,
