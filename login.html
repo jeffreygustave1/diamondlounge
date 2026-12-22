@@ -20,6 +20,7 @@
         <a class="auth-brand" href="index.html"><img src="diamond.gif" alt="" class="auth-brand-gem"> DIAMOND LOUNGE</a>
         <h1>Welcome back</h1>
         <p class="login-subtitle">Your lounge is waiting.</p>
+        <div class="diamond-id-login"><button type="button" class="login-button" id="diamondIdButton">Continue with DIAMOND</button><p id="diamondIdStatus" role="status" aria-live="polite"></p></div>
         <form id="loginForm" class="login-form" method="post" action="login.html">
             <label for="loginEmail">Email address (username sign-in not enabled yet)</label>
             <input type="text" id="loginEmail" name="email" placeholder="Email address" autocomplete="username" required>
@@ -36,9 +37,16 @@
         <p class="signup-link">New to the lounge? <a href="create-account.html">Create an account</a></p>
         <a class="back-home" href="index.html">← Back to DIAMOND LOUNGE</a>
     </main>
+    <style>
+      .diamond-id-login{display:grid;gap:6px;margin:0 0 18px}
+      .diamond-id-login button{border:1px solid rgba(216,183,126,.75);background:rgba(216,183,126,.12)}
+      .diamond-id-login p{min-height:16px;margin:0;font-size:12px;color:#c9b28e}
+      .diamond-id-login p[data-state="error"]{color:#ffaaa0}
+    </style>
+    <script src="https://diamondbot.pages.dev/diamond-identity.js" data-client-id="2zX1FarFbtg1dn5mgru4acm0cFGOSXvn" data-button-id="diamondIdButton" data-status-id="diamondIdStatus" data-redirect-uri="https://diamond-lounge.pages.dev/login.html?diamond_auth_callback=1" data-firebase-bridge-url="https://diamond-lounge-premium.jeffreygustave1.workers.dev/diamond-identity/firebase-token"></script>
     <script type="module">
         import { auth, db } from "./firebase.js";
-        import { signInWithEmailAndPassword, sendPasswordResetEmail, GoogleAuthProvider, signInWithPopup, RecaptchaVerifier, signInWithPhoneNumber, signInAnonymously } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
+        import { signInWithEmailAndPassword, sendPasswordResetEmail, GoogleAuthProvider, signInWithPopup, RecaptchaVerifier, signInWithPhoneNumber, signInAnonymously, signInWithCustomToken, updateProfile } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
 import { doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
 
         const form = document.getElementById("loginForm");
@@ -96,6 +104,34 @@ const requestedRedirect = new URLSearchParams(window.location.search).get("redir
 
         let authActionInProgress = false;
         async function ensureProfile(user) { const profileRef=doc(db,"users",user.uid); const existing=await getDoc(profileRef); if(!existing.exists()){ await setDoc(profileRef,{uid:user.uid,displayName:user.displayName || user.phoneNumber || "Member",createdAt:serverTimestamp()}); } }
+        window.addEventListener("diamond:authenticated", async (event) => {
+            const customToken = event.detail?.firebaseCustomToken;
+            if (!customToken || authActionInProgress) return;
+            authActionInProgress = true;
+            const diamondButton = document.getElementById("diamondIdButton");
+            diamondButton.disabled = true;
+            diamondButton.textContent = "Connecting your DIAMOND account…";
+            errorMessage.textContent = "";
+            try {
+                const credential = await signInWithCustomToken(auth, customToken);
+                const displayName = String(event.detail.name || event.detail.diamondId || "DIAMOND Member").slice(0, 30);
+                await updateProfile(credential.user, { displayName });
+                await ensureProfile(credential.user);
+                const tokenResult = await credential.user.getIdTokenResult(true);
+                if (tokenResult.claims.diamondId !== event.detail.diamondId || tokenResult.claims.identityProvider !== "diamond") {
+                    throw new Error("Firebase could not confirm the linked DIAMOND ID.");
+                }
+                window.location.assign(postAuthDestination());
+            } catch (error) {
+                errorMessage.textContent = error.message || "DIAMOND sign-in could not be completed.";
+                const status = document.getElementById("diamondIdStatus");
+                status.textContent = errorMessage.textContent;
+                status.dataset.state = "error";
+                diamondButton.disabled = false;
+                diamondButton.textContent = "Continue with DIAMOND";
+                authActionInProgress = false;
+            }
+        });
 guestButton.addEventListener("click",async()=>{if(authActionInProgress)return;authActionInProgress=true;guestButton.disabled=true;guestButton.textContent="Entering as Guest…";try{await signInAnonymously(auth);window.location.assign(postAuthDestination());}catch(e){errorMessage.textContent=errors[e.code]||e.message;guestButton.disabled=false;guestButton.textContent="Browse as Guest";authActionInProgress=false;}});
 if(new URLSearchParams(window.location.search).get("guest")==="1"){
     window.setTimeout(()=>guestButton.click(),0);
