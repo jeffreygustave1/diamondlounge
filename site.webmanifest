@@ -9,9 +9,15 @@
   "theme_color": "#101114",
   "icons": [
     {
-      "src": "/diamond-app-icon.png",
+      "src": "/diamond-app-icon.png?v=lounge-20261222",
       "sizes": "180x180",
       "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/diamond-app-icon.svg?v=lounge-20261222",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
       "purpose": "any"
     }
   ]
