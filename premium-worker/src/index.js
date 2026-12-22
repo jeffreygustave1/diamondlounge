@@ -84,7 +84,7 @@ async function diamondIdentityFirebaseToken(req,env){
 async function changeName(req,env){
  const auth=req.headers.get("Authorization")||"";if(!auth.startsWith("Bearer "))return json({error:"Sign in required"},401);
  let user;try{user=await firebaseUser(auth.slice(7),env)}catch{return json({error:"Authentication failed"},401)}
- if(!user.email||user.providers.includes("anonymous"))return json({error:"A registered member account is required"},403);
+ if((!user.email&&user.identityProvider!=="diamond")||user.providers.includes("anonymous"))return json({error:"A registered member account is required"},403);
  let body={};try{body=await req.json()}catch{return json({error:"Invalid request"},400)}
  const name=String(body.displayName||"").trim().replace(/ +/g," ").slice(0,30);if(name.length<2)return json({error:"Choose a username between 2 and 30 characters."},400);
  const owner=user.uid==="NlOxj6tdInP9SMKcYIUtz1MeZ2z2"&&user.email.toLowerCase()==="jeffreygustave1@gmail.com"&&user.emailVerified&&user.providers.includes("google.com");
