@@ -1,0 +1,11 @@
+{
+  "id": "/",
+  "name": "Diamond Lounge",
+  "short_name": "LOUNGE",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "transparent",
+  "theme_color": "#171613",
+  "icons": [{ "src": "/home-screen-diamond.svg?v=homescreen-crystal-20261222", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
