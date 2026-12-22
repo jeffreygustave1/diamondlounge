@@ -3,13 +3,13 @@
 // Add PRICE_SILVER_GIF_PACK (Stripe Price ID) and SITE_URL as vars.
 const cors=(origin,env)=>({ "Access-Control-Allow-Origin":origin===env.SITE_URL?origin:env.SITE_URL,"Access-Control-Allow-Headers":"Authorization,Content-Type","Access-Control-Allow-Methods":"POST,OPTIONS","Vary":"Origin"});
 const json=(data,status=200,headers={})=>new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json",...headers}});
-async function firebaseUser(token,env){const r=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:lookup?key="+env.FIREBASE_API_KEY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({idToken:token})});if(!r.ok)throw new Error("Firebase token validation failed");const j=await r.json();const u=j.users?.[0];if(!u||u.localId===undefined)throw new Error("Invalid Firebase user");return {uid:u.localId,email:u.email||"",emailVerified:u.emailVerified===true,providers:(u.providerUserInfo||[]).map(p=>p.providerId)};}
+async function firebaseUser(token,env){const r=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:lookup?key="+env.FIREBASE_API_KEY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({idToken:token})});if(!r.ok)throw new Error("Firebase token validation failed");const j=await r.json();const u=j.users?.[0];if(!u||u.localId===undefined)throw new Error("Invalid Firebase user");let customClaims={};try{customClaims=JSON.parse(u.customAttributes||"{}")}catch{}return {uid:u.localId,email:u.email||"",emailVerified:u.emailVerified===true,providers:(u.providerUserInfo||[]).map(p=>p.providerId),identityProvider:customClaims.identityProvider||"",diamondId:customClaims.diamondId||""};}
 async function stripeRequest(env,path,body){const r=await fetch("https://api.stripe.com/v1/"+path,{method:"POST",headers:{"Authorization":"Bearer "+env.STRIPE_SECRET,"Content-Type":"application/x-www-form-urlencoded"},body});const j=await r.json();if(!r.ok)throw new Error(j.error?.message||"Stripe API error");return j;}
 async function checkout(req,env,sku){
 const auth=req.headers.get("Authorization")||"";
 if(!auth.startsWith("Bearer "))return json({error:"Sign in required"},401);
 let user;try{user=await firebaseUser(auth.slice(7),env)}catch{return json({error:"Authentication failed"},401)}
-if(!user.email||user.providers.includes("anonymous"))return json({error:"A registered member account is required"},403);
+if((!user.email&&user.identityProvider!=="diamond")||user.providers.includes("anonymous"))return json({error:"A registered member account is required"},403);
 if(user.uid==="NlOxj6tdInP9SMKcYIUtz1MeZ2z2"&&user.email.toLowerCase()==="jeffreygustave1@gmail.com"&&user.emailVerified&&user.providers.includes("google.com"))return json({error:"The owner account already has free access"},409);
 const form=new URLSearchParams();form.set("mode","payment");
 if(sku==="name-change-pass"){
