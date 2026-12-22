@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - "premium-worker/**"
+      - "scripts/test-diamond-firebase-bridge.mjs"
       - ".github/workflows/deploy-premium-worker.yml"
   workflow_dispatch:
 
@@ -18,6 +19,14 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Test DIAMOND-to-Firebase custom-token bridge
+        run: node ../scripts/test-diamond-firebase-bridge.mjs
 
       - name: Deploy Cloudflare Worker
         uses: cloudflare/wrangler-action@v3
