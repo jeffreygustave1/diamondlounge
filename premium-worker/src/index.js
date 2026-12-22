@@ -46,6 +46,41 @@ async function patchFirestore(env,path,fields,mask){
  if(!r.ok)throw new Error("Could not update profile record");return await r.json();
 }
 function addCalendarMonths(date,months){const result=new Date(date),day=result.getDate();result.setDate(1);result.setMonth(result.getMonth()+months);result.setDate(Math.min(day,new Date(result.getFullYear(),result.getMonth()+1,0).getDate()));return result;}
+async function diamondIdentityFirebaseToken(req,env){
+ const origin=req.headers.get("Origin")||"";
+ if(origin!==env.SITE_URL)return json({error:"Origin not allowed"},403);
+ if(!env.FIREBASE_SERVICE_ACCOUNT_JSON)return json({error:"Firebase identity signing is not configured"},503);
+ let body={};try{body=await req.json()}catch{return json({error:"Invalid request"},400)}
+ const accessToken=String(body.accessToken||"");
+ if(!/^[A-Za-z0-9_-]{24,256}$/.test(accessToken))return json({error:"A valid DIAMOND access token is required"},400);
+ const profileResponse=await fetch("https://diamondbot.pages.dev/api/auth/oauth2/userinfo",{headers:{Authorization:"Bearer "+accessToken},cf:{cacheTtl:0}});
+ if(!profileResponse.ok)return json({error:"DIAMOND could not verify this account. Sign in again."},401);
+ const profile=await profileResponse.json();
+ const sub=String(profile.sub||""),diamondId=String(profile["https://diamondbot.pages.dev/claims/diamond_id"]||"");
+ if(!sub||!/^[A-Za-z0-9._-]{3,32}$/.test(diamondId))return json({error:"This DIAMOND account does not have a valid DIAMOND ID."},401);
+ const sa=JSON.parse(env.FIREBASE_SERVICE_ACCOUNT_JSON);
+ const now=Math.floor(Date.now()/1000);
+ const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("diamond-id:"+sub));
+ const uid="d_"+[...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,"0")).join("").slice(0,40);
+ const enc=value=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(value)))).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");
+ const header=enc({alg:"RS256",typ:"JWT"});
+ const payload=enc({
+   iss:sa.client_email,
+   sub:sa.client_email,
+   aud:"https://identitytoolkit.googleapis.com/google.identity.identitytoolkit.v1.IdentityToolkit",
+   iat:now,
+   exp:now+3600,
+   uid,
+   claims:{diamondId,diamondSub:sub,identityProvider:"diamond"}
+ });
+ const unsigned=header+"."+payload;
+ const privateKey=sa.private_key.replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s/g,"");
+ const der=Uint8Array.from(atob(privateKey),ch=>ch.charCodeAt(0));
+ const key=await crypto.subtle.importKey("pkcs8",der,{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["sign"]);
+ const signature=await crypto.subtle.sign("RSASSA-PKCS1-v1_5",key,new TextEncoder().encode(unsigned));
+ const customToken=unsigned+"."+btoa(String.fromCharCode(...new Uint8Array(signature))).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");
+ return json({customToken,diamondId,name:String(profile.name||diamondId),firebaseUid:uid},200,{...cors(origin,env),"Cache-Control":"no-store"});
+}
 async function changeName(req,env){
  const auth=req.headers.get("Authorization")||"";if(!auth.startsWith("Bearer "))return json({error:"Sign in required"},401);
  let user;try{user=await firebaseUser(auth.slice(7),env)}catch{return json({error:"Authentication failed"},401)}
@@ -72,4 +107,4 @@ async function changeName(req,env){
  return json({changed:true,nextFreeNameChangeAt:owner?null:nextFree?nextFree.toISOString():null,usedPass});
 }
 async function webhook(req,env){if(!env.STRIPE_WEBHOOK_SECRET)return json({error:"Webhook secret is not configured"},503);const raw=await req.text();if(!await verifyStripeSignature(raw,req.headers.get("Stripe-Signature")||"",env.STRIPE_WEBHOOK_SECRET))return json({error:"Signature verification failed"},400);const event=JSON.parse(raw);if(["checkout.session.completed","checkout.session.async_payment_succeeded"].includes(event.type)){const s=event.data.object;const sku=s.metadata?.sku;const uid=s.metadata?.uid;if(s.payment_status==="paid"&&uid&&s.client_reference_id===uid&&["silver-gif-pack","customization-collection","profile-auras","avatar-frames","nameplate-styles","profile-badges","profile-backdrops","name-change-pass"].includes(sku)){await writeEntitlement(env,uid,sku,s.id);}}return json({received:true});}
-export default {async fetch(req,env){const h=cors(req.headers.get("Origin"),env);if(req.method==="OPTIONS")return new Response(null,{status:204,headers:h});const u=new URL(req.url);try{if(u.pathname==="/checkout/silver-gif-pack"&&req.method==="POST")return await checkout(req,env,"silver-gif-pack").then(r=>new Response(r.body,{status:r.status,headers:{...Object.fromEntries(r.headers),...h}}));if(u.pathname.startsWith("/checkout/")&&req.method==="POST"){const sku=u.pathname.slice("/checkout/".length);if(["customization-collection","profile-auras","avatar-frames","nameplate-styles","profile-badges","profile-backdrops","name-change-pass"].includes(sku))return await checkout(req,env,sku).then(r=>new Response(r.body,{status:r.status,headers:{...Object.fromEntries(r.headers),...h}}));}if(u.pathname==="/profile/change-name"&&req.method==="POST")return await changeName(req,env).then(r=>new Response(r.body,{status:r.status,headers:{...Object.fromEntries(r.headers),...h}}));if(u.pathname==="/webhook/stripe"&&req.method==="POST")return webhook(req,env);return json({error:"Not found"},404,h);}catch(e){return json({error:"Request failed",message:e.message},500,h);}}};
+export default {async fetch(req,env){const h=cors(req.headers.get("Origin"),env);if(req.method==="OPTIONS")return new Response(null,{status:204,headers:h});const u=new URL(req.url);try{if(u.pathname==="/diamond-identity/firebase-token"&&req.method==="POST")return await diamondIdentityFirebaseToken(req,env).then(r=>new Response(r.body,{status:r.status,headers:{...Object.fromEntries(r.headers),...h}}));if(u.pathname==="/checkout/silver-gif-pack"&&req.method==="POST")return await checkout(req,env,"silver-gif-pack").then(r=>new Response(r.body,{status:r.status,headers:{...Object.fromEntries(r.headers),...h}}));if(u.pathname.startsWith("/checkout/")&&req.method==="POST"){const sku=u.pathname.slice("/checkout/".length);if(["customization-collection","profile-auras","avatar-frames","nameplate-styles","profile-badges","profile-backdrops","name-change-pass"].includes(sku))return await checkout(req,env,sku).then(r=>new Response(r.body,{status:r.status,headers:{...Object.fromEntries(r.headers),...h}}));}if(u.pathname==="/profile/change-name"&&req.method==="POST")return await changeName(req,env).then(r=>new Response(r.body,{status:r.status,headers:{...Object.fromEntries(r.headers),...h}}));if(u.pathname==="/webhook/stripe"&&req.method==="POST")return webhook(req,env);return json({error:"Not found"},404,h);}catch(e){return json({error:"Request failed",message:e.message},500,h);}}};
