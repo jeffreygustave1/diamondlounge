@@ -7,3 +7,15 @@
 /dashboard
   Cache-Control: no-store, no-cache, must-revalidate, max-age=0
   Pragma: no-cache
+
+/apple-touch-icon.png
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/diamond-app-icon.png
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/diamond-app-icon.svg
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/site.webmanifest
+  Cache-Control: no-cache, no-store, must-revalidate
