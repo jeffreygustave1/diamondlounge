@@ -18,31 +18,32 @@ body.auth-page {
 }
 
 
-/* Landing page navigation diamond - 7x */
+/* Landing and navigation diamonds stay fully inside their logo slots. */
 .brand-gem-image {
     display: block;
-    width: 30px;
-    height: 30px;
+    width: 40px;
+    height: 40px;
+    max-width: 100%;
+    max-height: 100%;
     object-fit: contain;
-    flex: none;
-    filter: drop-shadow(0 0 10px rgba(199,169,107,.38));
-
-    transform: scale(7);
-    transform-origin: center center;
+    object-position: center;
+    flex: 0 0 40px;
+    transform: none;
+    filter: none;
 }
 
-
-/* LOGIN PAGE DIAMOND - ENLARGED 6X */
+/* Login diamond uses the same contained, border-safe sizing. */
 .auth-brand-gem {
     display: inline-block;
-    width: 34px;
-    height: 34px;
+    width: 40px;
+    height: 40px;
+    max-width: 100%;
+    max-height: 100%;
     object-fit: contain;
+    object-position: center;
     vertical-align: middle;
-    filter: drop-shadow(0 0 9px rgba(199,169,107,.3));
-
-    transform: scale(6);
-    transform-origin: center center;
+    transform: none;
+    filter: none;
 }
 
 
@@ -602,7 +603,7 @@ body.auth-page {
     background:linear-gradient(120deg,rgba(199,169,107,.13),transparent 75%);
 }
 .landing-support-identity { display:flex;align-items:center;gap:11px;min-width:0; }
-.landing-support-gem { width:36px;height:36px;object-fit:contain;transform:scale(6);transform-origin:center center;filter:drop-shadow(0 0 9px rgba(225,201,143,.35)); }
+.landing-support-gem { display:block;width:36px;height:36px;max-width:100%;max-height:100%;object-fit:contain;object-position:center;transform:none;filter:none;flex:0 0 36px; }
 .landing-support-eyebrow { display:block;color:#c9ad76;font-size:7px;letter-spacing:.16em;font-weight:700; }
 .landing-support-header h2 { margin:3px 0;color:#f5eddd;font:600 19px "Playfair Display",Georgia,serif; }
 .landing-support-status { display:inline-flex;align-items:center;gap:6px;color:#b9b09f;font-size:9px; }
