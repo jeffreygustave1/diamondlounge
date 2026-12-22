@@ -56,7 +56,7 @@ async function diamondIdentityFirebaseToken(req,env){
  const profileResponse=await fetch("https://diamondbot.pages.dev/api/auth/oauth2/userinfo",{headers:{Authorization:"Bearer "+accessToken},cf:{cacheTtl:0}});
  if(!profileResponse.ok)return json({error:"DIAMOND could not verify this account. Sign in again."},401);
  const profile=await profileResponse.json();
- const sub=String(profile.sub||""),diamondId=String(profile["https://diamondbot.pages.dev/claims/diamond_id"]||"");
+ const sub=String(profile.sub||""),diamondId=String(profile["https://diamondbot.pages.dev/claims/diamond_id"]||profile.preferred_username||"");
  if(!sub||!/^[A-Za-z0-9._-]{3,32}$/.test(diamondId))return json({error:"This DIAMOND account does not have a valid DIAMOND ID."},401);
  const sa=JSON.parse(env.FIREBASE_SERVICE_ACCOUNT_JSON);
  const now=Math.floor(Date.now()/1000);
