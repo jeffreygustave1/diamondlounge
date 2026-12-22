@@ -60,9 +60,10 @@ const phoneCodeArea = document.getElementById("phoneCodeArea");
 const requestedRedirect = new URLSearchParams(window.location.search).get("redirect");
 
         function postAuthDestination() {
-            if (!requestedRedirect) return "dashboard.html";
+            const returnPath = new URLSearchParams(window.location.search).get("redirect");
+            if (!returnPath) return "dashboard.html";
             try {
-                const target = new URL(requestedRedirect, window.location.origin);
+                const target = new URL(returnPath, window.location.origin);
                 const appBasePath = new URL("./", window.location.href).pathname;
                 if (target.origin !== window.location.origin ||
                     !target.pathname.startsWith(appBasePath)) {
