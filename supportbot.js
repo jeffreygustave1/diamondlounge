@@ -206,7 +206,7 @@ async function getProjectSnapshot(focus="",diagnosticReport=""){
  })();
  try{return await projectSnapshotPromise;}finally{projectSnapshotPromise=null;}
 }
-function bubble(text,kind="bot",sources=[],toolsUsed=[]){
+function bubble(text,kind="bot",sources=[],toolsUsed=[],actionOptions={}){
  const row=document.createElement("div");
  row.className="support-bot-row "+(kind==="user"?"support-bot-user-row":"support-bot-assistant-row");
  const stack=document.createElement("div");stack.className="support-bot-message-stack";
@@ -231,52 +231,7 @@ function bubble(text,kind="bot",sources=[],toolsUsed=[]){
   });
   if(wrap.querySelector("a"))stack.appendChild(wrap);
  }
- if(kind!=="user"){
-  const actions=document.createElement("div");actions.className="support-bot-message-actions";
-  const actionButton=(label,handler)=>{
-   const button=document.createElement("button");button.type="button";button.textContent=label;
-   button.setAttribute("aria-label",label+" DIAMOND message");button.addEventListener("click",handler);actions.appendChild(button);return button;
-  };
-  const copyText=async(value)=>{
-   if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(value);return;}
-   const helper=document.createElement("textarea");helper.value=value;helper.setAttribute("readonly","");
-   helper.style.position="fixed";helper.style.opacity="0";document.body.appendChild(helper);helper.select();
-   const copied=document.execCommand("copy");helper.remove();if(!copied)throw new Error("Copy is unavailable in this browser.");
-  };
-  actionButton("Edit",()=>{
-   if(stack.querySelector(".support-bot-message-editor"))return;
-   const editor=document.createElement("textarea");editor.className="support-bot-message-editor";
-   editor.setAttribute("aria-label","Edit DIAMOND's response");editor.value=message.textContent;
-   const controls=document.createElement("div");controls.className="support-bot-edit-controls";
-   const save=document.createElement("button");save.type="button";save.textContent="Save";
-   const cancel=document.createElement("button");cancel.type="button";cancel.textContent="Cancel";
-   save.addEventListener("click",()=>{
-    const revised=editor.value.trim();if(!revised)return;
-    message.textContent=revised;
-    for(let i=history.length-1;i>=0;i--){if(history[i].role==="assistant"&&history[i].content===text){history[i].content=revised;break;}}
-    editor.remove();controls.remove();
-   });
-   cancel.addEventListener("click",()=>{editor.remove();controls.remove();});
-   stack.insertBefore(editor,actions);controls.append(save,cancel);stack.insertBefore(controls,actions);editor.focus();
-  });
-  actionButton("Copy",async event=>{
-   const button=event.currentTarget;try{await copyText(message.textContent);button.textContent="Copied";
-    setTimeout(()=>{button.textContent="Copy";},1400);
-   }catch(error){button.textContent="Copy failed";setTimeout(()=>{button.textContent="Copy";},1800);}
-  });
-  actionButton("Share",async event=>{
-   const button=event.currentTarget;const payload={title:"Diamond",text:message.textContent};
-   try{
-    if(navigator.share)await navigator.share(payload);
-    else{await copyText(payload.text);button.textContent="Copied to share";}
-   }catch(error){
-    if(error?.name!=="AbortError"){try{await copyText(payload.text);button.textContent="Copied to share";}catch{button.textContent="Share unavailable";}}
-   }
-   setTimeout(()=>{button.textContent="Share";},1800);
-  });
-  stack.appendChild(actions);
- }
- row.appendChild(stack);chat.appendChild(row);chat.scrollTop=chat.scrollHeight;return row;
+ row.appendChild(stack);chat.appendChild(row);if(kind!=="user"&&actionOptions.actions!==false)window.DiamondMessageActions?.attach(stack,{text,role:"assistant",row,dialogHost:view,onRegenerate:actionOptions.onRegenerate});chat.scrollTop=chat.scrollHeight;return row;
 }
 function proposalCard(proposal){
   if(!proposal||proposal.repair!==true)return false;
@@ -432,7 +387,7 @@ async function send(message,{regenerate=false}={}){
  const priorHistory=history.map(m=>({...m})),priorSharedHistory=sharedHistory.map(m=>({...m}));
  const spokenTurn=composer?.captureReply();
  const row=bubble(value,"user");
- window.DiamondMessageActions?.attach(row.querySelector(".support-bot-message-stack"),{text:value,dialogHost:view,editMode:"branch",onEdit:async revised=>{
+ window.DiamondMessageActions?.attach(row.querySelector(".support-bot-message-stack"),{text:value,role:"user",row,dialogHost:view,editMode:"branch",onEdit:async revised=>{
    if(busy||!row.isConnected)throw new Error("Wait for Diamond to finish first.");
    const text=String(revised||"").trim();if(!text||text.length>1000)throw new Error("Enter a message of 1–1000 characters.");
    // Editing a conversation never replays project-memory commands, repairs or already-reviewed diagnostics.
@@ -453,7 +408,7 @@ async function send(message,{regenerate=false}={}){
  if(sendButton)sendButton.disabled=true;
  input.disabled=true;
  choices.replaceChildren();
- bubble("Diamond is thinking…","bot");
+ bubble("Diamond is thinking…","bot",[],[],{actions:false});
  const thinking=chat.lastElementChild;
  try{
   // Explicit owner memory commands remain local; ordinary chat never attaches project memory.
@@ -500,7 +455,7 @@ async function send(message,{regenerate=false}={}){
   view.dataset.diamondchatEngine=data.engine;view.dataset.diamondchatVersion=data.version;
   const rawAnswer=String(data.answer);
   const answer=parseRepairAnswer(rawAnswer);
-  bubble(answer,"bot",data.citations||[],data.tools_used||[]);
+  bubble(answer,"bot",data.citations||[],data.tools_used||[],{onRegenerate:async()=>{if(!branchManager())throw Error("Version history is unavailable.");await branches.fork(row,{history:priorHistory,sharedHistory:priorSharedHistory},()=>send(value,{regenerate:true}));}});
   if(!view.hidden)composer?.speakReply(answer,spokenTurn);
   history.push({role:"assistant",content:rawAnswer});
   if(!appRequest){sharedHistory.push({role:"user",content:value},{role:"assistant",content:rawAnswer});sharedHistory=sharedHistory.slice(-8);}return true;
