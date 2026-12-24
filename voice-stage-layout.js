@@ -20,9 +20,12 @@
     if (!stage.isConnected || !stage.getClientRects().length) return;
     const mobile = matchMedia("(max-width:900px)").matches;
     const wide = matchMedia("(min-width:1441px)").matches;
+    // A landscape touch tablet keeps the existing tablet classification only
+    // when the screen is a coarse-pointer slate, not a desktop touch laptop.
+    const laptop = !mobile && !wide && !(matchMedia("(pointer:coarse) and (hover:none)").matches);
     const normalWidth = mobile ? 165 : wide ? 467 : 180;
     const normalHeight = mobile || !wide ? normalWidth : 293;
-    const gap = mobile ? 8 : 12;
+    let gap = mobile ? 8 : 12;
     set(stage, {
       "display":"grid","position":"relative","inset":"auto","transform":"none","translate":"none",
       "grid-auto-flow":"row","grid-template-rows":"none","grid-auto-rows":"max-content","grid-auto-columns":"auto",
@@ -34,8 +37,9 @@
     // grid deliberately drops to one column instead of clipping neighboring cards.
     const css = getComputedStyle(stage);
     const available = Math.max(1, stage.clientWidth - parseFloat(css.paddingLeft||0) - parseFloat(css.paddingRight||0));
+    if(laptop){gap=Math.max(1,Math.round(available*.01));set(stage,{"gap":gap+"px"});}
     const cols = Math.max(1,Math.floor((available+gap)/(normalWidth+gap)));
-    set(stage, {"grid-template-columns":"repeat("+cols+", minmax(0px, 1fr))"});
+    set(stage, {"grid-template-columns":laptop?"repeat("+cols+", "+Math.min(normalWidth,available)+"px)":"repeat("+cols+", minmax(0px, 1fr))"});
     for (const layer of stage.querySelectorAll(":scope > "+LEGACY_LAYER)) {
       // Live screen publishers now insert directly into the stage; the old
       // media container is not a second tile unless it actually has visible media.
@@ -47,13 +51,13 @@
     for (const card of cards) {
       if (card.hidden) { set(card,{"display":"none"}); continue; }
       const expanded = card.classList.contains("dl-media-expanded") || card.classList.contains("dl-screen-share-expanded");
-      const w = expanded ? (wide || mobile ? "100%" : "min(100%, 420px)") : Math.min(normalWidth,available)+"px";
+      const w = expanded ? (wide || mobile ? "100%" : laptop ? Math.min(420,available)+"px" : "min(100%, 420px)") : Math.min(normalWidth,available)+"px";
       const h = expanded ? mobile ? "auto" : wide ? "900px" : "300px" : normalHeight+"px";
       set(card,{
         "display":"flex","position":"relative","inset":"auto","top":"auto","right":"auto","bottom":"auto","left":"auto",
         "transform":"none","translate":"none","float":"none","clear":"none","box-sizing":"border-box",
         "grid-column":expanded?"1 / -1":"auto","grid-row":"auto",
-        "width":w,"min-width":"0px","max-width":"100%","height":h,
+        "width":w,"min-width":"0px","max-width":expanded&&laptop?"none":"100%","height":h,
         "min-height":expanded&&mobile?"0px":h,"max-height":expanded&&mobile?"none":h,
         "aspect-ratio":expanded&&mobile?"16 / 9":"auto","flex":"0 0 auto",
         "order":expanded?"-100":card.classList.contains("dl-card-pinned")?"-1":"0",
