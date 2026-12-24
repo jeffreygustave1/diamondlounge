@@ -7,12 +7,12 @@
   const topics=document.getElementById("landingSupportTopics");
   const form=document.getElementById("landingSupportForm");
   const input=document.getElementById("landingSupportInput");
-  const sendButton=document.getElementById("landingSupportSend");
-  if(!panel||!backdrop||!openButton||!messagesEl||!form||!input||!sendButton)return;
+  if(!panel||!backdrop||!openButton||!messagesEl||!form||!input)return;
   const endpoint="https://diamond-support-ai.jeffreygustave1.workers.dev/diamondchat";
   const history=[];
   let branches;function branchManager(){return branches ||= window.DiamondLoungeConversationBranches?.create(messagesEl,{getState:()=>history,setState:state=>{history.splice(0,history.length,...state);},isBusy:()=>busy});}
   let busy=false,started=false,previousFocus=null;
+  const composer=window.DiamondLoungeComposer?.mount({form,draft:input,visibilityHost:backdrop,idPrefix:"loungePublic",canSend:()=>!busy,status:document.getElementById("landingSupportComposerStatus")});
   function addMessage(text,role="assistant"){
     const row=document.createElement("div");row.className="landing-support-message-row"+(role==="user"?" user":"");
     const bubble=document.createElement("div");bubble.className="landing-support-message";bubble.textContent=text;
@@ -53,7 +53,7 @@
     previousFocus=document.activeElement;backdrop.hidden=false;positionPanel();start();panel.focus({preventScroll:true});
   }
   function close(){
-    backdrop.hidden=true;if(previousFocus&&previousFocus.focus)previousFocus.focus({preventScroll:true});
+    composer?.stop();backdrop.hidden=true;if(previousFocus&&previousFocus.focus)previousFocus.focus({preventScroll:true});
   }
   async function send(value){
     value=String(value||"").trim();if(!value||busy)return;
@@ -65,7 +65,7 @@
       await branches.fork(row,priorState,()=>send(text));
     },onStatus:text=>{panel.dataset.messageActionStatus=text;}});
     history.push({role:"user",content:value});input.value="";
-    busy=true;sendButton.disabled=true;input.disabled=true;
+    const spokenTurn=composer?.captureReply();busy=true;input.disabled=true;
     const waiting=addMessage("Diamond is here with you…");
     try{
       const prior=history.slice(-8,-1).map(m=>({role:m.role,content:m.content.slice(0,1200)}));
@@ -76,10 +76,10 @@
       panel.dataset.diamondchatEngine=data.engine;panel.dataset.diamondchatVersion=data.version;
       waiting.remove();
       const reply=String(data.answer);
-      addMessage(reply);history.push({role:"assistant",content:reply});return true;
+      addMessage(reply);history.push({role:"assistant",content:reply});if(!backdrop.hidden)composer?.speakReply(reply,spokenTurn);return true;
     }catch(error){
       waiting.remove();addMessage("I'm having trouble connecting right now. Please try again in a moment. "+String(error.message||""));return false;
-    }finally{busy=false;sendButton.disabled=false;input.disabled=false;if(!backdrop.hidden)input.focus({preventScroll:true});}
+    }finally{busy=false;input.disabled=false;if(!backdrop.hidden)input.focus({preventScroll:true});}
   }
   openButton.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();open();});
   // Delegated fallback keeps the launcher working if homepage scripts re-render the header.
@@ -92,7 +92,7 @@
   // still intercepts the complete gesture and underlying page controls never activate.
   backdrop.addEventListener("pointerdown",e=>{if(!panel.contains(e.target))e.stopPropagation();});
   backdrop.addEventListener("click",e=>{if(backdrop.hidden||panel.contains(e.target))return;e.preventDefault();e.stopImmediatePropagation();close();});
-  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!backdrop.hidden)close();});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!backdrop.hidden){if(composer?.menuOpen()){e.preventDefault();composer.closeMenu();}else close();}});
   form.addEventListener("submit",e=>{e.preventDefault();send(input.value);});
   topics?.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>send(b.textContent)));
 })();
