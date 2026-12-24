@@ -566,7 +566,7 @@ function applyProfileCosmeticsToPreview() {
         if (c.frame !== "none") shopAvatar.classList.add("dl-frame-" + c.frame);
     }
     if (shopName && c.nameplate !== "classic") shopName.classList.add("dl-nameplate-" + c.nameplate);
-    if (shopImage) shopImage.src = document.getElementById("profilePreviewImage")?.src || "diamond.gif";
+    if (shopImage) shopImage.src = document.getElementById("profilePreviewImage")?.src || "/diamond-favicon.gif";
     if (shopName) shopName.textContent = profileName?.textContent?.trim() || currentUser?.displayName || "💎 Fancy🤍";
     renderCosmeticBadgeRail(document.getElementById("dlShopPreviewBadges"), c.badges);
     if (shopStatus) {
@@ -2336,7 +2336,7 @@ async function openDmMemberProfile(member) {
             addAction("View Full Picture", viewPhoto, "subtle");
         } else {
             const image = document.createElement("img");
-            image.src = "/diamond.gif";
+            image.src = "/diamond-favicon.gif";
             image.alt = "DIAMOND";
             image.className = "dl-dm-profile-brand-avatar";
             image.draggable = false;
@@ -2583,7 +2583,7 @@ function loadDmMemberPhoto(member, onPhoto) {
 function setDmAvatarImage(avatar, photoUrl = "", alt = "") {
     if (!avatar) return;
     const image = document.createElement("img");
-    image.src = photoUrl || "/diamond.gif";
+    image.src = !photoUrl || /^\/?diamond\.gif(?:[?#]|$)/i.test(photoUrl) ? "/diamond-favicon.gif" : photoUrl;
     image.alt = alt;
     image.loading = "lazy";
     image.referrerPolicy = "no-referrer";
@@ -8344,7 +8344,7 @@ function applyAvatar(key) {
     if (myProfilePicture) {
         myProfilePicture.classList.add("dl-default-diamond-dock");
         myProfilePicture.style.background = "transparent";
-        myProfilePicture.style.backgroundImage = 'url("/diamond.gif")';
+        myProfilePicture.style.backgroundImage = 'url("/diamond-favicon.gif")';
         myProfilePicture.style.backgroundSize = "contain";
         myProfilePicture.style.backgroundPosition = "center";
         myProfilePicture.style.backgroundRepeat = "no-repeat";
@@ -8354,7 +8354,7 @@ function applyAvatar(key) {
 
     if (profilePreviewImage) {
         profilePreviewImage.classList.add("dl-default-diamond-preview");
-        profilePreviewImage.src = "/diamond.gif";
+        profilePreviewImage.src = "/diamond-favicon.gif";
         profilePreviewImage.alt = "DIAMOND default profile picture";
         profilePreviewImage.style.display = "block";
         profilePreviewImage.style.background = "transparent";
@@ -8382,7 +8382,7 @@ function renderProfileAvatarDraft(key, picture = "") {
             profilePreviewImage.style.objectFit = "contain";
         } else {
             profilePreviewImage.classList.toggle("dl-default-diamond-preview", avatarKey === "diamond");
-            if (avatarKey === "diamond") profilePreviewImage.src = "/diamond.gif"; else profilePreviewImage.removeAttribute("src");
+            if (avatarKey === "diamond") profilePreviewImage.src = "/diamond-favicon.gif"; else profilePreviewImage.removeAttribute("src");
             profilePreviewImage.alt = avatarKey + " avatar preview";
             profilePreviewImage.style.background = style.background;
             profilePreviewImage.style.objectFit = "contain";
