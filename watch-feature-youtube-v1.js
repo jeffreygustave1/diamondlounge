@@ -303,6 +303,20 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
 
   function applyResponsiveWatchTileSizing(tile) {
     if (!tile) return;
+    const stage=tile.closest("#loungeVoiceStage,#createdServerVoiceStage");
+    if(window.DiamondVoiceStageLayout?.owns(stage)){
+      // The single server-stage layout owns all outer dimensions, position,
+      // grid row and gaps. Watch owns only its heading/player internals.
+      const expanded=tile.classList.contains("dl-media-expanded");
+      tile.style.setProperty("flex-direction","column","important");
+      const title=tile.querySelector(".dl-watch-voice-title"),screen=tile.querySelector(".dl-watch-video-screen");
+      if(title){title.style.setProperty("flex",expanded?"0 0 30px":"0 0 22px","important");title.style.setProperty("min-height",expanded?"30px":"22px","important");title.style.setProperty("width","100%","important");title.style.setProperty("overflow","hidden","important");}
+      if(screen){for(const [prop,value] of Object.entries({display:"flex",flex:"1 1 0%",width:"100%",height:"0px","min-height":"0px","max-height":"none",overflow:"hidden","box-sizing":"border-box"}))screen.style.setProperty(prop,value,"important");
+        screen.querySelectorAll(".dl-watch-player, .dl-watch-empty, iframe, video").forEach(media=>{for(const [prop,value] of Object.entries({width:"100%",height:"100%","min-width":"0px","min-height":"0px","max-height":"100%","box-sizing":"border-box"}))media.style.setProperty(prop,value,"important");});
+        const empty=screen.querySelector(".dl-watch-empty");if(empty){for(const [prop,value] of Object.entries({display:"flex","flex-direction":"column","align-items":"center","justify-content":"center","text-align":"center",padding:"6px","overflow-wrap":"anywhere"}))empty.style.setProperty(prop,value,"important");}
+      }
+      window.DiamondVoiceStageLayout.refresh(stage);return;
+    }
     const desktop = window.matchMedia("(min-width: 901px)").matches;
     const expandedStage = tile.closest(".dl-media-stage-expanded");
 
