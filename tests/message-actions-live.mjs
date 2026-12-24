@@ -96,7 +96,7 @@ try{
   await actionTest(page,requests,"#landingSupportMessages","#landingSupportInput","#landingSupportMessages");await verifyLogin(page);await context.close();
  }
  const {context,page,requests}=await create(false);await page.goto(root+"/login?redirect=%2Fdashboard",{waitUntil:"domcontentloaded"});await page.locator("#guestButton").click();await page.waitForURL(/\/dashboard(?:\?|$)/);
- await measureLogo(page,"#mainServerButton img","#mainServerButton");await measureLogo(page,"#dmHomeButton img","#dmHomeButton");await measureLogo(page,"#logoutButton img","#logoutButton");
+ await measureLogo(page,"#mainServerButton img","#mainServerButton");await measureLogo(page,"#dmHomeButton img","#dmHomeButton");const dmShift=await page.locator("#dmHomeButton").evaluate(el=>{const r=el.getBoundingClientRect();return {margin:getComputedStyle(el).marginTop,width:r.width,height:r.height,railBottom:el.parentElement.getBoundingClientRect().bottom,bottom:r.bottom};});assert.equal(dmShift.margin,"6px");assert.ok(dmShift.width>=44&&dmShift.height>=44&&dmShift.bottom<=dmShift.railBottom+1,JSON.stringify(dmShift));console.log("DM diamond entire button lowered 6px",dmShift);await measureLogo(page,"#logoutButton img","#logoutButton");
  await page.locator("#mainServerButton").click();await measureLogo(page,"#defaultServerOpenButton img","#defaultServerOpenButton");await page.locator("#diamondAssistantButton").click();
  await verifyToolLayout(page);
  for(const viewport of [{width:1024,height:768},{width:820,height:1180},{width:390,height:844},{width:1920,height:1080},{width:2560,height:1440}]){await page.setViewportSize(viewport);await verifyToolLayout(page);}
