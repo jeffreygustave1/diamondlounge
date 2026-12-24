@@ -804,10 +804,10 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
       wrapper.append(launch,form,results,note);card.screen.append(wrapper);
       entry={...card,uid:data.uid,sourceType:data.sourceType,data,launch,note,field,results,roomId};
       activityCards.set(id,entry);
-      const showResult=(url,label)=>{results.href=url;results.textContent=label;results.hidden=false;results.style.setProperty("display","block","important");results.scrollIntoView({block:"nearest",inline:"nearest"});};
+      const showResult=(url,label,scroll=true)=>{results.href=url;results.textContent=label;results.hidden=false;results.style.setProperty("display","block","important");if(scroll)results.scrollIntoView({block:"nearest",inline:"nearest"});};
       const hideResult=()=>{results.hidden=true;results.style.setProperty("display","none","important");};
       const runSearch=async event=>{
-        event.preventDefault();event.stopPropagation();const term=field.value.trim();if(!term)return;
+        event.preventDefault();event.stopPropagation();if(search.disabled)return;const term=field.value.trim();if(!term)return;
         const current=entry.data,videoId=parseVideo(term);
         if(validVideoId(videoId)){
           if(owner&&verifiedWatchUser()?.uid===current.uid&&voice.roomId===entry.roomId){search.disabled=true;try{await deployActivityLink(current.sourceType,current.pendingShare||!current.localOnly,{videoId,title:label+" link"});hideResult();}finally{search.disabled=false;}}
@@ -818,7 +818,24 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
         showResult(officialSearchUrl(term,current.sourceType),"Open official search results ↗");
         note.textContent="Search results open on "+(current.sourceType==="music"?"YouTube Music":"YouTube")+".";
       };
-      search.addEventListener("click",runSearch);form.addEventListener("submit",runSearch);
+      // Entering a query previews an official link; this never writes a room
+      // record. Explicit Search/Set-link still performs the selected action.
+      field.addEventListener("input",()=>{
+        const term=field.value.trim();if(!term){hideResult();return;}
+        const videoId=parseVideo(term);
+        if(validVideoId(videoId))showResult(youtubeOfficialUrl(videoId,entry.data.sourceType),"Preview official video link ↗",false);
+        else if(!/^https?:\/\//i.test(term))showResult(officialSearchUrl(term,entry.data.sourceType),"Open official search results ↗",false);
+        else hideResult();
+      });
+      // A tightly scoped stationary pointer activation survives card scroll
+      // and focus transitions. A normal click or keyboard submit remains valid;
+      // dedupe the generated click after pointerup. Never trigger on a swipe.
+      let pressed=null,lastPointerAction=-Infinity;
+      search.addEventListener("pointerdown",event=>{if(event.isPrimary&&event.button===0)pressed={id:event.pointerId,x:event.clientX,y:event.clientY};});
+      search.addEventListener("pointercancel",()=>{pressed=null;});
+      search.addEventListener("pointerup",event=>{const start=pressed;pressed=null;if(start&&event.pointerId===start.id&&Math.hypot(event.clientX-start.x,event.clientY-start.y)<8){lastPointerAction=performance.now();void runSearch(event);}});
+      search.addEventListener("click",event=>{if(event.detail>0&&performance.now()-lastPointerAction<700){event.preventDefault();event.stopPropagation();return;}void runSearch(event);});
+      form.addEventListener("submit",runSearch);
       if(owner){const stop=document.createElement("button");stop.type="button";stop.className="dl-watch-load dl-watch-load-personal";stop.addEventListener("click",async event=>{event.preventDefault();event.stopPropagation();stop.disabled=true;try{await removeActivity(id,entry.data,entry.roomId);}finally{stop.disabled=false;}});wrapper.append(stop);entry.stop=stop;}
       wrapper.addEventListener("pointerdown",event=>event.stopPropagation());wrapper.addEventListener("click",event=>event.stopPropagation());wrapper.addEventListener("touchstart",event=>event.stopPropagation(),{passive:true});
       attachWatchLinkCardMenu(card);
