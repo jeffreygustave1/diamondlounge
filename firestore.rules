@@ -1091,7 +1091,7 @@ service cloud.firestore {
           && exists(/databases/$(database)/documents/voiceRooms/$(roomId)/participants/$(request.auth.uid));
       }
       allow read: if isVoiceParticipant();
-      allow create, update: if isMemberAccount() && isVoiceParticipant()
+      allow create, update: if isVoiceParticipant()
         && request.auth.uid == memberUid
         && request.resource.data.keys().hasOnly(['videoId','action','position','updatedAt','updatedBy','name'])
         && request.resource.data.videoId is string
@@ -1135,10 +1135,10 @@ service cloud.firestore {
             || (request.resource.data.videoId.matches('^[A-Za-z0-9_-]{11}$') && request.resource.data.action == 'play')
           )
           && request.resource.data.updatedAt is number
-          && request.resource.data.localOnly == false;
+          && request.resource.data.localOnly is bool;
       }
       allow read: if isVoiceParticipant();
-      allow create, update: if isMemberAccount() && isVoiceParticipant() && validActivity();
+      allow create, update: if isVoiceParticipant() && validActivity();
       allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
     }
     match /voiceRooms/{roomId}/calls/{callId} {

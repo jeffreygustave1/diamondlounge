@@ -11,7 +11,7 @@ const participant=(db,id)=>doc(db,"voiceRooms",room,"participants",id);
 const activityData=(uid,sourceType="video",localOnly=false,videoId="")=>({uid,name:"Synthetic member",sourceType,videoId,title:"Synthetic link",action:videoId?"play":"idle",updatedAt:1,localOnly});
 const videoData=uid=>({videoId:"A1234567890",action:"pause",position:0,updatedAt:1,updatedBy:uid,name:"Synthetic member"});
 test("Watch Firestore gate: member-owned shared links only; owner cleanup and room reads preserved",async()=>{
- const env=await initializeTestEnvironment({projectId,firestore:{rules:readFileSync(new URL("../firestore.rules",import.meta.url),"utf8")}});
+ const env=await initializeTestEnvironment({projectId,firestore:{rules:readFileSync(new URL("./fixtures/watch-firestore.staged.rules",import.meta.url),"utf8")}});
  try{
   const member=env.authenticatedContext(memberId,{firebase:{sign_in_provider:"password"}}).firestore();
   const other=env.authenticatedContext(otherId,{firebase:{sign_in_provider:"password"}}).firestore();

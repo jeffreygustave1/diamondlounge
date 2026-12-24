@@ -4,7 +4,8 @@ on:
   push:
     branches: [main]
     paths:
-      - firestore.rules
+      - tests/fixtures/watch-firestore.staged.rules
+      - tests/fixtures/watch-firebase-emulator.json
       - tests/watch-firestore-rules-emulator.mjs
       - .github/workflows/watch-firebase-rules-emulator.yml
 permissions:
@@ -24,4 +25,4 @@ jobs:
           java-version: '21'
       - run: npm install --no-save firebase-tools @firebase/rules-unit-testing firebase
       - name: Run synthetic Watch permissions on isolated local emulator
-        run: npx firebase emulators:exec --only firestore --project demo-diamond-watch-rules "node --test tests/watch-firestore-rules-emulator.mjs"
+        run: npx firebase emulators:exec --config tests/fixtures/watch-firebase-emulator.json --only firestore --project demo-diamond-watch-rules "node --test tests/watch-firestore-rules-emulator.mjs"
