@@ -4,7 +4,7 @@ const root="https://diamond-lounge.pages.dev",core="https://diamond-support-ai.j
 for(let i=0;i<35;i++){
  try{
   const [home,dash,shared]=await Promise.all([fetch(root+"/?actions="+Date.now()).then(r=>r.text()),fetch(root+"/dashboard?actions="+Date.now()).then(r=>r.text()),fetch("https://diamondchat.pages.dev/diamond-message-actions.js",{cache:"no-store"}).then(r=>r.text())]);
-  if(home.includes("landing-support.js?v=17")&&dash.includes("assistant.js?v=36")&&dash.includes("supportbot.js?v=31")&&home.includes("diamond-message-actions.js")&&dash.includes("diamond-message-actions.js")&&shared.includes("editMode"))break;
+  if(home.includes("landing-support.js?v=17")&&dash.includes("assistant.js?v=36")&&dash.includes("supportbot.js?v=31")&&dash.includes("voice-dock-fix.css?v=22")&&home.includes("diamond-message-actions.js")&&dash.includes("diamond-message-actions.js")&&shared.includes("editMode"))break;
  }catch{}
  if(i===34)throw Error("Timed out waiting for exact message action release");
  await new Promise(r=>setTimeout(r,4000));
@@ -60,13 +60,22 @@ async function actionTest(page,requests,scope,input,conversation,submit){
  assert.equal(scroll.width,"none");assert.equal(scroll.pseudo,"none");assert.ok(scroll.after>0,JSON.stringify(scroll));
  console.log("Verified controls, selected copy/share, edit+regenerate, scrolling",scope,JSON.stringify(scroll));
 }
+async function measureLogo(page,selector,slotSelector){
+ const logo=page.locator(selector);await logo.waitFor({state:"visible"});await logo.evaluate(el=>el.decode());
+ const data=await logo.evaluate((el,slotSelector)=>{const r=el.getBoundingClientRect(),slot=slotSelector?el.closest(slotSelector):el,p=slot.getBoundingClientRect(),style=getComputedStyle(el);const scale=Math.min(r.width/el.naturalWidth,r.height/el.naturalHeight);return {url:el.currentSrc,natural:[el.naturalWidth,el.naturalHeight],box:[r.width,r.height],slot:[p.width,p.height],art:[95*scale,59*scale],transform:style.transform,fit:style.objectFit};},slotSelector);
+ assert.match(data.url,/diamond-favicon\.gif/);assert.deepEqual(data.natural,[107,107]);assert.equal(data.transform,"none");assert.equal(data.fit,"contain");
+ const edge=Math.min(...data.slot);assert.ok(data.art[0]>=edge*.70&&data.art[0]<=edge*.95,JSON.stringify(data));
+ console.log("Original Lounge optical fit",selector,JSON.stringify(data));
+}
+async function verifyLogin(page){await page.goto(root+"/login?optical="+Date.now(),{waitUntil:"domcontentloaded"});assert.equal(await page.locator("#signInTitle").textContent(),"Welcome");await measureLogo(page,".auth-brand-gem");}
 try{
  for(const mobile of [false,true]){
   const {context,page,requests}=await create(mobile);await page.goto(root+"/?messageactions="+Date.now(),{waitUntil:"domcontentloaded"});await page.locator("#landingSupportOpen").click();
-  await actionTest(page,requests,"#landingSupportMessages","#landingSupportInput","#landingSupportMessages");await context.close();
+  await actionTest(page,requests,"#landingSupportMessages","#landingSupportInput","#landingSupportMessages");await verifyLogin(page);await context.close();
  }
  const {context,page,requests}=await create(false);await page.goto(root+"/login?redirect=%2Fdashboard",{waitUntil:"domcontentloaded"});await page.locator("#guestButton").click();await page.waitForURL(/\/dashboard(?:\?|$)/);
- await page.locator("#mainServerButton").click();await page.locator("#diamondAssistantButton").click();
+ await measureLogo(page,"#mainServerButton img","#mainServerButton");await measureLogo(page,"#dmHomeButton img","#dmHomeButton");await measureLogo(page,"#logoutButton img","#logoutButton");
+ await page.locator("#mainServerButton").click();await measureLogo(page,"#defaultServerOpenButton img","#defaultServerOpenButton");await page.locator("#diamondAssistantButton").click();
  await actionTest(page,requests,"#diamondAssistantConversation","#diamondAssistantText","#diamondAssistantConversation");
  await page.keyboard.press("Escape");await page.locator("#diamondAssistantPanel").waitFor({state:"hidden"});
  await page.locator("#dmHomeButton").click();await page.locator("#supportBotOpen").click();
