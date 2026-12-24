@@ -3,8 +3,8 @@ import {chromium} from "playwright";
 const root="https://diamond-lounge.pages.dev",healthUrl="https://diamond-support-ai.jeffreygustave1.workers.dev/health";
 for(let i=0;i<35;i++){
  try{
-  const [html,health]=await Promise.all([fetch(root+"/dashboard?check="+Date.now()).then(r=>r.text()),fetch(healthUrl).then(r=>r.json())]);
-  if(html.includes("assistant.js?v=32")&&health.build==="diamond-support-shared-core-v21-lounge-diamondchat-2026-12-24")break;
+  const [html,health,fit]=await Promise.all([fetch(root+"/dashboard?check="+Date.now()).then(r=>r.text()),fetch(healthUrl).then(r=>r.json()),fetch("https://diamondchat.pages.dev/diamond-gif-fit.css?v=20261222.1",{cache:"no-store"}).then(r=>r.text())]);
+  if(html.includes("assistant.js?v=32")&&health.build==="diamond-support-shared-core-v21-lounge-diamondchat-2026-12-24"&&fit.includes("--diamondchat-logo-fit-diameter:"))break;
  }catch{}
  if(i===34)throw new Error("Timed out waiting for the exact Lounge & Worker release");
  await new Promise(resolve=>setTimeout(resolve,4000));
@@ -21,6 +21,28 @@ const swipe=async(page,selector,from,to)=>{
  },{selector,from,to});
 };
 const state=page=>page.evaluate(()=>({nav:document.querySelector(".dashboard").classList.contains("mobile-nav-open"),scroll:[window.scrollX,window.scrollY],inert:document.querySelector(".dashboard").inert,locked:document.documentElement.classList.contains("dl-assistant-background-locked"),touch:getComputedStyle(document.documentElement).touchAction,focus:document.activeElement?.id}));
+// Use the generated all-frame alpha bounds rather than the transparent GIF
+// canvas rectangle. The asset remains byte-for-byte original.
+const opticalMeasure=locator=>locator.evaluate(el=>{
+ const r=el.getBoundingClientRect(),p=el.parentElement.getBoundingClientRect(),s=getComputedStyle(el),slot=getComputedStyle(el.parentElement);
+ const prop=name=>Number(getComputedStyle(document.documentElement).getPropertyValue("--diamondchat-logo-"+name));
+ const scale=Math.min(r.width/el.naturalWidth,r.height/el.naturalHeight);
+ const matrix=new DOMMatrixReadOnly(s.transform);
+ return {url:el.currentSrc,fit:s.objectFit,filter:s.filter,scale:[matrix.a,matrix.b,matrix.c,matrix.d],overflow:slot.overflowX,
+  image:[r.width,r.height],slot:[p.width,p.height],source:[el.naturalWidth,el.naturalHeight],
+  content:[(prop("alpha-right")-prop("alpha-left"))*scale,(prop("alpha-bottom")-prop("alpha-top"))*scale],
+  radialDiameter:2*prop("alpha-radius")*scale,centerOffset:Math.hypot(r.x+r.width/2-p.x-p.width/2,r.y+r.height/2-p.y-p.height/2)};
+});
+const verifyOptical=(logo,label)=>{
+ assert.match(logo.url,/diamondchat\.pages\.dev\/(api\/brand-logo|diamondchat-original\.gif)/);
+ assert.equal(logo.fit,"contain");assert.equal(logo.filter,"none");assert.deepEqual(logo.scale,[1,0,0,1]);
+ assert.equal(logo.overflow,"hidden");
+ assert.ok(logo.content[0]>Math.min(...logo.slot)*.75,label+" visible art should fill the slot: "+JSON.stringify(logo));
+ assert.ok(logo.radialDiameter<=Math.min(...logo.slot)*.97,label+" all-frame radial envelope must stay safely in slot");
+ assert.ok(logo.centerOffset<=2,label+" image remains centered");
+ console.log(label,JSON.stringify(logo));
+};
+
 try {
  for(const mobile of [false,true]){
   const context=await browser.newContext(mobile?{viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2}:{viewport:{width:1363,height:900}});
@@ -34,11 +56,14 @@ try {
    await swipe(page,".dashboard",12,154);await page.waitForFunction(()=>document.querySelector(".dashboard").classList.contains("mobile-nav-open"),undefined,{timeout:5000});
   }
   await page.locator("#mainServerButton").click();
+  await page.waitForFunction(()=>document.querySelector("#diamondAssistantButton img")?.naturalWidth>0);
+  const radial=await page.locator("#diamondAssistantButton img").evaluate(el=>{const r=el.getBoundingClientRect(),p=el.parentElement.getBoundingClientRect(),s=getComputedStyle(el);return {w:r.width,h:r.height,pw:p.width,ph:p.height,fit:s.objectFit,transform:s.transform};});
+  assert.equal(radial.transform,"none");assert.equal(radial.fit,"contain");assert.ok(radial.w<=radial.pw+1&&radial.h<=radial.ph+1,"accepted radial stays unchanged");
   await page.locator("#diamondAssistantButton").click();
   const panel=page.locator("#diamondAssistantPanel");await panel.waitFor({state:"visible"});
   await page.waitForFunction(()=>document.querySelector("#diamondAssistantClose img")?.naturalWidth>0);
-  const logo=await page.locator("#diamondAssistantClose img").evaluate(el=>{const r=el.getBoundingClientRect(),p=el.parentElement.getBoundingClientRect(),s=getComputedStyle(el);return {url:el.currentSrc,fit:s.objectFit,filter:s.filter,transform:s.transform,w:r.width,h:r.height,pw:p.width,ph:p.height};});
-  assert.match(logo.url,/diamondchat\.pages\.dev\/api\/brand-logo/);assert.equal(logo.fit,"contain");assert.equal(logo.transform,"none");assert.equal(logo.filter,"none");assert.ok(logo.w<=logo.pw+1&&logo.h<=logo.ph+1);
+  const logo=await opticalMeasure(page.locator("#diamondAssistantClose img"));
+  verifyOptical(logo,mobile?"Mobile Lounge header":"Desktop Lounge header");
   const locked=await state(page);assert.equal(locked.inert,true);assert.equal(locked.locked,true);assert.equal(locked.touch,"auto");
   assert.ok(await panel.evaluate(el=>el.contains(document.activeElement)));
   // Check that the modal's scrolling surface is not disabled by the root lock.
@@ -78,4 +103,30 @@ try {
   console.log(mobile?"Mobile touch/keyboard/modal check passed":"Desktop logo, canonical chat & modal check passed");
   await context.close();
  }
+ // Also check the original DiamondChat workspace on both representative
+ // viewports, using the same centrally generated rules.
+ for(const mobile of [false,true]){
+  const context=await browser.newContext(mobile?{viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2}:{viewport:{width:1363,height:900}});
+  const page=await context.newPage();
+  await page.goto("https://diamondchat.pages.dev/",{waitUntil:"domcontentloaded"});
+  await page.waitForFunction(()=>[...document.querySelectorAll(".gem img,#send img")].some(el=>el.naturalWidth>0&&el.getBoundingClientRect().width>0));
+  const logos=page.locator(".gem img:visible,#send img:visible");
+  for(let i=0;i<await logos.count();i++){
+   const logo=logos.nth(i);
+   await logo.evaluate(el=>el.decode().catch(()=>{}));
+   verifyOptical(await opticalMeasure(logo), (mobile?"Mobile":"Desktop")+" DiamondChat slot "+i);
+  }
+  await context.close();
+ }
+ // DiamondSite's own tab mark must keep its independent asset and fit.
+ const site=await browser.newContext({viewport:{width:1363,height:900}});
+ const page=await site.newPage();
+ await page.goto("https://diamondsite.pages.dev/",{waitUntil:"domcontentloaded"});
+ await page.locator("#aiLaunch").click();
+ await page.waitForFunction(()=>document.querySelector("#composeScreenShare img")?.naturalWidth>0);
+ verifyOptical(await opticalMeasure(page.locator("#composeScreenShare img")),"DiamondSite shared composer");
+ const mark=await page.locator(".browser-brand img").evaluate(el=>{const r=el.getBoundingClientRect(),p=el.parentElement.getBoundingClientRect();return {url:el.currentSrc,w:r.width,h:r.height,pw:p.width,ph:p.height,fit:getComputedStyle(el).objectFit,transform:getComputedStyle(el).transform};});
+ assert.match(mark.url,/diamondsite-tab\.gif/);assert.equal(mark.fit,"contain");assert.equal(mark.transform,"none");assert.ok(mark.w<=mark.pw+1&&mark.h<=mark.ph+1);
+ console.log("DiamondSite independent browser mark unchanged",JSON.stringify(mark));
+ await site.close();
 }finally{await browser.close();}
