@@ -5,7 +5,7 @@ let html, script, layout;
 for(let i=0;i<30;i++){
  try{
   [html,script,layout]=await Promise.all(["/dashboard?layoutcheck="+Date.now(),"/script.js?v=348","/voice-stage-layout.js?v=7"].map(url=>fetch(root+url,{cache:"no-store"}).then(r=>r.text())));
-  if(html.includes("script.js?v=348")&&html.includes("voice-stage-layout.js?v=7")&&html.includes("voice-dock-fix.css?v=27")&&script.includes("if (serverView && !serverView.hidden)")&&layout.includes("const STAGE"))break;
+  if(html.includes("script.js?v=348")&&html.includes("voice-stage-layout.js?v=7")&&html.includes("voice-dock-fix.css?v=28")&&script.includes("if (serverView && !serverView.hidden)")&&layout.includes("const STAGE"))break;
  }catch{}
  if(i===29)throw Error("Production layout release not available");
  await new Promise(r=>setTimeout(r,4000));
