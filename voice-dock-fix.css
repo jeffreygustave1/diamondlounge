@@ -1043,3 +1043,26 @@ html body form.dl-discord-composer>button[type="submit"][hidden]{display:none!im
 /* Voice-only mobile views keep their original hidden text composer; the
    standalone call-control reveal handle remains unobstructed at the bottom. */
 @media(max-width:900px){html body #loungeView.is-voice-call > #messageForm,html body #createdServerMessages.is-voice-call-view ~ #createdServerMessageForm{display:none!important;}}
+
+/* Watch Lounge media surface: no beige frame or wasted padding. Keep actual
+   video or honest empty state edge-to-edge beneath the compact title. Scope
+   remains in accessible description, never changes private/shared state. */
+html body :is(#loungeVoiceStage,#createdServerVoiceStage)>.dl-watch-voice-tile{
+  padding:0!important;gap:0!important;border:0!important;outline:0!important;box-shadow:none!important;
+  background:transparent!important;background-image:none!important;overflow:hidden!important;box-sizing:border-box!important;
+}
+html body :is(#loungeVoiceStage,#createdServerVoiceStage)>.dl-watch-voice-tile::before,
+html body :is(#loungeVoiceStage,#createdServerVoiceStage)>.dl-watch-voice-tile::after{content:none!important;display:none!important;}
+html body :is(#loungeVoiceStage,#createdServerVoiceStage)>.dl-watch-voice-tile>.dl-watch-voice-title{
+  padding:2px 5px!important;margin:0!important;min-width:0!important;gap:3px!important;box-sizing:border-box!important;
+  background:rgba(16,17,20,.92)!important;background-image:none!important;border:0!important;outline:0!important;
+}
+html body :is(#loungeVoiceStage,#createdServerVoiceStage)>.dl-watch-voice-tile .dl-watch-scope-note{
+  position:absolute!important;width:1px!important;height:1px!important;min-width:0!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important;pointer-events:none!important;
+}
+html body :is(#loungeVoiceStage,#createdServerVoiceStage)>.dl-watch-voice-tile>.dl-watch-video-screen,
+html body :is(#loungeVoiceStage,#createdServerVoiceStage)>.dl-watch-voice-tile .dl-watch-player{
+  padding:0!important;margin:0!important;border:0!important;outline:0!important;box-shadow:none!important;background:#101114!important;background-image:none!important;overflow:hidden!important;
+}
+html body :is(#loungeVoiceStage,#createdServerVoiceStage)>.dl-watch-voice-tile :is(video,iframe){object-fit:contain!important;max-width:100%!important;max-height:100%!important;}
+html body :is(#loungeVoiceStage,#createdServerVoiceStage)>.dl-watch-voice-tile .dl-watch-empty{padding:4px!important;gap:3px!important;border:0!important;background:#101114!important;background-image:none!important;}
