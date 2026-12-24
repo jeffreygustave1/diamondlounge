@@ -25,3 +25,27 @@ test("room departure aborts switching",async()=>{
  const sender={async replaceTrack(){assert.fail("No camera replacement after departure")}};
  await assert.rejects(replaceCameraSenders({senders:()=>[sender],track:{},valid:()=>false}),/room changed/);
 });
+
+import {readFileSync} from "node:fs";
+function fixture(){
+ const source=readFileSync("voice.js","utf8"),start=source.indexOf("let preferredCamera=null;"),end=source.indexOf("/* ==========================================\n   STOP SCREEN SHARING",start);
+ const actual=source.slice(start,end);
+ const build=new Function("cameraConstraint","replaceCameraSenders",`
+ let cameraStream=null,roomId="fixture",localStream={id:"mic"},cameraOn=false,cameraButton=null;
+ const tracks=[],requests=[],sender={track:null,async replaceTrack(t){this.track=t},setStreams(){}},screen={track:{id:"screen"}};
+ const peers=new Map([["first",{videoSenders:{camera:sender,screen}}]]);
+ let blocked=false;
+ const navigator={mediaDevices:{getUserMedia:async constraints=>{requests.push(constraints);if(blocked)throw Error("Permission denied");const track={id:tracks.length,stopped:false,stop(){this.stopped=true},addEventListener(){}};tracks.push(track);return {getVideoTracks:()=>[track],getTracks:()=>[track]};}}};
+ const syncLocalVoiceCameraPreview=()=>{},setPressed=()=>{},setButtonLabel=()=>{},publishVoiceUiState=()=>{},setStatus=()=>{},refreshPresenceFlags=async()=>{};
+ `+actual+`
+ return {toggleCamera,selectCamera,requests,tracks,sender,screen,get current(){return cameraStream?.getVideoTracks()[0]},get cameraOn(){return cameraOn},block(){blocked=true}};
+ `);
+ return build(cameraConstraint,replaceCameraSenders);
+}
+test("actual voice.js off-state choice never captures; explicit tap starts chosen camera; active switch updates camera only",async()=>{
+ const f=fixture();await f.selectCamera({facingMode:"user"});assert.equal(f.requests.length,0);
+ await f.toggleCamera();assert.equal(f.cameraOn,true);assert.deepEqual(f.requests[0],{audio:false,video:{facingMode:{exact:"user"}}});
+ const old=f.current;await f.selectCamera({deviceId:"usb"});assert.deepEqual(f.requests[1],{audio:false,video:{deviceId:{exact:"usb"}}});assert.equal(old.stopped,true);assert.equal(f.sender.track,f.current);assert.equal(f.screen.track.id,"screen");
+ const active=f.current;f.block();await assert.rejects(f.selectCamera({deviceId:"missing"}),/Permission denied/);assert.equal(f.current,active);assert.equal(active.stopped,false);assert.equal(f.sender.track,active);
+ await f.toggleCamera();assert.equal(f.cameraOn,false);assert.equal(active.stopped,true);assert.equal(f.sender.track,null);
+});
