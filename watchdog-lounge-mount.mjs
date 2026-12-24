@@ -14,7 +14,7 @@ export function mountLoungeWatchdog({auth,subscribe,host=window}){
  const restoreFocus=()=>{if(!view.hidden){supportInput?.focus({preventScroll:true});return;}doc.getElementById("mainServerButton")?.focus({preventScroll:true});};
  memberUid=activeUid();
  monitor=host.DiamondWatchdog.mount({
-  launchButton:supportButton,compact:true,hideWhenUnavailable:true,isMember:eligible,
+  launchButton:supportButton,compact:false,hideWhenUnavailable:true,isMember:eligible,
   reviewLabel:"Review with Diamond",restoreFocus,
   onReviewReport:text=>{
    const uid=activeUid();if(!uid||uid!==memberUid||!supportInput)return;
@@ -28,7 +28,7 @@ export function mountLoungeWatchdog({auth,subscribe,host=window}){
   }
  });
  if(radialButton&&monitor?.addLauncher){
-  monitor.addLauncher(radialButton,{compact:true,hideWhenUnavailable:true,
+  monitor.addLauncher(radialButton,{compact:false,hideWhenUnavailable:true,
    beforeOpen:()=>{if(!eligible())return false;return host.closeDiamondAssistantForWatchdog?.()!==false;},restoreFocus});
  }
  subscribe(user=>{
