@@ -20,6 +20,8 @@ jobs:
       - name: Check changed application modules
         run: |
           node --input-type=module --check < assistant.js
+          node --input-type=module --check < landing-support.js
+          node --input-type=module --check < supportbot.js
           node --input-type=module --check < script.js
           node --input-type=module --check < mobile-nav.js
           node --input-type=module --check < watch-feature.js

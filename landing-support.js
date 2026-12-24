@@ -23,7 +23,14 @@
   }
   function positionPanel(){
     if(!openButton||!panel)return;
-    // On touch layouts the card remains anchored to the viewport, not a scrolling header.\n    if(window.matchMedia("(max-width:900px)").matches){\n      const vv=window.visualViewport;const available=vv&&Math.abs(vv.scale-1)<.01?vv.height:window.innerHeight;\n      Object.assign(panel.style,{position:"fixed",left:"12px",right:"12px",top:"max(12px, env(safe-area-inset-top))",bottom:"auto",width:"auto",height:"min(560px, calc(100dvh - 24px))",maxHeight:Math.max(180,available-24)+"px"});\n      return;\n    }\n    panel.style.height="";\n    const rect=openButton.getBoundingClientRect();
+    // On touch layouts the card remains anchored to the viewport, not a scrolling header.
+    if(window.matchMedia("(max-width:900px)").matches){
+      const vv=window.visualViewport;const available=vv&&Math.abs(vv.scale-1)<.01?vv.height:window.innerHeight;
+      Object.assign(panel.style,{position:"fixed",left:"12px",right:"12px",top:"max(12px, env(safe-area-inset-top))",bottom:"auto",width:"auto",height:"min(560px, calc(100dvh - 24px))",maxHeight:Math.max(180,available-24)+"px"});
+      return;
+    }
+    panel.style.height="";
+    const rect=openButton.getBoundingClientRect();
     const margin=12;
     const width=Math.min(390,window.innerWidth-margin*2);
     const left=Math.max(margin,Math.min(rect.left,window.innerWidth-width-margin));
@@ -66,7 +73,8 @@
   openButton.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();open();});
   // Delegated fallback keeps the launcher working if homepage scripts re-render the header.
   document.addEventListener("click",e=>{const trigger=e.target&&e.target.closest?e.target.closest("#landingSupportOpen"):null;if(trigger&&backdrop.hidden){e.preventDefault();open();}});
-  window.addEventListener("resize",()=>{if(!backdrop.hidden)positionPanel();});\n  window.visualViewport?.addEventListener("resize",()=>{if(!backdrop.hidden)positionPanel();});
+  window.addEventListener("resize",()=>{if(!backdrop.hidden)positionPanel();});
+  window.visualViewport?.addEventListener("resize",()=>{if(!backdrop.hidden)positionPanel();});
   window.addEventListener("scroll",()=>{if(!backdrop.hidden)positionPanel();},true);
   closeButton?.addEventListener("click",close);
   document.addEventListener("pointerdown",e=>{if(backdrop.hidden)return;if(!backdrop.querySelector("#landingSupportPanel")?.contains(e.target)&&e.target!==openButton&&!openButton.contains(e.target))close();});
