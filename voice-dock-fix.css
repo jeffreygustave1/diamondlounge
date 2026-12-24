@@ -964,3 +964,6 @@ html body .created-server-channel-panel > .created-server-identity > .eyebrow,
 html body .created-server-channel-panel > .created-server-identity > .created-server-identity-visibility {position:relative!important;z-index:1!important;flex:0 0 auto!important;max-width:100%!important;overflow-wrap:anywhere!important;}
 html body .created-server-channel-panel > .created-server-dropdown {position:relative!important;z-index:5!important;flex:0 0 auto!important;}
 @media(max-width:900px){html body .created-server-channel-panel > .created-server-identity{--dl-created-server-icon-size:27px;}}
+
+/* Expanded media is full stage width, but the original frame stays contained. */
+html body :is(#loungeVoiceStage,#createdServerVoiceStage) > :is(.dl-media-expanded,.dl-screen-share-expanded) video{object-fit:contain!important;max-width:100%!important;max-height:100%!important;}
