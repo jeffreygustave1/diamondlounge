@@ -159,8 +159,8 @@ try {
  const page=await site.newPage();
  await page.goto("https://diamondsite.pages.dev/",{waitUntil:"domcontentloaded"});
  await page.locator("#aiLaunch").click();
- await page.waitForFunction(()=>document.querySelector("#composeScreenShare img")?.naturalWidth>0);
- verifyOptical(await opticalMeasure(page.locator("#composeScreenShare img")),"DiamondSite shared composer");
+ await page.waitForFunction(()=>document.querySelector("#siteDiamondOptions .diamond-composer-launcher img")?.naturalWidth>0);
+ verifyOptical(await opticalMeasure(page.locator("#siteDiamondOptions .diamond-composer-launcher img")),"DiamondSite shared composer");
  const mark=await page.locator(".browser-brand img").evaluate(el=>{const r=el.getBoundingClientRect(),p=el.parentElement.getBoundingClientRect();return {url:el.currentSrc,w:r.width,h:r.height,pw:p.width,ph:p.height,fit:getComputedStyle(el).objectFit,transform:getComputedStyle(el).transform};});
  assert.match(mark.url,/diamondsite-tab\.gif/);assert.equal(mark.fit,"contain");assert.equal(mark.transform,"none");assert.ok(mark.w<=mark.pw+1&&mark.h<=mark.ph+1);
  console.log("DiamondSite independent browser mark unchanged",JSON.stringify(mark));
