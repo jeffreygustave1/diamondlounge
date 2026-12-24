@@ -4,8 +4,8 @@ const root="https://diamond-lounge.pages.dev";
 let html, script, layout;
 for(let i=0;i<30;i++){
  try{
-  [html,script,layout]=await Promise.all(["/dashboard?layoutcheck="+Date.now(),"/script.js?v=343","/voice-stage-layout.js"].map(url=>fetch(root+url,{cache:"no-store"}).then(r=>r.text())));
-  if(html.includes("script.js?v=343")&&html.includes("voice-stage-layout.js")&&html.includes("voice-dock-fix.css?v=20")&&script.includes("if (serverView && !serverView.hidden)")&&layout.includes("const STAGE"))break;
+  [html,script,layout]=await Promise.all(["/dashboard?layoutcheck="+Date.now(),"/script.js?v=345","/voice-stage-layout.js?v=2"].map(url=>fetch(root+url,{cache:"no-store"}).then(r=>r.text())));
+  if(html.includes("script.js?v=345")&&html.includes("voice-stage-layout.js?v=2")&&html.includes("voice-dock-fix.css?v=22")&&script.includes("if (serverView && !serverView.hidden)")&&layout.includes("const STAGE"))break;
  }catch{}
  if(i===29)throw Error("Production layout release not available");
  await new Promise(r=>setTimeout(r,4000));
@@ -18,11 +18,11 @@ const sanitized=html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,"").replace(/
 const cssLinks=[...sanitized.matchAll(/<link\b[^>]*rel=["']stylesheet["'][^>]*href=["']([^"']+)["'][^>]*>/gi)].map(m=>new URL(m[1],root+"/")).filter(u=>u.origin===root);
 const deployedCss=await Promise.all(cssLinks.map(async u=>{const r=await fetch(u);assert.ok(r.ok,u.href);return r.text();}));
 const browser=await chromium.launch();
-const cases=[{width:1920,height:1080,card:[467,293]},{width:1366,height:768,card:[180,180]},{width:390,height:844,card:[165,165]},{width:820,height:1180,card:[165,165]},{width:1024,height:768,card:[180,180]}];
+const cases=[{width:1920,height:1080,card:[467,293]},{width:1366,height:768,card:[180,180]},{width:390,height:844,card:[165,165]},{width:820,height:1180,card:[165,165]},{width:1024,height:768,card:[180,180]},{width:1024,height:768,card:[180,180],tablet:true}];
 try{
 for(const viewport of cases){
  const mobile=viewport.width<=900;
- const page=await browser.newPage({viewport:{width:viewport.width,height:viewport.height},isMobile:mobile,hasTouch:mobile});
+ const page=await browser.newPage({viewport:{width:viewport.width,height:viewport.height},isMobile:mobile||Boolean(viewport.tablet),hasTouch:mobile||Boolean(viewport.tablet)});
  // Keep this a static fixture. Real deployed HTML and CSS, no auth, database,
  // media stream, external iframe or production server creation.
  await page.route("**/*",route=>{const r=route.request();return r.resourceType()==="stylesheet"&&r.url().startsWith(root)?route.continue():route.abort();});
@@ -76,10 +76,12 @@ for(const viewport of cases){
  };
  await page.waitForFunction(()=>document.querySelector('[data-fixture-card="0"]').style.position==="relative");
  let boxes=await measure();verify(boxes);console.log("Normal cards",viewport.width,JSON.stringify(boxes));
+ if(!mobile&&viewport.width<=1440&&!viewport.tablet){const geo=await page.locator("#createdServerVoiceStage").evaluate(stage=>{const c=getComputedStyle(stage);return {gap:parseFloat(c.columnGap),available:stage.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight)};});assert.ok(Math.abs(geo.gap-geo.available*.01)<=1);assert.ok(Math.abs(boxes[1].x-boxes[0].x-boxes[0].w-geo.gap)<=.5);const other=boxes.find(b=>b.y>boxes[0].y);if(other)assert.ok(Math.abs(other.y-boxes[0].y-boxes[0].h-geo.gap)<=.5);console.log("Laptop exact 1% card spacing",viewport.width,JSON.stringify(geo));}
  await page.locator('[data-fixture-card="2"]').evaluate(el=>el.classList.add("dl-media-expanded"));
  await page.waitForFunction(()=>document.querySelector('[data-fixture-card="2"]').style.gridColumn==="1 / -1");
  boxes=await measure();verify(boxes,true);assert.ok(boxes[2].y+boxes[2].h<=Math.min(...boxes.filter((_,i)=>i!==2).map(x=>x.y))+.5);
  if(viewport.width>=1441)assert.equal(boxes[2].h,900);
+ if(!mobile&&viewport.width<=1440){assert.equal(boxes[2].h,300);assert.ok(boxes[2].w<=420);}
  console.log("Expanded cards",viewport.width,JSON.stringify(boxes));
  await page.locator('[data-fixture-card="2"]').evaluate(el=>el.classList.remove("dl-media-expanded"));
  await page.waitForFunction(()=>document.querySelector('[data-fixture-card="2"]').style.gridColumn==="auto");
