@@ -34,6 +34,7 @@ Website includes profiles, messages/DMs, servers/channels, voice, video, screens
 const view=document.getElementById("supportBotView"),openBtn=document.getElementById("supportBotOpen"),chat=document.getElementById("supportBotChat"),choices=document.getElementById("supportBotChoices"),reset=document.getElementById("supportBotReset"),form=document.getElementById("supportBotForm"),input=document.getElementById("supportBotInput"),sendButton=document.getElementById("supportBotSend");
 const topics=["Account or login","Profile or avatar","Messages and DMs","Voice or microphone","Camera or video","Screen sharing","Servers or channels","Website bugs"];
 let history=[],sharedHistory=[],busy=false,projectSnapshotPromise=null;
+const composer=window.DiamondLoungeComposer?.mount({form,draft:input,visibilityHost:view,idPrefix:"loungeSupport",canSend:()=>!busy,status:document.getElementById("supportBotComposerStatus")});
 let branches;function branchManager(){return branches ||= window.DiamondLoungeConversationBranches?.create(chat,{getState:()=>({history,sharedHistory}),setState:state=>{history=state.history;sharedHistory=state.sharedHistory;},isBusy:()=>busy});}
 async function getProjectSnapshot(focus="",diagnosticReport=""){
  if(projectSnapshotPromise)return projectSnapshotPromise;
@@ -429,6 +430,7 @@ async function send(message,{regenerate=false}={}){
  const value=(message||"").trim();
  if(!value||busy)return;
  const priorHistory=history.map(m=>({...m})),priorSharedHistory=sharedHistory.map(m=>({...m}));
+ const spokenTurn=composer?.captureReply();
  const row=bubble(value,"user");
  window.DiamondMessageActions?.attach(row.querySelector(".support-bot-message-stack"),{text:value,dialogHost:view,editMode:"branch",onEdit:async revised=>{
    if(busy||!row.isConnected)throw new Error("Wait for Diamond to finish first.");
@@ -499,6 +501,7 @@ async function send(message,{regenerate=false}={}){
   const rawAnswer=String(data.answer);
   const answer=parseRepairAnswer(rawAnswer);
   bubble(answer,"bot",data.citations||[],data.tools_used||[]);
+  if(!view.hidden)composer?.speakReply(answer,spokenTurn);
   history.push({role:"assistant",content:rawAnswer});
   if(!appRequest){sharedHistory.push({role:"user",content:value},{role:"assistant",content:rawAnswer});sharedHistory=sharedHistory.slice(-8);}return true;
  }catch(error){
@@ -518,6 +521,7 @@ configureMessageActions();document.addEventListener("DOMContentLoaded",configure
 let supportConversationStarted=false;
 function start(force=false){
  if(supportConversationStarted&&!force)return;
+ if(force)composer?.stop();
  supportConversationStarted=true;
  chat.replaceChildren();history=[];sharedHistory=[];branches?.reset();
  bubble("Hi! I'm Diamond 💎. Ask me anything, or tell me what you need help with in Diamond Lounge.\n\nOwner memory commands: remember: ..., show memory, and forget memory.","bot");
@@ -525,6 +529,6 @@ function start(force=false){
 }
 form?.addEventListener("submit",e=>{e.preventDefault();send(input.value);});
 function openSupportConversation(){const area=document.querySelector(".chat-area");if(!area||!view)return;document.querySelector(".dashboard")?.classList.remove("mobile-nav-open");document.querySelector(".dashboard")?.classList.remove("mobile-nav-open");area.querySelectorAll(":scope > section").forEach(section=>{section.hidden=true;});view.hidden=false;const channelsSidebar=document.getElementById("channelsSidebar");if(channelsSidebar)channelsSidebar.hidden=false;const dmSidebar=document.getElementById("dmSidebar");if(dmSidebar)dmSidebar.hidden=false;const loungeSidebar=document.getElementById("loungeSidebar");if(loungeSidebar)loungeSidebar.hidden=true;const dmHomeButton=document.getElementById("dmHomeButton");if(dmHomeButton){dmHomeButton.classList.add("selected");dmHomeButton.setAttribute("aria-pressed","true");}const mainServerButton=document.getElementById("mainServerButton");if(mainServerButton){mainServerButton.classList.remove("selected");mainServerButton.setAttribute("aria-pressed","false");}document.body.classList.add("dm-mode");start();}
-function closeSupportConversation(){if(!view)return;view.hidden=true;const home=document.getElementById("dmHomeView");if(home)home.hidden=false;}
+function closeSupportConversation(){if(!view)return;composer?.stop();view.hidden=true;const home=document.getElementById("dmHomeView");if(home)home.hidden=false;}
 openBtn?.addEventListener("click",()=>{if(view&&!view.hidden){closeSupportConversation();return;}openSupportConversation();});
 reset?.addEventListener("click",()=>start(true));
