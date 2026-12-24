@@ -15,7 +15,8 @@
   function addMessage(text,role="assistant"){
     const row=document.createElement("div");row.className="landing-support-message-row"+(role==="user"?" user":"");
     const bubble=document.createElement("div");bubble.className="landing-support-message";bubble.textContent=text;
-    row.appendChild(bubble);messagesEl.appendChild(row);messagesEl.scrollTop=messagesEl.scrollHeight;return row;
+    if(role==="user"){const stack=document.createElement("div");stack.className="landing-support-user-stack";stack.append(bubble);row.append(stack);}else row.appendChild(bubble);
+    messagesEl.appendChild(row);messagesEl.scrollTop=messagesEl.scrollHeight;return row;
   }
   function start(){
     if(started)return;started=true;
@@ -45,6 +46,8 @@
     panel.style.width=width+"px";
     panel.style.maxHeight="calc(100dvh - "+(top+margin)+"px)";
   }
+  function configureMessageActions(){window.DiamondMessageActions?.hideScrollbars(messagesEl);}
+  configureMessageActions();document.addEventListener("DOMContentLoaded",configureMessageActions,{once:true});
   function open(){
     previousFocus=document.activeElement;backdrop.hidden=false;positionPanel();start();panel.focus({preventScroll:true});
   }
@@ -53,7 +56,14 @@
   }
   async function send(value){
     value=String(value||"").trim();if(!value||busy)return;
-    addMessage(value,"user");history.push({role:"user",content:value});input.value="";
+    const historyIndex=history.length;const row=addMessage(value,"user");
+    window.DiamondMessageActions?.attach(row.firstElementChild,{text:value,onEdit:async revised=>{
+      if(busy||!row.isConnected)throw new Error("Wait for Diamond to finish first.");
+      const text=String(revised||"").trim();if(!text||text.length>1500)throw new Error("Enter a message of 1–1500 characters.");
+      history.splice(historyIndex);for(let current=row;current;){const next=current.nextElementSibling;current.remove();current=next;}
+      await send(text);
+    },onStatus:text=>{panel.dataset.messageActionStatus=text;}});
+    history.push({role:"user",content:value});input.value="";
     busy=true;sendButton.disabled=true;input.disabled=true;
     const waiting=addMessage("Diamond is here with you…");
     try{
