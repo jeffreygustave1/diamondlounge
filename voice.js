@@ -378,10 +378,11 @@ function getVoiceProfilePicture(profile = {}) {
 
 function createVoiceAvatarImage(url, alt = "") {
     const image = document.createElement("img");
-    image.src = url;
+    const ownDiamond=/^\/?diamond\.gif(?:[?#]|$)/i.test(url)||String(url).startsWith(location.origin+"/diamond.gif");
+    image.src = ownDiamond ? "/diamond-favicon.gif" : url;
     image.alt = alt;
     image.className = "created-server-voice-avatar-image";
-    if (/\/diamond\.gif(?:[?#]|$)/i.test(url)) image.classList.add("dl-voice-brand-avatar");
+    if (ownDiamond) image.classList.add("dl-voice-brand-avatar");
     return image;
 }
 
