@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dl-login-document">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -15,10 +15,11 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="DIAMOND">
 </head>
-<body class="auth-page">
-    <main class="login-container">
+<body class="auth-page dl-login-page">
+    <main class="login-container" id="signInPanel" aria-labelledby="signInTitle">
+        <a class="sign-in-close" id="signInClose" href="/#landingSignIn" aria-label="Close sign-in and return to Diamond Lounge homepage" title="Close sign-in">×</a>
         <a class="auth-brand" href="index.html"><img src="diamond.gif" alt="" class="auth-brand-gem"> DIAMOND LOUNGE</a>
-        <h1>Welcome back</h1>
+        <h1 id="signInTitle">Welcome back</h1>
         <p class="login-subtitle">Your lounge is waiting.</p>
         <div class="diamond-id-login"><button type="button" class="login-button" id="diamondIdButton">Continue with DIAMOND</button><p id="diamondIdStatus" role="status" aria-live="polite"></p></div>
         <form id="loginForm" class="login-form" method="post" action="login.html">
@@ -35,14 +36,31 @@
             <p id="errorMessage" role="alert" aria-live="polite"></p>
         </form>
         <p class="signup-link">New to the lounge? <a href="create-account.html">Create an account</a></p>
-        <a class="back-home" href="index.html">← Back to DIAMOND LOUNGE</a>
+        <a class="back-home" href="/#landingSignIn">← Back to DIAMOND LOUNGE</a>
     </main>
     <style>
+      /* Standalone sign-in is not a fixed dashboard: let the document scroll. */
+      html.dl-login-document{height:auto!important;min-height:100%!important;overflow-x:hidden!important;overflow-y:auto!important;touch-action:pan-y!important;overscroll-behavior-y:auto!important}
+      body.auth-page.dl-login-page{height:auto!important;min-height:100vh!important;min-height:100dvh!important;overflow:visible!important;touch-action:pan-y!important;overscroll-behavior-y:auto!important;place-items:safe center!important}
+      body.dl-login-page .login-container{height:auto!important;max-height:none!important;min-height:0!important;touch-action:pan-y!important}
+      .sign-in-close{display:grid;place-items:center;position:absolute;right:12px;top:12px;width:36px;height:36px;border:1px solid rgba(213,184,122,.34);border-radius:50%;color:#dfc58e;text-decoration:none;font-size:25px;line-height:1;background:rgba(255,255,255,.045);z-index:2;touch-action:manipulation}
+      .sign-in-close:hover,.sign-in-close:focus-visible{background:rgba(199,169,107,.18);outline:2px solid #dfc58e;outline-offset:2px}
       .diamond-id-login{display:grid;gap:6px;margin:0 0 18px}
       .diamond-id-login button{border:1px solid rgba(216,183,126,.75);background:rgba(216,183,126,.12)}
       .diamond-id-login p{min-height:16px;margin:0;font-size:12px;color:#c9b28e}
       .diamond-id-login p[data-state="error"]{color:#ffaaa0}
     </style>
+    <script>
+      // Dismiss only the standalone sign-in page. Never return to private dashboard history.
+      (()=>{const dismiss=()=>window.location.replace("/#landingSignIn");
+        document.addEventListener("click",event=>{
+          if(event.target===document.body||event.target===document.documentElement)dismiss();
+        });
+        document.addEventListener("keydown",event=>{
+          if(event.key==="Escape"&&!event.defaultPrevented){event.preventDefault();dismiss();}
+        });
+      })();
+    </script>
     <script src="https://diamondbot.pages.dev/diamond-identity.js?v=diamond-id-20261222-4" data-client-id="2zX1FarFbtg1dn5mgru4acm0cFGOSXvn" data-button-id="diamondIdButton" data-status-id="diamondIdStatus" data-redirect-uri="https://diamond-lounge.pages.dev/login.html?diamond_auth_callback=1" data-firebase-bridge-url="https://diamond-lounge-premium.jeffreygustave1.workers.dev/diamond-identity/firebase-token"></script>
     <script type="module">
         import { auth, db } from "./firebase.js";

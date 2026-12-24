@@ -118,7 +118,7 @@
             <button class="landing-support-link" id="landingSupportOpen" type="button" aria-haspopup="dialog" aria-controls="landingSupportPanel" onclick="var p=document.getElementById('landingSupportBackdrop');if(p){p.hidden=false;p.removeAttribute('hidden');p.setAttribute('aria-hidden','false');var f=document.getElementById('landingSupportInput');if(f)f.focus();}">Diamond Support</button>
         </div>
         <nav aria-label="Main navigation">
-            <a href="login.html">Sign in</a>
+            <a href="login.html" id="landingSignIn">Sign in</a>
             <a class="nav-cta" href="create-account.html">Join the lounge</a>
         </nav>
     </header>
@@ -183,5 +183,8 @@
         DIAMOND LOUNGE <span>✦</span> MADE FOR YOUR COMMUNITY
         <span aria-hidden="true"> · </span><a href="jeffrey-gustave.html">Created by Jeffrey Gustave</a><span aria-hidden="true"> · </span><a href="https://diamondbot.pages.dev/" target="_blank" rel="noopener noreferrer">Diamond Bot</a>
     </footer>
+<script>
+if(location.hash==="#landingSignIn")requestAnimationFrame(()=>document.getElementById("landingSignIn")?.focus({preventScroll:true}));
+</script>
 </body>
 </html>
