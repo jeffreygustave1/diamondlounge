@@ -17,7 +17,7 @@ test("embedded DiamondChat uses the private canonical core without accepting mem
  const data=await response.json();
  assert.equal(response.status,200);assert.equal(data.answer,"Hello there");assert.equal(data.assistant,"DiamondChat");assert.equal(data.engine,"diamond-core");assert.equal(data.version,"mock-version");
  assert.equal(path,"https://diamond-core-internal/ask");assert.equal(method,"POST");assert.equal(payload.mode,"auto");assert.deepEqual(payload.history,[{role:"user",content:"Previous"}]);assert.equal(payload.message,"Hello");
- assert.match(payload.systemContext,/original general-purpose DiamondChat/);assert.doesNotMatch(payload.systemContext,/IGNORE|private log/);assert.equal(payload.owner_id,undefined);assert.equal(payload.memory,undefined);
+ assert.match(payload.systemContext,/original general-purpose DiamondChat/);assert.match(payload.systemContext,/personal name is Diamond/);assert.doesNotMatch(payload.systemContext,/IGNORE|private log/);assert.equal(payload.owner_id,undefined);assert.equal(payload.memory,undefined);
 });
 
 test("embedded route preserves origin gate, request validation, and fails closed",async()=>{
@@ -57,4 +57,4 @@ test("assistant modal guards global drawer, media and watch handlers without sto
 });
 
 
-test("both Lounge help surfaces use the original DiamondChat adapter and never automatically attach memory",()=>{const landing=read("landing-support.js"),dm=read("supportbot.js"),home=read("index.html"),dash=read("dashboard.html");assert.match(landing,/workers\.dev\/diamondchat/);assert.match(landing,/surface:"public-home"/);assert.match(dm,/DIAMOND_AI_ENDPOINT\+"\/diamondchat"/);assert.match(dm,/surface:"lounge-dm"/);assert.match(dm,/consumeReviewedReport/);assert.match(dm,/project_memory:""/);assert.match(home,/landingSupportTitle">DiamondChat/);assert.match(dash,/supportBotTitle">DiamondChat/);assert.doesNotMatch(home,/landingSupportTitle">Diamond Support/);assert.doesNotMatch(dash,/supportBotTitle">Diamond Support/);});
+test("both Lounge help surfaces use the original DiamondChat adapter and never automatically attach memory",()=>{const landing=read("landing-support.js"),dm=read("supportbot.js"),home=read("index.html"),dash=read("dashboard.html");assert.match(landing,/workers\.dev\/diamondchat/);assert.match(landing,/surface:"public-home"/);assert.match(dm,/DIAMOND_AI_ENDPOINT\+"\/diamondchat"/);assert.match(dm,/surface:"lounge-dm"/);assert.match(dm,/consumeReviewedReport/);assert.match(dm,/project_memory:""/);assert.match(home,/landingSupportTitle">Diamond/);assert.match(dash,/supportBotTitle">Diamond/);assert.doesNotMatch(home,/landingSupportTitle">Diamond Support/);assert.doesNotMatch(dash,/supportBotTitle">Diamond Support/);});
