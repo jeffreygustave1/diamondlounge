@@ -976,3 +976,19 @@ html body :is(#loungeVoiceStage,#createdServerVoiceStage) > :is(.dl-media-expand
    header's flex flow so their animated gem never overlaps the identity text. */
 html body :is(#loungeSupportWatchdog,#loungeAssistantWatchdog){margin-left:auto!important;flex:0 0 44px!important;align-self:center!important;position:relative!important;inset:auto!important;}
 html body :is(#loungeSupportWatchdog,#loungeAssistantWatchdog)[hidden]{display:none!important;}
+
+/* Direct Messages artwork only: lower the optical center by three pixels
+   without moving the rail button or affecting any other diamond. */
+html body #dmHomeButton > img[src*="diamond-favicon.gif"]{translate:0 3px!important;}
+@media(max-width:900px){
+ html body .dl-mobile-voice-reveal{position:fixed!important;left:50%!important;bottom:calc(env(safe-area-inset-bottom) + 8px)!important;transform:translateX(-50%)!important;z-index:2147482001!important;width:min(210px,calc(100vw - 32px))!important;min-height:42px!important;padding:8px 14px!important;border:1px solid rgba(226,205,157,.8)!important;border-radius:22px!important;background:#131210!important;color:#e7d3a8!important;font:600 12px system-ui,sans-serif!important;touch-action:manipulation!important;cursor:pointer!important;}
+ html body .dl-mobile-voice-reveal[hidden]{display:none!important;}
+ html body .dl-mobile-voice-reveal:focus-visible{outline:2px solid #e7d3a8!important;outline-offset:3px!important;}
+ html body :is(#loungeVoiceStage,#createdServerVoiceStage)>.dl-watch-voice-tile{background:#101114!important;background-image:none!important;}
+ html body :is(#loungeVoiceStage,#createdServerVoiceStage)>.dl-watch-voice-tile>.dl-watch-video-screen,
+ html body :is(#loungeVoiceStage,#createdServerVoiceStage)>.dl-watch-voice-tile .dl-watch-player{background:#101114!important;background-image:none!important;overflow:hidden!important;}
+ html body :is(#loungeVoiceStage,#createdServerVoiceStage)>.dl-watch-voice-tile .dl-watch-empty{background:#101114!important;background-image:none!important;color:#f5eddf!important;opacity:1!important;visibility:visible!important;}
+ html body :is(#loungeVoiceStage,#createdServerVoiceStage)>.dl-watch-voice-tile .dl-watch-empty>:is(strong,small,span){display:block!important;color:#f5eddf!important;opacity:1!important;visibility:visible!important;white-space:normal!important;}
+ html body :is(#loungeVoiceStage,#createdServerVoiceStage)>.dl-watch-voice-tile [data-dl-watch-empty-open]{position:relative!important;z-index:5!important;font:600 11px system-ui,sans-serif!important;border:1px solid #bca168!important;color:#f5eddf!important;background:#241f18!important;padding:6px 8px!important;border-radius:7px!important;cursor:pointer!important;}
+}
+@media(min-width:901px){.dl-mobile-voice-reveal{display:none!important;}}
