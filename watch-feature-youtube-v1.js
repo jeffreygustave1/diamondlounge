@@ -794,14 +794,16 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
       card.tile.classList.add("dl-watch-source-activity","dl-watch-source-"+data.sourceType,"dl-watch-youtube-launch");
       card.tile.dataset.dlWatchUid=data.uid;card.tile.dataset.dlWatchActivity=data.sourceType;card.tile.dataset.dlWatchCardId=id;
       const wrapper=document.createElement("div");wrapper.className="dl-watch-youtube-launch-body";
-      wrapper.style.cssText="width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-height:100%!important;box-sizing:border-box!important;overflow:auto!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:5px!important;padding:6px 6px 44px!important";
-      const launch=document.createElement("a");launch.className="dl-watch-load";launch.target="_blank";launch.rel="noopener noreferrer";
-      const form=document.createElement("form");form.className="dl-watch-search-form";form.style.cssText="display:flex!important;flex-wrap:wrap!important;gap:4px!important;width:100%!important;min-width:0!important";
-      const field=document.createElement("input");field.type="search";field.maxLength=160;field.required=true;field.placeholder="Search or paste link";field.setAttribute("aria-label","Search "+label+" or paste an official video link");field.style.cssText="width:100%!important;min-width:0!important;flex:1 1 100%!important;font-size:16px!important;box-sizing:border-box!important";
+      const visual=document.createElement("div");visual.className="dl-watch-launch-visual";visual.setAttribute("aria-hidden","true");
+      const mark=document.createElement("span");mark.className="dl-watch-launch-mark";mark.textContent=data.sourceType==="music"?"♫":data.sourceType==="shared-video"?"↗":"▶";
+      const visualLabel=document.createElement("span");visualLabel.className="dl-watch-launch-caption";visualLabel.textContent="Official source · external playback";visual.append(mark,visualLabel);
+      const launch=document.createElement("a");launch.className="dl-watch-load dl-watch-launch-primary";launch.target="_blank";launch.rel="noopener noreferrer";
+      const form=document.createElement("form");form.className="dl-watch-search-form dl-watch-launch-search";
+      const field=document.createElement("input");field.type="search";field.maxLength=160;field.required=true;field.placeholder="Search or paste link";field.setAttribute("aria-label","Search "+label+" or paste an official video link");
       const search=document.createElement("button");search.type="button";search.textContent="Search";form.append(field,search);
-      const results=document.createElement("a");results.className="dl-watch-load";results.target="_blank";results.rel="noopener noreferrer";results.hidden=true;results.style.setProperty("display","none","important");
-      const note=document.createElement("p");note.className="dl-watch-link-note";note.setAttribute("role","status");note.style.cssText="display:block!important;visibility:visible!important;opacity:1!important;position:static!important;inset:auto!important;width:100%!important;min-width:0!important;margin:0!important;font-size:11px!important;line-height:1.35!important;white-space:normal!important;overflow-wrap:anywhere!important";note.textContent="Opens the official source. Link only, not synchronized playback.";
-      wrapper.append(launch,form,results,note);card.screen.append(wrapper);
+      const results=document.createElement("a");results.className="dl-watch-load dl-watch-launch-result";results.target="_blank";results.rel="noopener noreferrer";results.hidden=true;results.style.setProperty("display","none","important");
+      const note=document.createElement("p");note.className="dl-watch-link-note";note.setAttribute("role","status");note.textContent="Opens the official source. Link only, not synchronized playback.";
+      wrapper.append(visual,launch,form,results,note);card.screen.append(wrapper);
       entry={...card,uid:data.uid,sourceType:data.sourceType,data,launch,note,field,results,roomId,wrapper};
       activityCards.set(id,entry);
       const showResult=(url,label,scroll=true)=>{results.href=url;results.textContent=label;results.hidden=false;results.style.setProperty("display","block","important");if(scroll)results.scrollIntoView({block:"nearest",inline:"nearest"});};
@@ -836,7 +838,7 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
       search.addEventListener("pointerup",event=>{const start=pressed;pressed=null;if(start&&event.pointerId===start.id&&Math.hypot(event.clientX-start.x,event.clientY-start.y)<8){lastPointerAction=performance.now();void runSearch(event);}});
       search.addEventListener("click",event=>{if(event.detail>0&&performance.now()-lastPointerAction<700){event.preventDefault();event.stopPropagation();return;}void runSearch(event);});
       form.addEventListener("submit",runSearch);
-      if(owner){const stop=document.createElement("button");stop.type="button";stop.className="dl-watch-load dl-watch-load-personal";stop.addEventListener("click",async event=>{event.preventDefault();event.stopPropagation();stop.disabled=true;try{await removeActivity(id,entry.data,entry.roomId);}finally{stop.disabled=false;}});wrapper.append(stop);entry.stop=stop;}
+      if(owner){const stop=document.createElement("button");stop.type="button";stop.className="dl-watch-load dl-watch-load-personal dl-watch-launch-stop";stop.addEventListener("click",async event=>{event.preventDefault();event.stopPropagation();stop.disabled=true;try{await removeActivity(id,entry.data,entry.roomId);}finally{stop.disabled=false;}});wrapper.append(stop);entry.stop=stop;}
       wrapper.addEventListener("pointerdown",event=>event.stopPropagation());wrapper.addEventListener("click",event=>event.stopPropagation());wrapper.addEventListener("touchstart",event=>event.stopPropagation(),{passive:true});
       attachWatchLinkCardMenu(card);
     }
@@ -845,6 +847,7 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
     const scope=entry.tile.querySelector(".dl-watch-scope-note");if(scope)scope.textContent=data.pendingShare?"Private pending link; not shared":data.localOnly?"Only visible to you":"Shared with voice channel · Link only, not synchronized playback";
     entry.launch.href=youtubeOfficialUrl(data.videoId,data.sourceType);
     entry.launch.textContent=data.videoId?"Open selected link ↗":"Open "+(data.sourceType==="music"?"YouTube Music":"YouTube")+" ↗";
+    entry.wrapper.classList.toggle("dl-watch-pending",Boolean(data.pendingShare));
     if(entry.stop)entry.stop.textContent=data.localOnly?"Remove my card":"Stop sharing";
     entry.note.textContent=data.pendingShare?"Choose a link before this card is shared.":"Opens the official source. Link only, not synchronized playback.";
     if(data.pendingShare&&entry.wrapper.firstElementChild!==entry.note)entry.wrapper.prepend(entry.note);

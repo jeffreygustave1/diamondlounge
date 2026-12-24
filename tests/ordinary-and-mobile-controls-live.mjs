@@ -4,8 +4,8 @@ const root="https://diamond-lounge.pages.dev";
 let html,script,chrome,watch,composer,stageLayout;
 for(let i=0;i<30;i++){
  try{
-  [html,script,chrome,watch,composer,stageLayout]=await Promise.all([root+"/dashboard?controls="+Date.now(),root+"/script.js?v=354",root+"/mobile-voice-chrome.js?v=4",root+"/watch-feature-youtube-v1.js?layout=12","https://diamondchat.pages.dev/diamond-composer.js",root+"/voice-stage-layout.js?v=9"].map(u=>fetch(u,{cache:"no-store"}).then(r=>r.text())));
-  if(html.includes("lounge-composer-layout.css?v=4")&&html.includes("script.js?v=354")&&html.includes("watch-feature-youtube-v1.js?layout=12")&&watch.includes('let pressed=null,lastPointerAction')&&html.includes("voice-dock-fix.css?v=30")&&html.includes("style.css?v=403")&&script.includes('variant:"host-actions"')&&watch.includes("data-dl-watch-empty-open")&&composer.includes("host-actions")&&stageLayout.includes("layoutCardInternals"))break;
+  [html,script,chrome,watch,composer,stageLayout]=await Promise.all([root+"/dashboard?controls="+Date.now(),root+"/script.js?v=354",root+"/mobile-voice-chrome.js?v=4",root+"/watch-feature-youtube-v1.js?layout=13","https://diamondchat.pages.dev/diamond-composer.js",root+"/voice-stage-layout.js?v=9"].map(u=>fetch(u,{cache:"no-store"}).then(r=>r.text())));
+  if(html.includes("lounge-composer-layout.css?v=4")&&html.includes("script.js?v=354")&&html.includes("watch-feature-youtube-v1.js?layout=13")&&watch.includes('let pressed=null,lastPointerAction')&&html.includes("voice-dock-fix.css?v=30")&&html.includes("style.css?v=403")&&script.includes('variant:"host-actions"')&&watch.includes("data-dl-watch-empty-open")&&composer.includes("host-actions")&&stageLayout.includes("layoutCardInternals"))break;
  }catch{}
  if(i===29)throw Error("Live controls release not available");
  await new Promise(r=>setTimeout(r,4000));
@@ -155,8 +155,9 @@ try{
   boxFrom(watch,"  function mountOwnTile(","  function refreshVoiceButtons("),
   boxFrom(watch,"  function validVideoId(","  function renderChat(")
  ].join("\n");
- for(const mobile of [false,true]){
-  const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1366,height:768},isMobile:mobile,hasTouch:mobile});
+ for(const [width,height] of [[1366,768],[390,844],[820,1180],[1920,1080],[2560,1440]]){
+  const mobile=width<=900;
+  const page=await browser.newPage({viewport:{width,height},isMobile:mobile,hasTouch:mobile});
   const watchErrors=[];page.on("pageerror",error=>{watchErrors.push(error.message);console.log("Watch fixture page error",error.message);});
   await page.route("**/*",route=>route.request().url()===root+"/watch-registry-fixture"?route.fulfill({contentType:"text/html",body:markup}):route.abort());
   await page.goto(root+"/watch-registry-fixture");for(const source of css)await page.addStyleTag({content:source});
@@ -172,6 +173,8 @@ try{
   await cards.first().waitFor();assert.equal(await cards.count(),1);
   await deployViaApps("youtube","private");assert.equal(await cards.count(),1);assert.ok(await page.evaluate(()=>document.querySelector('[data-dl-watch-card-id="fixture-member_local_video"]')===window.__initialWatchPlaceholder),"first deploy must reuse the actual empty card");
   await deployViaApps("youtube-music","shared");await deployViaApps("shared-video","private");await deployViaApps("youtube","shared");assert.equal(await cards.count(),4);
+  const interior=async item=>item.evaluate(el=>{const body=el.querySelector(".dl-watch-youtube-launch-body"),visual=body.querySelector(".dl-watch-launch-visual"),mark=body.querySelector(".dl-watch-launch-mark"),launch=body.querySelector(".dl-watch-launch-primary"),input=body.querySelector("input"),search=body.querySelector("form button");const r=e=>{const x=e.getBoundingClientRect();return {w:x.width,h:x.height,x:x.x,y:x.y,right:x.right,bottom:x.bottom};};return {body:r(body),visual:r(visual),mark:r(mark),launch:r(launch),input:r(input),search:r(search),overflow:body.scrollWidth-body.clientWidth,scroll:body.scrollHeight-body.clientHeight};});
+  for(const id of ["fixture-member_local_video","fixture-member_music","fixture-member_local_shared-video"]){const g=await interior(card(id));assert.ok(g.overflow<=2&&g.mark.w>=28&&g.mark.h>=28&&g.launch.h>=35&&g.search.h>=35&&g.search.w>=43&&g.input.w>40&&g.input.right<=g.search.x+1,JSON.stringify(g));console.log("Launch card interior",width,id,JSON.stringify(g));}
   const music=card("fixture-member_music");const field=music.getByRole("searchbox",{name:/Search YouTube Music/});await field.fill("synthetic title");await music.getByRole("button",{name:"Search",exact:true}).click();console.log("Music card search DOM",await music.evaluate(el=>({text:el.innerText,links:[...el.querySelectorAll("a")].map(a=>({text:a.textContent,href:a.href,hidden:a.hidden,display:getComputedStyle(a).display})),field:el.querySelector("input")?.value,searchButtonType:el.querySelector("form button")?.type})),watchErrors);assert.equal(await music.getByRole("link",{name:"Open official search results ↗"}).getAttribute("href",{timeout:5000}),"https://music.youtube.com/search?q=synthetic+title");
   const privateVideo=card("fixture-member_local_video");await privateVideo.getByRole("searchbox",{name:/Search YouTube or paste/}).fill("https://www.youtube.com/watch?v=A1234567890");await privateVideo.getByRole("button",{name:"Search",exact:true}).click();assert.equal(await privateVideo.getByRole("link",{name:"Open selected link ↗"}).getAttribute("href"),"https://www.youtube.com/watch?v=A1234567890");
   await deployViaApps("youtube","private");assert.equal(await cards.count(),4);assert.equal(await privateVideo.getByRole("link",{name:"Open selected link ↗"}).getAttribute("href"),"https://www.youtube.com/watch?v=A1234567890");
@@ -181,8 +184,9 @@ try{
   await page.evaluate(()=>{window.__nodes=[...window.__watch.activityCards.values()].map(x=>x.tile);window.__watch.renderAllActivities();window.__watch.renderAllActivities();});assert.equal(await cards.count(),5);assert.ok(await page.evaluate(()=>[...window.__watch.activityCards.values()].every((x,i)=>x.tile===window.__nodes[i])));
   await page.waitForFunction(()=>[...document.querySelectorAll("#loungeVoiceStage > .dl-watch-voice-tile")].every(c=>c.style.position==="relative"&&c.style.width));
   const checkSpacing=async()=>{const boxes=await cards.evaluateAll(nodes=>nodes.map(el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,id:el.dataset.dlWatchCardId};}));for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++){const a=boxes[i],b=boxes[j];assert.ok(a.x+a.w<=b.x+1||b.x+b.w<=a.x+1||a.y+a.h<=b.y+1||b.y+b.h<=a.y+1,JSON.stringify([a,b]));}return boxes;};
-  let boxes=await checkSpacing();assert.ok(boxes.every(x=>Math.abs(x.w-(mobile?165:180))<1));
+  let boxes=await checkSpacing();assert.ok(boxes.every(x=>Math.abs(x.w-(mobile?165:width>=2400?467:180))<1));
   await music.evaluate(el=>{el.classList.add("dl-media-expanded");DiamondVoiceStageLayout.refresh(el.parentElement);});await page.waitForFunction(()=>document.querySelector('[data-dl-watch-card-id="fixture-member_music"]').style.gridColumn==="1 / -1");boxes=await checkSpacing();assert.ok(boxes.find(x=>x.id==="fixture-member_music").w>boxes.find(x=>x.id==="fixture-member_local_video").w);
+  const expanded=await interior(music);assert.ok(expanded.overflow<=2&&expanded.launch.h>=35&&expanded.search.h>=35&&expanded.mark.w>=40,JSON.stringify(expanded));if(!mobile)assert.ok(expanded.visual.h>=100&&expanded.visual.h/expanded.body.h>.22,JSON.stringify(expanded));console.log("Expanded source card",width,JSON.stringify(expanded));
   assert.equal(await page.locator("#loungeVoiceStage iframe,#loungeVoiceStage audio,#loungeVoiceStage video").count(),0,"external Watch cards must not embed or play protected media");
   await privateVideo.getByRole("button",{name:"Remove my card"}).click();await privateVideo.waitFor({state:"hidden"});assert.equal(await page.evaluate(()=>window.__watch.deletes.length),0);assert.ok(await card("fixture-member_video").isVisible());await music.getByRole("button",{name:"Stop sharing"}).click();await music.waitFor({state:"hidden"});assert.deepEqual(await page.evaluate(()=>window.__watch.deletes),["voiceRooms/fixture-room/watch/state/activities/fixture-member_music"]);
   console.log("Real Apps deploy and Watch registry: placeholder reuse, 5 independent scoped cards, official search, expand, nonoverlap and private permissions verified",mobile?"mobile":"desktop");await page.close();

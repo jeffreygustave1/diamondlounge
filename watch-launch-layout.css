@@ -1,0 +1,84 @@
+/* One adaptive launch-card interior, with a visual source identity rather than
+ * a fake player. The stage retains all outer card dimensions and positions.
+ * Tight cards scroll only their own extra controls, not the room. */
+html body .dl-watch-youtube-launch .dl-watch-youtube-launch-body{
+ container-name:watch-launch;container-type:inline-size;
+ position:relative!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;
+ justify-content:flex-start!important;gap:6px!important;
+ box-sizing:border-box!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
+ max-height:100%!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;
+ padding:7px!important;
+ color:#f6ecda!important;background:linear-gradient(145deg,#262018,#151514 52%,#111213)!important;
+}
+html body .dl-watch-youtube-launch .dl-watch-launch-visual{
+ flex:1 0 auto!important;min-height:32px!important;display:flex!important;flex-direction:column!important;
+ align-items:center!important;justify-content:center!important;gap:clamp(5px,2cqw,16px)!important;
+ color:#f6e3ba!important;background:radial-gradient(ellipse at center,rgba(205,162,88,.12),transparent 72%)!important;
+ border-radius:12px;box-sizing:border-box;padding:6px;min-width:0;
+}
+html body .dl-watch-youtube-launch .dl-watch-launch-mark{
+ display:grid!important;place-items:center!important;width:clamp(32px,22cqw,136px)!important;height:clamp(32px,22cqw,136px)!important;
+ min-width:0!important;aspect-ratio:1!important;border-radius:28%!important;
+ border:1px solid #d5b77966;background:linear-gradient(145deg,#bea16a35,#7f602414)!important;
+ color:#f0d7a4!important;font:clamp(19px,11cqw,65px)/1 system-ui,sans-serif!important;
+ box-shadow:0 10px 25px #0004;text-align:center;
+}
+html body .dl-watch-youtube-launch .dl-watch-launch-caption{font:clamp(11px,2.8cqw,15px)/1.3 system-ui,sans-serif!important;color:#e4d5bc!important;text-align:center;display:block!important;}
+html body .dl-watch-youtube-launch .dl-watch-launch-primary,
+html body .dl-watch-youtube-launch .dl-watch-launch-result,
+html body .dl-watch-youtube-launch .dl-watch-launch-stop{
+ box-sizing:border-box!important;flex:0 0 auto!important;width:100%!important;min-width:0!important;min-height:40px!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;
+ padding:8px 10px!important;margin:0!important;font:600 clamp(12px,2.9cqw,15px)/1.25 system-ui,sans-serif!important;
+ color:#f5e5c6!important;background:transparent!important;border:1px solid #d5b77988!important;border-radius:10px!important;
+ white-space:normal!important;overflow-wrap:anywhere!important;text-decoration:none!important;cursor:pointer;
+}
+html body .dl-watch-youtube-launch .dl-watch-launch-primary{
+ background:linear-gradient(135deg,#e6ce93,#b99352)!important;color:#251c0e!important;border-color:#ddc28b!important;
+}
+html body .dl-watch-youtube-launch .dl-watch-launch-result[hidden]{display:none!important;}
+html body .dl-watch-youtube-launch .dl-watch-launch-search{
+ display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:stretch!important;gap:6px!important;
+ flex:0 0 auto!important;width:100%!important;min-width:0!important;margin:0!important;
+}
+html body .dl-watch-youtube-launch .dl-watch-launch-search input{
+ box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;min-height:40px!important;
+ margin:0!important;padding:8px 9px!important;font:16px/1.2 system-ui,sans-serif!important;
+ color:#f7ead3!important;background:#171714!important;border:1px solid #d5b77966!important;border-radius:9px!important;opacity:1!important;
+}
+html body .dl-watch-youtube-launch .dl-watch-launch-search input::placeholder{color:#c6b79d!important;opacity:1!important;}
+html body .dl-watch-youtube-launch .dl-watch-launch-search button{
+ box-sizing:border-box!important;min-width:44px!important;min-height:40px!important;
+ padding:7px 9px!important;margin:0!important;background:#d2ad6340!important;border:1px solid #d5b77988!important;
+ border-radius:9px!important;color:#f7ead3!important;font:600 12px/1.2 system-ui,sans-serif!important;
+}
+html body .dl-watch-youtube-launch .dl-watch-link-note{
+ display:block!important;flex:0 0 auto!important;position:static!important;inset:auto!important;
+ width:100%!important;min-width:0!important;visibility:visible!important;opacity:1!important;margin:0!important;
+ font:clamp(11px,2.5cqw,14px)/1.35 system-ui,sans-serif!important;color:#e6d7bc!important;white-space:normal!important;overflow-wrap:anywhere!important;
+}
+/* The existing bottom-right card menu keeps its own hit area. */
+html body .dl-watch-youtube-launch .dl-watch-launch-stop{
+ align-self:flex-start!important;width:calc(100% - 40px)!important;min-height:36px!important;font-size:12px!important;
+}
+html body .dl-watch-youtube-launch .dl-watch-youtube-launch-body:not(:has(.dl-watch-launch-stop)) .dl-watch-link-note{padding-right:38px!important;}
+html body .dl-watch-youtube-launch .dl-watch-youtube-launch-body :is(a,button,input):focus-visible{outline:2px solid #e6ca91!important;outline-offset:1px!important;}
+@container watch-launch (max-width:230px){
+ html body .dl-watch-youtube-launch .dl-watch-launch-visual{min-height:28px!important;padding:2px!important;gap:3px!important;}
+ html body .dl-watch-youtube-launch .dl-watch-launch-mark{width:30px!important;height:30px!important;min-height:30px!important;font-size:18px!important;}
+ html body .dl-watch-youtube-launch .dl-watch-launch-caption{display:none!important;}
+ html body .dl-watch-youtube-launch .dl-watch-launch-primary,
+ html body .dl-watch-youtube-launch .dl-watch-launch-result{min-height:36px!important;padding:5px 4px!important;font-size:11px!important;}
+ html body .dl-watch-youtube-launch .dl-watch-launch-search{gap:4px!important;}
+ html body .dl-watch-youtube-launch .dl-watch-launch-search input{padding:4px!important;min-height:36px!important;}
+ html body .dl-watch-youtube-launch .dl-watch-launch-search button{padding:4px!important;min-height:36px!important;}
+ html body .dl-watch-youtube-launch .dl-watch-link-note{font-size:11px!important;}
+}
+
+html body .dl-media-expanded.dl-watch-youtube-launch .dl-watch-youtube-launch-body{padding:clamp(10px,1.5vw,22px)!important;gap:clamp(7px,1vw,14px)!important;}
+
+@media(max-width:900px){
+ html body .dl-media-expanded.dl-watch-youtube-launch .dl-watch-youtube-launch-body{gap:5px!important;padding:7px!important;}
+ html body .dl-media-expanded.dl-watch-youtube-launch .dl-watch-launch-mark{width:42px!important;height:42px!important;font-size:24px!important;}
+ html body .dl-media-expanded.dl-watch-youtube-launch .dl-watch-launch-caption{display:none!important;}
+}
