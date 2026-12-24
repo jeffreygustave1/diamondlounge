@@ -967,3 +967,8 @@ html body .created-server-channel-panel > .created-server-dropdown {position:rel
 
 /* Expanded media is full stage width, but the original frame stays contained. */
 html body :is(#loungeVoiceStage,#createdServerVoiceStage) > :is(.dl-media-expanded,.dl-screen-share-expanded) video{object-fit:contain!important;max-width:100%!important;max-height:100%!important;}
+
+/* These are the canonical compact Watchdog launchers, positioned by the host
+   header's flex flow so their animated gem never overlaps the identity text. */
+html body :is(#loungeSupportWatchdog,#loungeAssistantWatchdog){margin-left:auto!important;flex:0 0 44px!important;align-self:center!important;position:relative!important;inset:auto!important;}
+html body :is(#loungeSupportWatchdog,#loungeAssistantWatchdog)[hidden]{display:none!important;}
