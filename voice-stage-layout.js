@@ -110,5 +110,6 @@
   window.addEventListener("resize",schedule,{passive:true});
   // A stage can be parked/hidden during navigation and restored without remounting.
   document.addEventListener("visibilitychange",schedule);
+  window.DiamondVoiceStageLayout=Object.freeze({owns:stage=>Boolean(stage?.matches?.(STAGE)),refresh:stage=>{if(stage?.matches?.(STAGE))observe(stage);schedule();}});
   discover();
 })();
