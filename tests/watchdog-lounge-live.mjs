@@ -5,7 +5,7 @@ let html,adapter,queue,canonical;
 for(let i=0;i<30;i++){
  try{
   [html,adapter,queue,canonical]=await Promise.all([root+"/dashboard?watchdog="+Date.now(),root+"/watchdog-lounge-mount.mjs",root+"/watchdog-review.mjs","https://diamondchat.pages.dev/diamond-watchdog.js"].map(u=>fetch(u,{cache:"no-store"}).then(r=>r.text())));
-  if(html.includes("watchdog.js?v=27")&&html.includes("loungeSupportWatchdog")&&html.includes("loungeAssistantWatchdog")&&adapter.includes("monitor.addLauncher")&&canonical.includes("defaultDisplayMode"))break;
+  if(html.includes("voice-dock-fix.css?v=31")&&canonical.includes("display:inline-flex!important;flex:0 0 auto!important;flex-direction:row")&&html.includes("watchdog.js?v=27")&&html.includes("loungeSupportWatchdog")&&html.includes("loungeAssistantWatchdog")&&adapter.includes("monitor.addLauncher")&&canonical.includes("defaultDisplayMode"))break;
  }catch{}
  if(i===29)throw Error("Wait for canonical Watchdog release");
  await new Promise(r=>setTimeout(r,4000));
@@ -15,8 +15,8 @@ const cssLinks=[...markup.matchAll(/<link\b[^>]*rel=["']stylesheet["'][^>]*href=
 const css=await Promise.all(cssLinks.map(u=>fetch(u).then(r=>r.text())));
 const browser=await chromium.launch();
 try{
- for(const mobile of [false,true]){
-  const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1366,height:768},hasTouch:mobile,isMobile:mobile});
+ for(const [width,height] of [[320,740],[390,844],[1366,768],[1920,1080]]){
+  const mobile=width<=900;const page=await browser.newPage({viewport:{width,height},hasTouch:mobile,isMobile:mobile});
   // Use exact live template and canonical production component, fake local auth only.
   // No real member account, Firebase, backend diagnostics, media, or external send.
   await page.route("**/*",route=>route.request().resourceType()==="image"&&route.request().url().startsWith("https://diamondchat.pages.dev/")?route.continue():route.abort());
@@ -36,6 +36,25 @@ try{
   await support.waitFor({state:"visible"});assert.ok(await support.evaluate(el=>el.classList.contains("dw-stacked")));assert.deepEqual(await support.locator(".dw-wordmark > span").allTextContents(),["DIAMOND","WATCHDOG"]);
   const viewportWidth=await page.evaluate(()=>visualViewport.width);const geometry=await support.evaluate(el=>{const header=el.closest("header").getBoundingClientRect(),r=el.getBoundingClientRect(),title=el.closest("header").querySelector(".chat-header-main").getBoundingClientRect();return {x:r.x,right:r.right,w:r.width,h:r.height,headerLeft:header.left,headerRight:header.right,headerBottom:header.bottom,buttonBottom:r.bottom,titleRight:title.right,src:el.querySelector("img")?.src};});
   assert.match(geometry.src,/diamond-watchdog\.gif/);assert.ok(geometry.w>=44&&geometry.w<=geometry.headerRight-geometry.headerLeft);assert.ok(geometry.right<=viewportWidth+1);assert.ok(geometry.right<=geometry.headerRight+1&&geometry.x>=geometry.titleRight-1,JSON.stringify(geometry));assert.ok(geometry.x>geometry.headerLeft+50);assert.ok(geometry.headerBottom-geometry.buttonBottom>=0&&geometry.headerBottom-geometry.buttonBottom<=16,JSON.stringify(geometry));
+  async function layoutMode(button,mode){
+   await page.evaluate(mode=>window.fixtureMonitor.setDisplayMode(mode),mode);
+   const g=await button.evaluate(el=>{
+    const mark=el.querySelector(".dw-wordmark"),parts=[...mark.children],r=x=>{const b=x.getBoundingClientRect();return {x:b.x,y:b.y,w:b.width,h:b.height,right:b.right,bottom:b.bottom};};
+    const header=el.closest("header"),identity=header.querySelector(".chat-header-main,[data-diamond-wordmark]");
+    return {button:r(el),header:r(header),identity:r(identity),mark:r(mark),parts:parts.map(r),gem:r(el.querySelector(".diamond-watchdog-gem")),whiteSpace:getComputedStyle(mark).whiteSpace,display:getComputedStyle(mark).display};
+   });
+   assert.ok(g.button.right<=g.header.right+1&&g.button.x>=g.identity.right-1&&g.button.right<=width+1,JSON.stringify(g));
+   assert.ok(Math.abs(g.gem.w-32)<1,JSON.stringify(g));
+   if(mode==="inline"){assert.equal(g.whiteSpace,"nowrap");assert.ok(Math.abs(g.parts[0].y-g.parts[1].y)<1.5&&g.parts[0].right<=g.parts[1].x+1&&g.parts[1].right<=g.button.right+1,JSON.stringify(g));}
+   if(mode==="stacked")assert.ok(g.parts[0].bottom<=g.parts[1].y+1,JSON.stringify(g));
+   if(mode==="icon")assert.equal(g.display,"none");
+   console.log("Watchdog mode geometry",width,await button.getAttribute("id"),mode,JSON.stringify(g));
+  }
+  for(const mode of ["inline","stacked","icon"])await layoutMode(support,mode);
+  await page.evaluate(()=>{document.querySelector("#diamondAssistantPanel").hidden=false;});
+  await radial.waitFor({state:"visible"});
+  for(const mode of ["inline","stacked","icon"])await layoutMode(radial,mode);
+  await page.evaluate(()=>{document.querySelector("#diamondAssistantPanel").hidden=true;window.fixtureMonitor.setDisplayMode("stacked");});
   await support.click();const dialog=page.getByRole("dialog",{name:"Diamond Watchdog"});await dialog.waitFor({state:"visible"});
   assert.ok(await dialog.getByText("Recording off",{exact:false}).isVisible());assert.ok(await dialog.getByRole("button",{name:"Start diagnostics"}).isVisible());
   await dialog.getByRole("button",{name:"Start diagnostics"}).click();assert.ok(await dialog.getByText("Recording in this tab",{exact:false}).isVisible());

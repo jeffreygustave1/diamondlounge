@@ -5,7 +5,7 @@ let html, script, layout, watch;
 for(let i=0;i<30;i++){
  try{
   [html,script,layout,watch]=await Promise.all(["/dashboard?layoutcheck="+Date.now(),"/script.js?v=354","/voice-stage-layout.js?v=9","/watch-feature-youtube-v1.js?layout=14"].map(url=>fetch(root+url,{cache:"no-store"}).then(r=>r.text())));
-  if(html.includes("script.js?v=354")&&html.includes("voice-stage-layout.js?v=9")&&html.includes("watch-feature-youtube-v1.js?layout=14")&&html.includes("voice-dock-fix.css?v=30")&&script.includes("if (serverView && !serverView.hidden)")&&layout.includes("layoutCardInternals")&&watch.includes("One title belongs in the header"))break;
+  if(html.includes("script.js?v=354")&&html.includes("voice-stage-layout.js?v=9")&&html.includes("watch-feature-youtube-v1.js?layout=14")&&html.includes("voice-dock-fix.css?v=31")&&script.includes("if (serverView && !serverView.hidden)")&&layout.includes("layoutCardInternals")&&watch.includes("One title belongs in the header"))break;
  }catch{}
  if(i===29)throw Error("Production layout release not available");
  await new Promise(r=>setTimeout(r,4000));
