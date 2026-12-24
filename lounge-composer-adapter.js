@@ -14,6 +14,7 @@
     shared=window.DiamondComposer.mount({container:slot,draft,idPrefix,onSend:send,canSend:()=>canSend()&&!draft.disabled,
      isMember:()=>false,allowModes:false,allowVoice:true,allowScreen:false,stopWake,status});
     if(!shared)throw Error("Shared composer unavailable");
+    shared.refs?.talk?.addEventListener("click",stopWake,{capture:true});
     form.dataset.diamondComposer="canonical";
    }
   }catch(error){console.warn("Shared Diamond composer could not mount",error?.message);}
