@@ -11,6 +11,7 @@
   if(!panel||!backdrop||!openButton||!messagesEl||!form||!input||!sendButton)return;
   const endpoint="https://diamond-support-ai.jeffreygustave1.workers.dev/diamondchat";
   const history=[];
+  let branches;function branchManager(){return branches ||= window.DiamondLoungeConversationBranches?.create(messagesEl,{getState:()=>history,setState:state=>{history.splice(0,history.length,...state);},isBusy:()=>busy});}
   let busy=false,started=false,previousFocus=null;
   function addMessage(text,role="assistant"){
     const row=document.createElement("div");row.className="landing-support-message-row"+(role==="user"?" user":"");
@@ -56,12 +57,12 @@
   }
   async function send(value){
     value=String(value||"").trim();if(!value||busy)return;
-    const historyIndex=history.length;const row=addMessage(value,"user");
-    window.DiamondMessageActions?.attach(row.firstElementChild,{text:value,dialogHost:panel,editMode:"replace",onEdit:async revised=>{
+    const priorState=history.map(m=>({...m}));const row=addMessage(value,"user");
+    window.DiamondMessageActions?.attach(row.firstElementChild,{text:value,dialogHost:panel,editMode:"branch",onEdit:async revised=>{
       if(busy||!row.isConnected)throw new Error("Wait for Diamond to finish first.");
       const text=String(revised||"").trim();if(!text||text.length>1500)throw new Error("Enter a message of 1–1500 characters.");
-      history.splice(historyIndex);for(let current=row;current;){const next=current.nextElementSibling;current.remove();current=next;}
-      await send(text);
+      if(!branchManager())throw new Error("Version history is not available yet.");
+      await branches.fork(row,priorState,()=>send(text));
     },onStatus:text=>{panel.dataset.messageActionStatus=text;}});
     history.push({role:"user",content:value});input.value="";
     busy=true;sendButton.disabled=true;input.disabled=true;
@@ -75,9 +76,9 @@
       panel.dataset.diamondchatEngine=data.engine;panel.dataset.diamondchatVersion=data.version;
       waiting.remove();
       const reply=String(data.answer);
-      addMessage(reply);history.push({role:"assistant",content:reply});
+      addMessage(reply);history.push({role:"assistant",content:reply});return true;
     }catch(error){
-      waiting.remove();addMessage("I'm having trouble connecting right now. Please try again in a moment. "+String(error.message||""));
+      waiting.remove();addMessage("I'm having trouble connecting right now. Please try again in a moment. "+String(error.message||""));return false;
     }finally{busy=false;sendButton.disabled=false;input.disabled=false;if(!backdrop.hidden)input.focus({preventScroll:true});}
   }
   openButton.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();open();});
