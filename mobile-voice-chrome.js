@@ -7,7 +7,7 @@
   const reveal=document.createElement("button");reveal.type="button";reveal.className="dl-mobile-voice-reveal";reveal.textContent="Show voice controls";reveal.setAttribute("aria-label","Show voice controls");reveal.setAttribute("aria-controls",panel.id);reveal.setAttribute("aria-expanded","false");reveal.hidden=true;call.append(reveal);
   let timer=null,gesture=null;const clear=()=>{if(timer!==null){clearTimeout(timer);timer=null;}};
   const refresh=()=>window.DiamondVoiceStageLayout?.refresh(call.querySelector(".created-server-voice-stage"));
-  const screenMenu=()=>{const node=document.getElementById("diamondScreenShareMenu");return node&&panel.contains(node._diamondTrigger)?node:null;};
+  const screenMenu=()=>{for(const id of ["diamondScreenShareMenu","diamondCameraDeviceMenu"]){const node=document.getElementById(id);if(node&&(panel.contains(node._diamondTrigger)||menu.contains(node._diamondTrigger)))return node;}return null;};
   const focused=()=>panel.contains(document.activeElement)||menu.contains(document.activeElement)||Boolean(screenMenu()?.contains(document.activeElement));
   const menuOpen=()=>!menu.hidden||Boolean(screenMenu());
   function arm(){clear();if(menuOpen()||focused()||document.hidden||!call.isConnected)return;timer=setTimeout(hide,idleMs);}

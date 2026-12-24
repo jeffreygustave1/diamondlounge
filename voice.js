@@ -1,4 +1,6 @@
 import { auth, db } from "./firebase.js";
+import { cameraConstraint, listCameras, replaceCameraSenders } from "./voice-camera-device.mjs";
+import { mountCameraPicker } from "./voice-camera-picker.js";
 
 import {
     onAuthStateChanged,
@@ -2156,83 +2158,60 @@ async function replaceVideoTrack(kind, track) {
    CAMERA
 ========================================== */
 
-async function toggleCamera() {
-    if (!localStream) return;
-
-    if (cameraOn) {
-        cameraOn = false;
-
-        const oldStream = cameraStream;
-        cameraStream = null;
-
-        oldStream?.getTracks().forEach((track) => {
-            track.stop();
-        });
-
-        await replaceVideoTrack("camera", null);
-        syncLocalVoiceCameraPreview();
-
-        setPressed(cameraButton, false);
-        setButtonLabel(cameraButton, "Camera");
-
-        setStatus("Camera off");
-
-        await refreshPresenceFlags();
-        return;
-    }
-
-    try {
-        cameraStream = await navigator.mediaDevices.getUserMedia({
-            video: true
-        });
-
-        const track = cameraStream.getVideoTracks()[0];
-        if (!track) throw new Error("The camera did not provide a video track.");
-        track.addEventListener("ended", () => {
-            // Also recover the local avatar if the browser/device ends the
-            // camera track outside the Watch toggle (permission/device change).
-            if (cameraStream?.getVideoTracks().includes(track)) {
-                cameraOn = false;
-                cameraStream = null;
-                syncLocalVoiceCameraPreview();
-                setPressed(cameraButton, false);
-                setButtonLabel(cameraButton, "Camera");
-                void refreshPresenceFlags();
-                window.dispatchEvent(new CustomEvent("diamond-voice-state", {
-                    detail: window.diamondVoiceControls?.getState?.() || {}
-                }));
-            }
-        }, { once: true });
-
-        await replaceVideoTrack("camera", track);
-
-        cameraOn = true;
-        syncLocalVoiceCameraPreview();
-
-        setPressed(cameraButton, true);
-        setButtonLabel(cameraButton, "Camera on");
-
-        setStatus("Camera on");
-
-        await refreshPresenceFlags();
-
-    } catch (error) {
-        console.error("Camera permission failed:", error);
-
-        cameraStream?.getTracks().forEach((track) => {
-            track.stop();
-        });
-
-        cameraStream = null;
-        cameraOn = false;
-
-        setPressed(cameraButton, false);
-        setButtonLabel(cameraButton, "Camera");
-
-        setStatus(`Camera started locally, but video sending failed: ${error.name || "Error"}${error.message ? " — " + error.message : ""}`);
-    }
+let preferredCamera=null;
+let cameraSwitchBusy=false;
+const currentCameraSenders=()=>[...peers.values()].map(peer=>peer.videoSenders?.camera).filter(Boolean);
+function cameraUI(){
+    syncLocalVoiceCameraPreview();
+    setPressed(cameraButton,cameraOn);
+    setButtonLabel(cameraButton,cameraOn?"Camera on":"Camera");
+    publishVoiceUiState();
 }
-
+async function changeCamera(choice,turnOn=true) {
+    if(!localStream || cameraSwitchBusy) throw new Error("Join a voice channel or wait for the camera switch to finish.");
+    const roomStream=localStream, oldRoom=roomId;
+    const valid=()=>localStream===roomStream && roomId===oldRoom;
+    const oldStream=cameraStream, oldTrack=oldStream?.getVideoTracks()[0]||null;
+    let next=null;
+    cameraSwitchBusy=true;
+    try {
+        if(turnOn){
+            next=await navigator.mediaDevices.getUserMedia({audio:false,video:cameraConstraint(choice)});
+            if(!valid())throw new Error("Voice room changed.");
+            const nextTrack=next.getVideoTracks()[0];
+            if(!nextTrack)throw new Error("The selected camera did not provide a video track.");
+            await replaceCameraSenders({senders:currentCameraSenders,track:nextTrack,stream:next,previousTrack:oldTrack,previousStream:oldStream,valid});
+            if(!valid())throw new Error("Voice room changed.");
+            cameraStream=next;cameraOn=true;preferredCamera=choice;
+            nextTrack.addEventListener("ended",()=>{
+                if(cameraStream!==next)return;
+                cameraStream=null;cameraOn=false;cameraUI();
+                void refreshPresenceFlags();
+            },{once:true});
+        } else {
+            await replaceCameraSenders({senders:currentCameraSenders,track:null,stream:null,previousTrack:oldTrack,previousStream:oldStream,valid});
+            if(!valid())throw new Error("Voice room changed.");
+            cameraStream=null;cameraOn=false;
+        }
+        oldStream?.getTracks().forEach(track=>track.stop());
+        cameraUI();setStatus(cameraOn?"Camera on":"Camera off");
+        await refreshPresenceFlags();
+    } catch(error) {
+        if(next && next!==cameraStream)next.getTracks().forEach(track=>track.stop());
+        if(valid())setStatus("Camera selection failed. "+(error.message||"Please check your device access."));
+        throw error;
+    } finally { cameraSwitchBusy=false; }
+}
+async function toggleCamera(){
+    if(!localStream||cameraSwitchBusy)return;
+    try { await changeCamera(preferredCamera,!cameraOn); }
+    catch(error){console.warn("Camera change failed:",error);}
+}
+async function selectCamera(choice){
+    if(!localStream||cameraSwitchBusy)throw new Error("Camera is unavailable or switching. Try again.");
+    if(!cameraOn){preferredCamera=choice;setStatus("Camera selected. Tap Camera to turn it on.");return;}
+    await changeCamera(choice,true);
+}
 /* ==========================================
    STOP SCREEN SHARING
 ========================================== */
@@ -3245,6 +3224,8 @@ window.diamondVoiceControls = {
     leave: () => leaveVoice(),
     setOutputVolume
 };
+
+mountCameraPicker({getState:()=>({connected:Boolean(localStream),cameraOn}),devices:touch=>listCameras(navigator.mediaDevices,touch),choose:selectCamera,status:setStatus});
 
 /* ==========================================
    PAGE CLEANUP

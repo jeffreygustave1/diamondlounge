@@ -1,0 +1,25 @@
+name: Voice camera device selection
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - voice.js
+      - voice-camera-device.mjs
+      - voice-camera-picker.js
+      - tests/voice-camera-*.mjs
+      - .github/workflows/voice-camera-selection.yml
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --input-type=module --check < voice.js && node --input-type=module --check < voice-camera-picker.js && node --test tests/voice-camera-device.mjs
+      - run: npm install --no-save playwright && npx playwright install chromium
+      - run: node tests/voice-camera-browser.mjs
