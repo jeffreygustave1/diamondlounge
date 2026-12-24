@@ -13,6 +13,10 @@ for(let i=0;i<30;i++){
 const layoutSource=script.slice(script.indexOf("const createdServerPanel ="),script.indexOf('window.addEventListener("resize", syncCreatedServerPanelLayout);')+"window.addEventListener(\"resize\", syncCreatedServerPanelLayout);".length);
 assert.ok(layoutSource.includes("syncCreatedServerPanelLayout"));
 const sanitized=html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,"").replace(/<head>/i,'<head><base href="'+root+'/">');
+// Fetch the production CSS directly so about:blank fixture requests cannot
+// be blocked by the browser's cross-origin isolation or local route policy.
+const cssLinks=[...sanitized.matchAll(/<link\b[^>]*rel=["']stylesheet["'][^>]*href=["']([^"']+)["'][^>]*>/gi)].map(m=>new URL(m[1],root+"/")).filter(u=>u.origin===root);
+const deployedCss=await Promise.all(cssLinks.map(async u=>{const r=await fetch(u);assert.ok(r.ok(),u.href);return r.text();}));
 const browser=await chromium.launch();
 const cases=[{width:1920,height:1080,card:[467,293]},{width:1366,height:768,card:[180,180]},{width:390,height:844,card:[165,165]},{width:820,height:1180,card:[165,165]},{width:1024,height:768,card:[180,180]}];
 try{
@@ -23,6 +27,7 @@ for(const viewport of cases){
  // media stream, external iframe or production server creation.
  await page.route("**/*",route=>{const r=route.request();return r.resourceType()==="stylesheet"&&r.url().startsWith(root)?route.continue():route.abort();});
  await page.setContent(sanitized,{waitUntil:"load"});
+ for(const css of deployedCss)await page.addStyleTag({content:css});
  await page.evaluate(({source,mobile})=>{
    document.querySelectorAll(".dashboard > main > section").forEach(x=>x.hidden=true);
    document.querySelector("#serverView").hidden=false;
@@ -39,7 +44,7 @@ for(const viewport of cases){
    const r=e=>{let x=e.getBoundingClientRect();return [x.left,x.right,x.width];};
    return {rail:r(document.querySelector(".servers")),channel:r(document.querySelector("#channelsSidebar")),panel:r(document.querySelector(".created-server-channel-panel")),chat:r(document.querySelector(".created-server-chat")),members:getComputedStyle(document.querySelector("#communitySidebar")).display,panelParent:document.querySelector(".created-server-channel-panel").parentElement.id};
   });
-  assert.equal(boxes.panelParent,"channelsSidebar");assert.ok(boxes.channel[2]>200);assert.ok(Math.abs(boxes.rail[1]-boxes.channel[0])<3,JSON.stringify(boxes));
+  console.log("Column diagnostics",viewport.width,JSON.stringify(boxes),await page.evaluate(()=>({cssSheets:document.styleSheets.length,sidebar:getComputedStyle(document.querySelector("#channelsSidebar")).display,grid:getComputedStyle(document.querySelector(".dashboard")).gridTemplateColumns})));assert.equal(boxes.panelParent,"channelsSidebar");assert.ok(boxes.channel[2]>200,JSON.stringify(boxes));assert.ok(Math.abs(boxes.rail[1]-boxes.channel[0])<3,JSON.stringify(boxes));
   assert.ok(Math.abs(boxes.channel[1]-boxes.chat[0])<4,JSON.stringify(boxes));
   assert.equal(boxes.members,"none");
   console.log("Server columns",viewport.width,JSON.stringify(boxes));
