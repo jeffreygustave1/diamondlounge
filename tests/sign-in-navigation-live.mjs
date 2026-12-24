@@ -15,7 +15,9 @@ try{
   const ctx=await browser.newContext(mobile?{viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2}:{viewport:{width:1363,height:650}});
   const page=await ctx.newPage();
   for(const method of ["backdrop","escape","close"]){
-   await page.goto(root+"/login.html?redirect=%2Fdashboard",{waitUntil:"domcontentloaded"});
+   const response=await page.goto(root+"/login?redirect=%2Fdashboard&check="+Date.now()+"-"+method,{waitUntil:"domcontentloaded"});
+   console.log("Loaded",page.url(),response?.status(),mobile?"mobile":"desktop",method);
+   assert.ok(response?.ok(),"sign-in document did not load");
    await page.locator("#signInPanel").waitFor({state:"visible"});
    assert.ok(await page.locator("#guestButton").isVisible());
    const geometry=await page.evaluate(()=>({height:document.scrollingElement.scrollHeight,viewport:innerHeight,bodyOverflow:getComputedStyle(document.body).overflowY,rootOverflow:getComputedStyle(document.documentElement).overflowY,touch:getComputedStyle(document.documentElement).touchAction}));
