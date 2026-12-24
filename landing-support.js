@@ -91,7 +91,7 @@
   // Dismiss on the completed outside click, not pointerdown, so the overlay
   // still intercepts the complete gesture and underlying page controls never activate.
   backdrop.addEventListener("pointerdown",e=>{if(!panel.contains(e.target))e.stopPropagation();});
-  backdrop.addEventListener("click",e=>{if(backdrop.hidden||panel.contains(e.target))return;e.preventDefault();e.stopImmediatePropagation();close();});
+  backdrop.addEventListener("click",e=>{if(backdrop.hidden||e.composedPath().includes(panel))return;e.preventDefault();e.stopImmediatePropagation();close();});
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!backdrop.hidden){if(composer?.menuOpen()){e.preventDefault();composer.closeMenu();}else close();}});
   form.addEventListener("submit",e=>{e.preventDefault();send(input.value);});
   topics?.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>send(b.textContent)));
