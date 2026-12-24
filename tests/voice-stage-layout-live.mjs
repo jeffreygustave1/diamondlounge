@@ -1,0 +1,84 @@
+import assert from "node:assert/strict";
+import {chromium} from "playwright";
+const root="https://diamond-lounge.pages.dev";
+let html, script, layout;
+for(let i=0;i<30;i++){
+ try{
+  [html,script,layout]=await Promise.all(["/dashboard?layoutcheck="+Date.now(),"/script.js?v=343","/voice-stage-layout.js"].map(url=>fetch(root+url,{cache:"no-store"}).then(r=>r.text())));
+  if(html.includes("script.js?v=343")&&html.includes("voice-stage-layout.js")&&script.includes("if (serverView && !serverView.hidden)")&&layout.includes("const STAGE"))break;
+ }catch{}
+ if(i===29)throw Error("Production layout release not available");
+ await new Promise(r=>setTimeout(r,4000));
+}
+const layoutSource=script.slice(script.indexOf("const createdServerPanel ="),script.indexOf('window.addEventListener("resize", syncCreatedServerPanelLayout);')+"window.addEventListener(\"resize\", syncCreatedServerPanelLayout);".length);
+assert.ok(layoutSource.includes("syncCreatedServerPanelLayout"));
+const sanitized=html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,"").replace(/<head>/i,'<head><base href="'+root+'/">');
+const browser=await chromium.launch();
+const cases=[{width:1920,height:1080,card:[467,293]},{width:1366,height:768,card:[180,180]},{width:390,height:844,card:[165,165]},{width:820,height:1180,card:[165,165]},{width:1024,height:768,card:[180,180]}];
+try{
+for(const viewport of cases){
+ const mobile=viewport.width<=900;
+ const page=await browser.newPage({viewport:{width:viewport.width,height:viewport.height},isMobile:mobile,hasTouch:mobile});
+ // Keep this a static fixture. Real deployed HTML and CSS, no auth, database,
+ // media stream, external iframe or production server creation.
+ await page.route("**/*",route=>{const r=route.request();return r.resourceType()==="stylesheet"&&r.url().startsWith(root)?route.continue():route.abort();});
+ await page.setContent(sanitized,{waitUntil:"load"});
+ await page.evaluate(({source,mobile})=>{
+   document.querySelectorAll(".dashboard > main > section").forEach(x=>x.hidden=true);
+   document.querySelector("#serverView").hidden=false;
+   document.querySelector("#channelsSidebar").hidden=false;
+   document.querySelectorAll("#channelsSidebar > :scope > section").forEach(x=>x.hidden=true);
+   const sidebar=document.querySelector("#channelsSidebar");
+   for(const child of sidebar.children){if(child.id!=="profileCard")child.hidden=true;}
+   document.querySelector("#communitySidebar").hidden=true;
+   if(mobile)document.querySelector(".dashboard").classList.add("mobile-nav-open");
+   new Function("const serverView=document.querySelector('#serverView');\n"+source+"\nsyncCreatedServerPanelLayout();")();
+ },{source:layoutSource,mobile});
+ if(!mobile){
+  const boxes=await page.evaluate(()=>{
+   const r=e=>{let x=e.getBoundingClientRect();return [x.left,x.right,x.width];};
+   return {rail:r(document.querySelector(".servers")),channel:r(document.querySelector("#channelsSidebar")),panel:r(document.querySelector(".created-server-channel-panel")),chat:r(document.querySelector(".created-server-chat")),members:getComputedStyle(document.querySelector("#communitySidebar")).display,panelParent:document.querySelector(".created-server-channel-panel").parentElement.id};
+  });
+  assert.equal(boxes.panelParent,"channelsSidebar");assert.ok(boxes.channel[2]>200);assert.ok(Math.abs(boxes.rail[1]-boxes.channel[0])<3,JSON.stringify(boxes));
+  assert.ok(Math.abs(boxes.channel[1]-boxes.chat[0])<4,JSON.stringify(boxes));
+  assert.equal(boxes.members,"none");
+  console.log("Server columns",viewport.width,JSON.stringify(boxes));
+ }
+ await page.evaluate(()=>{
+  document.querySelector(".dashboard").classList.remove("mobile-nav-open");
+  const host=document.querySelector("#createdServerMessages");
+  host.classList.add("is-voice-call-view");
+  const call=document.createElement("div");call.className="created-server-voice-call";
+  const stage=document.createElement("div");stage.id="createdServerVoiceStage";stage.className="created-server-voice-stage created-server-voice-stage-mobile";
+  const layer=document.createElement("div");layer.className="created-server-voice-remote-media";stage.append(layer);
+  for(const [i,classes] of ["created-server-voice-tile","created-server-voice-tile dl-watch-voice-tile","created-server-voice-tile dl-watch-voice-tile dl-watch-source-activity","remote-video-screen created-server-screen-share-tile","created-server-voice-tile dl-social-stage-tile","created-server-voice-tile"].entries()){
+   const card=document.createElement("article");card.className=classes;card.dataset.fixtureCard=i;
+   const label=document.createElement("div");label.textContent="Synthetic card "+i;card.append(label);
+   // Emulate stale/contradictory legacy geometry from media modules.
+   card.style.cssText="position:absolute!important;inset:0!important;grid-area:1/1!important;width:300px!important;height:220px!important;";stage.append(card);
+  }
+  call.append(stage);host.replaceChildren(call);
+ });
+ await page.addScriptTag({content:layout});
+ const measure=()=>page.evaluate(()=>[...document.querySelectorAll("[data-fixture-card]")].map(e=>{let r=e.getBoundingClientRect();return {id:e.dataset.fixtureCard,x:r.x,y:r.y,w:r.width,h:r.height,position:getComputedStyle(e).position};}));
+ const verify=(boxes,expanded=false)=>{
+  assert.equal(boxes.length,6);for(let i=0;i<boxes.length;i++){
+   const a=boxes[i];assert.equal(a.position,"relative");
+   assert.ok(a.w>0&&a.h>0,JSON.stringify(a));
+   if(!expanded||i!==2){assert.ok(Math.abs(a.w-viewport.card[0])<=.5,JSON.stringify(a));assert.ok(Math.abs(a.h-viewport.card[1])<=.5,JSON.stringify(a));}
+   for(let j=i+1;j<boxes.length;j++){const b=boxes[j];assert.ok(a.x+a.w<=b.x+.5||b.x+b.w<=a.x+.5||a.y+a.h<=b.y+.5||b.y+b.h<=a.y+.5,"overlap at "+viewport.width+": "+JSON.stringify([a,b]));}
+  }
+ };
+ await page.waitForFunction(()=>document.querySelector('[data-fixture-card="0"]').style.position==="relative");
+ let boxes=await measure();verify(boxes);console.log("Normal cards",viewport.width,JSON.stringify(boxes));
+ await page.locator('[data-fixture-card="2"]').evaluate(el=>el.classList.add("dl-media-expanded"));
+ await page.waitForFunction(()=>document.querySelector('[data-fixture-card="2"]').style.gridColumn==="1 / -1");
+ boxes=await measure();verify(boxes,true);assert.ok(boxes[2].y+boxes[2].h<=Math.min(...boxes.filter((_,i)=>i!==2).map(x=>x.y))+.5);
+ if(viewport.width>=1441)assert.equal(boxes[2].h,900);
+ console.log("Expanded cards",viewport.width,JSON.stringify(boxes));
+ await page.locator('[data-fixture-card="2"]').evaluate(el=>el.classList.remove("dl-media-expanded"));
+ await page.waitForFunction(()=>document.querySelector('[data-fixture-card="2"]').style.gridColumn==="auto");
+ verify(await measure());
+ await page.close();
+}
+}finally{await browser.close();}
