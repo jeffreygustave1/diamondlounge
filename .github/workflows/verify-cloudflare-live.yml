@@ -20,7 +20,7 @@ jobs:
           set -euo pipefail
 
           BASE_URL="https://diamond-lounge.pages.dev"
-          JS_URL="$BASE_URL/watch-feature-youtube-v1.js?layout=7"
+          JS_URL="$BASE_URL/watch-feature-youtube-v1.js?layout=8"
           CSS_URL="$BASE_URL/style.css?v=403"
           VOICE_URL="$BASE_URL/voice.js?v=142"
           ASSISTANT_URL="$BASE_URL/assistant.js?v=42"
