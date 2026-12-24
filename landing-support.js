@@ -13,11 +13,11 @@
   let branches;function branchManager(){return branches ||= window.DiamondLoungeConversationBranches?.create(messagesEl,{getState:()=>history,setState:state=>{history.splice(0,history.length,...state);},isBusy:()=>busy});}
   let busy=false,started=false,previousFocus=null;
   const composer=window.DiamondLoungeComposer?.mount({form,draft:input,visibilityHost:backdrop,idPrefix:"loungePublic",canSend:()=>!busy,status:document.getElementById("landingSupportComposerStatus")});
-  function addMessage(text,role="assistant"){
+  function addMessage(text,role="assistant",options={}){
     const row=document.createElement("div");row.className="landing-support-message-row"+(role==="user"?" user":"");
     const bubble=document.createElement("div");bubble.className="landing-support-message";bubble.textContent=text;
-    if(role==="user"){const stack=document.createElement("div");stack.className="landing-support-user-stack";stack.append(bubble);row.append(stack);}else row.appendChild(bubble);
-    messagesEl.appendChild(row);messagesEl.scrollTop=messagesEl.scrollHeight;return row;
+    const stack=document.createElement("div");stack.className=role==="user"?"landing-support-user-stack":"landing-support-assistant-stack";stack.append(bubble);row.append(stack);
+    messagesEl.appendChild(row);if(role==="assistant"&&options.actions!==false)window.DiamondMessageActions?.attach(stack,{text,role:"assistant",row,dialogHost:panel,onRegenerate:options.onRegenerate});messagesEl.scrollTop=messagesEl.scrollHeight;return row;
   }
   function start(){
     if(started)return;started=true;
@@ -58,7 +58,7 @@
   async function send(value){
     value=String(value||"").trim();if(!value||busy)return;
     const priorState=history.map(m=>({...m}));const row=addMessage(value,"user");
-    window.DiamondMessageActions?.attach(row.firstElementChild,{text:value,dialogHost:panel,editMode:"branch",onEdit:async revised=>{
+    window.DiamondMessageActions?.attach(row.firstElementChild,{text:value,role:"user",row,dialogHost:panel,editMode:"branch",onEdit:async revised=>{
       if(busy||!row.isConnected)throw new Error("Wait for Diamond to finish first.");
       const text=String(revised||"").trim();if(!text||text.length>1500)throw new Error("Enter a message of 1–1500 characters.");
       if(!branchManager())throw new Error("Version history is not available yet.");
@@ -66,7 +66,7 @@
     },onStatus:text=>{panel.dataset.messageActionStatus=text;}});
     history.push({role:"user",content:value});input.value="";
     const spokenTurn=composer?.captureReply();busy=true;input.disabled=true;
-    const waiting=addMessage("Diamond is here with you…");
+    const waiting=addMessage("Diamond is here with you…","assistant",{actions:false});
     try{
       const prior=history.slice(-8,-1).map(m=>({role:m.role,content:m.content.slice(0,1200)}));
       const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:value.slice(0,1500),history:prior,surface:"public-home",client_time:{captured_at:new Date().toISOString(),time_zone:Intl.DateTimeFormat().resolvedOptions().timeZone||""}})});
@@ -76,7 +76,7 @@
       panel.dataset.diamondchatEngine=data.engine;panel.dataset.diamondchatVersion=data.version;
       waiting.remove();
       const reply=String(data.answer);
-      addMessage(reply);history.push({role:"assistant",content:reply});if(!backdrop.hidden)composer?.speakReply(reply,spokenTurn);return true;
+      addMessage(reply,"assistant",{onRegenerate:async()=>{if(!branchManager())throw Error("Version history is unavailable.");await branches.fork(row,priorState,()=>send(value));}});history.push({role:"assistant",content:reply});if(!backdrop.hidden)composer?.speakReply(reply,spokenTurn);return true;
     }catch(error){
       waiting.remove();addMessage("I'm having trouble connecting right now. Please try again in a moment. "+String(error.message||""));return false;
     }finally{busy=false;input.disabled=false;if(!backdrop.hidden)input.focus({preventScroll:true});}
