@@ -22,7 +22,7 @@ try{
   await page.route("**/*",route=>route.request().resourceType()==="image"&&route.request().url().startsWith("https://diamondchat.pages.dev/")?route.continue():route.abort());
   await page.setContent(markup,{waitUntil:"load"});for(const source of css)await page.addStyleTag({content:source});
   await page.addScriptTag({content:canonical});
-  await page.addScriptTag({content:queue.replaceAll("export ","")+"\n"+adapter.replace(/^import .*?;\n/m,"").replaceAll("export ","")+"\nwindow.mountFixtureWatchdog=mountLoungeWatchdog;"});
+  await page.addScriptTag({content:queue.replaceAll("export ","")+"\nconst MARKER=WATCHDOG_MARKER;\n"+adapter.replace(/^import .*?;\n/m,"").replaceAll("export ","")+"\nwindow.mountFixtureWatchdog=mountLoungeWatchdog;"});
   await page.evaluate(()=>{
    document.querySelectorAll(".dashboard > main > section").forEach(x=>x.hidden=true);
    const support=document.querySelector("#supportBotView");support.hidden=false;document.body.classList.add("dm-mode");
