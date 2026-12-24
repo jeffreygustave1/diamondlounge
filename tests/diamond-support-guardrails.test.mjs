@@ -113,13 +113,12 @@ test("repair patch engine rejects excessive edits and oversized anchors before s
 });
 
 
-test("DIAMOND assistant replies provide functional Edit, Copy, and Share actions", () => {
-  assert.match(supportbot, /support-bot-message-actions/);
-  assert.match(supportbot, /actionButton\("Edit"/);
-  assert.match(supportbot, /actionButton\("Copy"/);
-  assert.match(supportbot, /actionButton\("Share"/);
-  assert.match(supportbot, /navigator\.share/);
-  assert.match(supportbot, /navigator\.clipboard\?\.writeText/);
+test("DIAMOND assistant and user replies use centralized role-aware actions", () => {
+  assert.match(supportbot,/DiamondMessageActions\?\.attach\(stack,\{text,role:"assistant"/);
+  assert.match(supportbot,/onRegenerate:actionOptions\.onRegenerate/);
+  assert.match(supportbot,/branches\.fork\(row,\{history:priorHistory,sharedHistory:priorSharedHistory\},\(\)=>send\(value,\{regenerate:true\}\)\)/);
+  assert.doesNotMatch(supportbot,/actionButton\("Edit"/);
+  assert.match(read("../dashboard.html"),/diamondchat\.pages\.dev\/diamond-message-actions\.js/);
 });
 
 test("project audits retrieve relevant runtime and styling sources", () => {
