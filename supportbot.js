@@ -212,7 +212,7 @@ function bubble(text,kind="bot",sources=[],toolsUsed=[],actionOptions={}){
  const stack=document.createElement("div");stack.className="support-bot-message-stack";
  const message=document.createElement("div");
  message.className="support-bot-message "+(kind==="user"?"support-bot-user-message":"support-bot-assistant-message");
- message.textContent=text;stack.appendChild(message);
+ if(kind==="user"||!window.DiamondMessageRenderer)message.textContent=text;else window.DiamondMessageRenderer.render(message,String(text));stack.appendChild(message);
  if(kind!=="user"&&Array.isArray(toolsUsed)&&toolsUsed.length){
   const used=document.createElement("div");used.className="support-bot-tools-used";
   const labels={"web_search":"Live web search","get_live_diamond_context":"Live Diamond Lounge context","calculate":"Calculator"};

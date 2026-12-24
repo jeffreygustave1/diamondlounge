@@ -15,7 +15,7 @@
   const composer=window.DiamondLoungeComposer?.mount({form,draft:input,visibilityHost:backdrop,idPrefix:"loungePublic",canSend:()=>!busy,status:document.getElementById("landingSupportComposerStatus")});
   function addMessage(text,role="assistant",options={}){
     const row=document.createElement("div");row.className="landing-support-message-row"+(role==="user"?" user":"");
-    const bubble=document.createElement("div");bubble.className="landing-support-message";bubble.textContent=text;
+    const bubble=document.createElement("div");bubble.className="landing-support-message";if(role==="user"||!window.DiamondMessageRenderer)bubble.textContent=text;else window.DiamondMessageRenderer.render(bubble,String(text));
     const stack=document.createElement("div");stack.className=role==="user"?"landing-support-user-stack":"landing-support-assistant-stack";stack.append(bubble);row.append(stack);
     messagesEl.appendChild(row);if(role==="assistant"&&options.actions!==false)window.DiamondMessageActions?.attach(stack,{text,role:"assistant",row,dialogHost:panel,onRegenerate:options.onRegenerate});messagesEl.scrollTop=messagesEl.scrollHeight;return row;
   }

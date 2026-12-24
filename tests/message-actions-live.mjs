@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import {chromium} from "playwright";
 const root="https://diamond-lounge.pages.dev",core="https://diamond-support-ai.jeffreygustave1.workers.dev/diamondchat";
+const formatPrompt="Hi Diamond! How are you? Can you please guide me to enable screen sharing?",formatReply="Hi! I'm doing well 😊\n\n## Screen sharing\n\n**Desktop:** Choose Share screen.\n\n- Select the tab or window.\n- Confirm the browser permission.\n\nThe literal code `**unchanged**` stays intact. [Lounge help](https://diamond-lounge.pages.dev/) and [unsafe](javascript:alert(1)).\n\n<img src=x onerror=\"window.__injected=true\">";
 for(let i=0;i<35;i++){
  try{
   const [home,dash,shared]=await Promise.all([fetch(root+"/?actions="+Date.now()).then(r=>r.text()),fetch(root+"/dashboard?actions="+Date.now()).then(r=>r.text()),fetch("https://diamondchat.pages.dev/diamond-message-actions.js",{cache:"no-store"}).then(r=>r.text())]);
-  if(home.includes("landing-support.js?v=20")&&dash.includes("assistant.js?v=41")&&dash.includes("supportbot.js?v=34")&&dash.includes("voice-dock-fix.css?v=28")&&home.includes("diamond-composer.js")&&home.includes("diamond-message-actions.js")&&dash.includes("diamond-message-actions.js")&&shared.includes("editMode"))break;
+  if(home.includes("landing-support.js?v=21")&&dash.includes("assistant.js?v=42")&&dash.includes("supportbot.js?v=35")&&dash.includes("voice-dock-fix.css?v=28")&&home.includes("diamond-composer.js")&&home.includes("diamond-message-actions.js")&&dash.includes("diamond-message-actions.js")&&home.includes("diamond-message-renderer.js")&&dash.includes("diamond-message-renderer.js")&&shared.includes("editMode"))break;
  }catch{}
  if(i===34)throw Error("Timed out waiting for exact message action release");
  await new Promise(r=>setTimeout(r,4000));
@@ -31,7 +32,7 @@ async function create(mobile){
    if(route.request().method()==="OPTIONS")return route.fulfill({status:204,headers:{"access-control-allow-origin":root,"access-control-allow-methods":"POST, OPTIONS","access-control-allow-headers":"content-type"}});
    const payload=route.request().postDataJSON();requests.push(payload);
    if(payload.message==="Fail regeneration test")return route.fulfill({status:503,headers:{"access-control-allow-origin":root,"content-type":"application/json"},body:JSON.stringify({error:"Synthetic outage"})});
-   await route.fulfill({status:200,headers:{"access-control-allow-origin":root,"content-type":"application/json"},body:JSON.stringify({assistant:"DiamondChat",engine:"diamond-core",version:"synthetic-test",answer:"Diamond reply: "+payload.message})});
+   await route.fulfill({status:200,headers:{"access-control-allow-origin":root,"content-type":"application/json"},body:JSON.stringify({assistant:"DiamondChat",engine:"diamond-core",version:"synthetic-test",answer:payload.message===formatPrompt?formatReply:"Diamond reply: "+payload.message})});
  });
  return {context,page,requests};
 }
@@ -84,6 +85,19 @@ async function actionTest(page,requests,scope,input,conversation,submit){
    return {width:style.scrollbarWidth,pseudo:getComputedStyle(el,"::-webkit-scrollbar").display,after,overflow:style.overflowY,clientHeight,scrollHeight};});
  assert.equal(scroll.width,"none");assert.equal(scroll.pseudo,"none");assert.ok(scroll.after>0,JSON.stringify(scroll));
  console.log("Verified controls, selected copy/share, edit+regenerate, scrolling",scope,JSON.stringify(scroll));
+ await page.locator(input).fill(formatPrompt);await page.locator(input).press("Enter");
+ await page.waitForFunction(({scope})=>!!window.DiamondMessageRenderer&&document.querySelector(scope)?.textContent.includes("Desktop:"),{scope});
+ const formatted=page.locator(scope+" .diamond-message-action-row").filter({hasText:"Screen sharing"}).filter({has:page.getByRole("group",{name:"Diamond reply actions"})}).last();
+ await formatted.waitFor();assert.equal(await formatted.locator("strong").filter({hasText:"Desktop:"}).count(),1);
+ assert.equal(await formatted.locator("code").filter({hasText:"**unchanged**"}).count(),1);
+ assert.equal(await formatted.locator("h1,h2,h3,h4,h5,h6").filter({hasText:"Screen sharing"}).count(),1);
+ assert.equal(await formatted.locator("li").count(),2);
+ assert.equal(await formatted.locator('a[href^="javascript:"]').count(),0);assert.equal(await formatted.locator("img[src=x]").count(),0);
+ assert.equal(await page.evaluate(()=>window.__injected),undefined);assert.ok(!(await formatted.innerText()).includes("**Desktop:**"));
+ assert.ok((await formatted.innerText()).includes("😊"));assert.ok((await formatted.innerText()).includes("**unchanged**"));
+ if(coarse)await formatted.tap();else await formatted.hover();const formattedActions=formatted.getByRole("group",{name:"Diamond reply actions"});await formattedActions.getByRole("button",{name:"Copy Diamond reply"}).click();const plain=await page.evaluate(()=>window.__copies.at(-1));assert.ok(plain.includes("Desktop:")&&!plain.includes("**Desktop:**")&&plain.includes("**unchanged**"));await formattedActions.getByRole("button",{name:"Share Diamond reply"}).click();assert.equal((await page.evaluate(()=>window.__shares.at(-1))).text,plain);
+ console.log("Canonical assistant rich-text renderer, safe links, literal code and plain copy/share verified",scope);
+
 }
 async function measureLogo(page,selector,slotSelector){
  const logo=page.locator(selector);await logo.waitFor({state:"visible"});await logo.evaluate(el=>el.decode());

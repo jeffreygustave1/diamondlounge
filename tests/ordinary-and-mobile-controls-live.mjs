@@ -67,7 +67,7 @@ try{
  // Use the actual production ES module (all its listeners, including capture
  // listeners and auth startup), replacing Firebase/network with a delayed
  // authenticated fixture; no real account or messages involved.
- const [assistantSrc,adapterSrc,voiceComposerSrc]=await Promise.all(["/assistant.js?v=41","/lounge-composer-adapter.js?v=2"].map(p=>fetch(root+p).then(r=>r.text())).concat(fetch("https://diamondchat.pages.dev/diamond-voice-composer.js").then(r=>r.text())));
+ const [assistantSrc,adapterSrc,voiceComposerSrc]=await Promise.all(["/assistant.js?v=42","/lounge-composer-adapter.js?v=2"].map(p=>fetch(root+p).then(r=>r.text())).concat(fetch("https://diamondchat.pages.dev/diamond-voice-composer.js").then(r=>r.text())));
  for(const mobile of [false,true]){
   const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1366,height:768},isMobile:mobile,hasTouch:mobile});
   const errors=[];page.on("pageerror",e=>errors.push(e.message));
@@ -95,7 +95,7 @@ try{
   await launcher.click();assert.ok(await page.locator("#fixturePersistentMenu").count(),"global menu capture must not remove persistent mobile menu");
   for(const name of ["Stickers","GIF","Gifts"]){await form.getByRole("button",{name,exact:true}).click();const label=name==="Stickers"?"Sticker packs":name==="GIF"?"GIF picker":"Send a free gift";await page.getByRole("dialog",{name:label}).waitFor();await page.keyboard.press("Escape");await launcher.click();}await launcher.click();
   await form.getByRole("button",{name:"Add an attachment"}).click();assert.ok(await page.getByRole("button",{name:"File upload unavailable"}).isDisabled());await page.keyboard.press("Escape");
-  await page.addScriptTag({type:"module",url:root+"/assistant.js?v=41"});await page.waitForFunction(()=>typeof window.openDiamondAssistant==="function"&&document.querySelector("#diamondAssistantPlus button"));
+  await page.addScriptTag({type:"module",url:root+"/assistant.js?v=42"});await page.waitForFunction(()=>typeof window.openDiamondAssistant==="function"&&document.querySelector("#diamondAssistantPlus button"));
   await page.evaluate(()=>window.openDiamondAssistant());const panel=page.locator("#diamondAssistantPanel"),plus=panel.getByRole("button",{name:"Add attachments"});await plus.click();
   const attachmentOptions=panel.getByRole("group",{name:"Attachment options"});assert.ok(await attachmentOptions.getByRole("button",{name:/Choose image or video/}).isEnabled());assert.ok(await attachmentOptions.getByRole("button",{name:/Open camera studio/}).isEnabled());
   await attachmentOptions.getByRole("button",{name:/Open camera studio/}).click();assert.ok(await panel.getByRole("button",{name:"Start camera"}).isVisible());assert.ok(await panel.getByRole("button",{name:"Ask about this frame"}).isDisabled());
