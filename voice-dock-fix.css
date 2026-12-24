@@ -931,7 +931,7 @@ html body .dm-suggestion-avatar img[src*="diamond-favicon.gif"],html body .dm-me
 /* The created server's selected picture is the full community banner.
    Image layer fills exactly this header, never the menu/channel list below.
    Keep native fallback animation contained so the original gem is not cropped. */
-html body .created-server-channel-panel > .created-server-identity {
+html body #channelsSidebar > .created-server-channel-panel > .created-server-identity {
   position:relative!important;isolation:isolate!important;z-index:0!important;
   display:flex!important;flex-direction:column!important;justify-content:center!important;flex:0 0 auto!important;
   width:100%!important;max-width:100%!important;min-width:0!important;
@@ -939,35 +939,35 @@ html body .created-server-channel-panel > .created-server-identity {
   overflow:hidden!important;background-color:#17181c!important;
   padding:12px 10px 14px!important;
 }
-html body .created-server-channel-panel > .created-server-identity > #createdServerIdentityIcon.created-server-header-image {
+html body #channelsSidebar > .created-server-channel-panel > .created-server-identity > #createdServerIdentityIcon.created-server-header-image {
   position:absolute!important;display:block!important;inset:0!important;z-index:0!important;
   width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:100%!important;max-height:100%!important;
   object-fit:cover!important;object-position:center!important;transform:none!important;translate:none!important;filter:none!important;border-radius:0!important;
   pointer-events:none!important;box-sizing:border-box!important;
 }
-html body .created-server-channel-panel > .created-server-identity > #createdServerIdentityIcon[src*="diamond-favicon.gif"]{object-fit:contain!important;}
-html body .created-server-channel-panel > .created-server-identity::before {
+html body #channelsSidebar > .created-server-channel-panel > .created-server-identity > #createdServerIdentityIcon[src*="diamond-favicon.gif"]{object-fit:contain!important;}
+html body #channelsSidebar > .created-server-channel-panel > .created-server-identity::before {
   content:""!important;display:block!important;position:absolute!important;inset:0!important;z-index:1!important;pointer-events:none!important;
   background:linear-gradient(90deg,rgba(12,13,16,.84),rgba(12,13,16,.58))!important;
 }
-html body .created-server-channel-panel > .created-server-identity::after {pointer-events:none!important;z-index:0!important;}
-html body .created-server-channel-panel > .created-server-identity > :is(.eyebrow,.workspace-title,.created-server-identity-visibility) {
+html body #channelsSidebar > .created-server-channel-panel > .created-server-identity::after {pointer-events:none!important;z-index:0!important;}
+html body #channelsSidebar > .created-server-channel-panel > .created-server-identity > :is(.eyebrow,.workspace-title,.created-server-identity-visibility) {
   position:relative!important;z-index:2!important;flex:0 0 auto!important;max-width:100%!important;min-width:0!important;
   overflow-wrap:anywhere!important;visibility:visible!important;
 }
-html body .created-server-channel-panel > .created-server-identity > .workspace-title {
+html body #channelsSidebar > .created-server-channel-panel > .created-server-identity > .workspace-title {
   display:flex!important;flex-direction:row!important;align-items:center!important;gap:9px!important;
   width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;min-height:0!important;
   overflow:hidden!important;box-sizing:border-box!important;transform:none!important;
 }
-html body .created-server-channel-panel > .created-server-identity > .workspace-title > h1 {
+html body #channelsSidebar > .created-server-channel-panel > .created-server-identity > .workspace-title > h1 {
   position:relative!important;z-index:2!important;flex:1 1 0%!important;min-width:0!important;max-width:100%!important;
   white-space:normal!important;overflow-wrap:anywhere!important;overflow:hidden!important;margin:0!important;color:#f5eddf!important;
 }
-html body .created-server-channel-panel > .created-server-identity > .eyebrow {color:#e1c98f!important;-webkit-text-fill-color:#e1c98f!important;}
-html body .created-server-channel-panel > .created-server-identity > .created-server-identity-visibility {color:#f5eddf!important;}
-html body .created-server-channel-panel > .created-server-dropdown {position:relative!important;z-index:5!important;flex:0 0 auto!important;}
-@media(max-width:900px){html body .created-server-channel-panel > .created-server-identity{min-height:112px!important;}}
+html body #channelsSidebar > .created-server-channel-panel > .created-server-identity > .eyebrow {color:#e1c98f!important;-webkit-text-fill-color:#e1c98f!important;}
+html body #channelsSidebar > .created-server-channel-panel > .created-server-identity > .created-server-identity-visibility {color:#f5eddf!important;}
+html body #channelsSidebar > .created-server-channel-panel > .created-server-dropdown {position:relative!important;z-index:5!important;flex:0 0 auto!important;}
+@media(max-width:900px){html body #channelsSidebar > .created-server-channel-panel > .created-server-identity{min-height:112px!important;}}
 
 /* Expanded media is full stage width, but the original frame stays contained. */
 html body :is(#loungeVoiceStage,#createdServerVoiceStage) > :is(.dl-media-expanded,.dl-screen-share-expanded) video{object-fit:contain!important;max-width:100%!important;max-height:100%!important;}
