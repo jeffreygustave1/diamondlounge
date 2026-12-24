@@ -59,6 +59,8 @@
 <link rel="manifest" href="/site.webmanifest">
 <link rel="apple-touch-icon" href="/diamond-app-icon-silver.png?v=safari-share-silver-20261222-3">
 <link rel="stylesheet" href="https://diamondchat.pages.dev/diamond-gif-fit.css?v=20261224.5">
+<link rel="stylesheet" href="https://diamondchat.pages.dev/diamond-composer.css">
+<link rel="stylesheet" href="/lounge-composer-layout.css">
 </head>
 <body class="landing-page">
     <header class="landing-nav">
@@ -112,16 +114,20 @@
             <div class="landing-support-topics" id="landingSupportTopics">
                 <button type="button">I can't sign in</button><button type="button">I need help creating an account</button><button type="button">Password reset help</button>
             </div>
-            <form class="landing-support-form" id="landingSupportForm">
-                <input id="landingSupportInput" type="text" maxlength="1500" autocomplete="off" placeholder="Ask Diamond…" aria-label="Message Diamond" required>
-                <button id="landingSupportSend" type="submit" aria-label="Send message">➤</button>
+            <p id="landingSupportComposerStatus" class="diamond-composer-status" role="status" aria-live="polite"></p>
+            <form class="landing-support-form" id="landingSupportForm" data-lounge-composer-host>
+                <textarea id="landingSupportInput" rows="1" maxlength="1500" autocomplete="off" placeholder="Ask Diamond…" aria-label="Message Diamond" required></textarea>
+                <div data-lounge-composer-slot></div>
             </form>
             <div class="landing-support-footnote">Never share your password or verification code.</div>
         </section>
     </div>
     <script src="https://diamondchat.pages.dev/diamond-message-actions.js" defer></script>
     <script src="/lounge-conversation-branches.js" defer></script>
-    <script src="landing-support.js?v=17" defer></script>
+    <script src="https://diamondchat.pages.dev/diamond-voice-composer.js" defer></script>
+    <script src="https://diamondchat.pages.dev/diamond-composer.js" defer></script>
+    <script src="/lounge-composer-adapter.js" defer></script>
+    <script src="landing-support.js?v=18" defer></script>
     <footer class="landing-footer">
         DIAMOND LOUNGE <span>✦</span> MADE FOR YOUR COMMUNITY
         <span aria-hidden="true"> · </span><a href="jeffrey-gustave">About DIAMOND</a><span aria-hidden="true"> · </span><a href="https://diamondofficial.pages.dev/">DIAMOND Official</a><span aria-hidden="true"> · </span><a href="https://diamondbot.pages.dev/" target="_blank" rel="noopener noreferrer">Diamond Bot</a>
