@@ -52,7 +52,7 @@
       set(card,{
         "display":"flex","position":"relative","inset":"auto","top":"auto","right":"auto","bottom":"auto","left":"auto",
         "transform":"none","translate":"none","float":"none","clear":"none","box-sizing":"border-box",
-        "grid-area":"auto","grid-column":expanded?"1 / -1":"auto","grid-row":"auto",
+        "grid-column":expanded?"1 / -1":"auto","grid-row":"auto",
         "width":w,"min-width":"0px","max-width":"100%","height":h,
         "min-height":expanded&&mobile?"0px":h,"max-height":expanded&&mobile?"none":h,
         "aspect-ratio":expanded&&mobile?"16 / 9":"auto","flex":"0 0 auto",
