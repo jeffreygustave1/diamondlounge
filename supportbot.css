@@ -251,3 +251,8 @@ body.dm-mode #supportBotView .sub-header{display:block!important;visibility:visi
 .support-bot-message-actions button:hover,.support-bot-edit-controls button:hover{background:rgba(194,157,91,.12);border-color:rgba(194,157,91,.72)}
 .support-bot-message-editor{display:block;box-sizing:border-box;width:min(85%,560px);min-height:100px;margin:8px 0;padding:10px;border:1px solid rgba(194,157,91,.5);border-radius:10px;background:rgba(255,255,255,.045);color:inherit;font:inherit;resize:vertical}
 .support-bot-edit-controls{display:flex;gap:7px;margin:5px 0 8px}
+
+/* Shared per-message controls preserve the alignment of the existing user bubble. */
+.dl-ai-user-turn{display:flex;flex-direction:column;align-items:flex-end;max-width:100%;min-width:0;}
+.dl-ai-user-turn>.dl-ai-user{max-width:100%;}
+.support-bot-user-row .support-bot-message-stack{align-items:flex-end;}
