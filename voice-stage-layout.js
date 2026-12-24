@@ -47,6 +47,11 @@
     const normalWidth=small?165:wide?467:180;
     const normalHeight=wide?293:normalWidth;
     const gap=mobile?8:laptop?Math.max(1,Math.round(available*.01)):12;
+    // Featured media fills the actual stage content width on every device,
+    // even when fixed compact grid tracks leave trailing space. Prefer 16:9
+    // height and reserve a normal row where the viewport permits; scroll if
+    // more participants are present. Large stage retains the accepted 900px.
+    const featuredHeight=wide?900:Math.max(1,Math.min(Math.round(available*9/16),Math.max(220,Math.round(roomHeight-normalHeight-gap-16))));
     const size=small?"small":wide?"large":"compact";if(stage.dataset.voiceSize!==size)stage.dataset.voiceSize=size;
     set(stage,{"gap":gap+"px"});
     const cols = Math.max(1,Math.floor((available+gap)/(normalWidth+gap)));
@@ -62,17 +67,17 @@
     for (const card of cards) {
       if (card.hidden) { set(card,{"display":"none"}); continue; }
       const expanded = card.classList.contains("dl-media-expanded") || card.classList.contains("dl-screen-share-expanded");
-      const w = expanded ? (wide || small ? "100%" : laptop ? Math.min(420,available)+"px" : "min(100%, 420px)") : Math.min(normalWidth,available)+"px";
-      const h = expanded ? small ? "auto" : wide ? "900px" : "300px" : normalHeight+"px";
+      const w = (expanded ? available : Math.min(normalWidth,available))+"px";
+      const h = expanded ? small ? "auto" : featuredHeight+"px" : normalHeight+"px";
       set(card,{
         "display":"flex","position":"relative","inset":"auto","top":"auto","right":"auto","bottom":"auto","left":"auto",
         "transform":"none","translate":"none","float":"none","clear":"none","box-sizing":"border-box",
         "grid-column":expanded?"1 / -1":"auto","grid-row":"auto",
-        "width":w,"min-width":"0px","max-width":expanded&&laptop?"none":"100%","height":h,
+        "width":w,"min-width":"0px","max-width":expanded?"none":"100%","height":h,
         "min-height":expanded&&small?"0px":h,"max-height":expanded&&small?"none":h,
         "aspect-ratio":expanded&&small?"16 / 9":"auto","flex":"0 0 auto",
         "order":expanded?"-100":card.classList.contains("dl-card-pinned")?"-1":"0",
-        "align-self":"start","justify-self":"start","margin":"0px","overflow":"hidden"
+        "align-self":"start","justify-self":expanded?"stretch":"start","margin":"0px","overflow":"hidden"
       });
     }
   }
