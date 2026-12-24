@@ -128,7 +128,7 @@ try {
    await page.locator("#supportBotOpen").click();
    assert.equal(await page.locator("#supportBotTitle").textContent(),"Diamond");
    assert.equal(await page.locator("#supportBotOpen").innerText(),"Diamond Support");
-   assert.match(await page.locator("#supportBotView [data-diamondchat-logo-slot] img").getAttribute("src"),/diamondchat\.pages\.dev\/api\/brand-logo/);
+   assert.match(await page.locator("#supportBotView .support-bot-header [data-diamondchat-logo-slot] img").getAttribute("src"),/diamondchat\.pages\.dev\/api\/brand-logo/);
    const dmResponse=page.waitForResponse(r=>r.url().endsWith("/diamondchat")&&r.request().method()==="POST",{timeout:60000});
    await page.locator("#supportBotInput").fill("What is your personal assistant name? Reply in one short sentence.");
    await page.locator("#supportBotInput").press("Enter");
