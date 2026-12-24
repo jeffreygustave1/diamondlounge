@@ -274,7 +274,7 @@ function bubble(text,kind="bot",sources=[],toolsUsed=[]){
   });
   stack.appendChild(actions);
  }
- row.appendChild(stack);chat.appendChild(row);chat.scrollTop=chat.scrollHeight;
+ row.appendChild(stack);chat.appendChild(row);chat.scrollTop=chat.scrollHeight;return row;
 }
 function proposalCard(proposal){
   if(!proposal||proposal.repair!==true)return false;
@@ -424,18 +424,27 @@ async function handleDiamondMemoryCommand(value) {
  return null;
 }
 function topicButtons(){choices.replaceChildren();topics.forEach(topic=>{const b=document.createElement("button");b.type="button";b.textContent=topic;b.addEventListener("click",()=>send(topic));choices.appendChild(b);});}
-async function send(message){
+async function send(message,{regenerate=false}={}){
  const value=(message||"").trim();
  if(!value||busy)return;
- if(isDiamondMemoryCommand(value)){
-  bubble(value,"user");input.value="";busy=true;
+ const priorHistory=history.map(m=>({...m})),priorSharedHistory=sharedHistory.map(m=>({...m}));
+ const row=bubble(value,"user");
+ window.DiamondMessageActions?.attach(row.querySelector(".support-bot-message-stack"),{text:value,onEdit:async revised=>{
+   if(busy||!row.isConnected)throw new Error("Wait for Diamond to finish first.");
+   const text=String(revised||"").trim();if(!text||text.length>1000)throw new Error("Enter a message of 1–1000 characters.");
+   history=priorHistory.map(m=>({...m}));sharedHistory=priorSharedHistory.map(m=>({...m}));
+   for(let current=row;current;){const next=current.nextElementSibling;current.remove();current=next;}
+   // Editing a conversation never replays project-memory commands, repairs or already-reviewed diagnostics.
+   await send(text,{regenerate:true});
+ },onStatus:text=>{view.dataset.messageActionStatus=text;}});
+ if(!regenerate&&isDiamondMemoryCommand(value)){
+  input.value="";busy=true;
   if(sendButton)sendButton.disabled=true;input.disabled=true;choices.replaceChildren();
   try{const result=await handleDiamondMemoryCommand(value);bubble(result||"I couldn't process that memory command.","bot");}
   catch(error){bubble("I couldn't update project memory. "+(error?.message||"Please try again."),"bot");}
   finally{busy=false;input.disabled=false;if(sendButton)sendButton.disabled=false;topicButtons();input.focus();}
   return;
  }
- bubble(value,"user");
  history.push({role:"user",content:value});
  input.value="";
  busy=true;
@@ -446,10 +455,10 @@ async function send(message){
  const thinking=chat.lastElementChild;
  try{
   // Explicit owner memory commands remain local; ordinary chat never attaches project memory.
-  const watchdogReport=window.DiamondLoungeWatchdog?.consumeReviewedReport?.(value)||"";
-  const appRequest=!!watchdogReport||(/\b(audit|scan|repair|inspect|diagnose|investigat\w*|source code|code review|debug)\b/i.test(value)&&isDiamondLoungeRequest(value));
+  const watchdogReport=regenerate?"":window.DiamondLoungeWatchdog?.consumeReviewedReport?.(value)||"";
+  const appRequest=!regenerate&&(!!watchdogReport||(/\b(audit|scan|repair|inspect|diagnose|investigat\w*|source code|code review|debug)\b/i.test(value)&&isDiamondLoungeRequest(value)));
   const freshRequest=/\b(search (?:the )?(?:web|internet|online)|look up|research|latest|current|today|right now|news|recent|patch notes)\b/i.test(value);
-  const useSupportTools=appRequest||freshRequest;
+  const useSupportTools=!regenerate&&(appRequest||freshRequest);
   const auditRequest=/(audit|diagnos|inspect|investigat|technical|review)/i.test(value);
   const snapshot=appRequest
    ? await getProjectSnapshot(value,watchdogReport)
@@ -504,6 +513,8 @@ async function send(message){
  }
 }
 
+function configureMessageActions(){window.DiamondMessageActions?.hideScrollbars(chat);}
+configureMessageActions();document.addEventListener("DOMContentLoaded",configureMessageActions,{once:true});
 let supportConversationStarted=false;
 function start(force=false){
  if(supportConversationStarted&&!force)return;
