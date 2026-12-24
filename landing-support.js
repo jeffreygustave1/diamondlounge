@@ -57,7 +57,7 @@
   async function send(value){
     value=String(value||"").trim();if(!value||busy)return;
     const historyIndex=history.length;const row=addMessage(value,"user");
-    window.DiamondMessageActions?.attach(row.firstElementChild,{text:value,onEdit:async revised=>{
+    window.DiamondMessageActions?.attach(row.firstElementChild,{text:value,dialogHost:panel,onEdit:async revised=>{
       if(busy||!row.isConnected)throw new Error("Wait for Diamond to finish first.");
       const text=String(revised||"").trim();if(!text||text.length>1500)throw new Error("Enter a message of 1–1500 characters.");
       history.splice(historyIndex);for(let current=row;current;){const next=current.nextElementSibling;current.remove();current=next;}
