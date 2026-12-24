@@ -79,8 +79,6 @@ html body .dl-media-expanded.dl-watch-youtube-launch .dl-watch-youtube-launch-bo
 
 @media(max-width:900px){
  html body .dl-media-expanded.dl-watch-youtube-launch .dl-watch-youtube-launch-body{gap:5px!important;padding:7px!important;}
- html body .dl-media-expanded.dl-watch-youtube-launch .dl-watch-launch-mark{width:42px!important;height:42px!important;font-size:24px!important;}
- html body .dl-media-expanded.dl-watch-youtube-launch .dl-watch-launch-caption{display:none!important;}
 }
 
 /* A wide but shallow expanded card has a two-column interior, based on its
@@ -113,4 +111,8 @@ html body .dl-watch-youtube-launch .dl-watch-launch-controls{
 @container watch-launch (min-height:350px) and (min-width:231px){
  html body .dl-watch-youtube-launch .dl-watch-launch-mark{width:clamp(58px,21cqw,136px)!important;height:clamp(58px,21cqw,136px)!important;font-size:clamp(28px,10cqw,65px)!important;}
  html body .dl-watch-youtube-launch .dl-watch-launch-caption{display:block!important;}
+}
+
+@container watch-launch (min-width:900px) and (min-height:350px){
+ html body .dl-watch-youtube-launch .dl-watch-launch-controls{width:100%!important;max-width:860px!important;align-self:center!important;}
 }
