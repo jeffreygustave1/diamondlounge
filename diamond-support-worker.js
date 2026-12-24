@@ -261,7 +261,7 @@ export default {
       if (!env.ASSISTANT || typeof env.ASSISTANT.fetch !== "function") return json({ error: "DIAMOND shared engine is not connected." }, 503, origin, allowed);
       const upstream = await env.ASSISTANT.fetch("https://diamond-core-internal/ask", {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: { "content-type": "application/json", "x-diamond-host-context": "diamond-lounge" },
         body: JSON.stringify({
           message: lastUser,
           mode: "auto",
@@ -327,7 +327,7 @@ async function diamondChatReply(request, env, origin, allowed) {
     ].filter(Boolean).join("\n");
     const upstream = await env.ASSISTANT.fetch("https://diamond-core-internal/ask", {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: { "content-type": "application/json", "x-diamond-host-context": "diamond-lounge" },
       body: JSON.stringify({message, mode:"auto", history, systemContext})
     });
     const result = await upstream.json().catch(() => ({}));
