@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "tests/ordinary-and-mobile-controls-live.mjs"
+      - "tests/public-viewport-live.mjs"
       - "mobile-voice-chrome.js"
       - ".github/workflows/ordinary-mobile-controls.yml"
 permissions:
@@ -25,4 +26,6 @@ jobs:
           node --input-type=module --check < watch-feature-youtube-v1.js
           npm install --no-save playwright
           npx playwright install --with-deps chromium
+      - run: node tests/public-viewport-live.mjs
       - run: node tests/ordinary-and-mobile-controls-live.mjs
+        if: always()
