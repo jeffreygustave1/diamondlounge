@@ -4,7 +4,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
-const watchdog = read("../watchdog.js");
+const watchdog = read("../watchdog-lounge-mount.mjs");
+const watchdogEntry = read("../watchdog.js");
 const supportbot = read("../supportbot.js");
 const worker = read("../diamond-support-worker.js");
 const bridge = read("../diamond-support-github-bridge.js");
@@ -13,9 +14,13 @@ const autoMerge = read("../.github/workflows/diamond-support-safe-automerge.yml"
 test("Watchdog uses the canonical DiamondChat collector and explicit member-reviewed report", () => {
   const dashboard=read("../dashboard.html");
   assert.match(dashboard,/src="https:\/\/diamondchat\.pages\.dev\/diamond-watchdog\.js"/);
-  assert.match(watchdog,/window\.DiamondWatchdog\.mount/);
+  assert.match(watchdogEntry,/mountLoungeWatchdog\(\{auth,subscribe/);
+  assert.match(watchdog,/host\.DiamondWatchdog\.mount/);
   assert.match(watchdog,/createReviewedReportQueue/);
-  assert.match(watchdog,/isMember:\(\)=>!!memberUid&&activeUid\(\)===memberUid/);
+  assert.match(watchdog,/eligible=\(\)=>!!memberUid&&activeUid\(\)===memberUid/);
+  assert.match(watchdog,/isMember:eligible/);
+  assert.match(watchdog,/hideWhenUnavailable:true/);
+  assert.match(watchdog,/monitor\.addLauncher\(radialButton/);
   assert.match(supportbot,/consumeReviewedReport\?\.\(value\)/);
   assert.match(supportbot,/watchdog_report:watchdogReport/);
   assert.doesNotMatch(supportbot,/diamondBrowserErrors|\.getAIReport\?\./);
