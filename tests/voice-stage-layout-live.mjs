@@ -100,11 +100,12 @@ for(const viewport of cases){
  const target=await page.evaluate(()=>{let el=document.querySelector("#createdServerVoiceStage");while(el&&!(el.scrollHeight>el.clientHeight+20&&["auto","scroll"].includes(getComputedStyle(el).overflowY)))el=el.parentElement;if(!el)return null;el.id ||= "syntheticScrollTarget";el.tabIndex=0;el.scrollTop=0;const r=el.getBoundingClientRect();return {id:el.id,x:Math.max(8,Math.min(innerWidth-8,r.left+Math.min(r.width/2,50))),y:Math.max(8,Math.min(innerHeight-80,r.top+Math.min(r.height/2,180))),height:r.height,scrollHeight:el.scrollHeight,clientHeight:el.clientHeight};});
  assert.ok(target,"No usable overflow scroll surface at "+viewport.width);
  const scrollTarget=page.locator("#"+target.id);
+ assert.deepEqual(await scrollTarget.evaluate(el=>[getComputedStyle(el).scrollbarWidth,getComputedStyle(el,"::-webkit-scrollbar").display]),["none","none"]);
  if(mobile||viewport.tablet){const cdp=await page.context().newCDPSession(page);await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:target.x,y:target.y+50}]});for(let i=1;i<=5;i++)await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:target.x,y:target.y+50-i*14}]});await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});}
  else{await page.mouse.move(target.x,target.y);await page.mouse.wheel(0,400);}
  await page.waitForFunction(id=>document.getElementById(id).scrollTop>0,target.id,{timeout:5000});
  await scrollTarget.evaluate(el=>{el.scrollTop=0;el.focus({preventScroll:true});});await page.keyboard.press("PageDown");await page.waitForFunction(id=>document.getElementById(id).scrollTop>0,target.id,{timeout:5000});
- console.log("Invisible scrollbars, wheel/touch and keyboard scroll verified",viewport.width,viewport.height,scrollStyles.length,target.id);
+ console.log("Invisible scrollbars, wheel/touch and keyboard scroll verified",viewport.width,viewport.height,scrollStyles.length+knownStyles.length,target.id);
  await page.close();
 }
 }finally{await browser.close();}
