@@ -45,3 +45,18 @@ html body > #diamondAssistantPanel:not([hidden]) > .dl-ai-composer-flow-spacer{d
 
 /* Move the entire Direct Messages hit target and border down together. */
 html body #dmHomeButton{margin-top:6px!important;}
+
+/* Host sizing only. One fixed square left hit target on every text composer.
+ * Older mobile rules were 28x36 and could leave padded buttons visibly warped. */
+html body form:is(#messageForm,#dmMessageForm,#createdServerMessageForm).dl-discord-composer > .dl-composer-left-add,
+html body form.dl-discord-composer > .dl-composer-left-add {
+ box-sizing:border-box!important;flex:0 0 42px!important;width:42px!important;min-width:42px!important;max-width:42px!important;
+ height:42px!important;min-height:42px!important;max-height:42px!important;aspect-ratio:1!important;
+ padding:0!important;align-self:center!important;align-items:center!important;justify-content:center!important;
+ border-radius:50%!important;line-height:1!important;font:26px/1 system-ui,sans-serif!important;
+ transform:none!important;letter-spacing:0!important;
+}
+html body form.dl-discord-composer > input[type="text"]{flex:1 1 0%!important;min-width:0!important;width:0!important;}
+html body #diamondAssistantTextForm > [data-lounge-composer-plus]:not(:empty){flex:0 0 auto!important;min-width:max-content!important;align-self:center!important;}
+html body #diamondAssistantTextForm > textarea{flex:1 1 0!important;width:0!important;min-width:0!important;}
+@media(pointer:coarse){html body form.dl-discord-composer > .dl-composer-left-add{flex-basis:42px!important;}}
