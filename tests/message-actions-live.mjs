@@ -4,7 +4,7 @@ const root="https://diamond-lounge.pages.dev",core="https://diamond-support-ai.j
 for(let i=0;i<35;i++){
  try{
   const [home,dash,shared]=await Promise.all([fetch(root+"/?actions="+Date.now()).then(r=>r.text()),fetch(root+"/dashboard?actions="+Date.now()).then(r=>r.text()),fetch("https://diamondchat.pages.dev/diamond-message-actions.js",{cache:"no-store"}).then(r=>r.text())]);
-  if(home.includes("landing-support.js?v=17")&&dash.includes("assistant.js?v=36")&&dash.includes("supportbot.js?v=31")&&dash.includes("voice-dock-fix.css?v=22")&&home.includes("diamond-message-actions.js")&&dash.includes("diamond-message-actions.js")&&shared.includes("editMode"))break;
+  if(home.includes("landing-support.js?v=18")&&dash.includes("assistant.js?v=37")&&dash.includes("supportbot.js?v=32")&&dash.includes("voice-dock-fix.css?v=22")&&home.includes("diamond-composer.js")&&home.includes("diamond-message-actions.js")&&dash.includes("diamond-message-actions.js")&&shared.includes("editMode"))break;
  }catch{}
  if(i===34)throw Error("Timed out waiting for exact message action release");
  await new Promise(r=>setTimeout(r,4000));
@@ -13,7 +13,8 @@ const browser=await chromium.launch({headless:true});
 async function create(mobile){
  const context=await browser.newContext(mobile?{viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2}:{viewport:{width:1363,height:900}});
  await context.addInitScript(()=>{
-   window.__copies=[];window.__shares=[];
+   window.__copies=[];window.__shares=[];window.__micCalls=0;
+   Object.defineProperty(window,"SpeechRecognition",{configurable:true,value:class{constructor(){window.__micCalls++;}start(){}stop(){}abort(){}}});
    Object.defineProperty(navigator,"clipboard",{configurable:true,value:{writeText:async text=>{window.__copies.push(text);}}});
    Object.defineProperty(navigator,"share",{configurable:true,value:async payload=>{window.__shares.push(payload);}});
  });
@@ -29,6 +30,19 @@ async function create(mobile){
 async function actionTest(page,requests,scope,input,conversation,submit){
  await page.waitForFunction(()=>!!window.DiamondMessageActions);
  const initial=requests.length;
+ const form=page.locator(input).locator("xpath=ancestor::form");
+ await page.waitForFunction(selector=>document.querySelector(selector)?.closest("form")?.dataset.diamondComposer==="canonical",input);
+ assert.equal(await page.locator(input).evaluate(el=>el.tagName),"TEXTAREA");
+ assert.equal(await form.locator('button[type="submit"]:visible').count(),0,"no local send arrow");
+ const launcher=form.getByRole("button",{name:"Open Diamond options"});assert.ok(await launcher.isVisible());assert.match(await launcher.locator("img").getAttribute("src"),/diamondchat\.pages\.dev\/api\/brand-logo/);
+ await launcher.click();const menu=form.getByRole("group",{name:"Diamond options"});assert.ok(await menu.isVisible());
+ assert.equal(await menu.getByRole("button",{name:"Voice typing"}).count(),1);assert.equal(await menu.getByRole("button",{name:"Talk to Diamond"}).count(),1);
+ assert.equal(await menu.getByText("Think deeper").count(),0);assert.equal(await menu.getByText("Share a selected tab").count(),0);
+ page.once("dialog",dialog=>dialog.dismiss());await menu.getByRole("button",{name:"Voice typing"}).click();assert.equal(await page.evaluate(()=>window.__micCalls),0,"declining voice consent starts no microphone");
+ await page.locator(input).click();assert.ok(await menu.isHidden(),"draft click closes options without dismissing host");
+ await page.locator(input).fill("Test line");await page.locator(input).press("Shift+Enter");assert.ok((await page.locator(input).inputValue()).includes("\n"));assert.equal(requests.length,initial);
+ await page.locator(input).fill("");
+ console.log("Canonical shared composer, permissions, keyboard and menu verified",scope);
  const send=async text=>{await page.locator(input).fill(text);await page.locator(input).press("Enter");await page.waitForFunction(()=>document.querySelector(".diamond-user-message-actions"),{timeout:10000});await page.waitForFunction(({scope,text})=>document.querySelector(scope)?.textContent.includes("Diamond reply: "+text),{scope,text});};
  await send("First private test text");await send("Later private test text");
  const actions=page.locator(scope+" .diamond-user-message-actions").first();
