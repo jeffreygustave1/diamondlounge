@@ -9720,6 +9720,15 @@ document.addEventListener("pointerdown", (event) => {
         const origin = mobileExpansionOrigins.get(tile);
         const stage = origin?.stage || stageFrom(tile);
         if (expanded && !stage) return;
+        if(window.DiamondVoiceStageLayout?.owns(stage)){
+            if(expanded){document.querySelectorAll(".dl-media-expanded").forEach(other=>{if(other!==tile)setExpanded(other,false);});tile.classList.add("dl-media-expanded");expandedTiles.add(tile);stage.classList.add("dl-media-stage-expanded");}
+            else{tile.classList.remove("dl-media-expanded","dl-screen-share-expanded");expandedTiles.delete(tile);tile.querySelector(".dl-media-minimize")?.remove();if(!stage.querySelector(".dl-media-expanded"))stage.classList.remove("dl-media-stage-expanded");}
+            tile.setAttribute("aria-expanded",String(expanded));
+            if(tile.matches(".created-server-screen-share-tile")){tile.classList.toggle("dl-screen-share-expanded",expanded);const control=tile.querySelector(".dl-screen-share-expand");if(control){control.textContent=expanded?"Minimize":"Expand";control.setAttribute("aria-label",expanded?"Minimize shared screen":"Expand shared screen");}}
+            window.DiamondVoiceStageLayout.refresh(stage);window.dispatchEvent(new CustomEvent("diamond-media-expanded-change"));
+            if(expanded){stage.scrollTop=0;stage.scrollLeft=0;}
+            return;
+        }
         const stageItem = origin?.stageItem ||
             (tile.parentElement?.parentElement === stage ? tile.parentElement : tile);
         if (expanded) {
