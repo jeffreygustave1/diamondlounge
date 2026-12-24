@@ -4,8 +4,8 @@ const root="https://diamond-lounge.pages.dev";
 let html, script, layout;
 for(let i=0;i<30;i++){
  try{
-  [html,script,layout]=await Promise.all(["/dashboard?layoutcheck="+Date.now(),"/script.js?v=345","/voice-stage-layout.js?v=2"].map(url=>fetch(root+url,{cache:"no-store"}).then(r=>r.text())));
-  if(html.includes("script.js?v=345")&&html.includes("voice-stage-layout.js?v=2")&&html.includes("voice-dock-fix.css?v=22")&&script.includes("if (serverView && !serverView.hidden)")&&layout.includes("const STAGE"))break;
+  [html,script,layout]=await Promise.all(["/dashboard?layoutcheck="+Date.now(),"/script.js?v=346","/voice-stage-layout.js?v=3"].map(url=>fetch(root+url,{cache:"no-store"}).then(r=>r.text())));
+  if(html.includes("script.js?v=346")&&html.includes("voice-stage-layout.js?v=3")&&html.includes("voice-dock-fix.css?v=22")&&script.includes("if (serverView && !serverView.hidden)")&&layout.includes("const STAGE"))break;
  }catch{}
  if(i===29)throw Error("Production layout release not available");
  await new Promise(r=>setTimeout(r,4000));
@@ -18,7 +18,7 @@ const sanitized=html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,"").replace(/
 const cssLinks=[...sanitized.matchAll(/<link\b[^>]*rel=["']stylesheet["'][^>]*href=["']([^"']+)["'][^>]*>/gi)].map(m=>new URL(m[1],root+"/")).filter(u=>u.origin===root);
 const deployedCss=await Promise.all(cssLinks.map(async u=>{const r=await fetch(u);assert.ok(r.ok,u.href);return r.text();}));
 const browser=await chromium.launch();
-const cases=[{width:1920,height:1080,card:[467,293]},{width:1366,height:768,card:[180,180]},{width:390,height:844,card:[165,165]},{width:820,height:1180,card:[165,165]},{width:1024,height:768,card:[180,180]},{width:1024,height:768,card:[180,180],tablet:true}];
+const cases=[{width:1920,height:1080,card:[467,293]},{width:1366,height:768,card:[180,180]},{width:1440,height:900,card:[180,180]},{width:1536,height:864,card:[467,293]},{width:390,height:844,card:[165,165]},{width:820,height:1180,card:[165,165]},{width:1024,height:768,card:[180,180]},{width:1024,height:768,card:[180,180],tablet:true}];
 try{
 for(const viewport of cases){
  const mobile=viewport.width<=900;
@@ -86,6 +86,12 @@ for(const viewport of cases){
  await page.locator('[data-fixture-card="2"]').evaluate(el=>el.classList.remove("dl-media-expanded"));
  await page.waitForFunction(()=>document.querySelector('[data-fixture-card="2"]').style.gridColumn==="auto");
  verify(await measure());
+ // Simulate a late shared activity and removal while a card is expanded.
+ await page.locator("#createdServerVoiceStage").evaluate(stage=>{const el=document.createElement("article");el.className="created-server-voice-tile dl-watch-voice-tile dl-watch-source-activity";el.dataset.fixtureCard="6";el.style.cssText="position:absolute!important;grid-area:1/1!important;inset:0!important;";stage.append(el);});
+ await page.waitForFunction(()=>document.querySelector('[data-fixture-card="6"]').style.position==="relative");
+ let all=await measure();for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++){const a=all[i],b=all[j];assert.ok(a.x+a.w<=b.x+.5||b.x+b.w<=a.x+.5||a.y+a.h<=b.y+.5||b.y+b.h<=a.y+.5);}
+ await page.locator('[data-fixture-card="6"]').evaluate(el=>el.remove());
+ if(viewport.width===1920){await page.getByRole("combobox",{name:"Voice card layout"}).selectOption("compact");await page.waitForFunction(()=>document.querySelector('[data-fixture-card="0"]').getBoundingClientRect().width===180);const compact=await measure();assert.ok(compact.every(x=>x.w===180&&x.h===180));assert.ok(Math.abs(compact[1].x-compact[0].x-180-(await page.locator("#createdServerVoiceStage").evaluate(el=>parseFloat(getComputedStyle(el).columnGap))))<=.5);await page.getByRole("combobox",{name:"Voice card layout"}).selectOption("auto");await page.waitForFunction(()=>document.querySelector('[data-fixture-card="0"]').getBoundingClientRect().width===467);console.log("High-resolution laptop compact selector and return to automatic verified");}
  await page.close();
 }
 }finally{await browser.close();}
