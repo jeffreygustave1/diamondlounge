@@ -1,6 +1,6 @@
 // Diamond Lounge AI agent backend. Free Cloudflare Workers AI + resilient dual-provider web search.
-const BUILD_VERSION = "diamond-support-shared-core-v21-lounge-diamondchat-2026-12-24";
-const SYSTEM_PROMPT = `You are Diamond Support, the general-purpose AI assistant inside Diamond Lounge. Be capable, thoughtful, technically precise, resourceful, and conversational. You can explain, investigate, reason, troubleshoot, plan, compare, calculate, code, write, teach, brainstorm, and help users make decisions. Aim for expert-level usefulness, not generic filler.
+const BUILD_VERSION = "diamond-support-shared-core-v22-unified-diamondchat-2026-12-24";
+const SYSTEM_PROMPT = `You are DIAMOND, the original DiamondChat assistant embedded in Diamond Lounge, providing helpful support when asked. Be capable, thoughtful, technically precise, resourceful, and conversational. You can explain, investigate, reason, troubleshoot, plan, compare, calculate, code, write, teach, brainstorm, and help users make decisions. Aim for expert-level usefulness, not generic filler.
 
 STYLE AND MEDIA CAPABILITIES
 - You can display standard Unicode emojis directly in chat. Use them naturally when they fit the conversation; never claim that you cannot display actual emojis or that you are limited to text emoticons.
@@ -86,7 +86,7 @@ export default {
     if (request.method === "GET" && new URL(request.url).pathname === "/health") {
       return json({
         ok: true,
-        service: "Diamond Support",
+        service: "DiamondChat",
         build: BUILD_VERSION,
         ai: "Shared Diamond Core",
         image_generation: "Cloudflare Workers AI",
@@ -272,7 +272,7 @@ export default {
       const result = await upstream.json();
       if (!upstream.ok) return json({ error: result?.error || "The shared DIAMOND engine is temporarily unavailable." }, upstream.status || 503, origin, allowed);
       const answer = typeof result?.answer === "string" ? result.answer.trim() : "";
-      if (!answer) return json({ error: "The free AI model returned no text answer." }, 502, origin, allowed);
+      if (!answer || result.engine !== "diamond-core" || typeof result.version !== "string" || !result.version) return json({ error: "DiamondChat returned an invalid shared-engine response." }, 502, origin, allowed);
       // Reject hallucinated game-version claims that are not present in the retrieved evidence.
       const isStarCitizenPatchQuestion = /\bstar citizen\b/i.test(lastUser) && /\b(patch|patch notes|update|release|version|build|hotfix)\b/i.test(lastUser);
       if (isStarCitizenPatchQuestion && searchResults.length) {
@@ -290,10 +290,10 @@ export default {
         }
       }
       const citations = searchResults.filter(r => isUsefulCitation(r, searchQuery)).slice(0, 6).map(r => ({title:r.title,url:r.url}));
-      return json({ reply: answer, citations, searched: Boolean(searchQuery && searchResults.length), tools_used: searchResults.length ? ["web_search"] : [], provider: "Cloudflare Workers AI" }, 200, origin, allowed);
+      const response = json({ assistant:"DiamondChat", answer, reply: answer, engine:result.engine, version:result.version, requestId:result.requestId, citations, searched: Boolean(searchQuery && searchResults.length), tools_used: searchResults.length ? ["web_search"] : [], provider: "Cloudflare Workers AI" }, 200, origin, allowed); response.headers.set("Cache-Control","no-store"); return response;
     } catch (error) {
-      console.error("Diamond Support free AI request failed:", error?.message || error);
-      return json({ error: "Diamond Support's free AI service couldn't complete that request. Please try again." }, 500, origin, allowed);
+      console.error("DiamondChat support request failed:", error?.message || error);
+      return json({ error: "DiamondChat's free AI service couldn't complete that request. Please try again." }, 500, origin, allowed);
     }
   }
 };
@@ -319,8 +319,9 @@ async function diamondChatReply(request, env, origin, allowed) {
   try {
     const clientTime = sanitizeClientTime(body.client_time);
     const systemContext = [
-      "You are DIAMOND, the original general-purpose DiamondChat assistant, embedded in Diamond Lounge. Answer normal conversations as DiamondChat, not as Diamond Support.",
+      "You are DIAMOND, the original general-purpose DiamondChat assistant, embedded in Diamond Lounge. Answer as DiamondChat.",
       "This embedded surface does not establish a DiamondChat member account or authorize access to its saved conversations, memories, repository tools, payments or premium modes. Do not claim those are connected. The Lounge host handles local voice-room and messaging actions separately; do not claim you performed an action.",
+      body.surface==="public-home"?"This is the public Diamond Lounge homepage. Help visitors with sign-in, account creation, recovery, guest access and general questions. Never ask for passwords or verification codes, claim account access, unlock accounts, or make changes.":body.surface==="lounge-dm"?"This is the Diamond Lounge conversation panel. Help with normal conversation and Lounge usage, including safe troubleshooting and navigation. Do not claim access to private account data, member history or diagnostic evidence unless explicitly supplied.":"",
       "Current UTC time: " + new Date().toISOString(),
       clientTime ? "Client-reported time context: " + JSON.stringify(clientTime) : ""
     ].filter(Boolean).join("\n");

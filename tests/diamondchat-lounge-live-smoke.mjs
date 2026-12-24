@@ -4,7 +4,7 @@ const root="https://diamond-lounge.pages.dev",healthUrl="https://diamond-support
 for(let i=0;i<35;i++){
  try{
   const [html,health,fit]=await Promise.all([fetch(root+"/dashboard?check="+Date.now()).then(r=>r.text()),fetch(healthUrl).then(r=>r.json()),fetch("https://diamondchat.pages.dev/diamond-gif-fit.css?v=20261222.1",{cache:"no-store"}).then(r=>r.text())]);
-  if(html.includes("assistant.js?v=32")&&health.build==="diamond-support-shared-core-v21-lounge-diamondchat-2026-12-24"&&fit.includes("--diamondchat-logo-fit-diameter:"))break;
+  if(html.includes("assistant.js?v=32")&&health.build==="diamond-support-shared-core-v22-unified-diamondchat-2026-12-24"&&fit.includes("--diamondchat-logo-fit-diameter:"))break;
  }catch{}
  if(i===34)throw new Error("Timed out waiting for the exact Lounge & Worker release");
  await new Promise(resolve=>setTimeout(resolve,4000));
@@ -44,6 +44,19 @@ const verifyOptical=(logo,label)=>{
 };
 
 try {
+ const publicCtx=await browser.newContext({viewport:{width:1363,height:900}});
+ const publicPage=await publicCtx.newPage();
+ await publicPage.goto(root+"/?check="+Date.now(),{waitUntil:"domcontentloaded"});
+ await publicPage.locator("#landingSupportOpen").click();
+ assert.equal(await publicPage.locator("#landingSupportTitle").textContent(),"DiamondChat");
+ assert.match(await publicPage.locator(".landing-support-identity [data-diamondchat-logo-slot] img").getAttribute("src"),/diamondchat\.pages\.dev\/api\/brand-logo/);
+ const publicResponse=publicPage.waitForResponse(r=>r.url().endsWith("/diamondchat")&&r.request().method()==="POST",{timeout:60000});
+ await publicPage.locator("#landingSupportInput").fill("Reply with LOUNGE PUBLIC DIAMONDCHAT OK");
+ await publicPage.locator("#landingSupportInput").press("Enter");
+ const pr=await publicResponse,pd=await pr.json();assert.ok(pr.ok(),JSON.stringify(pd));assert.equal(pd.assistant,"DiamondChat");assert.equal(pd.engine,"diamond-core");assert.ok(pd.version&&pd.answer);
+ await publicPage.waitForFunction(()=>document.querySelector("#landingSupportPanel")?.dataset.diamondchatEngine==="diamond-core");
+ console.log("Public homepage DiamondChat canonical response verified",pd.version);
+ await publicCtx.close();
  for(const mobile of [false,true]){
   const context=await browser.newContext(mobile?{viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2}:{viewport:{width:1363,height:900}});
   const page=await context.newPage();
@@ -100,6 +113,19 @@ try {
   await page.keyboard.press("Escape");await panel.waitFor({state:"hidden"});
   const closed=await state(page);assert.equal(closed.locked,false);assert.equal(closed.inert,false);assert.equal(closed.nav,locked.nav);assert.deepEqual(closed.scroll,locked.scroll);
   await page.locator("#mainServerButton").click();assert.ok(await page.locator("#defaultServerActionMenu").isVisible(),"background launcher works again");
+  if(!mobile){
+   await page.locator("#mainServerButton").click();
+   await page.locator("#dmHomeButton").click();
+   await page.locator("#supportBotOpen").click();
+   assert.equal(await page.locator("#supportBotTitle").textContent(),"DiamondChat");
+   assert.match(await page.locator("#supportBotView [data-diamondchat-logo-slot] img").getAttribute("src"),/diamondchat\.pages\.dev\/api\/brand-logo/);
+   const dmResponse=page.waitForResponse(r=>r.url().endsWith("/diamondchat")&&r.request().method()==="POST",{timeout:60000});
+   await page.locator("#supportBotInput").fill("Reply with LOUNGE DM DIAMONDCHAT OK");
+   await page.locator("#supportBotInput").press("Enter");
+   const dr=await dmResponse,dd=await dr.json();assert.ok(dr.ok(),JSON.stringify(dd));assert.equal(dd.assistant,"DiamondChat");assert.equal(dd.engine,"diamond-core");assert.ok(dd.version&&dd.answer);
+   await page.waitForFunction(()=>document.querySelector("#supportBotView")?.dataset.diamondchatEngine==="diamond-core");
+   console.log("Guest DM DiamondChat canonical response verified",dd.version);
+  }
   console.log(mobile?"Mobile touch/keyboard/modal check passed":"Desktop logo, canonical chat & modal check passed");
   await context.close();
  }

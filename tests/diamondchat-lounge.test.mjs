@@ -55,3 +55,6 @@ test("assistant modal guards global drawer, media and watch handlers without sto
  assert.match(nav,/if \(assistantOpen\(\) \|\| !start/);
  assert.match(watch,/if \(overlay\.hidden \|\| document\.documentElement\.classList\.contains\("dl-assistant-background-locked"\)\)/);
 });
+
+
+test("both Lounge help surfaces use the original DiamondChat adapter and never automatically attach memory",()=>{const landing=read("landing-support.js"),dm=read("supportbot.js"),home=read("index.html"),dash=read("dashboard.html");assert.match(landing,/workers\.dev\/diamondchat/);assert.match(landing,/surface:"public-home"/);assert.match(dm,/DIAMOND_AI_ENDPOINT\+"\/diamondchat"/);assert.match(dm,/surface:"lounge-dm"/);assert.match(dm,/consumeReviewedReport/);assert.match(dm,/project_memory:""/);assert.match(home,/landingSupportTitle">DiamondChat/);assert.match(dash,/supportBotTitle">DiamondChat/);assert.doesNotMatch(home,/landingSupportTitle">Diamond Support/);assert.doesNotMatch(dash,/supportBotTitle">Diamond Support/);});

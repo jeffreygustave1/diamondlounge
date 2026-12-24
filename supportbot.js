@@ -1,4 +1,4 @@
-// Diamond Support — browser-aware troubleshooting assistant.
+// DiamondChat — browser-aware troubleshooting assistant.
 // Captures a bounded sample of browser errors to help diagnose user-reported problems.
 // Adds source context and presents AI-generated repair proposals for owner review and PR submission.
 // Watchdog reports are collected by the canonical opt-in component only.
@@ -12,12 +12,7 @@ const DIAMOND_REPAIR_PATHS = new Set([
 ]);
 import { auth, db } from "./firebase.js";
 import { doc as firestoreDoc, getDoc, setDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
-const DIAMOND_GENERAL_SYSTEM = `You are Diamond Support, a capable, thoughtful, conversational AI assistant inside Diamond Lounge—not merely a web-search chatbot.
-Use strong reasoning to solve problems, explain, compare, plan, brainstorm, write, code, teach, troubleshoot, and carry context across turns. Understand what the user means, infer reasonable intent, and ask one concise clarifying question only when genuinely needed.
-Use live web search when freshness, verification, or source evidence matters (current news, schedules, prices, policies, releases, live events, etc.). Do not search for every question: solve stable knowledge and reasoning tasks directly. When searching, synthesize multiple useful sources, prefer official sources, include citations, and clearly separate facts from uncertainty.
-Remember the conversation within this chat and use prior turns naturally. If the user says "that", "it", "continue", or asks a follow-up, resolve it from recent conversation rather than treating it as a brand-new question.
-Be proactive about useful next steps, but don't claim capabilities, live data, actions, or tests you haven't actually performed. Friendly, concise, practical, and intellectually curious.`;
-const DIAMOND_SUPPORT_SYSTEM = `You are Diamond Support AI, a code-aware diagnostic and repair-proposal agent for DIAMOND LOUNGE.
+const DIAMOND_SUPPORT_SYSTEM = `You are DiamondChat, a code-aware diagnostic and repair-proposal agent for DIAMOND LOUNGE.
 
 Analyze supplied repository excerpts and browser diagnostics before answering. Cross-reference files/functions where possible. For scan requests, inspect the supplied files for mismatched DOM IDs, event wiring, imports, undefined symbols, async/error handling, Firebase permission/data mismatches, UI state bugs, and security risks. Treat the repository snapshot status report as authoritative about which files were retrieved, failed, omitted, or truncated; never describe the snapshot as comprehensive when files are missing or truncated. Explain the coverage limits.
 
@@ -38,7 +33,7 @@ Retrieval transparency: The repository manifest and supplied supportbot.js sourc
 Website includes profiles, messages/DMs, servers/channels, voice, video, screensharing, activities and entitlements. Firebase Storage has a free-plan limitation; don't recommend paid upgrades.`;
 const view=document.getElementById("supportBotView"),openBtn=document.getElementById("supportBotOpen"),chat=document.getElementById("supportBotChat"),choices=document.getElementById("supportBotChoices"),reset=document.getElementById("supportBotReset"),form=document.getElementById("supportBotForm"),input=document.getElementById("supportBotInput"),sendButton=document.getElementById("supportBotSend");
 const topics=["Account or login","Profile or avatar","Messages and DMs","Voice or microphone","Camera or video","Screen sharing","Servers or channels","Website bugs"];
-let history=[],busy=false,projectSnapshotPromise=null;
+let history=[],sharedHistory=[],busy=false,projectSnapshotPromise=null;
 async function getProjectSnapshot(focus="",diagnosticReport=""){
  if(projectSnapshotPromise)return projectSnapshotPromise;
  projectSnapshotPromise=(async()=>{
@@ -268,7 +263,7 @@ function bubble(text,kind="bot",sources=[],toolsUsed=[]){
    }catch(error){button.textContent="Copy failed";setTimeout(()=>{button.textContent="Copy";},1800);}
   });
   actionButton("Share",async event=>{
-   const button=event.currentTarget;const payload={title:"DIAMOND Support",text:message.textContent};
+   const button=event.currentTarget;const payload={title:"DiamondChat",text:message.textContent};
    try{
     if(navigator.share)await navigator.share(payload);
     else{await copyText(payload.text);button.textContent="Copied to share";}
@@ -447,12 +442,14 @@ async function send(message){
  if(sendButton)sendButton.disabled=true;
  input.disabled=true;
  choices.replaceChildren();
- bubble("Diamond is investigating…","bot");
+ bubble("DiamondChat is thinking…","bot");
  const thinking=chat.lastElementChild;
  try{
-  const projectMemory=await loadDiamondProjectMemory();
+  // Explicit owner memory commands remain local; ordinary chat never attaches project memory.
   const watchdogReport=window.DiamondLoungeWatchdog?.consumeReviewedReport?.(value)||"";
-  const appRequest=!!watchdogReport||isDiamondLoungeRequest(value);
+  const appRequest=!!watchdogReport||(/\b(audit|scan|repair|inspect|diagnose|investigat\w*|source code|code review|debug)\b/i.test(value)&&isDiamondLoungeRequest(value));
+  const freshRequest=/\b(search (?:the )?(?:web|internet|online)|look up|research|latest|current|today|right now|news|recent|patch notes)\b/i.test(value);
+  const useSupportTools=appRequest||freshRequest;
   const auditRequest=/(audit|diagnos|inspect|investigat|technical|review)/i.test(value);
   const snapshot=appRequest
    ? await getProjectSnapshot(value,watchdogReport)
@@ -460,41 +457,44 @@ async function send(message){
   const errorText=watchdogReport?"A member-reviewed local Watchdog report is attached.":"No member-reviewed diagnostics were attached.";
   const currentPrompt=appRequest
    ? DIAMOND_SUPPORT_SYSTEM+"\n\nCurrent user request: "+value.slice(0,650)+"\n\nRecent browser diagnostics (bounded):\n"+errorText
-   : DIAMOND_GENERAL_SYSTEM+"\n\nUser question: "+value;
-  const messages=[{role:"user",content:currentPrompt.slice(0,3800)}];
+   : "";
+  const messages=appRequest?[{role:"user",content:currentPrompt.slice(0,3800)}]:[];
   if(appRequest){
    messages.push({role:"user",content:snapshot.manifest.slice(0,3800)});
    for(const chunk of snapshot.chunks.slice(0,auditRequest?14:8))messages.push({role:"user",content:chunk.slice(0,3800)});
   }
   // Preserve recent conversational context, including the first exchange, without duplicating the current question.
   // Reserve slots for the system context, retrieval manifest, source excerpts and current request.
-  const priorTurns=history.slice(0,-1).slice(-(auditRequest?1:4)).map(m=>({role:m.role,content:String(m.content||"").slice(0,900)}));
+  const priorTurns=sharedHistory.slice(-(auditRequest?1:4)).map(m=>({role:m.role,content:String(m.content||"").slice(0,900)}));
   messages.push(...priorTurns,{role:"user",content:value.slice(0,1500)});
-  const response=await fetch(DIAMOND_AI_ENDPOINT,{
+  const response=await fetch(useSupportTools?DIAMOND_AI_ENDPOINT:DIAMOND_AI_ENDPOINT+"/diamondchat",{
    method:"POST",
    headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({
+   body:JSON.stringify(useSupportTools?{
        messages:messages.slice(-18),
        app_context:null, // Watchdog report is the only reviewed diagnostic payload.
        watchdog_report:watchdogReport,
-       project_memory:projectMemory.slice(-3500),
+       project_memory:"",
        client_time:{captured_at:new Date().toISOString(),time_zone:Intl.DateTimeFormat().resolvedOptions().timeZone||""}
-      })
+      }:{message:value.slice(0,1500),history:priorTurns,surface:"lounge-dm",client_time:{captured_at:new Date().toISOString(),time_zone:Intl.DateTimeFormat().resolvedOptions().timeZone||""}})
   });
   let data={};
   try{data=await response.json();}catch(error){}
   if(!response.ok){
    let detail=data.error?": "+String(data.error).slice(0,240):"";
-   throw new Error("Support service returned HTTP "+response.status+detail);
+   throw new Error("DiamondChat returned HTTP "+response.status+detail);
   }
   thinking.remove();
-  const rawAnswer=String(data.reply||"The support service returned an empty reply. Please try again.");
+  if(data.assistant!=="DiamondChat"||data.engine!=="diamond-core"||!data.version||!String(data.answer||"").trim())throw new Error("Could not verify a DiamondChat response. "+String(data.reply||"Please try again."));
+  view.dataset.diamondchatEngine=data.engine;view.dataset.diamondchatVersion=data.version;
+  const rawAnswer=String(data.answer);
   const answer=parseRepairAnswer(rawAnswer);
   bubble(answer,"bot",data.citations||[],data.tools_used||[]);
   history.push({role:"assistant",content:rawAnswer});
+  if(!appRequest){sharedHistory.push({role:"user",content:value},{role:"assistant",content:rawAnswer});sharedHistory=sharedHistory.slice(-8);}
  }catch(error){
   thinking.remove();
-  bubble("I couldn't reach the support service just now. "+(error.message||"Request failed.")+" Your issue hasn't been diagnosed yet. Please try sending your message again in a moment.","bot");
+  bubble("I couldn't reach DiamondChat just now. "+(error.message||"Request failed.")+" Your issue hasn't been diagnosed yet. Please try sending your message again in a moment.","bot");
  }finally{
   busy=false;
   input.disabled=false;
@@ -508,8 +508,8 @@ let supportConversationStarted=false;
 function start(force=false){
  if(supportConversationStarted&&!force)return;
  supportConversationStarted=true;
- chat.replaceChildren();history=[];
- bubble("Hi! I'm Diamond Support 💎. Ask me anything, or tell me what you need help with in Diamond Lounge.\n\nOwner memory commands: remember: ..., show memory, and forget memory.","bot");
+ chat.replaceChildren();history=[];sharedHistory=[];
+ bubble("Hi! I'm DiamondChat 💎. Ask me anything, or tell me what you need help with in Diamond Lounge.\n\nOwner memory commands: remember: ..., show memory, and forget memory.","bot");
  topicButtons();input.value="";
 }
 form?.addEventListener("submit",e=>{e.preventDefault();send(input.value);});
