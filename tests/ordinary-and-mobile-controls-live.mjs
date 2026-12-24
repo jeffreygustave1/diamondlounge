@@ -4,8 +4,8 @@ const root="https://diamond-lounge.pages.dev";
 let html,script,chrome,watch,composer,stageLayout;
 for(let i=0;i<30;i++){
  try{
-  [html,script,chrome,watch,composer,stageLayout]=await Promise.all([root+"/dashboard?controls="+Date.now(),root+"/script.js?v=353",root+"/mobile-voice-chrome.js?v=2",root+"/watch-feature-youtube-v1.js?layout=12","https://diamondchat.pages.dev/diamond-composer.js",root+"/voice-stage-layout.js?v=9"].map(u=>fetch(u,{cache:"no-store"}).then(r=>r.text())));
-  if(html.includes("script.js?v=353")&&html.includes("watch-feature-youtube-v1.js?layout=12")&&watch.includes('let pressed=null,lastPointerAction')&&html.includes("voice-dock-fix.css?v=28")&&html.includes("style.css?v=403")&&script.includes('variant:"host-actions"')&&watch.includes("data-dl-watch-empty-open")&&composer.includes("host-actions")&&stageLayout.includes("layoutCardInternals"))break;
+  [html,script,chrome,watch,composer,stageLayout]=await Promise.all([root+"/dashboard?controls="+Date.now(),root+"/script.js?v=353",root+"/mobile-voice-chrome.js?v=3",root+"/watch-feature-youtube-v1.js?layout=12","https://diamondchat.pages.dev/diamond-composer.js",root+"/voice-stage-layout.js?v=9"].map(u=>fetch(u,{cache:"no-store"}).then(r=>r.text())));
+  if(html.includes("lounge-composer-layout.css?v=4")&&html.includes("script.js?v=353")&&html.includes("watch-feature-youtube-v1.js?layout=12")&&watch.includes('let pressed=null,lastPointerAction')&&html.includes("voice-dock-fix.css?v=28")&&html.includes("style.css?v=403")&&script.includes('variant:"host-actions"')&&watch.includes("data-dl-watch-empty-open")&&composer.includes("host-actions")&&stageLayout.includes("layoutCardInternals"))break;
  }catch{}
  if(i===29)throw Error("Live controls release not available");
  await new Promise(r=>setTimeout(r,4000));
@@ -22,8 +22,9 @@ const sizing=watch.slice(watch.indexOf("  function applyResponsiveWatchTileSizin
 assert.ok(sizing.includes("actualPlayer"));
 const browser=await chromium.launch();
 try{
- for(const mobile of [false,true]){
-  const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1366,height:768},isMobile:mobile,hasTouch:mobile});
+ for(const [width,height] of [[1366,768],[390,844],[320,740],[820,1180],[1920,1080]]){
+  const mobile=width<=900, geometryOnly=width!==1366&&width!==390;
+  const page=await browser.newPage({viewport:{width,height},isMobile:mobile,hasTouch:mobile});
   await page.route("**/*",route=>route.request().url()===root+"/control-fixture"?route.fulfill({contentType:"text/html",body:markup}):route.abort());
   await page.goto(root+"/control-fixture");for(const source of css)await page.addStyleTag({content:source});
   await page.addScriptTag({content:composer});await page.evaluate(()=>{window.currentUser={uid:"synthetic-member",isAnonymous:false};window.auth={currentUser:window.currentUser};});await page.addScriptTag({content:ordinary});await page.evaluate(source=>{new Function("const serverView=document.querySelector(\'#serverView\');\n"+source+"\nwindow.fixtureSyncServerPanel=syncCreatedServerPanelLayout;")();},layoutSource);
@@ -37,8 +38,11 @@ try{
    const form=page.locator("#"+formId),input=page.locator("#"+inputId),launcher=form.getByRole("button",{name:"Open message options"}),plus=form.getByRole("button",{name:"Add an attachment"});
    await launcher.waitFor({state:"visible"});assert.match(await launcher.locator("img").getAttribute("src"),/diamond-lounge\.pages\.dev\/diamond-favicon\.gif/);assert.ok((await launcher.boundingBox()).width>=40,"canonical animated options launcher must have a usable hit target");
    assert.equal(await form.locator(".dl-composer-gift,.dl-composer-gif,.dl-composer-sticker,.dl-composer-emoji").count(),0);
-   const geometry=await form.evaluate(el=>{const r=x=>x.getBoundingClientRect();const p=r(el.querySelector(".dl-composer-left-add")),i=r(el.querySelector('input[type=text]')),d=r(el.querySelector(".diamond-composer-launcher"));return {plus:p.x,input:i.x,inputRight:i.right,diamond:d.x,diamondRight:d.right,viewport:document.documentElement.clientWidth};});
+   const geometry=await form.evaluate(el=>{const r=x=>x.getBoundingClientRect();const p=r(el.querySelector(".dl-composer-left-add")),i=r(el.querySelector('input[type=text]')),d=r(el.querySelector(".diamond-composer-launcher"));return {plus:p.x,plusWidth:p.width,plusHeight:p.height,input:i.x,inputRight:i.right,diamond:d.x,diamondRight:d.right,viewport:document.documentElement.clientWidth};});
    assert.ok(geometry.plus<geometry.input&&geometry.inputRight<=geometry.diamond+2&&geometry.diamondRight<=geometry.viewport+1,JSON.stringify(geometry));
+   assert.ok(Math.abs(geometry.plusWidth-42)<1&&Math.abs(geometry.plusHeight-42)<1,JSON.stringify(geometry));
+   console.log("Composer plus 42x42 verified",formId,width,JSON.stringify(geometry));
+   if(geometryOnly){await plus.click();assert.ok(await page.getByRole("button",{name:"File upload unavailable"}).isDisabled());await page.keyboard.press("Escape");continue;}
    await launcher.click();await form.getByRole("button",{name:"Emoji",exact:true}).click();const pop=page.getByRole("dialog",{name:"Emoji"});await pop.waitFor();await pop.getByRole("searchbox",{name:"Search emojis"}).fill("diamond gem");await pop.getByRole("button",{name:"diamond gem"}).click();assert.equal(await input.inputValue(),"💎");
    await launcher.click();await form.getByRole("button",{name:"Stickers",exact:true}).click();const sticker=page.getByRole("dialog",{name:"Sticker packs"});await sticker.waitFor();await sticker.getByRole("button",{name:"💎 Diamond"}).click();assert.match(await input.inputValue(),/\[\[dl-sticker\|/);
    await launcher.click();await form.getByRole("button",{name:"Gifts",exact:true}).click();const gift=page.getByRole("dialog",{name:"Send a free gift"});await gift.waitFor();await gift.getByRole("button",{name:/Diamond Heart/}).click();assert.match(await input.inputValue(),/\[\[dl-gift\|/);
@@ -48,6 +52,7 @@ try{
    await page.evaluate(()=>{window.currentUser={uid:"synthetic-guest",isAnonymous:true};window.auth.currentUser=window.currentUser;document.dispatchEvent(new Event("diamond-lounge-auth-changed"));});await launcher.click();assert.ok(await form.getByRole("button",{name:"Emoji",exact:true}).isDisabled());await launcher.click();await plus.click();assert.ok(await page.getByText("Sign in with a member account to use message attachments.").isVisible());await page.keyboard.press("Escape");await page.evaluate(()=>{window.currentUser={uid:"synthetic-member",isAnonymous:false};window.auth.currentUser=window.currentUser;document.dispatchEvent(new Event("diamond-lounge-auth-changed"));});
    await launcher.click();assert.ok(await form.getByRole("button",{name:"Emoji",exact:true}).isEnabled(),"verified member session immediately restores actions");await launcher.click();console.log("Shared ordinary composer and genuine existing pickers verified",formId,mobile?"mobile":"desktop",JSON.stringify(geometry));
   }
+  if(geometryOnly){await page.close();continue;}
   if(mobile){
    await page.evaluate(()=>{document.querySelectorAll(".dashboard > main > section").forEach(x=>x.hidden=true);document.querySelector("#loungeView").hidden=false;document.querySelector("#loungeView").classList.add("is-voice-call");document.body.classList.remove("dm-mode");const call=document.createElement("div");call.className="created-server-voice-call dl-mobile-voice-call";call.id="fixtureVoiceCall";const stage=document.createElement("div");stage.id="loungeVoiceStage";stage.className="created-server-voice-stage";const dock=document.createElement("div");dock.className="dl-mobile-voice-panel";dock.innerHTML='<button type="button">Mute</button>';const menu=document.createElement("div");menu.id="fixtureVoiceMenu";menu.hidden=true;document.body.append(menu);call.append(stage,dock);const host=document.querySelector("#loungeVoiceCallView");host.hidden=false;host.append(call);window.DiamondVoiceStageLayout={owns:()=>true,refresh:()=>{}};});
    await page.addScriptTag({content:chrome});
