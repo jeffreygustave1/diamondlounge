@@ -4,8 +4,8 @@ const root="https://diamond-lounge.pages.dev";
 let html, script, layout, watch;
 for(let i=0;i<30;i++){
  try{
-  [html,script,layout,watch]=await Promise.all(["/dashboard?layoutcheck="+Date.now(),"/script.js?v=351","/voice-stage-layout.js?v=8","/watch-feature-youtube-v1.js?layout=8"].map(url=>fetch(root+url,{cache:"no-store"}).then(r=>r.text())));
-  if(html.includes("script.js?v=351")&&html.includes("voice-stage-layout.js?v=8")&&html.includes("watch-feature-youtube-v1.js?layout=8")&&html.includes("voice-dock-fix.css?v=28")&&script.includes("if (serverView && !serverView.hidden)")&&layout.includes("layoutCardInternals")&&watch.includes("One title belongs in the header"))break;
+  [html,script,layout,watch]=await Promise.all(["/dashboard?layoutcheck="+Date.now(),"/script.js?v=351","/voice-stage-layout.js?v=9","/watch-feature-youtube-v1.js?layout=8"].map(url=>fetch(root+url,{cache:"no-store"}).then(r=>r.text())));
+  if(html.includes("script.js?v=351")&&html.includes("voice-stage-layout.js?v=9")&&html.includes("watch-feature-youtube-v1.js?layout=8")&&html.includes("voice-dock-fix.css?v=28")&&script.includes("if (serverView && !serverView.hidden)")&&layout.includes("layoutCardInternals")&&watch.includes("One title belongs in the header"))break;
  }catch{}
  if(i===29)throw Error("Production layout release not available");
  await new Promise(r=>setTimeout(r,4000));
@@ -114,7 +114,7 @@ for(const viewport of cases){
    for(let j=i+1;j<boxes.length;j++){const b=boxes[j];assert.ok(a.x+a.w<=b.x+.5||b.x+b.w<=a.x+.5||a.y+a.h<=b.y+.5||b.y+b.h<=a.y+.5,"overlap at "+viewport.width+": "+JSON.stringify([a,b]));}
   }
  };
- await page.waitForFunction(()=>document.querySelector('[data-fixture-card="0"]').style.position==="relative");
+ await page.waitForFunction(()=>document.querySelector('[data-fixture-card="0"]').style.position==="relative"&&[1,2,4].every(i=>{const h=document.querySelector('[data-fixture-card="'+i+'"] > .dl-watch-voice-title');return h?.style.display&&(h.getBoundingClientRect().height>0);}),undefined,{timeout:5000});
  let boxes=await measure();verify(boxes);await verifyInternals();assert.equal(await page.locator("#createdServerVoiceStage").getAttribute("data-voice-size"),viewport.card[0]===467?"large":viewport.card[0]===165?"small":"compact");assert.equal(await page.getByRole("combobox",{name:"Voice card layout"}).count(),0);console.log("Automatic space-fit cards",viewport.width,viewport.height,JSON.stringify(boxes));
  if(!mobile&&viewport.card[0]===180&&!viewport.tablet){const geo=await page.locator("#createdServerVoiceStage").evaluate(stage=>{const c=getComputedStyle(stage);return {gap:parseFloat(c.columnGap),available:stage.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight)};});assert.ok(Math.abs(geo.gap-geo.available*.01)<=1);assert.ok(Math.abs(boxes[1].x-boxes[0].x-boxes[0].w-geo.gap)<=.5);const other=boxes.find(b=>b.y>boxes[0].y);if(other)assert.ok(Math.abs(other.y-boxes[0].y-boxes[0].h-geo.gap)<=.5);console.log("Laptop exact 1% card spacing",viewport.width,JSON.stringify(geo));}
  await page.locator('[data-fixture-card="2"]').evaluate(el=>el.classList.add("dl-media-expanded"));
