@@ -677,3 +677,18 @@ body.auth-page {
    actual art 95×59 inside a 107×107 transparent canvas instead of 500×316.
    Fit that art inside the finite 34/40px slot without old 6× transforms. */
 .auth-page .auth-brand > img.auth-brand-gem[src*="diamond-favicon.gif"]{object-fit:contain!important;transform:none!important;filter:none!important;flex:none;}
+
+/* Prevent a long header label or native logo from widening the layout viewport.
+   Resize the actual flex items; do not disable pinch zoom or scale the page. */
+.landing-page .landing-nav,.landing-page .landing-brand-stack,.landing-page .brand-lockup,.landing-page .landing-nav nav{min-width:0;max-width:100%;box-sizing:border-box;}
+.landing-page .brand-lockup>span{min-width:0;overflow-wrap:anywhere;white-space:normal;}
+.landing-page .landing-nav nav a{min-width:0;overflow-wrap:anywhere;}
+@media(max-width:900px){
+ .landing-page .landing-nav{height:auto;min-height:70px;gap:10px;padding-top:7px;padding-bottom:7px;}
+ .landing-page .landing-nav .brand-lockup>.brand-gem-image{width:34px!important;height:34px!important;min-width:34px;max-width:34px!important;min-height:34px;max-height:34px!important;flex:0 0 34px;object-fit:contain;transform:none!important;}
+ .landing-page .landing-brand-stack{flex:1 1 auto;gap:4px;}
+ .landing-page .landing-nav nav{flex:0 1 auto;gap:8px;flex-wrap:wrap;justify-content:flex-end;}
+ .landing-page .landing-nav nav .nav-cta{padding:8px 10px;}
+ .landing-page .landing-support-link{margin-left:16px;}
+}
+@media(max-width:365px){.landing-page .landing-nav{padding-left:12px;padding-right:12px;gap:6px;}.landing-page .brand-lockup{gap:5px;font-size:10px;}.landing-page .landing-nav nav a{font-size:11px;}}
