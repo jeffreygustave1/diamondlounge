@@ -1,0 +1,32 @@
+name: DiamondChat Lounge browser smoke
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "tests/diamondchat-lounge-live-smoke.mjs"
+      - ".github/workflows/diamondchat-lounge-browser-smoke.yml"
+permissions:
+  contents: read
+jobs:
+  live-modal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check changed application modules
+        run: |
+          node --input-type=module --check < assistant.js
+          node --input-type=module --check < script.js
+          node --input-type=module --check < mobile-nav.js
+          node --input-type=module --check < watch-feature.js
+          node --input-type=module --check < diamond-support-worker.js
+      - name: Install browser test tooling
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Verify deployed modal and shared-engine response
+        run: node tests/diamondchat-lounge-live-smoke.mjs

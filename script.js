@@ -782,6 +782,7 @@ function syncCreatedServerPanelLayout() {
 }
 window.addEventListener("resize", syncCreatedServerPanelLayout);
 
+function isDiamondAssistantModalOpen() { return document.documentElement.classList.contains("dl-assistant-background-locked"); }
 function setMobileSidebar(open) {
     if (!dashboard) return;
     const isMobile = window.matchMedia("(max-width: 900px)").matches;
@@ -794,7 +795,7 @@ function setMobileSidebar(open) {
 // sidebar closes it. The tap is consumed so it cannot activate controls behind
 // the drawer; the current voice view/player remains mounted and uninterrupted.
 document.addEventListener("click", (event) => {
-    if (!window.matchMedia("(max-width: 900px)").matches ||
+    if (isDiamondAssistantModalOpen() || !window.matchMedia("(max-width: 900px)").matches ||
         !dashboard?.classList.contains("mobile-nav-open")) return;
     const target = event.target instanceof Element ? event.target : event.target?.parentElement;
     // Watch is a body-level overlay; its controls must not close the mobile drawer.
@@ -815,7 +816,7 @@ document.addEventListener("click", (event) => {
         const origin = event.target instanceof Element ? event.target : event.target?.parentElement;
         const navOpen = Boolean(dashboard?.classList.contains("mobile-nav-open"));
         const inNav = Boolean(origin?.closest("#mobileSidebar, .mobile-sidebar"));
-        if (!mobileQuery.matches || event.touches.length !== 1 ||
+        if (isDiamondAssistantModalOpen() || !mobileQuery.matches || event.touches.length !== 1 ||
             origin?.closest(".dl-watch-overlay") ||
             (navOpen ? !inNav : !origin?.closest(".chat-area"))) {
             tracking = false;
@@ -831,6 +832,7 @@ document.addEventListener("click", (event) => {
         closing = navOpen;
     }, { passive: true, capture: true });
     document.addEventListener("touchmove", (event) => {
+        if (isDiamondAssistantModalOpen()) { tracking = false; horizontal = false; closing = false; return; }
         if (!tracking || !mobileQuery.matches || event.touches.length !== 1) return;
         const touch = event.touches[0];
         const dx = touch.clientX - startX;
@@ -843,7 +845,7 @@ document.addEventListener("click", (event) => {
         }
     }, { passive: false, capture: true });
     document.addEventListener("touchend", (event) => {
-        if (tracking && horizontal && mobileQuery.matches) {
+        if (!isDiamondAssistantModalOpen() && tracking && horizontal && mobileQuery.matches) {
             const touch = event.changedTouches[0];
             const dx = touch.clientX - startX;
             if (!closing && dx > 60) setMobileSidebar(true);
@@ -9930,7 +9932,7 @@ document.addEventListener("pointerdown", (event) => {
     };
 
     function handlePointer(event) {
-        if (event.button !== 0) return;
+        if (isDiamondAssistantModalOpen() || event.button !== 0) return;
         const tile = mediaTileFrom(event.target);
         if (!tile) return;
         // On phones, member cards expand only through their three-dot menu.
@@ -9943,12 +9945,13 @@ document.addEventListener("pointerdown", (event) => {
     }
 
     function blockDoubleClick(event) {
-        if (!mediaTileFrom(event.target)) return;
+        if (isDiamondAssistantModalOpen() || !mediaTileFrom(event.target)) return;
         event.preventDefault();
         event.stopImmediatePropagation();
     }
 
     function handleKeydown(event) {
+        if (isDiamondAssistantModalOpen()) return;
         if (event.key === "Escape") {
             document.querySelectorAll(".dl-media-expanded").forEach(tile => setExpanded(tile, false));
             return;

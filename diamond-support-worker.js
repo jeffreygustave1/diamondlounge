@@ -1,5 +1,5 @@
 // Diamond Lounge AI agent backend. Free Cloudflare Workers AI + resilient dual-provider web search.
-const BUILD_VERSION = "diamond-support-shared-core-v20-2026-12-21";
+const BUILD_VERSION = "diamond-support-shared-core-v21-lounge-diamondchat-2026-12-24";
 const SYSTEM_PROMPT = `You are Diamond Support, the general-purpose AI assistant inside Diamond Lounge. Be capable, thoughtful, technically precise, resourceful, and conversational. You can explain, investigate, reason, troubleshoot, plan, compare, calculate, code, write, teach, brainstorm, and help users make decisions. Aim for expert-level usefulness, not generic filler.
 
 STYLE AND MEDIA CAPABILITIES
@@ -113,6 +113,12 @@ export default {
     }
     if (request.method !== "POST") return json({ error: "Use POST, GET /health, or GET /diagnostics." }, 405, origin, allowed);
     if (allowed !== "*" && origin !== allowed) return json({ error: "Origin not allowed." }, 403, origin, allowed);
+    // This is DiamondChat's general conversation entry, not Diamond Support.
+    // Reuse the same public-origin guard above and the same private core binding;
+    // no new account claims, paid modes or storage are introduced.
+    if (new URL(request.url).pathname === "/diamondchat") {
+      return diamondChatReply(request, env, origin, allowed);
+    }
     if (!env.AI) return json({ error: "Free AI is not configured. Add the Workers AI binding named AI in Cloudflare." }, 503, origin, allowed);
     try {
       const body = await request.json();
@@ -291,6 +297,55 @@ export default {
     }
   }
 };
+
+
+async function diamondChatReply(request, env, origin, allowed) {
+  // All requests are protected by the existing Worker origin and method gates.
+  // This surface has no authenticated DiamondChat member session; NEVER accept
+  // a browser-supplied owner, premium mode, memory, identity or system prompt.
+  if (!env.ASSISTANT || typeof env.ASSISTANT.fetch !== "function") {
+    return json({ error: "DiamondChat's shared engine is not connected." }, 503, origin, allowed);
+  }
+  let body;
+  try { body = await request.json(); }
+  catch { return json({ error: "Invalid DiamondChat request." }, 400, origin, allowed); }
+  const message = typeof body?.message === "string" ? body.message.trim() : "";
+  if (!message) return json({ error: "Write a message first." }, 400, origin, allowed);
+  if (message.length > 4000) return json({ error: "Message is too long." }, 413, origin, allowed);
+  const history = (Array.isArray(body.history) ? body.history : []).slice(-8)
+    .filter(item => item && ["user", "assistant"].includes(item.role) && typeof item.content === "string")
+    .map(item => ({role:item.role,content:item.content.trim().slice(0,4000)}))
+    .filter(item => item.content);
+  try {
+    const clientTime = sanitizeClientTime(body.client_time);
+    const systemContext = [
+      "You are DIAMOND, the original general-purpose DiamondChat assistant, embedded in Diamond Lounge. Answer normal conversations as DiamondChat, not as Diamond Support.",
+      "This embedded surface does not establish a DiamondChat member account or authorize access to its saved conversations, memories, repository tools, payments or premium modes. Do not claim those are connected. The Lounge host handles local voice-room and messaging actions separately; do not claim you performed an action.",
+      "Current UTC time: " + new Date().toISOString(),
+      clientTime ? "Client-reported time context: " + JSON.stringify(clientTime) : ""
+    ].filter(Boolean).join("\n");
+    const upstream = await env.ASSISTANT.fetch("https://diamond-core-internal/ask", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({message, mode:"auto", history, systemContext})
+    });
+    const result = await upstream.json().catch(() => ({}));
+    if (!upstream.ok) return json({ error: result.error || "DiamondChat is temporarily unavailable." }, upstream.status || 503, origin, allowed);
+    const answer = typeof result.answer === "string" ? result.answer.trim() : "";
+    if (!answer || result.engine !== "diamond-core" || typeof result.version !== "string" || !result.version) {
+      return json({error:"DiamondChat returned an invalid shared-engine response."},502,origin,allowed);
+    }
+    const response = json({
+      assistant:"DiamondChat", answer, engine:result.engine, version:result.version,
+      mode:result.mode, requestId:result.requestId
+    },200,origin,allowed);
+    response.headers.set("Cache-Control","no-store");
+    return response;
+  } catch (error) {
+    console.error("DiamondChat embedded response failed:", String(error?.message || error).slice(0,200));
+    return json({error:"DiamondChat could not complete that request. Please try again."},503,origin,allowed);
+  }
+}
 
 async function getStarCitizenOfficialEvidence() {
   const sources = [

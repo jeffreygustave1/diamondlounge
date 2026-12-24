@@ -870,7 +870,7 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
   // Listen on document capture so this still works if other dashboard
   // handlers stop propagation on the overlay or surrounding layout.
   const closeWatchOnOutsideTap = event => {
-    if (overlay.hidden) return;
+    if (overlay.hidden || document.documentElement.classList.contains("dl-assistant-background-locked")) return;
     // The Watch Activities launcher only opens controls; it must not dismiss the
     // activity panel during pointerdown before its click handler runs.
     if (launchButtons.some(button => button === event.target || button.contains(event.target))) return;

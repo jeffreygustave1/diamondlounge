@@ -8,6 +8,7 @@
   dashboard.dataset.mobileSwipeReady = "true";
 
   const mobile = () => window.matchMedia("(max-width: 900px)").matches;
+  const assistantOpen = () => document.documentElement.classList.contains("dl-assistant-background-locked");
   const isOpen = () => dashboard.classList.contains("mobile-nav-open");
   const setOpen = (open) => {
     dashboard.classList.toggle("mobile-nav-open", !!open);
@@ -27,12 +28,12 @@
 
   let start = null;
   const startX = (event) => {
-    if (!mobile() || event.touches.length !== 1) { start = null; return; }
+    if (assistantOpen() || !mobile() || event.touches.length !== 1) { start = null; return; }
     const touch = event.touches[0];
     start = { x: touch.clientX, y: touch.clientY, open: isOpen(), target: event.target };
   };
   const finishX = (event) => {
-    if (!start || !mobile() || !event.changedTouches.length) { start = null; return; }
+    if (assistantOpen() || !start || !mobile() || !event.changedTouches.length) { start = null; return; }
     const touch = event.changedTouches[0];
     const dx = touch.clientX - start.x;
     const dy = touch.clientY - start.y;
@@ -49,7 +50,7 @@
   document.addEventListener("touchcancel", () => { start = null; }, { passive: true, capture: true });
   window.addEventListener("resize", () => { if (!mobile()) setOpen(false); }, { passive: true });
   document.addEventListener("keydown", event => {
-    if (event.key === "Escape" && isOpen()) setOpen(false);
+    if (!assistantOpen() && event.key === "Escape" && isOpen()) setOpen(false);
   });
   // Also make the existing server rail an accessible tap fallback without adding a visible menu button.
   sidebar.addEventListener("click", event => {

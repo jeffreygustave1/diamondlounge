@@ -147,5 +147,5 @@ test("automatic repair merging is limited to same-repository repair PRs after al
 
 
 test("AI Worker source advertises the audit-evidence build that will be deployed", () => {
-  assert.match(worker, /diamond-support-free-agent-v19-audit-contract-2026-12-20/);
+  assert.match(worker, /diamond-support-shared-core-v21-lounge-diamondchat-2026-12-24/);
 });

@@ -1,21 +1,25 @@
 const button=document.getElementById("diamondAssistantButton"),panel=document.getElementById("diamondAssistantPanel"),closeButton=document.getElementById("diamondAssistantClose"),listenButton=document.getElementById("diamondAssistantListen"),speechToggleButton=document.getElementById("diamondAssistantStopTalking"),statusNode=document.getElementById("diamondAssistantStatus"),textForm=document.getElementById("diamondAssistantTextForm"),textInput=document.getElementById("diamondAssistantText"),wakeWordToggle=document.getElementById("diamondAssistantWakeWord"),languageSelect=document.getElementById("diamondAssistantLanguage"),frame=document.getElementById("diamondAssistantListeningFrame"),chat=document.getElementById("diamondAssistantConversation");
 const AI_ENDPOINT="https://diamond-support-ai.jeffreygustave1.workers.dev";
+const DIAMONDCHAT_ENDPOINT=AI_ENDPOINT+"/diamondchat";
 const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-let recognition=null,listening=false,mode="push",wakeArmed=false,busy=false,speechEnabled=false,history=[],availableVoices=[],selectedVoiceURI=localStorage.getItem("diamondAssistantVoiceURI")||"";
+let recognition=null,listening=false,mode="push",wakeArmed=false,busy=false,speechEnabled=false,history=[],sharedChatHistory=[],availableVoices=[],selectedVoiceURI=localStorage.getItem("diamondAssistantVoiceURI")||"";
 function updateFrame(active){if(!frame)return;if(!active){frame.hidden=true;return;}const a=document.querySelector(".servers")?.getBoundingClientRect(),b=document.getElementById("communitySidebar")?.getBoundingClientRect(),m=document.querySelector(".dashboard > main")?.getBoundingClientRect(),left=a?.left??0,right=b?.width?b.left:m?.right??innerWidth;Object.assign(frame.style,{left:Math.max(2,left+3)+"px",top:"5px",width:Math.max(0,right-left-6)+"px",height:Math.max(0,innerHeight-10)+"px"});frame.hidden=false;}
 function setStatus(message,active=listening){if(statusNode){statusNode.textContent=message;statusNode.classList.toggle("is-active",active);}button?.classList.toggle("is-listening",active);if(listenButton){listenButton.textContent=active?"Stop listening":"Start listening";listenButton.setAttribute("aria-pressed",String(active));listenButton.disabled=busy;}updateFrame(active);}
 const assistantBackgroundLockStyle=document.createElement("style");
 assistantBackgroundLockStyle.textContent=`
 html.dl-assistant-background-locked,
-body.dl-assistant-background-locked{overscroll-behavior:none!important;}
-body.dl-assistant-background-locked>:not(#diamondAssistantPanel):not(#diamondAssistantTouchShield){
+body.dl-assistant-background-locked{overscroll-behavior:none!important;touch-action:auto!important;}
+body.dl-assistant-background-locked>:not(#diamondAssistantPanel):not(#diamondAssistantTouchShield),
+body.dl-assistant-background-locked>:not(#diamondAssistantPanel):not(#diamondAssistantTouchShield) *{
  pointer-events:none!important;
  touch-action:none!important;
  user-select:none!important;
 }
+body.dl-assistant-background-locked>#diamondAssistantPanel{pointer-events:auto!important;overscroll-behavior:contain!important;}
+body.dl-assistant-background-locked>#diamondAssistantTouchShield{display:block!important;pointer-events:auto!important;}
 `;
 (document.head||document.documentElement).appendChild(assistantBackgroundLockStyle);
-const assistantBackgroundLocks=new Map();let assistantScrollLockSnapshot=null,assistantBodyObserver=null;
+const assistantBackgroundLocks=new Map();let assistantScrollLockSnapshot=null,assistantBodyObserver=null,assistantPreviousFocus=null;
 function inertBackgroundElement(element){
  if(!(element instanceof HTMLElement)||element===panel||element.id==="diamondAssistantTouchShield")return;
  if(!assistantBackgroundLocks.has(element))assistantBackgroundLocks.set(element,element.inert);
@@ -36,7 +40,7 @@ function setAssistantBackgroundLocked(locked){
    assistantBodyObserver.observe(document.body,{childList:true});
   }
   if(!assistantScrollLockSnapshot){
-   assistantScrollLockSnapshot={htmlOverflow:document.documentElement.style.overflow,bodyOverflow:document.body.style.overflow};
+   assistantScrollLockSnapshot={htmlOverflow:document.documentElement.style.overflow,bodyOverflow:document.body.style.overflow,x:window.scrollX,y:window.scrollY};
    document.documentElement.style.overflow="hidden";
    document.body.style.overflow="hidden";
   }
@@ -52,11 +56,25 @@ function setAssistantBackgroundLocked(locked){
   if(assistantScrollLockSnapshot){
    document.documentElement.style.overflow=assistantScrollLockSnapshot.htmlOverflow;
    document.body.style.overflow=assistantScrollLockSnapshot.bodyOverflow;
+   const {x,y}=assistantScrollLockSnapshot;
    assistantScrollLockSnapshot=null;
+   if(window.scrollX!==x||window.scrollY!==y)window.scrollTo(x,y);
   }
  }
 }
-function openPanel(){if(!panel)return;panel.hidden=false;setAssistantBackgroundLocked(true);button?.setAttribute("aria-expanded","true");positionPanel();syncAssistantTouchShield();}
+function visibleFocusable(element){return element instanceof HTMLElement&&!element.hidden&&!element.closest("[inert]")&&element.getClientRects().length>0&&!element.matches(":disabled")&&getComputedStyle(element).visibility!=="hidden";}
+function assistantFocusable(){
+ return [...(panel?.querySelectorAll('button,input,textarea,select,a[href],summary,[tabindex]:not([tabindex="-1"])')||[])].filter(visibleFocusable).filter(el=>el.tabIndex>=0);
+}
+function focusAssistant(element){try{(element||panel)?.focus({preventScroll:true});}catch{}}
+function openPanel(){
+ if(!panel||!panel.hidden)return;
+ assistantPreviousFocus=visibleFocusable(document.activeElement)&&document.activeElement!==document.body?document.activeElement:null;
+ panel.hidden=false;setAssistantBackgroundLocked(true);button?.setAttribute("aria-expanded","true");
+ positionPanel();syncAssistantTouchShield();
+ // Avoid opening the keyboard on phones; focus the close control first.
+ focusAssistant(closeButton||assistantFocusable()[0]);
+}
 window.openDiamondAssistant = openPanel;
 // Portal the assistant out of the dashboard stacking context. On iOS, a fixed child
 // inside a transformed/isolated app shell can sit underneath page hit targets.
@@ -82,10 +100,10 @@ Object.assign(assistantTouchShield.style,{position:"fixed",inset:"0",zIndex:"100
 document.body.appendChild(assistantTouchShield);
 function syncAssistantTouchShield(){
   const open=!!panel&&!panel.hidden;
-  // Native inert locks every dashboard body child. Keep the transparent shield
-  // out of hit-testing so it can never steal taps from DIAMOND on iOS.
-  assistantTouchShield.style.display="none";
-  assistantTouchShield.style.pointerEvents="none";
+  // Capture hit-testing outside the dialog, while its native scrolling and
+  // disclosure controls remain interactive above the shield.
+  assistantTouchShield.style.display=open?"block":"none";
+  assistantTouchShield.style.pointerEvents=open?"auto":"none";
   assistantTouchShield.style.zIndex="1000000";
   if(panel&&open){
    panel.style.zIndex="1000001";
@@ -93,7 +111,7 @@ function syncAssistantTouchShield(){
    panel.style.position="fixed";
   }
  }
- if(panel){["pointerdown","pointerup","touchstart","touchend","click"].forEach(type=>panel.addEventListener(type,event=>event.stopPropagation()));}
+ if(panel){["pointerdown","pointerup","touchstart","touchmove","touchend","touchcancel","wheel","click","dblclick","contextmenu","keydown","keyup"].forEach(type=>panel.addEventListener(type,event=>event.stopPropagation()));}
 // iOS can occasionally hit-test a stale underlying layer on the first tap.
 // Guard document capture only for events whose target is outside the open assistant;
 // controls and native disclosure summaries inside DIAMOND keep their first tap.
@@ -103,15 +121,34 @@ function blockOutsideAssistantEvent(event){if(!panel||panel.hidden||panel.contai
  window.addEventListener(type,blockOutsideAssistantEvent,options);
  document.addEventListener(type,blockOutsideAssistantEvent,options);
 });
-document.addEventListener("keydown",event=>{if(!panel||panel.hidden||panel.contains(event.target))return;if(["Tab","Enter"," ","ArrowUp","ArrowDown","ArrowLeft","ArrowRight","PageUp","PageDown","Home","End","Backspace"].includes(event.key)){event.preventDefault();event.stopImmediatePropagation();}},{capture:true});
+// Handle Escape/Tab at window capture so background menu and media handlers
+// cannot act on the same keystroke. Leave normal text editing to the dialog.
+window.addEventListener("keydown",event=>{
+ if(!panel||panel.hidden)return;
+ if(event.key==="Escape"){
+  event.preventDefault();event.stopImmediatePropagation();stopListening();closePanel();return;
+ }
+ if(event.key==="Tab"){
+  const targets=assistantFocusable(),first=targets[0],last=targets[targets.length-1],active=document.activeElement;
+  if(!targets.length||!panel.contains(active)||(!event.shiftKey&&active===last)||(event.shiftKey&&active===first)){
+   event.preventDefault();event.stopImmediatePropagation();focusAssistant(event.shiftKey?last:first);return;
+  }
+ }
+ if(!panel.contains(event.target)){event.preventDefault();event.stopImmediatePropagation();}
+},{capture:true});
 document.addEventListener("focusin",event=>{
  if(!panel||panel.hidden||panel.contains(event.target))return;
- event.stopImmediatePropagation();
- try{event.target.blur();}catch{}
- const first=panel.querySelector('button:not([disabled]),input:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])');
- first?.focus({preventScroll:true});
+ event.stopImmediatePropagation();focusAssistant(assistantFocusable()[0]||closeButton);
 },{capture:true});
-function closePanel(){if(panel)panel.hidden=true;assistantTouchShield.style.display="none";assistantTouchShield.style.pointerEvents="none";setAssistantBackgroundLocked(false);button?.setAttribute("aria-expanded","false");}
+function closePanel(){
+ if(!panel||panel.hidden)return;
+ panel.hidden=true;assistantTouchShield.style.display="none";assistantTouchShield.style.pointerEvents="none";
+ setAssistantBackgroundLocked(false);button?.setAttribute("aria-expanded","false");
+ const previous=assistantPreviousFocus;assistantPreviousFocus=null;
+ // The quick-action launcher itself is hidden after its menu closes.
+ const fallback=document.getElementById("mainServerButton");
+ focusAssistant(visibleFocusable(previous)?previous:visibleFocusable(fallback)?fallback:null);
+}
 function positionPanel(){if(!panel||panel.hidden)return;if(window.matchMedia("(max-width: 900px)").matches){panel.style.left="0px";panel.style.top="0px";panel.style.right="0px";panel.style.bottom="0px";return;}if(!button)return;panel.style.right="";panel.style.bottom="";const r=button.getBoundingClientRect(),w=panel.getBoundingClientRect().width;panel.style.left=Math.min(Math.max(8,r.right+10),innerWidth-w-8)+"px";panel.style.top=Math.min(Math.max(8,r.top),innerHeight-panel.offsetHeight-8)+"px";}
 function addLine(value,kind="reply"){if(!chat)return;const p=document.createElement("p");p.className="dl-ai-line "+(kind==="user"?"dl-ai-user":"dl-ai-reply");p.textContent=value;chat.append(p);chat.scrollTop=chat.scrollHeight;}
 function populateAssistantVoices(){
@@ -157,7 +194,24 @@ function reply(value){rememberMessage("assistant",value);addLine(value);setStatu
 function setMode(next){mode=next;panel?.querySelectorAll("[data-assistant-mode]").forEach(x=>x.classList.toggle("is-selected",x.dataset.assistantMode===mode));setStatus(mode==="handsfree"?"Wake-word mode selected. Keep this tab open while listening.":mode==="text"?"Text mode selected. Type below.":"Push-to-talk selected. Start listening before speaking.");}
 function minimizeCards(){const selectors=".dl-screen-share-expanded,.dl-card-focused,.dl-card-pinned,.dl-watch-card-expanded,.social-card-expanded";const cards=[...document.querySelectorAll(selectors)];let n=0;cards.forEach(card=>{const b=[...card.querySelectorAll("button[aria-label],button[title]")].find(x=>/minimize|collapse/i.test((x.getAttribute("aria-label")||"")+" "+x.title));if(b){b.click();n++;}else{card.classList.remove("dl-screen-share-expanded","dl-card-focused","dl-card-pinned","dl-watch-card-expanded","social-card-expanded");n++;}});return n;}
 function expandScreen(){const el=document.querySelector("#remoteScreenStage video,#remoteScreenStage .screen-share-card,.remote-screen-stage video,.dl-screen-share-card,.created-server-screen-share-tile,.remote-video-screen,.created-server-voice-stage .screen-share-tile");if(!el)return false;const tile=el.closest(".dl-screen-share-tile,.screen-share-card,.remote-screen-tile,.voice-screen-card,.created-server-voice-stage")||el;const b=tile.querySelector('[aria-label*="Expand" i],[title*="Expand" i],.dl-screen-share-expand');if(b)b.click();else tile.classList.add("dl-screen-share-expanded");return true;}
-async function askAI(text){if(busy)return;busy=true;setStatus("DIAMOND is thinking…");if(listenButton)listenButton.disabled=true;try{const messages=history.slice(-12).map(m=>({role:m.role,content:String(m.content||"").slice(0,m.role==="assistant"?2500:1500)}));const response=await fetch(AI_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages,watchdog_report:window.DiamondWatchdog?.getAIReport?.()||"",client_time:{captured_at:new Date().toISOString(),time_zone:Intl.DateTimeFormat().resolvedOptions().timeZone||""}})});let data={};try{data=await response.json();}catch{}if(!response.ok)throw new Error(data.error||"AI service returned HTTP "+response.status);const answer=String(data.reply||"I couldn't form a reply just now.");rememberMessage("assistant",answer);addLine(answer);setStatus("");speak(answer);}catch(e){reply("I’m having trouble reaching my AI brain right now. "+(e.message||"Please try again in a moment."));}finally{busy=false;if(listenButton)listenButton.disabled=listening;}}
+async function askAI(text){
+ if(busy)return;busy=true;setStatus("DiamondChat is thinking…");if(listenButton)listenButton.disabled=true;
+ try{
+  // Only normal DiamondChat dialogue reaches the shared engine. Local commands,
+  // DM recipients, repair telemetry and support context stay with the Lounge.
+  const message=String(text||"").trim().slice(0,4000);
+  const response=await fetch(DIAMONDCHAT_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message,history:sharedChatHistory.slice(-8),client_time:{captured_at:new Date().toISOString(),time_zone:Intl.DateTimeFormat().resolvedOptions().timeZone||""}})});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||"DiamondChat returned HTTP "+response.status);
+  const answer=typeof data.answer==="string"?data.answer.trim():"";
+  if(!answer||data.assistant!=="DiamondChat"||data.engine!=="diamond-core"||!data.version)throw new Error("Could not verify the shared DiamondChat response.");
+  sharedChatHistory.push({role:"user",content:message},{role:"assistant",content:answer.slice(0,4000)});
+  sharedChatHistory=sharedChatHistory.slice(-8);
+  if(panel){panel.dataset.diamondchatEngine=data.engine;panel.dataset.diamondchatVersion=data.version;}
+  rememberMessage("assistant",answer);addLine(answer);setStatus("");speak(answer);
+ }catch(e){reply("I’m having trouble reaching DiamondChat right now. "+(e.message||"Please try again in a moment."));}
+ finally{busy=false;if(listenButton)listenButton.disabled=listening;}
+}
 let pendingDM=null;
 async function processCommand(raw){let c=String(raw||"").trim().replace(/^(hey\s+)?diamond\b[, ]*/i,"").trim();if(!c)return;const n=c.toLowerCase().replace(/[.!?]+$/,"");
 if(pendingDM){if(pendingDM.step==="recipient"){pendingDM.name=c;pendingDM.step="message";reply("What would you like me to say to "+c+"?");return;}if(pendingDM.step==="message"){pendingDM.text=c;pendingDM.step="confirm";reply("I’m ready to send this to "+pendingDM.name+": “"+c+"”. Say yes to send, or no to cancel.");return;}if(pendingDM.step==="confirm"){if(/^(yes|send|confirm|send it)$/i.test(n)){const p=pendingDM;pendingDM=null;setStatus("Finding member and sending…");let result;try{if(typeof window.diamondAssistantSendDM!=="function")throw new Error("The private-message service is not ready. Refresh Diamond Lounge and try again.");result=await window.diamondAssistantSendDM(p.name,p.text);}catch(error){console.error("DIAMOND DM command failed:",error);reply("I couldn't complete that private message. "+(error?.message||"Please try again."));return;}reply(result?.ok?("Message sent to "+result.name+"."):(result?.message||"I couldn't send that message. Nothing was sent."));return;}if(/^(no|cancel|stop)$/i.test(n)){pendingDM=null;reply("Cancelled. Nothing was sent.");return;}reply("Please say yes to send or no to cancel.");return;}}
@@ -168,12 +222,12 @@ if(/^(send (a )?message|message someone|dm someone|send a dm)$/.test(n)){pending
 const direct=c.match(/^(?:send (?:a )?message to|message)\s+(.+?)\s+(?:saying|that says)\s+(.+)$/i);if(direct){pendingDM={step:"confirm",name:direct[1],text:direct[2]};reply("I can send this to "+direct[1]+": “"+direct[2]+"”. Say yes to confirm or no to cancel.");return;}
 const vol=c.match(/^(?:set )?(.+?)(?:'s)? volume to (\d{1,2})$/i);if(vol){const result=window.diamondAssistantSetVolume?.(vol[1],Number(vol[2]));reply(result||"Individual volume control isn't available for that member right now.");return;}
 if(/^(help|commands|what can you do|show commands)$/.test(n)){reply("I can chat with you, answer questions, tell you the time, minimize expanded cards, expand a screen share, adjust a voice member’s volume when their control is available, and send a private message after you confirm the recipient and message. Try asking me anything.");return;}
-if(/^(clear|erase) (the )?(assistant )?(conversation|chat)$/.test(n)){chat?.replaceChildren();history=[];reply("Conversation cleared. What would you like to talk about?");return;}
+if(/^(clear|erase) (the )?(assistant )?(conversation|chat)$/.test(n)){chat?.replaceChildren();history=[];sharedChatHistory=[];reply("Conversation cleared. What would you like to talk about?");return;}
 await askAI(c);}
 function handleInput(value){const text=String(value||"").trim();if(!text||busy)return;addLine(text,"user");rememberMessage("user",text);void processCommand(text);}
 function stopListening(message="Listening stopped."){listening=false;wakeArmed=false;try{recognition?.stop();}catch{}setStatus(message,false);}
 function startListening(){if(!SpeechRecognition){reply("Speech recognition isn’t supported in this browser. You can still chat with me in Text mode.");return;}if(listening)return;try{recognition=new SpeechRecognition();recognition.continuous=mode==="handsfree";recognition.interimResults=false;recognition.lang=languageSelect?.value||"en-US";recognition.onstart=()=>{listening=true;setStatus(mode==="handsfree"?"Listening for Hey DIAMOND…":"Listening. Speak now.",true);};recognition.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){if(!e.results[i].isFinal)continue;const heard=e.results[i][0].transcript.trim();if(!heard)continue;if(mode==="handsfree"&&wakeWordToggle?.checked){const match=heard.match(/hey\s+diamond\b[, ]*(.*)$/i);if(match){if(match[1].trim())handleInput(match[1].trim());else{wakeArmed=true;reply("I’m listening. What would you like?");}}else if(wakeArmed){wakeArmed=false;handleInput(heard);}}else{handleInput(heard);if(mode==="push")stopListening("I’m here when you need me.");}}};recognition.onerror=e=>{listening=false;setStatus(e.error==="not-allowed"?"Microphone permission is blocked. Allow it in browser site settings.":"I couldn’t hear that ("+e.error+"). Try again or use Text mode.",false);};recognition.onend=()=>{if(listening&&mode==="handsfree"){listening=false;setTimeout(()=>{if(!panel?.hidden&&mode==="handsfree")startListening();},400);}else{listening=false;button?.classList.remove("is-listening");if(frame)frame.hidden=true;if(listenButton){listenButton.textContent="Start listening";listenButton.setAttribute("aria-pressed","false");listenButton.disabled=busy;}}};recognition.start();}catch(e){setStatus("Could not start listening. Check microphone permission.");}}
-button?.addEventListener("click",()=>panel?.hidden?openPanel():closePanel());closeButton?.addEventListener("click",closePanel);panel?.querySelectorAll("[data-assistant-mode]").forEach(x=>x.addEventListener("click",()=>setMode(x.dataset.assistantMode)));listenButton?.addEventListener("click",()=>listening?stopListening():startListening());speechToggleButton?.addEventListener("click",()=>speechEnabled?stopTalking():startTalking());document.getElementById("diamondAssistantMicTest")?.addEventListener("click",async e=>{const b=e.currentTarget;b.disabled=true;try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});stream.getTracks().forEach(t=>t.stop());reply("Microphone permission is working. Start listening when ready.");}catch{reply("Microphone access is blocked or unavailable. Check browser site settings.");}finally{b.disabled=false;}});textForm?.addEventListener("submit",e=>{e.preventDefault();const v=textInput?.value.trim();if(!v)return;textInput.value="";textInput?.blur();if(panel)panel.scrollTop=0;handleInput(v);});window.addEventListener("resize",()=>{if(listening)updateFrame(true);positionPanel();syncAssistantTouchShield();});window.addEventListener("scroll",positionPanel,true);document.addEventListener("keydown",e=>{if(e.key==="Escape"){stopListening();closePanel();}});panel?.querySelector('[data-assistant-mode="push"]')?.classList.add("is-selected");
+button?.addEventListener("click",()=>panel?.hidden?openPanel():closePanel());closeButton?.addEventListener("click",closePanel);panel?.querySelectorAll("[data-assistant-mode]").forEach(x=>x.addEventListener("click",()=>setMode(x.dataset.assistantMode)));listenButton?.addEventListener("click",()=>listening?stopListening():startListening());speechToggleButton?.addEventListener("click",()=>speechEnabled?stopTalking():startTalking());document.getElementById("diamondAssistantMicTest")?.addEventListener("click",async e=>{const b=e.currentTarget;b.disabled=true;try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});stream.getTracks().forEach(t=>t.stop());reply("Microphone permission is working. Start listening when ready.");}catch{reply("Microphone access is blocked or unavailable. Check browser site settings.");}finally{b.disabled=false;}});textForm?.addEventListener("submit",e=>{e.preventDefault();const v=textInput?.value.trim();if(!v)return;textInput.value="";textInput?.blur();if(panel)panel.scrollTop=0;handleInput(v);});window.addEventListener("resize",()=>{if(listening)updateFrame(true);positionPanel();syncAssistantTouchShield();});window.addEventListener("scroll",positionPanel,true);panel?.querySelector('[data-assistant-mode="push"]')?.classList.add("is-selected");
 if("speechSynthesis"in window){populateAssistantVoices();speechSynthesis.addEventListener?.("voiceschanged",populateAssistantVoices);}
 document.getElementById("diamondAssistantVoiceSelect")?.addEventListener("change",e=>{selectedVoiceURI=e.target.value;localStorage.setItem("diamondAssistantVoiceURI",selectedVoiceURI);setStatus(selectedVoiceURI?"Voice selected.":"Automatic voice selected.");});
 document.getElementById("diamondAssistantVoicePreview")?.addEventListener("click",()=>speak("Hello, I'm DIAMOND. How can I help you today?"));
