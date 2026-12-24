@@ -1,10 +1,7 @@
 // Diamond Support — browser-aware troubleshooting assistant.
 // Captures a bounded sample of browser errors to help diagnose user-reported problems.
 // Adds source context and presents AI-generated repair proposals for owner review and PR submission.
-const diamondBrowserErrors=[];
-function diamondSafeError(value){return String(value||'').replace(/https?:\/\/[^\s?#]+(?:\?[^\s]*)?/g,'[URL]').replace(/(token|password|secret|apiKey|authorization)\s*[:=]\s*[^\s,;]+/gi,'$1=[redacted]').slice(0,500);}
-window.addEventListener('error',e=>{if(diamondBrowserErrors.length<8)diamondBrowserErrors.push(diamondSafeError((e.message||'Script error')+' ('+(e.filename||'')+':'+(e.lineno||0)+')'));});
-window.addEventListener('unhandledrejection',e=>{if(diamondBrowserErrors.length<8)diamondBrowserErrors.push(diamondSafeError('Unhandled promise: '+(e.reason?.message||e.reason||'unknown')));});
+// Watchdog reports are collected by the canonical opt-in component only.
 const DIAMOND_AI_ENDPOINT = "https://diamond-support-ai.jeffreygustave1.workers.dev";
 const DIAMOND_REPAIR_BRIDGE_ENDPOINT = "https://diamond-support-github-bridge.jeffreygustave1.workers.dev";
 const DIAMOND_REPAIR_PATHS = new Set([
@@ -348,9 +345,7 @@ function getDiamondLiveContext(){
   current_view:currentView,browser_online:navigator.onLine,time_zone:timeZone,
   voice:{connected:Boolean(voice.connected),joining:Boolean(voice.joining),muted:Boolean(voice.muted),
    camera_on:Boolean(voice.cameraOn),screen_sharing:Boolean(voice.screenOn),deafened:Boolean(voice.deafened),
-   raised_hand:Boolean(voice.raisedHand),channel:String(voice.selectedChannel||"").slice(0,100),
-   server:String(voice.serverName||"").slice(0,100),status:String(voice.status||"").slice(0,140),participant_count:participantCount.slice(0,24)},
-  recent_browser_errors:diamondBrowserErrors.slice(-8)};
+   raised_hand:Boolean(voice.raisedHand),participant_count:participantCount.slice(0,24)}};
 }
 const DIAMOND_MEMORY_OWNER_UID = "NlOxj6tdInP9SMKcYIUtz1MeZ2z2";
 const DIAMOND_MEMORY_REF = firestoreDoc(db, "diamondAiMemory", "project");
@@ -456,11 +451,13 @@ async function send(message){
  const thinking=chat.lastElementChild;
  try{
   const projectMemory=await loadDiamondProjectMemory();
-  const appRequest=isDiamondLoungeRequest(value);
+  const watchdogReport=window.DiamondLoungeWatchdog?.consumeReviewedReport?.(value)||"";
+  const appRequest=!!watchdogReport||isDiamondLoungeRequest(value);
+  const auditRequest=/(audit|diagnos|inspect|investigat|technical|review)/i.test(value);
   const snapshot=appRequest
-   ? await getProjectSnapshot(value,window.DiamondWatchdog?.getAIReport?.()||"")
+   ? await getProjectSnapshot(value,watchdogReport)
    : {manifest:"General question: repository source was intentionally not included.",chunks:[]};
-  const errorText=diamondBrowserErrors.length?diamondBrowserErrors.join("\n").slice(0,650):"No captured browser errors.";
+  const errorText=watchdogReport?"A member-reviewed local Watchdog report is attached.":"No member-reviewed diagnostics were attached.";
   const currentPrompt=appRequest
    ? DIAMOND_SUPPORT_SYSTEM+"\n\nCurrent user request: "+value.slice(0,650)+"\n\nRecent browser diagnostics (bounded):\n"+errorText
    : DIAMOND_GENERAL_SYSTEM+"\n\nUser question: "+value;
@@ -471,7 +468,6 @@ async function send(message){
   }
   // Preserve recent conversational context, including the first exchange, without duplicating the current question.
   // Reserve slots for the system context, retrieval manifest, source excerpts and current request.
-  const auditRequest=/(audit|diagnos|inspect|investigat|technical|review)/i.test(value);
   const priorTurns=history.slice(0,-1).slice(-(auditRequest?1:4)).map(m=>({role:m.role,content:String(m.content||"").slice(0,900)}));
   messages.push(...priorTurns,{role:"user",content:value.slice(0,1500)});
   const response=await fetch(DIAMOND_AI_ENDPOINT,{
@@ -479,8 +475,8 @@ async function send(message){
    headers:{"Content-Type":"application/json"},
    body:JSON.stringify({
        messages:messages.slice(-18),
-       app_context:appRequest?getDiamondLiveContext():null,
-       watchdog_report:appRequest?(window.DiamondWatchdog?.getAIReport?.()||diamondBrowserErrors.join("\n").slice(0,2500)):"",
+       app_context:null, // Watchdog report is the only reviewed diagnostic payload.
+       watchdog_report:watchdogReport,
        project_memory:projectMemory.slice(-3500),
        client_time:{captured_at:new Date().toISOString(),time_zone:Intl.DateTimeFormat().resolvedOptions().timeZone||""}
       })

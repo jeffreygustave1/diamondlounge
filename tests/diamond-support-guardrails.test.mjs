@@ -10,10 +10,15 @@ const worker = read("../diamond-support-worker.js");
 const bridge = read("../diamond-support-github-bridge.js");
 const autoMerge = read("../.github/workflows/diamond-support-safe-automerge.yml");
 
-test("Watchdog preserves safe same-origin source paths for diagnostics", () => {
-  assert.match(watchdog, /parsed\.origin===location\.origin\?parsed\.pathname/);
-  assert.match(watchdog, /"file","filename"/);
-  assert.match(watchdog, /\["url","src","href","requestUrl","resourceUrl","file","filename"\]/);
+test("Watchdog uses the canonical DiamondChat collector and explicit member-reviewed report", () => {
+  const dashboard=read("../dashboard.html");
+  assert.match(dashboard,/src="https:\/\/diamondchat\.pages\.dev\/diamond-watchdog\.js"/);
+  assert.match(watchdog,/window\.DiamondWatchdog\.mount/);
+  assert.match(watchdog,/createReviewedReportQueue/);
+  assert.match(watchdog,/isMember:\(\)=>!!memberUid&&activeUid\(\)===memberUid/);
+  assert.match(supportbot,/consumeReviewedReport\?\.\(value\)/);
+  assert.match(supportbot,/watchdog_report:watchdogReport/);
+  assert.doesNotMatch(supportbot,/diamondBrowserErrors|\.getAIReport\?\./);
 });
 
 test("source tracing rejects external, ambiguous, and out-of-range mappings", () => {

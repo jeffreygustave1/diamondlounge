@@ -1,134 +1,46 @@
-/* Diamond Lounge Watchdog — mobile-accessible on-device diagnostics. */
-(() => {
-  if (window.__diamondWatchdogInstalled) return;
-  window.__diamondWatchdogInstalled = true;
-  const MAX=80, entries=[];
-  const originalConsoleError=console.error.bind(console);
-  let badge,count,panel;
-  function safeDetails(value){try{return typeof value==="string"?value.slice(0,500):String(value);}catch{return "[unavailable]";}}
-  function record(type,message,details={}) {
-    entries.push({time:new Date().toISOString(),type,message:String(message||"Unknown error").slice(0,1200),details});
-    if(entries.length>MAX)entries.shift();
-    render();
-  }
-  // Navigation tap tracer: captures the actual topmost element and sidebar state on mobile.
-  window.addEventListener("pointerdown",event=>{
-    const target=event.target;const nav=target?.closest?.("button,.server-icon,.text-channel,.mobile-menu-button,#mobileSidebar,#channelsSidebar");
-    if(!nav)return;let top="";try{top=document.elementFromPoint(event.clientX,event.clientY)?.tagName+"#"+(document.elementFromPoint(event.clientX,event.clientY)?.id||"")+"."+(document.elementFromPoint(event.clientX,event.clientY)?.className||"");}catch{}
-    record("Navigation tap",nav.tagName+"#"+(nav.id||"")+"."+(typeof nav.className==="string"?nav.className:""),{topmost:top,point:{x:event.clientX,y:event.clientY},mobileNavOpen:!!document.querySelector(".dashboard.mobile-nav-open"),dmMode:document.body.classList.contains("dm-mode"),targetText:(nav.innerText||nav.getAttribute("aria-label")||"").slice(0,100)});
-  },true);
-  window.addEventListener("error",event=>{
-    if(event.target&&event.target!==window){
-      const el=event.target;record("Resource load failure",el.src||el.href||el.tagName,{tag:el.tagName||"",url:el.src||el.href||""});return;
-    }
-    record("JavaScript error",event.message||"Script error",{file:event.filename||"",line:event.lineno||0,column:event.colno||0});
-  },true);
-  window.addEventListener("unhandledrejection",event=>record("Unhandled promise rejection",safeDetails(event.reason)));
-  console.error=(...args)=>{record("Console error",args.map(safeDetails).join(" "));originalConsoleError(...args);};
-  const originalFetch=window.fetch.bind(window);
-  window.fetch=async(...args)=>{
-    let label="";try{label=typeof args[0]==="string"?args[0]:(args[0]?.url||"request");}catch{}
-    try{const response=await originalFetch(...args);if(!response.ok)record("HTTP request failure",response.status+" "+response.statusText,{url:label});return response;}
-    catch(error){const cancelled=error?.name==="AbortError";record(cancelled?"Request cancelled":"Network failure",safeDetails(error),{url:label});throw error;}
-  };
-  function redact(value){return String(value??"").replace(/(token|password|passwd|secret|authorization|api[_-]?key|credential)([=: ]+)[^&\\s,;]+/gi,"$1$2[REDACTED]").replace(/([?&](?:token|key|auth|password|secret)=)[^&\\s]+/gi,"$1[REDACTED]");}
-  function reportText(){const header=["DIAMOND LOUNGE DIAGNOSTIC REPORT","Time: "+new Date().toISOString(),"Page: "+location.origin+location.pathname,"Browser: "+navigator.userAgent,"Events captured: "+entries.length,""];return header.concat(entries.map((e,i)=>[i+1,e.time,e.type,redact(e.message),redact(JSON.stringify(e.details))].join("\n")).join("\n\n")).join("\n");}
-  // Share only bounded, redacted diagnostic evidence with the in-app AI.
-  // Raw request bodies, credentials, query strings, and message contents are never collected here.
-  function aiReportText(){
-    // Navigation taps are useful context, but can otherwise crowd actual failures out of the AI report.
-    const diagnosticEvents=entries.filter(e=>e.type!=="Navigation tap").slice(-30);
-    const navigationEvents=entries.filter(e=>e.type==="Navigation tap").slice(-5);
-    const recent=[...diagnosticEvents,...navigationEvents].sort((a,b)=>String(a.time).localeCompare(String(b.time)));
-    const typeCounts={};
-    const signatures=new Map();
-    const severityFor=type=>({
-      "JavaScript error":"critical",
-      "Unhandled promise rejection":"critical",
-      "Network failure":"error",
-      "HTTP request failure":"warning",
-      "Resource load failure":"warning",
-      "Console error":"warning",
-      "Request cancelled":"info",
-      "Navigation tap":"info",
-      "Watchdog started":"info"
-    }[type]||"info");
-    const safeUrl=value=>{
-      try{
-        const parsed=new URL(String(value||""),location.href);
-        return parsed.origin===location.origin?parsed.pathname.slice(0,180):"[external resource]";
-      }catch{return "";}
-    };
-    const safeText=value=>redact(value).replace(/https?:\/\/[^\s"'<>]+/g,"[URL]").slice(0,360);
-    const safeDetails=value=>{
-      let parsed={};
-      try{parsed=JSON.parse(JSON.stringify(value||{}));}catch{return {};}
-      const visit=(item,key="")=>{
-        if(typeof item==="string")return ["url","src","href","requestUrl","resourceUrl","file","filename"].includes(key.toLowerCase())?safeUrl(item):safeText(item);
-        if(Array.isArray(item))return item.slice(0,12).map(child=>visit(child));
-        if(item&&typeof item==="object"){
-          const out={};
-          Object.keys(item).slice(0,20).forEach(name=>{out[name.slice(0,60)]=visit(item[name],name);});
-          return out;
-        }
-        if(typeof item==="number"||typeof item==="boolean"||item===null)return item;
-        return String(item).slice(0,120);
-      };
-      return visit(parsed);
-    };
-    const safe=recent.map(e=>{
-      const type=String(e.type||"Unknown").slice(0,80);
-      typeCounts[type]=(typeCounts[type]||0)+1;
-      const message=safeText(e.message);
-      const details=safeDetails(e.details);
-      const resource=String(details.url||details.src||details.href||"").slice(0,180);
-      const signature=(type+" | "+message+" | "+resource).replace(/\b\d{2,}\b/g,"#").slice(0,240);
-      const item=signatures.get(signature)||{signature,count:0,first_seen:e.time,last_seen:e.time};
-      item.count++;item.last_seen=e.time;signatures.set(signature,item);
-      return {time:e.time,type,severity:severityFor(type),message,details};
+/* Diamond Lounge adapter — the DiamondChat canonical Watchdog owns collection and UI. */
+import { auth } from "./firebase.js";
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
+import { WATCHDOG_MARKER as MARKER, createReviewedReportQueue } from "./watchdog-review.mjs";
+const view=document.getElementById("supportBotView");
+const header=view?.querySelector(".support-bot-header");
+const supportInput=document.getElementById("supportBotInput");
+let memberUid="";
+let monitor=null;
+function activeUid(){const user=auth.currentUser;return user&&!user.isAnonymous?String(user.uid):""}
+const queue=createReviewedReportQueue({getUid:activeUid});
+const consumeReviewedReport=message=>queue.consume(message);
+window.DiamondLoungeWatchdog=Object.freeze({consumeReviewedReport,version:()=>window.DiamondWatchdog?.version||null});
+if(header&&view){
+  const badge=document.createElement("button");
+  badge.type="button";badge.setAttribute("aria-label","Open Diamond Watchdog diagnostics");
+  badge.textContent="DIAMOND WATCHDOG";
+  badge.style.cssText="z-index:20;border:0;background:transparent;color:#dcecff;display:flex;align-items:center;gap:3px;position:absolute;right:10px;top:42px;transform:none;width:auto!important;max-width:none;overflow:visible;min-height:32px!important;white-space:nowrap;flex-shrink:0;padding:0!important;font:11px system-ui;cursor:pointer";
+  header.style.position="relative";header.appendChild(badge);
+  const sync=()=>{badge.style.display=view.hidden?"none":"flex"};
+  sync();new MutationObserver(sync).observe(view,{attributes:true,attributeFilter:["hidden"]});
+  memberUid=activeUid();
+  if(window.DiamondWatchdog?.mount){
+    monitor=window.DiamondWatchdog.mount({
+      launchButton:badge,
+      isMember:()=>!!memberUid&&activeUid()===memberUid,
+      reviewLabel:"Review in Diamond Support",
+      onSignIn:()=>location.assign("/login.html"),
+      onReviewReport:text=>{
+        const uid=activeUid();if(!uid||uid!==memberUid||!supportInput)return;
+        if(!queue.prepare(text))return;
+        const existing=supportInput.value.replace(MARKER,"").trim();
+        supportInput.value=MARKER+" "+(existing||"Please diagnose my Diamond Lounge Watchdog report.");
+        supportInput.dispatchEvent(new Event("input",{bubbles:true}));
+        supportInput.focus();
+      }
     });
-    const recurring=[...signatures.values()].filter(x=>x.count>1).sort((a,b)=>b.count-a.count).slice(0,8);
-    return JSON.stringify({
-      schema:"diamond-watchdog-diagnostics-v2",
-      page:location.pathname,
-      captured_at:new Date().toISOString(),
-      session_event_count:entries.length,
-      included_event_count:safe.length,
-      event_type_counts:typeCounts,
-      recurring_patterns:recurring,
-      recent_events:safe
-    }).slice(0,6000);
-  }
-  function openPanel(){if(panel){panel.style.display="flex";render();}}
-  function closePanel(){if(panel)panel.style.display="none";}
-  function installUI(){
-    badge=document.createElement("button");badge.type="button";badge.setAttribute("aria-label","Open Diamond Watchdog diagnostics");
-    badge.style.cssText="z-index:20;border:0;background:transparent;color:#dcecff;display:flex;align-items:center;gap:0;padding:0;font:11px system-ui;cursor:pointer;white-space:nowrap;flex-shrink:0";
-    const gem=document.createElement("img");gem.src="diamond.gif";gem.alt="";gem.style.cssText="width:150px;height:150px;object-fit:contain;flex-shrink:0;transform:translateX(45px) scale(0.45);transform-origin:center center";
-    const label=document.createElement("span");label.textContent="DIAMOND WATCHDOG";label.style.cssText="letter-spacing:.4px";
-    count=document.createElement("span");count.style.cssText="opacity:.75;font-size:10px;margin-left:8px";
-    badge.append(gem,label,count);
-    // Only the WATCHDOG label opens diagnostics; other header areas remain inert.
-    label.style.cssText="letter-spacing:.4px;cursor:pointer;pointer-events:auto";
-    label.addEventListener("click",e=>{e.stopPropagation();openPanel();});
-    badge.style.cssText+="position:absolute;right:10px;top:42px;transform:none;width:auto;max-width:140px;overflow:visible";
-    gem.style.cssText="width:32px;height:32px;object-fit:contain;flex-shrink:0;transform:translateX(11px) scale(2);transform-origin:center center;pointer-events:none";
-    count.style.cssText="opacity:.75;font-size:10px;margin-left:4px;pointer-events:none";
-    panel=document.createElement("section");panel.setAttribute("role","dialog");panel.setAttribute("aria-label","Diamond Watchdog error report");
-    panel.style.cssText="position:fixed;inset:0;z-index:2147483647;background:rgba(5,7,12,.94);color:#edf3ff;display:none;flex-direction:column;padding:env(safe-area-inset-top,12px) 12px env(safe-area-inset-bottom,12px);font:14px system-ui;box-sizing:border-box";
-    panel.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 0"><strong style="font-size:17px">DIAMOND WATCHDOG</strong><button data-close style="padding:10px 14px;border-radius:10px">Close</button></div><div data-summary style="padding:8px 0"></div><div style="display:flex;gap:8px;flex-wrap:wrap;padding:8px 0"><button data-copy style="padding:10px;border-radius:10px">Copy report</button><button data-clear style="padding:10px;border-radius:10px">Clear logs</button></div><pre data-log style="overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#151922;border:1px solid #303746;border-radius:12px;padding:12px;flex:1;min-height:0;margin:0;font:12px ui-monospace,monospace"></pre>';
-    panel.querySelector("[data-close]").onclick=closePanel;
-    panel.querySelector("[data-copy]").onclick=async()=>{const t=reportText()||"No errors recorded.";try{await navigator.clipboard.writeText(t);panel.querySelector("[data-summary]").textContent="Report copied — paste it into your ChatGPT chat."; }catch{try{const ta=document.createElement("textarea");ta.value=t;ta.style.cssText="position:fixed;opacity:0";panel.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();panel.querySelector("[data-summary]").textContent="Copy attempted. Paste the report into ChatGPT."; }catch{panel.querySelector("[data-summary]").textContent="Copy failed. Select the report text below manually.";}}};
-    panel.querySelector("[data-clear]").onclick=()=>{entries.length=0;render();};
-    panel.addEventListener("click",e=>{if(e.target===panel)closePanel();});
-    document.body.appendChild(panel);
-    const botView=document.getElementById("supportBotView");
-    function sync(){const active=!!botView&&!botView.hidden;badge.style.display=active?"flex":"none";if(active){const header=botView.querySelector(".support-bot-header");if(header&&badge.parentElement!==header){header.appendChild(badge);header.style.position="relative";}badge.style.display="flex";badge.style.visibility="visible";badge.style.flex="0 0 auto";badge.style.minWidth="max-content";}}
-    if(botView){sync();new MutationObserver(sync).observe(botView,{attributes:true,attributeFilter:["hidden"]});}else badge.style.display="none";
-    render();
-  }
-  function render(){if(count)count.textContent=String(entries.length);if(panel){panel.querySelector("[data-summary]").textContent=entries.length+" captured event(s). Stored locally in this page session. Copy the report to share it.";panel.querySelector("[data-log]").textContent=entries.length?reportText():"No errors captured yet. If the app is blank, refresh and reproduce the issue, then reopen Watchdog.";}}
-  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",installUI,{once:true});else installUI();
-  window.DiamondWatchdog={getReports:()=>entries.slice(),getAIReport:aiReportText,clear:()=>{entries.length=0;render();},open:openPanel};
-  record("Watchdog started","Diagnostics enabled for this browser session.");
-})();
+    onAuthStateChanged(auth,user=>{
+      const next=user&&!user.isAnonymous?String(user.uid):"";
+      if(next!==memberUid){queue.clear();memberUid="";monitor?.syncEligibility();memberUid=next}
+      monitor?.syncEligibility();
+    });
+    supportInput?.addEventListener("input",()=>{if(!supportInput.value.includes(MARKER))queue.clear()});
+    window.addEventListener("pagehide",()=>{queue.clear()});
+  }else{badge.onclick=()=>window.alert("Diamond Watchdog could not load. Refresh to try again.");}
+}
