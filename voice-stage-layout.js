@@ -50,7 +50,7 @@
     const viewportHeight=viewport&&Math.abs(viewport.scale-1)<.01?viewport.height:window.innerHeight;
     const stageTop=Math.max(0,stage.getBoundingClientRect().top,host?.getBoundingClientRect().top||0);
     let bottom=viewportHeight-8;
-    const mobileDock=call?.querySelector(".dl-mobile-voice-panel");
+    const mobileDock=call?.classList.contains("dl-auto-hide-ui")?call.querySelector(".dl-mobile-voice-reveal:not([hidden])"):call?.querySelector(".dl-mobile-voice-panel");
     if(mobile&&mobileDock&&mobileDock.getClientRects().length){const dock=mobileDock.getBoundingClientRect();if(dock.top>stageTop+100&&dock.bottom<=viewportHeight+12)bottom=Math.min(bottom,dock.top-8);}
     const inlineControls=call?[...call.children].filter(el=>el!==stage&&!el.hidden&&el.getClientRects().length&&!["absolute","fixed"].includes(getComputedStyle(el).position)).reduce((sum,el)=>sum+el.getBoundingClientRect().height,0):0;
     const roomHeight=Math.max(120,Math.round(bottom-stageTop-inlineControls));
