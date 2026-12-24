@@ -73,7 +73,7 @@ function openPanel(){
  if(!panel||!panel.hidden)return;
  assistantPreviousFocus=visibleFocusable(document.activeElement)&&document.activeElement!==document.body?document.activeElement:null;
  panel.hidden=false;setAssistantBackgroundLocked(true);button?.setAttribute("aria-expanded","true");
- positionPanel();syncAssistantTouchShield();
+ positionPanel();syncAssistantTouchShield();composer?.refresh();
  // Avoid opening the keyboard on phones; focus the close control first.
  focusAssistant(closeButton||assistantFocusable()[0]);
 }
@@ -81,20 +81,33 @@ window.openDiamondAssistant = openPanel;
 // Portal the assistant out of the dashboard stacking context. On iOS, a fixed child
 // inside a transformed/isolated app shell can sit underneath page hit targets.
 if(panel && panel.parentElement!==document.body)document.body.appendChild(panel);
-// Keep DIAMOND's optional tools after the composer in DOM scroll order.
-const assistantTools=panel?.querySelector(".dl-ai-assistant-tools-scroll");
-if(panel&&textForm&&assistantTools&&textForm.nextElementSibling!==assistantTools){
- panel.insertBefore(assistantTools,textForm.nextElementSibling);
+// One canonical options menu owns every assistant tool. Selected host
+// content replaces the conversation only while open; no duplicate toolbar.
+const toolPane=document.getElementById("diamondAssistantToolPane");
+const toolTitle=document.getElementById("diamondAssistantToolTitle");
+const toolClose=document.getElementById("diamondAssistantToolClose");
+const toolContents=toolPane?.querySelector(".dl-ai-assistant-tools-scroll");
+const modePicker=panel?.querySelector(".dl-ai-mode-picker");
+const toolList=[{id:"user-studio",label:"User Studio"},{id:"voice-studio",label:"Voice Studio"},{id:"voice-shop",label:"AI Voice Shop"},{id:"ai-settings",label:"AI Settings"},{id:"try-saying",label:"Try saying"},{id:"indicator-shop",label:"AI indicator light shop"}];
+const toolAllowed=id=>Boolean(panel&&!panel.hidden&&toolContents?.querySelector('[data-assistant-tool="'+id+'"]'));
+if(toolPane&&chat){
+ chat.insertAdjacentElement("afterend",toolPane);
+ const settings=toolContents?.querySelector('[data-assistant-tool="ai-settings"]');
+ if(modePicker&&settings)settings.append(modePicker);
 }
-// The composer is viewport-fixed, so reserve its exact height in the scroll flow.
-// This keeps the tools below it instead of letting them rise into the conversation area.
-let assistantComposerSpacer=panel?.querySelector(".dl-ai-composer-flow-spacer");
-if(panel&&textForm&&!assistantComposerSpacer){
- assistantComposerSpacer=document.createElement("div");
- assistantComposerSpacer.className="dl-ai-composer-flow-spacer";
- assistantComposerSpacer.setAttribute("aria-hidden","true");
- textForm.insertAdjacentElement("afterend",assistantComposerSpacer);
+function openAssistantTool(id){
+ if(!toolAllowed(id))return;
+ const selected=toolList.find(item=>item.id===id);if(!selected)return;
+ toolContents.querySelectorAll("[data-assistant-tool]").forEach(el=>{el.hidden=el.dataset.assistantTool!==id;el.open=!el.hidden;});
+ toolTitle.textContent=selected.label;toolPane.hidden=false;chat.hidden=true;
+ toolContents.scrollTop=0;focusAssistant(toolClose);
 }
+function closeAssistantTool(restore=true){
+ if(!toolPane||toolPane.hidden)return;
+ toolPane.hidden=true;chat.hidden=false;
+ if(restore)focusAssistant(textForm.querySelector(".diamond-composer-launcher"));
+}
+toolClose?.addEventListener("click",()=>closeAssistantTool());
 const assistantTouchShield=document.createElement("div");
 assistantTouchShield.id="diamondAssistantTouchShield";
 assistantTouchShield.setAttribute("aria-hidden","true");
@@ -128,7 +141,7 @@ function blockOutsideAssistantEvent(event){if(!panel||panel.hidden||panel.contai
 window.addEventListener("keydown",event=>{
  if(!panel||panel.hidden)return;
  if(event.key==="Escape"){
-  event.preventDefault();event.stopImmediatePropagation();if(composer?.menuOpen()){composer.closeMenu();return;}stopListening();closePanel();return;
+  event.preventDefault();event.stopImmediatePropagation();if(composer?.menuOpen()){composer.closeMenu();return;}if(toolPane&&!toolPane.hidden){closeAssistantTool();return;}stopListening();closePanel();return;
  }
  if(event.key==="Tab"){
   const targets=assistantFocusable(),first=targets[0],last=targets[targets.length-1],active=document.activeElement;
@@ -144,7 +157,7 @@ document.addEventListener("focusin",event=>{
 },{capture:true});
 function closePanel(){
  if(!panel||panel.hidden)return;
- composer?.stop();panel.hidden=true;assistantTouchShield.style.display="none";assistantTouchShield.style.pointerEvents="none";
+ closeAssistantTool(false);composer?.stop();panel.hidden=true;assistantTouchShield.style.display="none";assistantTouchShield.style.pointerEvents="none";
  setAssistantBackgroundLocked(false);button?.setAttribute("aria-expanded","false");
  const previous=assistantPreviousFocus;assistantPreviousFocus=null;
  // The quick-action launcher itself is hidden after its menu closes.
@@ -237,9 +250,9 @@ async function handleInput(value,{regenerate=false}={}){const text=String(value|
 }
 function stopListening(message="Listening stopped."){listening=false;wakeArmed=false;try{recognition?.stop();}catch{}setStatus(message,false);}
 function startListening(){if(!SpeechRecognition){reply("Speech recognition isn’t supported in this browser. You can still chat with me in Text mode.");return;}if(listening)return;try{recognition=new SpeechRecognition();recognition.continuous=mode==="handsfree";recognition.interimResults=false;recognition.lang=languageSelect?.value||"en-US";recognition.onstart=()=>{listening=true;setStatus(mode==="handsfree"?"Listening for Hey DIAMOND…":"Listening. Speak now.",true);};recognition.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){if(!e.results[i].isFinal)continue;const heard=e.results[i][0].transcript.trim();if(!heard)continue;if(mode==="handsfree"&&wakeWordToggle?.checked){const match=heard.match(/hey\s+diamond\b[, ]*(.*)$/i);if(match){if(match[1].trim())handleInput(match[1].trim());else{wakeArmed=true;reply("I’m listening. What would you like?");}}else if(wakeArmed){wakeArmed=false;handleInput(heard);}}else{handleInput(heard);if(mode==="push")stopListening("I’m here when you need me.");}}};recognition.onerror=e=>{listening=false;setStatus(e.error==="not-allowed"?"Microphone permission is blocked. Allow it in browser site settings.":"I couldn’t hear that ("+e.error+"). Try again or use Text mode.",false);};recognition.onend=()=>{if(listening&&mode==="handsfree"){listening=false;setTimeout(()=>{if(!panel?.hidden&&mode==="handsfree")startListening();},400);}else{listening=false;button?.classList.remove("is-listening");if(frame)frame.hidden=true;if(listenButton){listenButton.textContent="Start listening";listenButton.setAttribute("aria-pressed","false");listenButton.disabled=busy;}}};recognition.start();}catch(e){setStatus("Could not start listening. Check microphone permission.");}}
-composer=window.DiamondLoungeComposer?.mount({form:textForm,draft:textInput,visibilityHost:panel,idPrefix:"loungeAssistant",canSend:()=>!busy,status:document.getElementById("diamondAssistantComposerStatus"),stopWake:()=>{if(listening)stopListening("Foreground voice typing selected.");if(speechEnabled)stopTalking();}});
+composer=window.DiamondLoungeComposer?.mount({form:textForm,draft:textInput,visibilityHost:panel,idPrefix:"loungeAssistant",hostActions:toolList,onAction:openAssistantTool,isActionAllowed:toolAllowed,canSend:()=>!busy,status:document.getElementById("diamondAssistantComposerStatus"),stopWake:()=>{if(listening)stopListening("Foreground voice typing selected.");if(speechEnabled)stopTalking();}});
 listenButton?.addEventListener("click",()=>composer?.stop(),{capture:true});speechToggleButton?.addEventListener("click",()=>composer?.stop(),{capture:true});
-button?.addEventListener("click",()=>panel?.hidden?openPanel():closePanel());closeButton?.addEventListener("click",closePanel);panel?.querySelectorAll("[data-assistant-mode]").forEach(x=>x.addEventListener("click",()=>setMode(x.dataset.assistantMode)));listenButton?.addEventListener("click",()=>listening?stopListening():startListening());speechToggleButton?.addEventListener("click",()=>speechEnabled?stopTalking():startTalking());document.getElementById("diamondAssistantMicTest")?.addEventListener("click",async e=>{const b=e.currentTarget;b.disabled=true;try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});stream.getTracks().forEach(t=>t.stop());reply("Microphone permission is working. Start listening when ready.");}catch{reply("Microphone access is blocked or unavailable. Check browser site settings.");}finally{b.disabled=false;}});textForm?.addEventListener("submit",e=>{e.preventDefault();const v=textInput?.value.trim();if(!v)return;textInput.value="";textInput?.blur();focusAssistant(panel);if(panel)panel.scrollTop=0;handleInput(v);});window.addEventListener("resize",()=>{if(listening)updateFrame(true);positionPanel();syncAssistantTouchShield();});window.addEventListener("scroll",positionPanel,true);panel?.querySelector('[data-assistant-mode="push"]')?.classList.add("is-selected");
+button?.addEventListener("click",()=>panel?.hidden?openPanel():closePanel());closeButton?.addEventListener("click",closePanel);panel?.querySelectorAll("[data-assistant-mode]").forEach(x=>x.addEventListener("click",()=>setMode(x.dataset.assistantMode)));listenButton?.addEventListener("click",()=>listening?stopListening():startListening());speechToggleButton?.addEventListener("click",()=>speechEnabled?stopTalking():startTalking());document.getElementById("diamondAssistantMicTest")?.addEventListener("click",async e=>{const b=e.currentTarget;b.disabled=true;try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});stream.getTracks().forEach(t=>t.stop());reply("Microphone permission is working. Start listening when ready.");}catch{reply("Microphone access is blocked or unavailable. Check browser site settings.");}finally{b.disabled=false;}});textForm?.addEventListener("submit",e=>{e.preventDefault();const v=textInput?.value.trim();if(!v)return;closeAssistantTool(false);textInput.value="";textInput?.blur();focusAssistant(panel);if(panel)panel.scrollTop=0;handleInput(v);});window.addEventListener("resize",()=>{if(listening)updateFrame(true);positionPanel();syncAssistantTouchShield();});window.addEventListener("scroll",positionPanel,true);panel?.querySelector('[data-assistant-mode="push"]')?.classList.add("is-selected");
 if("speechSynthesis"in window){populateAssistantVoices();speechSynthesis.addEventListener?.("voiceschanged",populateAssistantVoices);}
 document.getElementById("diamondAssistantVoiceSelect")?.addEventListener("change",e=>{selectedVoiceURI=e.target.value;localStorage.setItem("diamondAssistantVoiceURI",selectedVoiceURI);setStatus(selectedVoiceURI?"Voice selected.":"Automatic voice selected.");});
 document.getElementById("diamondAssistantVoicePreview")?.addEventListener("click",()=>speak("Hello, I'm DIAMOND. How can I help you today?"));

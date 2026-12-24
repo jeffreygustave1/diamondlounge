@@ -5344,12 +5344,14 @@ function addMobileVoiceChrome(call, channelName) {
     call.classList.add("dl-mobile-voice-call");
     const header = document.createElement("div");
     header.className = "dl-mobile-voice-header";
-    header.innerHTML = '<span class="dl-mobile-voice-gem" aria-hidden="true"><img src="/diamond-favicon.gif" alt=""></span><button type="button" class="dl-mobile-voice-room" aria-label="Voice channel menu"><span></span><b>⌄</b></button><span class="dl-mobile-voice-status"><i></i>Voice Chat • <strong>0</strong> in call</span><div class="dl-mobile-voice-menu" hidden role="menu"><div class="dl-mobile-voice-menu-grip" aria-label="Move voice menu"><span>Voice channel</span><button type="button" class="dl-mobile-voice-menu-close" aria-label="Close menu">×</button></div><button type="button" data-mobile-voice-menu="camera" role="menuitem" aria-pressed="false">📷 Turn on webcam</button><button type="button" data-mobile-voice-menu="screen" role="menuitem" aria-pressed="false">▣ Start screen sharing</button><button type="button" data-mobile-voice-menu="channels" role="menuitem">Browse channels</button><button type="button" data-mobile-voice-menu="chat" role="menuitem">Open channel chat</button><button type="button" data-mobile-voice-menu="invite" role="menuitem">Invite People</button><button type="button" data-mobile-voice-menu="settings" role="menuitem">Voice settings</button><button type="button" data-mobile-voice-menu="speaker" role="menuitem" aria-label="Choose speaker output" title="Choose speaker output" aria-pressed="false">🔊</button><button type="button" data-mobile-voice-menu="watch" role="menuitem">◇ Shared Video / Watch</button></div>';
+    header.innerHTML = '<span class="dl-mobile-voice-gem" aria-hidden="true"><img src="/diamond-favicon.gif" alt=""></span><button type="button" class="dl-mobile-voice-room" aria-haspopup="menu" aria-expanded="false"><span></span></button><span class="dl-mobile-voice-status"><i></i>Voice Chat • <strong>0</strong> in call</span><div class="dl-mobile-voice-menu" hidden role="menu"><div class="dl-mobile-voice-menu-grip" aria-label="Move voice menu"><span>Voice channel</span><button type="button" class="dl-mobile-voice-menu-close" aria-label="Close menu">×</button></div><button type="button" data-mobile-voice-menu="camera" role="menuitem" aria-pressed="false">📷 Turn on webcam</button><button type="button" data-mobile-voice-menu="screen" role="menuitem" aria-pressed="false">▣ Start screen sharing</button><button type="button" data-mobile-voice-menu="channels" role="menuitem">Browse channels</button><button type="button" data-mobile-voice-menu="chat" role="menuitem">Open channel chat</button><button type="button" data-mobile-voice-menu="invite" role="menuitem">Invite People</button><button type="button" data-mobile-voice-menu="settings" role="menuitem">Voice settings</button><button type="button" data-mobile-voice-menu="speaker" role="menuitem" aria-label="Choose speaker output" title="Choose speaker output" aria-pressed="false">🔊</button><button type="button" data-mobile-voice-menu="watch" role="menuitem">◇ Shared Video / Watch</button></div>';
     const mobileDiamondImg = header.querySelector(".dl-mobile-voice-gem img");
     if (mobileDiamondImg) {
         mobileDiamondImg.style.setProperty("transform", "none", "important");
     }
-    header.querySelector(".dl-mobile-voice-room span").textContent = channelName || "Voice channel";
+    const roomTrigger=header.querySelector(".dl-mobile-voice-room");
+    roomTrigger.querySelector("span").textContent=channelName||"Voice channel";
+    roomTrigger.setAttribute("aria-label","Open "+(channelName||"voice channel")+" options");
     const controls = document.createElement("div");
     controls.className = "dl-mobile-voice-controls";
     controls.innerHTML = '<button type="button" data-voice-action="mute" aria-label="Mute or unmute microphone" title="Microphone"><span class="dl-mobile-voice-orb"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/></svg></span><span>Mute</span></button><button type="button" data-voice-action="camera" aria-label="Turn camera on or off" title="Camera"><span class="dl-mobile-voice-orb"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3z"/></svg></span><span>Camera</span></button><button type="button" class="is-danger" data-voice-action="leave" aria-label="Disconnect from voice" title="Leave"><span class="dl-mobile-voice-orb"><svg viewBox="0 0 24 24"><path d="M4 15c4-4 12-4 16 0l-2 4-4-2v-3h-4v3l-4 2z"/></svg></span><span>Leave</span></button>';
@@ -5364,11 +5366,15 @@ function addMobileVoiceChrome(call, channelName) {
     // cannot trap it. This code runs only on mobile (guarded above).
     menu.classList.add("dl-mobile-voice-menu-overlay");
     document.body.appendChild(menu);
+    menu.id="dl-mobile-menu-"+Math.random().toString(36).slice(2);
+    roomTrigger.setAttribute("aria-controls",menu.id);
+    const menuAbort=new AbortController();
+    const closeMenu=(restore=false)=>{menu.hidden=true;roomTrigger.setAttribute("aria-expanded","false");if(restore&&roomTrigger.isConnected)roomTrigger.focus({preventScroll:true});};
     const toggleMenu = event => {
         event.stopPropagation();
         const opening = menu.hidden;
-        menu.hidden = !opening;
-        if (!opening) return;
+        if(!opening){closeMenu();return;}
+        menu.hidden=false;roomTrigger.setAttribute("aria-expanded","true");
         const voiceState = window.diamondVoiceControls?.getState?.() || {};
         const cameraItem = menu.querySelector('[data-mobile-voice-menu="camera"]');
         const screenItem = menu.querySelector('[data-mobile-voice-menu="screen"]');
@@ -5380,7 +5386,7 @@ function addMobileVoiceChrome(call, channelName) {
             screenItem.textContent = voiceState.screenOn ? "▣ Stop screen sharing" : "▣ Start screen sharing";
             screenItem.setAttribute("aria-pressed", String(Boolean(voiceState.screenOn)));
         }
-        const trigger = event.currentTarget;
+        const trigger = roomTrigger;
         const rect = trigger.getBoundingClientRect();
         const width = Math.min(276, window.innerWidth - 32);
         menu.style.setProperty("position", "fixed", "important");
@@ -5388,17 +5394,19 @@ function addMobileVoiceChrome(call, channelName) {
         const left = Math.max(16, Math.min(window.innerWidth - width - 16, rect.right - width));
         menu.style.setProperty("left", left + "px", "important");
         const menuHeight = menu.getBoundingClientRect().height;
-        const top = Math.max(8, rect.top - menuHeight - 6);
+        const top=Math.max(8,Math.min(window.innerHeight-menuHeight-8,rect.top-menuHeight-6));
         menu.style.setProperty("top", top + "px", "important");
         menu.style.setProperty("right", "auto", "important");
         menu.style.setProperty("bottom", "auto", "important");
         menu.style.setProperty("z-index", "2147483000", "important");
     };
-    header.querySelector(".dl-mobile-voice-room").addEventListener("click", toggleMenu);
-    menu.querySelector(".dl-mobile-voice-menu-close")?.addEventListener("click", event => {
-        event.stopPropagation();
-        menu.hidden = true;
-    });
+    roomTrigger.addEventListener("click",toggleMenu);
+    roomTrigger.addEventListener("keydown",event=>{if(event.key==="ArrowDown"&&menu.hidden){event.preventDefault();toggleMenu(event);menu.querySelector("[role=menuitem]")?.focus({preventScroll:true});}});
+    menu.querySelector(".dl-mobile-voice-menu-close")?.addEventListener("click",event=>{event.stopPropagation();closeMenu(true);});
+    document.addEventListener("pointerdown",event=>{if(!menu.hidden&&!menu.contains(event.target)&&!roomTrigger.contains(event.target))closeMenu();},{capture:true,signal:menuAbort.signal});
+    document.addEventListener("keydown",event=>{if(!menu.hidden&&event.key==="Escape"){event.preventDefault();event.stopPropagation();closeMenu(true);}},{capture:true,signal:menuAbort.signal});
+    menu.addEventListener("keydown",event=>{if(!["ArrowUp","ArrowDown"].includes(event.key))return;const items=[...menu.querySelectorAll("[role=menuitem]:not([disabled])")];const active=items.indexOf(document.activeElement);event.preventDefault();items[(active+(event.key==="ArrowDown"?1:-1)+items.length)%items.length]?.focus({preventScroll:true});});
+    const menuObserver=new MutationObserver(()=>{if(!call.isConnected){menuAbort.abort();menu.remove();menuObserver.disconnect();}else if(call.closest("[hidden]")&&!menu.hidden)closeMenu();});menuObserver.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden"]});
     const grip = menu.querySelector(".dl-mobile-voice-menu-grip");
     if (grip && !grip.dataset.dragReady) {
         grip.dataset.dragReady = "1";
@@ -5430,7 +5438,7 @@ function addMobileVoiceChrome(call, channelName) {
     menu.addEventListener("click", event => {
         const item = event.target.closest("[data-mobile-voice-menu]");
         if (!item) return;
-        menu.hidden = true;
+        closeMenu();
         const action = item.dataset.mobileVoiceMenu;
         if (action === "channels") setMobileSidebar(true);
         if (action === "chat") {

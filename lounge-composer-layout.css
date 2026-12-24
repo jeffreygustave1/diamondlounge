@@ -4,3 +4,37 @@ form[data-lounge-composer-host]{display:flex!important;align-items:center!import
 form[data-lounge-composer-host] > textarea{display:block;flex:1 1 auto;min-width:0;max-width:100%;width:100%;box-sizing:border-box;min-height:44px;max-height:100px;padding:10px;overflow-y:auto;}
 form[data-lounge-composer-host] > [data-lounge-composer-slot]{flex:0 0 auto;align-self:center;}
 @media(max-width:900px){form[data-lounge-composer-host] > textarea{font-size:16px!important;}}
+
+/* Lounge host content only: shared Diamond options select one tool. The chat
+   and selected tool share the same available flex area on every viewport. */
+html body > #diamondAssistantPanel:not([hidden]){
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;
+ width:min(560px,calc(100vw - 102px))!important;height:min(740px,calc(100dvh - 24px))!important;max-height:calc(100dvh - 16px)!important;
+ min-height:0!important;overflow:visible!important;box-sizing:border-box!important;gap:6px!important;padding:14px!important;
+}
+html body > #diamondAssistantPanel:not([hidden]) > #diamondAssistantConversation:not([hidden]),
+html body > #diamondAssistantPanel:not([hidden]) > #diamondAssistantToolPane:not([hidden]){
+ display:block!important;flex:1 1 0!important;min-height:0!important;height:auto!important;max-height:none!important;
+ width:100%!important;overflow-y:auto!important;overflow-x:hidden!important;margin:0!important;box-sizing:border-box!important;
+}
+html body > #diamondAssistantPanel:not([hidden]) > #diamondAssistantConversation[hidden],
+html body > #diamondAssistantPanel:not([hidden]) > #diamondAssistantToolPane[hidden],
+#diamondAssistantToolPane [data-assistant-tool][hidden]{display:none!important;}
+#diamondAssistantToolPane:not([hidden]){display:flex!important;flex-direction:column!important;}
+#diamondAssistantToolPane .dl-ai-tool-header{display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:0;z-index:1;backdrop-filter:blur(12px);}
+#diamondAssistantToolPane .dl-ai-assistant-tools-scroll{padding:8px 0;min-width:0;}
+#diamondAssistantToolPane .dl-ai-assistant-settings, #diamondAssistantToolPane .dl-ai-assistant-help{margin:8px 0;}
+html body > #diamondAssistantPanel:not([hidden]) > #diamondAssistantTextForm{
+ display:flex!important;position:relative!important;inset:auto!important;align-self:stretch!important;flex:0 0 auto!important;width:100%!important;
+ margin:0!important;padding:4px 0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;overflow:visible!important;z-index:10!important;
+}
+#diamondAssistantTextForm>[data-lounge-composer-slot]{background:transparent!important;box-shadow:none!important;}
+html body > #diamondAssistantPanel:not([hidden]) > .dl-ai-composer-flow-spacer{display:none!important;}
+#diamondAssistantPanel > .dl-ai-assistant-header{flex:0 0 auto!important;}
+#diamondAssistantPanel > .dl-ai-assistant-status,#diamondAssistantPanel > .diamond-composer-status{flex:0 0 auto!important;}
+@media(max-width:900px){
+ html body > #diamondAssistantPanel:not([hidden]){inset:0!important;width:100%!important;height:100dvh!important;max-height:100dvh!important;border-radius:0!important;padding:max(12px,env(safe-area-inset-top)) 12px max(8px,env(safe-area-inset-bottom))!important;overflow:hidden!important;}
+ .dl-mobile-voice-call .dl-mobile-voice-panel .dl-mobile-voice-room{grid-column:2/4!important;min-width:0!important;cursor:pointer!important;pointer-events:auto!important;touch-action:manipulation!important;}
+ .dl-mobile-voice-room:focus-visible{outline:2px solid #e1c98f!important;outline-offset:2px!important;}
+ .dl-mobile-voice-menu.dl-mobile-voice-menu-overlay{max-height:calc(100dvh - 16px)!important;overflow-y:auto!important;aspect-ratio:auto!important;box-sizing:border-box!important;}
+}
