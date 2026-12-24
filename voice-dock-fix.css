@@ -913,3 +913,16 @@ html body #logoutButton > img[src*="diamond-favicon.gif"]{width:100%!important;h
 html body #dmHomeButton > img[src*="diamond-favicon.gif"]{position:absolute!important;inset:7%!important;width:86%!important;height:86%!important;max-width:86%!important;max-height:86%!important;object-fit:contain!important;transform:none!important;filter:none!important;}
 html body #defaultServerOpenButton > img[src*="diamond-favicon.gif"]{width:94%!important;height:94%!important;max-width:94%!important;max-height:94%!important;object-fit:contain!important;transform:none!important;filter:none!important;}
 html body .workspace-gem[src*="diamond-favicon.gif"],html body .dl-mobile-voice-gem > img[src*="diamond-favicon.gif"]{object-fit:contain!important;transform:none!important;filter:none!important;}
+
+/* Default profile/voice avatar uses the same cropped animation, not the old
+   scale(128) rule. User-supplied photos and custom animated avatars untouched. */
+html body .created-server-voice-tile .created-server-voice-avatar.is-diamond-brand-avatar img.dl-voice-brand-avatar[src*="diamond-favicon.gif"],
+html body .created-server-voice-avatar-image.dl-voice-brand-avatar[src*="diamond-favicon.gif"],
+html body .voice-row-member-avatar img.dl-voice-brand-avatar[src*="diamond-favicon.gif"],
+html body .created-server-voice-sidebar-member img.dl-voice-brand-avatar[src*="diamond-favicon.gif"],
+html body .dl-dm-profile-avatar.is-diamond-brand-avatar img.dl-dm-profile-brand-avatar[src*="diamond-favicon.gif"],
+html body #profileModal .profile-modal-preview img.dl-default-diamond-preview[src*="diamond-favicon.gif"]{
+  width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;transform:none!important;object-fit:contain!important;filter:none!important;
+}
+html body #myProfilePicture.member-picture.dl-default-diamond-dock{background-size:contain!important;}
+html body .dm-suggestion-avatar img[src*="diamond-favicon.gif"],html body .dm-member-avatar img[src*="diamond-favicon.gif"]{object-fit:contain!important;transform:none!important;}
