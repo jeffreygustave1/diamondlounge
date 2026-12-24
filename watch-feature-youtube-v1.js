@@ -800,9 +800,9 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
       const field=document.createElement("input");field.type="search";field.maxLength=160;field.required=true;field.placeholder="Search or paste link";field.setAttribute("aria-label","Search "+label+" or paste an official video link");field.style.cssText="width:100%!important;min-width:0!important;flex:1 1 100%!important;font-size:16px!important;box-sizing:border-box!important";
       const search=document.createElement("button");search.type="button";search.textContent="Search";form.append(field,search);
       const results=document.createElement("a");results.className="dl-watch-load";results.target="_blank";results.rel="noopener noreferrer";results.hidden=true;results.style.setProperty("display","none","important");
-      const note=document.createElement("small");note.setAttribute("role","status");note.textContent="Opens the official source. Link only, not synchronized playback.";
+      const note=document.createElement("p");note.className="dl-watch-link-note";note.setAttribute("role","status");note.style.cssText="display:block!important;visibility:visible!important;opacity:1!important;position:static!important;inset:auto!important;width:100%!important;min-width:0!important;margin:0!important;font-size:11px!important;line-height:1.35!important;white-space:normal!important;overflow-wrap:anywhere!important";note.textContent="Opens the official source. Link only, not synchronized playback.";
       wrapper.append(launch,form,results,note);card.screen.append(wrapper);
-      entry={...card,uid:data.uid,sourceType:data.sourceType,data,launch,note,field,results,roomId};
+      entry={...card,uid:data.uid,sourceType:data.sourceType,data,launch,note,field,results,roomId,wrapper};
       activityCards.set(id,entry);
       const showResult=(url,label,scroll=true)=>{results.href=url;results.textContent=label;results.hidden=false;results.style.setProperty("display","block","important");if(scroll)results.scrollIntoView({block:"nearest",inline:"nearest"});};
       const hideResult=()=>{results.hidden=true;results.style.setProperty("display","none","important");};
@@ -847,6 +847,8 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
     entry.launch.textContent=data.videoId?"Open selected link ↗":"Open "+(data.sourceType==="music"?"YouTube Music":"YouTube")+" ↗";
     if(entry.stop)entry.stop.textContent=data.localOnly?"Remove my card":"Stop sharing";
     entry.note.textContent=data.pendingShare?"Choose a link before this card is shared.":"Opens the official source. Link only, not synchronized playback.";
+    if(data.pendingShare&&entry.wrapper.firstElementChild!==entry.note)entry.wrapper.prepend(entry.note);
+    else if(!data.pendingShare&&entry.note.previousElementSibling!==entry.results)entry.results.insertAdjacentElement("afterend",entry.note);
     if(entry.tile.parentElement!==stage)stage.append(entry.tile);
     attachWatchLinkCardMenu(entry);applyResponsiveWatchTileSizing(entry.tile);
   }

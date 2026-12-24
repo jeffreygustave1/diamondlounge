@@ -4,8 +4,8 @@ const root="https://diamond-lounge.pages.dev";
 let html,script,chrome,watch,composer,stageLayout;
 for(let i=0;i<30;i++){
  try{
-  [html,script,chrome,watch,composer,stageLayout]=await Promise.all([root+"/dashboard?controls="+Date.now(),root+"/script.js?v=353",root+"/mobile-voice-chrome.js?v=2",root+"/watch-feature-youtube-v1.js?layout=11","https://diamondchat.pages.dev/diamond-composer.js",root+"/voice-stage-layout.js?v=9"].map(u=>fetch(u,{cache:"no-store"}).then(r=>r.text())));
-  if(html.includes("script.js?v=353")&&html.includes("watch-feature-youtube-v1.js?layout=11")&&watch.includes('let pressed=null,lastPointerAction')&&html.includes("voice-dock-fix.css?v=28")&&html.includes("style.css?v=403")&&script.includes('variant:"host-actions"')&&watch.includes("data-dl-watch-empty-open")&&composer.includes("host-actions")&&stageLayout.includes("layoutCardInternals"))break;
+  [html,script,chrome,watch,composer,stageLayout]=await Promise.all([root+"/dashboard?controls="+Date.now(),root+"/script.js?v=353",root+"/mobile-voice-chrome.js?v=2",root+"/watch-feature-youtube-v1.js?layout=12","https://diamondchat.pages.dev/diamond-composer.js",root+"/voice-stage-layout.js?v=9"].map(u=>fetch(u,{cache:"no-store"}).then(r=>r.text())));
+  if(html.includes("script.js?v=353")&&html.includes("watch-feature-youtube-v1.js?layout=12")&&watch.includes('let pressed=null,lastPointerAction')&&html.includes("voice-dock-fix.css?v=28")&&html.includes("style.css?v=403")&&script.includes('variant:"host-actions"')&&watch.includes("data-dl-watch-empty-open")&&composer.includes("host-actions")&&stageLayout.includes("layoutCardInternals"))break;
  }catch{}
  if(i===29)throw Error("Live controls release not available");
  await new Promise(r=>setTimeout(r,4000));
