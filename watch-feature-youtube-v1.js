@@ -798,24 +798,27 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
       const launch=document.createElement("a");launch.className="dl-watch-load";launch.target="_blank";launch.rel="noopener noreferrer";
       const form=document.createElement("form");form.className="dl-watch-search-form";form.style.cssText="display:flex!important;flex-wrap:wrap!important;gap:4px!important;width:100%!important;min-width:0!important";
       const field=document.createElement("input");field.type="search";field.maxLength=160;field.required=true;field.placeholder="Search or paste link";field.setAttribute("aria-label","Search "+label+" or paste an official video link");field.style.cssText="width:100%!important;min-width:0!important;flex:1 1 100%!important;font-size:16px!important;box-sizing:border-box!important";
-      const search=document.createElement("button");search.type="submit";search.textContent="Search";form.append(field,search);
-      const results=document.createElement("a");results.className="dl-watch-load";results.target="_blank";results.rel="noopener noreferrer";results.hidden=true;
+      const search=document.createElement("button");search.type="button";search.textContent="Search";form.append(field,search);
+      const results=document.createElement("a");results.className="dl-watch-load";results.target="_blank";results.rel="noopener noreferrer";results.hidden=true;results.style.setProperty("display","none","important");
       const note=document.createElement("small");note.setAttribute("role","status");note.textContent="Opens the official source. Link only, not synchronized playback.";
       wrapper.append(launch,form,results,note);card.screen.append(wrapper);
       entry={...card,uid:data.uid,sourceType:data.sourceType,data,launch,note,field,results,roomId};
       activityCards.set(id,entry);
-      form.addEventListener("submit",async event=>{
+      const showResult=(url,label)=>{results.href=url;results.textContent=label;results.hidden=false;results.style.setProperty("display","block","important");results.scrollIntoView({block:"nearest",inline:"nearest"});};
+      const hideResult=()=>{results.hidden=true;results.style.setProperty("display","none","important");};
+      const runSearch=async event=>{
         event.preventDefault();event.stopPropagation();const term=field.value.trim();if(!term)return;
         const current=entry.data,videoId=parseVideo(term);
         if(validVideoId(videoId)){
-          if(owner&&verifiedWatchUser()?.uid===current.uid&&voice.roomId===entry.roomId){search.disabled=true;try{await deployActivityLink(current.sourceType,current.pendingShare||!current.localOnly,{videoId,title:label+" link"});results.hidden=true;}finally{search.disabled=false;}}
-          else {results.href=youtubeOfficialUrl(videoId,current.sourceType);results.textContent="Open selected link ↗";results.hidden=false;}
+          if(owner&&verifiedWatchUser()?.uid===current.uid&&voice.roomId===entry.roomId){search.disabled=true;try{await deployActivityLink(current.sourceType,current.pendingShare||!current.localOnly,{videoId,title:label+" link"});hideResult();}finally{search.disabled=false;}}
+          else showResult(youtubeOfficialUrl(videoId,current.sourceType),"Open selected link ↗");
           return;
         }
         if(/^https?:\/\//i.test(term)){note.textContent="Paste a valid official YouTube video link, or enter a search term.";return;}
-        results.href=officialSearchUrl(term,current.sourceType);results.textContent="Open official search results ↗";results.hidden=false;
+        showResult(officialSearchUrl(term,current.sourceType),"Open official search results ↗");
         note.textContent="Search results open on "+(current.sourceType==="music"?"YouTube Music":"YouTube")+".";
-      });
+      };
+      search.addEventListener("click",runSearch);form.addEventListener("submit",runSearch);
       if(owner){const stop=document.createElement("button");stop.type="button";stop.className="dl-watch-load dl-watch-load-personal";stop.addEventListener("click",async event=>{event.preventDefault();event.stopPropagation();stop.disabled=true;try{await removeActivity(id,entry.data,entry.roomId);}finally{stop.disabled=false;}});wrapper.append(stop);entry.stop=stop;}
       wrapper.addEventListener("pointerdown",event=>event.stopPropagation());wrapper.addEventListener("click",event=>event.stopPropagation());wrapper.addEventListener("touchstart",event=>event.stopPropagation(),{passive:true});
       attachWatchLinkCardMenu(card);
