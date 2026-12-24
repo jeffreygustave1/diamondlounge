@@ -1,0 +1,28 @@
+name: Lounge ordinary composer and mobile controls
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "tests/ordinary-and-mobile-controls-live.mjs"
+      - "mobile-voice-chrome.js"
+      - ".github/workflows/ordinary-mobile-controls.yml"
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          node --check tests/ordinary-and-mobile-controls-live.mjs
+          node --check mobile-voice-chrome.js
+          node --input-type=module --check < script.js
+          node --input-type=module --check < watch-feature-youtube-v1.js
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - run: node tests/ordinary-and-mobile-controls-live.mjs
