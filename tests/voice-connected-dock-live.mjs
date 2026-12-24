@@ -8,7 +8,7 @@ const audio=make();audio.toggleMute();assert.equal(audio.mic.enabled,false);asse
 const origin="https://diamond-lounge.pages.dev";
 let html,script;
 for(let attempt=0;attempt<30;attempt++){
- try{[html,script]=await Promise.all([origin+"/dashboard?mute="+Date.now(),origin+"/script.js?v=354"].map(u=>fetch(u,{cache:"no-store"}).then(r=>r.text())));if(html.includes("script.js?v=354")&&html.includes("voice-dock-fix.css?v=29")&&script.includes("dl-settings-activities-launch"))break;}catch{}
+ try{[html,script]=await Promise.all([origin+"/dashboard?mute="+Date.now(),origin+"/script.js?v=354"].map(u=>fetch(u,{cache:"no-store"}).then(r=>r.text())));if(html.includes("script.js?v=354")&&html.includes("voice-dock-fix.css?v=30")&&script.includes("dl-settings-activities-launch"))break;}catch{}
  if(attempt===29)throw Error("Live release not available");await new Promise(r=>setTimeout(r,4000));
 }
 const markup=html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,"");
@@ -41,7 +41,7 @@ try {
   const mute=row.getByRole("button",{name:"Mute microphone",exact:true});
   assert.equal(await row.getByRole("button").count(),5);
   const geometry=await row.evaluate(el=>{const r=el.getBoundingClientRect(),buttons=[...el.querySelectorAll("button")].map(b=>b.getBoundingClientRect());return {rowWidth:r.width,widths:buttons.map(b=>b.width),fits:buttons.every(b=>b.x>=r.x-.5&&b.right<=r.right+.5&&b.width>=32),rightGap:r.right-buttons.at(-1).right};});
-  assert.ok(geometry.fits&&geometry.rightGap<3,JSON.stringify(geometry));
+  assert.ok(geometry.fits&&geometry.rightGap<3&&geometry.rowWidth>=200&&Math.max(...geometry.widths)-Math.min(...geometry.widths)<2,JSON.stringify(geometry));
   if(mobile)await mute.tap();else await mute.click();
   assert.equal(await row.getByRole("button",{name:"Unmute microphone",exact:true}).getAttribute("aria-pressed"),"true");
   assert.equal(await row.locator(".dl-mic-muted-slash").evaluate(e=>getComputedStyle(e).display),"block");

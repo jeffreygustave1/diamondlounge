@@ -1091,3 +1091,22 @@ button[data-voice-action="mute"]:focus-visible{outline:2px solid #d8b66d!importa
 }
 #serverFeatureDialog[data-dialog-type="voice-settings"] .dl-voice-device-select{min-width:0!important;max-width:100%!important;width:100%!important;box-sizing:border-box!important;}
 #serverFeatureDialog[data-dialog-type="voice-settings"] .dl-settings-activities-launch{width:100%!important;margin-top:6px!important;}
+
+/* Mobile drawer keeps the connected dock above the profile identity, not
+ * squeezed into the same flex row as the avatar/name. Keep the original
+ * closed-drawer behavior and existing full-screen voice controls. */
+@media(max-width:900px){
+ html body .dashboard.mobile-nav-open > #mobileSidebar > .profile-card.voice-expanded{
+  display:grid!important;grid-template-columns:42px minmax(0,1fr)!important;grid-template-rows:auto auto!important;
+  align-items:center!important;gap:6px 8px!important;
+ }
+ html body .dashboard.mobile-nav-open > #mobileSidebar > .profile-card.voice-expanded > #mainVoiceConnectionPanel:not([hidden]){
+  display:flex!important;grid-column:1/-1!important;grid-row:1!important;width:100%!important;min-width:0!important;
+ }
+ html body .dashboard.mobile-nav-open > #mobileSidebar > .profile-card.voice-expanded > #logoutButton{
+  grid-column:1!important;grid-row:2!important;
+ }
+ html body .dashboard.mobile-nav-open > #mobileSidebar > .profile-card.voice-expanded > #profileButton{
+  grid-column:2!important;grid-row:2!important;min-width:0!important;width:100%!important;
+ }
+}
