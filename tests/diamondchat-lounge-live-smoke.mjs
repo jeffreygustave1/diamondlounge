@@ -57,6 +57,15 @@ try {
  await publicPage.waitForFunction(()=>document.querySelector("#landingSupportPanel")?.dataset.diamondchatEngine==="diamond-core");
  console.log("Public homepage DiamondChat canonical response verified",pd.version);
  await publicCtx.close();
+ const mobilePublic=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2});
+ const mobileHome=await mobilePublic.newPage();await mobileHome.goto(root+"/?zoomcheck="+Date.now(),{waitUntil:"domcontentloaded"});
+ const before=await mobileHome.evaluate(()=>({scale:visualViewport.scale,width:visualViewport.width,scroll:scrollY}));
+ await mobileHome.locator("#landingSupportOpen").tap();
+ const opened=await mobileHome.evaluate(()=>({scale:visualViewport.scale,width:visualViewport.width,scroll:scrollY,font:parseFloat(getComputedStyle(document.querySelector("#landingSupportInput")).fontSize),transform:getComputedStyle(document.querySelector("#landingSupportPanel")).transform,focus:document.activeElement.id}));
+ assert.equal(opened.scale,before.scale);assert.equal(opened.width,before.width);assert.equal(opened.scroll,before.scroll);assert.ok(opened.font>=16);assert.equal(opened.transform,"none");assert.equal(opened.focus,"landingSupportPanel");
+ await mobileHome.locator("#landingSupportInput").tap();assert.equal(await mobileHome.evaluate(()=>visualViewport.scale),before.scale);
+ await mobileHome.locator("#landingSupportClose").tap();assert.ok(await mobileHome.locator("#landingSupportBackdrop").isHidden());
+ console.log("Mobile public DiamondChat opens without focus zoom or scroll displacement",JSON.stringify(opened));await mobilePublic.close();
  for(const mobile of [false,true]){
   const context=await browser.newContext(mobile?{viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2}:{viewport:{width:1363,height:900}});
   const page=await context.newPage();

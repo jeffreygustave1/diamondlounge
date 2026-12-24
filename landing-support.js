@@ -39,10 +39,10 @@
     panel.style.maxHeight="calc(100dvh - "+(top+margin)+"px)";
   }
   function open(){
-    previousFocus=document.activeElement;backdrop.hidden=false;positionPanel();start();input.focus();
+    previousFocus=document.activeElement;backdrop.hidden=false;positionPanel();start();panel.focus({preventScroll:true});
   }
   function close(){
-    backdrop.hidden=true;if(previousFocus&&previousFocus.focus)previousFocus.focus();
+    backdrop.hidden=true;if(previousFocus&&previousFocus.focus)previousFocus.focus({preventScroll:true});
   }
   async function send(value){
     value=String(value||"").trim();if(!value||busy)return;
@@ -61,7 +61,7 @@
       addMessage(reply);history.push({role:"assistant",content:reply});
     }catch(error){
       waiting.remove();addMessage("I'm having trouble reaching DiamondChat right now. Please try again in a moment. "+String(error.message||""));
-    }finally{busy=false;sendButton.disabled=false;input.disabled=false;input.focus();}
+    }finally{busy=false;sendButton.disabled=false;input.disabled=false;if(!backdrop.hidden)input.focus({preventScroll:true});}
   }
   openButton.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();open();});
   // Delegated fallback keeps the launcher working if homepage scripts re-render the header.
