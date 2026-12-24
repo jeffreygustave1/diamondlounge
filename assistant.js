@@ -1,4 +1,5 @@
 const button=document.getElementById("diamondAssistantButton"),panel=document.getElementById("diamondAssistantPanel"),closeButton=document.getElementById("diamondAssistantClose"),listenButton=document.getElementById("diamondAssistantListen"),speechToggleButton=document.getElementById("diamondAssistantStopTalking"),statusNode=document.getElementById("diamondAssistantStatus"),textForm=document.getElementById("diamondAssistantTextForm"),textInput=document.getElementById("diamondAssistantText"),wakeWordToggle=document.getElementById("diamondAssistantWakeWord"),languageSelect=document.getElementById("diamondAssistantLanguage"),frame=document.getElementById("diamondAssistantListeningFrame"),chat=document.getElementById("diamondAssistantConversation");
+let composer=null;
 let branches;function branchManager(){return branches ||= window.DiamondLoungeConversationBranches?.create(chat,{getState:()=>({history,sharedChatHistory}),setState:state=>{history=state.history;sharedChatHistory=state.sharedChatHistory;pendingDM=null;},isBusy:()=>busy});}
 const AI_ENDPOINT="https://diamond-support-ai.jeffreygustave1.workers.dev";
 const DIAMONDCHAT_ENDPOINT=AI_ENDPOINT+"/diamondchat";
@@ -127,7 +128,7 @@ function blockOutsideAssistantEvent(event){if(!panel||panel.hidden||panel.contai
 window.addEventListener("keydown",event=>{
  if(!panel||panel.hidden)return;
  if(event.key==="Escape"){
-  event.preventDefault();event.stopImmediatePropagation();stopListening();closePanel();return;
+  event.preventDefault();event.stopImmediatePropagation();if(composer?.menuOpen()){composer.closeMenu();return;}stopListening();closePanel();return;
  }
  if(event.key==="Tab"){
   const targets=assistantFocusable(),first=targets[0],last=targets[targets.length-1],active=document.activeElement;
@@ -143,7 +144,7 @@ document.addEventListener("focusin",event=>{
 },{capture:true});
 function closePanel(){
  if(!panel||panel.hidden)return;
- panel.hidden=true;assistantTouchShield.style.display="none";assistantTouchShield.style.pointerEvents="none";
+ composer?.stop();panel.hidden=true;assistantTouchShield.style.display="none";assistantTouchShield.style.pointerEvents="none";
  setAssistantBackgroundLocked(false);button?.setAttribute("aria-expanded","false");
  const previous=assistantPreviousFocus;assistantPreviousFocus=null;
  // The quick-action launcher itself is hidden after its menu closes.
@@ -198,7 +199,7 @@ function setMode(next){mode=next;panel?.querySelectorAll("[data-assistant-mode]"
 function minimizeCards(){const selectors=".dl-screen-share-expanded,.dl-card-focused,.dl-card-pinned,.dl-watch-card-expanded,.social-card-expanded";const cards=[...document.querySelectorAll(selectors)];let n=0;cards.forEach(card=>{const b=[...card.querySelectorAll("button[aria-label],button[title]")].find(x=>/minimize|collapse/i.test((x.getAttribute("aria-label")||"")+" "+x.title));if(b){b.click();n++;}else{card.classList.remove("dl-screen-share-expanded","dl-card-focused","dl-card-pinned","dl-watch-card-expanded","social-card-expanded");n++;}});return n;}
 function expandScreen(){const el=document.querySelector("#remoteScreenStage video,#remoteScreenStage .screen-share-card,.remote-screen-stage video,.dl-screen-share-card,.created-server-screen-share-tile,.remote-video-screen,.created-server-voice-stage .screen-share-tile");if(!el)return false;const tile=el.closest(".dl-screen-share-tile,.screen-share-card,.remote-screen-tile,.voice-screen-card,.created-server-voice-stage")||el;const b=tile.querySelector('[aria-label*="Expand" i],[title*="Expand" i],.dl-screen-share-expand');if(b)b.click();else tile.classList.add("dl-screen-share-expanded");return true;}
 async function askAI(text){
- if(busy)return;busy=true;setStatus("Diamond is thinking…");if(listenButton)listenButton.disabled=true;
+ if(busy)return;const spokenTurn=composer?.captureReply();busy=true;setStatus("Diamond is thinking…");if(listenButton)listenButton.disabled=true;
  try{
   // Only normal DiamondChat dialogue reaches the shared engine. Local commands,
   // DM recipients, repair telemetry and support context stay with the Lounge.
@@ -211,7 +212,7 @@ async function askAI(text){
   sharedChatHistory.push({role:"user",content:message},{role:"assistant",content:answer.slice(0,4000)});
   sharedChatHistory=sharedChatHistory.slice(-8);
   if(panel){panel.dataset.diamondchatEngine=data.engine;panel.dataset.diamondchatVersion=data.version;}
-  rememberMessage("assistant",answer);addLine(answer);setStatus("");speak(answer);return true;
+  rememberMessage("assistant",answer);addLine(answer);setStatus("");if(!panel?.hidden&&!composer?.speakReply(answer,spokenTurn))speak(answer);return true;
  }catch(e){reply("I’m having trouble connecting right now. "+(e.message||"Please try again in a moment."));return false;}
  finally{busy=false;if(listenButton)listenButton.disabled=listening;}
 }
@@ -235,6 +236,8 @@ async function handleInput(value,{regenerate=false}={}){const text=String(value|
 }
 function stopListening(message="Listening stopped."){listening=false;wakeArmed=false;try{recognition?.stop();}catch{}setStatus(message,false);}
 function startListening(){if(!SpeechRecognition){reply("Speech recognition isn’t supported in this browser. You can still chat with me in Text mode.");return;}if(listening)return;try{recognition=new SpeechRecognition();recognition.continuous=mode==="handsfree";recognition.interimResults=false;recognition.lang=languageSelect?.value||"en-US";recognition.onstart=()=>{listening=true;setStatus(mode==="handsfree"?"Listening for Hey DIAMOND…":"Listening. Speak now.",true);};recognition.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){if(!e.results[i].isFinal)continue;const heard=e.results[i][0].transcript.trim();if(!heard)continue;if(mode==="handsfree"&&wakeWordToggle?.checked){const match=heard.match(/hey\s+diamond\b[, ]*(.*)$/i);if(match){if(match[1].trim())handleInput(match[1].trim());else{wakeArmed=true;reply("I’m listening. What would you like?");}}else if(wakeArmed){wakeArmed=false;handleInput(heard);}}else{handleInput(heard);if(mode==="push")stopListening("I’m here when you need me.");}}};recognition.onerror=e=>{listening=false;setStatus(e.error==="not-allowed"?"Microphone permission is blocked. Allow it in browser site settings.":"I couldn’t hear that ("+e.error+"). Try again or use Text mode.",false);};recognition.onend=()=>{if(listening&&mode==="handsfree"){listening=false;setTimeout(()=>{if(!panel?.hidden&&mode==="handsfree")startListening();},400);}else{listening=false;button?.classList.remove("is-listening");if(frame)frame.hidden=true;if(listenButton){listenButton.textContent="Start listening";listenButton.setAttribute("aria-pressed","false");listenButton.disabled=busy;}}};recognition.start();}catch(e){setStatus("Could not start listening. Check microphone permission.");}}
+composer=window.DiamondLoungeComposer?.mount({form:textForm,draft:textInput,visibilityHost:panel,idPrefix:"loungeAssistant",canSend:()=>!busy,status:document.getElementById("diamondAssistantComposerStatus"),stopWake:()=>{if(listening)stopListening("Foreground voice typing selected.");if(speechEnabled)stopTalking();}});
+listenButton?.addEventListener("click",()=>composer?.stop(),{capture:true});speechToggleButton?.addEventListener("click",()=>composer?.stop(),{capture:true});
 button?.addEventListener("click",()=>panel?.hidden?openPanel():closePanel());closeButton?.addEventListener("click",closePanel);panel?.querySelectorAll("[data-assistant-mode]").forEach(x=>x.addEventListener("click",()=>setMode(x.dataset.assistantMode)));listenButton?.addEventListener("click",()=>listening?stopListening():startListening());speechToggleButton?.addEventListener("click",()=>speechEnabled?stopTalking():startTalking());document.getElementById("diamondAssistantMicTest")?.addEventListener("click",async e=>{const b=e.currentTarget;b.disabled=true;try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});stream.getTracks().forEach(t=>t.stop());reply("Microphone permission is working. Start listening when ready.");}catch{reply("Microphone access is blocked or unavailable. Check browser site settings.");}finally{b.disabled=false;}});textForm?.addEventListener("submit",e=>{e.preventDefault();const v=textInput?.value.trim();if(!v)return;textInput.value="";textInput?.blur();focusAssistant(panel);if(panel)panel.scrollTop=0;handleInput(v);});window.addEventListener("resize",()=>{if(listening)updateFrame(true);positionPanel();syncAssistantTouchShield();});window.addEventListener("scroll",positionPanel,true);panel?.querySelector('[data-assistant-mode="push"]')?.classList.add("is-selected");
 if("speechSynthesis"in window){populateAssistantVoices();speechSynthesis.addEventListener?.("voiceschanged",populateAssistantVoices);}
 document.getElementById("diamondAssistantVoiceSelect")?.addEventListener("change",e=>{selectedVoiceURI=e.target.value;localStorage.setItem("diamondAssistantVoiceURI",selectedVoiceURI);setStatus(selectedVoiceURI?"Voice selected.":"Automatic voice selected.");});
