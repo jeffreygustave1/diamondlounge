@@ -115,7 +115,7 @@ function syncAssistantTouchShield(){
 // iOS can occasionally hit-test a stale underlying layer on the first tap.
 // Guard document capture only for events whose target is outside the open assistant;
 // controls and native disclosure summaries inside DIAMOND keep their first tap.
-function blockOutsideAssistantEvent(event){if(!panel||panel.hidden||panel.contains(event.target))return;if(event.cancelable)event.preventDefault();event.stopImmediatePropagation();}
+function blockOutsideAssistantEvent(event){if(!panel||panel.hidden||panel.contains(event.target))return;event.stopImmediatePropagation();if(event.type==="click"){if(event.cancelable)event.preventDefault();closePanel();return;}if(["wheel","touchmove","contextmenu","dblclick"].includes(event.type)&&event.cancelable)event.preventDefault();}
 ["pointerdown","pointerup","mousedown","mouseup","touchstart","touchend","touchmove","wheel","click","dblclick","contextmenu"].forEach(type=>{
  const options={capture:true,passive:false};
  window.addEventListener(type,blockOutsideAssistantEvent,options);
@@ -195,7 +195,7 @@ function setMode(next){mode=next;panel?.querySelectorAll("[data-assistant-mode]"
 function minimizeCards(){const selectors=".dl-screen-share-expanded,.dl-card-focused,.dl-card-pinned,.dl-watch-card-expanded,.social-card-expanded";const cards=[...document.querySelectorAll(selectors)];let n=0;cards.forEach(card=>{const b=[...card.querySelectorAll("button[aria-label],button[title]")].find(x=>/minimize|collapse/i.test((x.getAttribute("aria-label")||"")+" "+x.title));if(b){b.click();n++;}else{card.classList.remove("dl-screen-share-expanded","dl-card-focused","dl-card-pinned","dl-watch-card-expanded","social-card-expanded");n++;}});return n;}
 function expandScreen(){const el=document.querySelector("#remoteScreenStage video,#remoteScreenStage .screen-share-card,.remote-screen-stage video,.dl-screen-share-card,.created-server-screen-share-tile,.remote-video-screen,.created-server-voice-stage .screen-share-tile");if(!el)return false;const tile=el.closest(".dl-screen-share-tile,.screen-share-card,.remote-screen-tile,.voice-screen-card,.created-server-voice-stage")||el;const b=tile.querySelector('[aria-label*="Expand" i],[title*="Expand" i],.dl-screen-share-expand');if(b)b.click();else tile.classList.add("dl-screen-share-expanded");return true;}
 async function askAI(text){
- if(busy)return;busy=true;setStatus("DiamondChat is thinking…");if(listenButton)listenButton.disabled=true;
+ if(busy)return;busy=true;setStatus("Diamond is thinking…");if(listenButton)listenButton.disabled=true;
  try{
   // Only normal DiamondChat dialogue reaches the shared engine. Local commands,
   // DM recipients, repair telemetry and support context stay with the Lounge.
@@ -209,7 +209,7 @@ async function askAI(text){
   sharedChatHistory=sharedChatHistory.slice(-8);
   if(panel){panel.dataset.diamondchatEngine=data.engine;panel.dataset.diamondchatVersion=data.version;}
   rememberMessage("assistant",answer);addLine(answer);setStatus("");speak(answer);
- }catch(e){reply("I’m having trouble reaching DiamondChat right now. "+(e.message||"Please try again in a moment."));}
+ }catch(e){reply("I’m having trouble connecting right now. "+(e.message||"Please try again in a moment."));}
  finally{busy=false;if(listenButton)listenButton.disabled=listening;}
 }
 let pendingDM=null;
