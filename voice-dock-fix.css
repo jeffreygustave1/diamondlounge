@@ -873,3 +873,32 @@
     box-shadow: none !important;
   }
 }
+
+
+/* Created-server channel navigation now lives in the SAME second column at
+   all widths. Retire the old desktop rule which hides that column and creates
+   a detached, empty 275px track. The actual server panel is moved, not copied. */
+@media (min-width: 901px) {
+  html body:has(#serverView:not([hidden])) .dashboard > #mobileSidebar {
+    grid-template-columns: 76px 275px !important;
+    width: 351px !important; min-width: 351px !important; max-width: 351px !important;
+  }
+  html body:has(#serverView:not([hidden])) .dashboard > #mobileSidebar > #channelsSidebar:has(> .created-server-channel-panel) {
+    display: flex !important; grid-column: 2 !important; grid-row: 1 !important;
+    width: 275px !important; min-width: 275px !important; max-width: 275px !important;
+    flex-direction: column !important; min-height: 0 !important;
+  }
+  html body:has(#serverView:not([hidden])) .dashboard > #mobileSidebar > #channelsSidebar > .created-server-channel-panel {
+    display: flex !important; flex-direction: column !important; flex: 1 1 0% !important;
+    width: 100% !important; min-width: 0 !important; max-width: 100% !important;
+    min-height: 0 !important; max-height: 100% !important;
+    box-sizing: border-box !important;
+  }
+  html body:has(#serverView:not([hidden])) .dashboard > #mobileSidebar > .profile-card {
+    grid-column: 1 / -1 !important; max-width: 100% !important; margin: 0 !important;
+  }
+  html body #serverView:not([hidden]) > #createdServerWorkspace > .created-server-chat {
+    flex: 1 1 0% !important; width: 100% !important; min-width: 0 !important; max-width: 100% !important;
+    margin: 0 !important;
+  }
+}
