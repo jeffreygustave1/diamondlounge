@@ -7249,7 +7249,7 @@ button {
     padding: 0 !important;
 }
 
-.dl-composer-tools > button {
+.dl-composer-tools:not([data-diamond-composer]) > button {
     display: inline-flex !important;
     flex: 0 0 auto !important;
     align-items: center !important;
@@ -7269,7 +7269,7 @@ button {
     cursor: pointer !important;
 }
 
-.dl-composer-tools > button:hover,
+.dl-composer-tools:not([data-diamond-composer]) > button:hover,
 .message-box.dl-discord-composer > .dl-composer-left-add:hover {
     color: #fff !important;
     background: transparent !important;
@@ -7360,7 +7360,7 @@ button {
     .dl-composer-tools {
         gap: 8px !important;
     }
-    .dl-composer-tools > button {
+    .dl-composer-tools:not([data-diamond-composer]) > button {
         min-width: 21px !important;
     }
 }
