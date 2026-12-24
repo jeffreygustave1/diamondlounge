@@ -1,0 +1,51 @@
+/* Explicit White theme only. Dark is the original Lounge appearance.
+ * Surfaces use a warm glass palette; media frames/avatars and paid cosmetics
+ * retain their original imagery and contrast. No filters or inversion. */
+html[data-theme="light"] {
+ color-scheme:light!important;
+ --ink:#f9f7f1;--panel:#fffdf9;--panel-raised:#f1ece0;--line:rgba(99,76,39,.22);
+ --gold:#76551e;--gold-bright:#644416;--muted:#655c50;--text:#241e16;
+ --glass-white:#241e16;--glass-mid:#362b1c;--glass-silver:#554635;--glass-muted:#665a49;
+ --brand-ink:#fbf9f4;--brand-panel:#fffdf9;--brand-gold:#76551e;--brand-light:#241e16;--brand-muted:#655c50;
+ --lounge-white-surface:rgba(255,253,249,.94);--lounge-white-raised:rgba(245,240,229,.94);
+ --lounge-white-ink:#241e16;--lounge-white-muted:#655c50;--lounge-white-gold:#75551e;
+}
+html[data-theme="light"] body,
+html[data-theme="light"] body.landing-page,
+html[data-theme="light"] body.auth-page{color:var(--lounge-white-ink)!important;background:radial-gradient(ellipse at 50% -20%,#f1e5cd 0%,#fffdfa 60%,#f9f7f1 100%)!important;}
+/* Public and authentication surfaces */
+html[data-theme="light"] :is(.landing-nav,.landing-features article,.landing-footer,.login-container,.landing-support-panel,#landingSupportPanel,.landing-support-chat,.landing-support-message,.landing-support-input-row){
+ color:var(--lounge-white-ink)!important;background:var(--lounge-white-surface)!important;border-color:var(--line)!important;box-shadow:none!important;
+}
+html[data-theme="light"] :is(.landing-hero h1,.landing-features h2,.brand-lockup,.auth-brand,.login-container h1,.login-container h2,.login-container label,.landing-nav nav a,.landing-support-link,.landing-support-header,.landing-support-message){
+ color:var(--lounge-white-ink)!important;text-shadow:none!important;
+}
+html[data-theme="light"] :is(.landing-hero h1 em,.landing-kicker,.landing-nav .nav-cta,.secondary-link,.guest-link,.back-home,.forgot-password a,.signup-link a,.landing-support-link span){color:var(--lounge-white-gold)!important;}
+html[data-theme="light"] :is(.landing-hero>p,.landing-features p,.login-subtitle,.signup-link,.landing-footer,.login-container p){color:var(--lounge-white-muted)!important;}
+html[data-theme="light"] :is(.login-form input,.login-container input,.landing-support-panel input,.landing-support-panel textarea,#landingSupportPanel textarea){background:#fffefa!important;color:var(--lounge-white-ink)!important;border-color:var(--line)!important;}
+/* Dashboard structural chrome, normal chat/menus and editable controls. */
+html[data-theme="light"] body :is(.dashboard,.mobile-sidebar,.servers,.channels,.chat-area,.profile-card,.lounge-view,.server-view,.dm-conversation-view,.support-bot-view,.created-server-workspace,.created-server-channel-panel,.created-server-chat,.empty-channel-view,.chat-header,.created-server-chat-header,.dm-conversation-header,.support-bot-header,.messages,.created-server-messages,.dm-messages,.support-bot-chat,.support-bot-footer,.message-box,.dm-message-box,.server-modal,.created-server-menu,.default-server-action-menu,.voice-panel,.dl-mobile-voice-panel,.dl-mobile-voice-menu,.dl-camera-chooser,.dl-ai-assistant-panel,.dl-composer-popover,.dl-member-profile-card,.dl-member-profile-popover,.member-profile-popover,.dm-sidebar-heading,.dm-channel-list-heading,.dm-contact-popover,.created-server-voice-connection,.main-voice-connection,.diamond-composer-menu,.diamond-composer-plus-menu){
+ color:var(--lounge-white-ink)!important;background:var(--lounge-white-surface)!important;border-color:var(--line)!important;
+}
+html[data-theme="light"] body :is(.server-icon,.add-server,.discover-servers-button,.profile-choice,.glass-button,.default-server-action,.support-bot-launch,.created-server-dropdown,.created-server-add-channel,.text-channel,.voice-channel,.voice-join-button,.created-server-menu button,.dl-mobile-voice-menu button,.dl-composer-left-add,.diamond-composer-launcher,.diamond-composer-plus-launcher,.diamond-composer-menu button,.diamond-composer-plus-menu button,.server-cancel-button,.server-modal-close,.profile-reset-picture){
+ color:var(--lounge-white-ink)!important;background:var(--lounge-white-raised)!important;border-color:var(--line)!important;
+}
+html[data-theme="light"] body :is(.text-channel.selected,.voice-channel.active,.server-icon.selected,.text-channel:hover,.voice-channel:hover,.default-server-action:hover,.diamond-composer-menu button:hover){background:#eee1c5!important;color:var(--lounge-white-gold)!important;}
+html[data-theme="light"] body :is(.profile-name,.channel-title,.channel-title span,.chat-header h1,.chat-header h2,.created-server-chat-header-title,.created-server-channel-heading,.dm-sidebar-heading,.dm-channel-list-heading,.dm-conversation-header h2,.support-bot-header h2,.support-bot-header strong,.dl-ai-assistant-header h2,.dl-ai-assistant-header strong,.dl-ai-assistant-header span,.server-modal h2,.message,.message-content,.dm-message,.dm-message-content,.support-bot-message,.dl-ai-message,.dl-ai-assistant-message,.diamond-message-rendered,.created-server-channel-name,.created-server-voice-connection-room,.default-server-action-label){
+ color:var(--lounge-white-ink)!important;text-shadow:none!important;
+}
+html[data-theme="light"] body :is(.section-heading,.eyebrow,.created-server-identity-visibility,.voice-count,.secure-label,.online-label,.sub-header,.voice-status,.voice-empty,.presence-status,.server-modal-description,.profile-upload-note,.profile-crop-hint,.profile-badges-note,.diamond-composer-status,.dl-ai-assistant-status,.upload-status,.dl-ai-assistant-help,.dl-mobile-voice-status){
+ color:var(--lounge-white-muted)!important;text-shadow:none!important;
+}
+html[data-theme="light"] body :is(.message-box,.dm-message-box,.server-modal,.dl-ai-assistant-panel) :is(input:not([type="file"]):not([type="range"]),textarea,select){color:var(--lounge-white-ink)!important;background:#fffefa!important;border-color:var(--line)!important;}
+html[data-theme="light"] body input::placeholder,html[data-theme="light"] body textarea::placeholder{color:#776a57!important;opacity:1;}
+.dl-appearance-field{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:10px 0;color:inherit;font:inherit;}
+.dl-appearance-field select{font:inherit;color:inherit;background:transparent;border:1px solid var(--line,rgba(199,169,107,.45));border-radius:10px;min-height:38px;padding:6px 10px;}
+html[data-theme="light"] .dl-appearance-field select{color:var(--lounge-white-ink);background:#fffdf9;border-color:var(--line);}
+.landing-nav .dl-appearance-field{margin:0;font-size:12px;}
+@media(max-width:680px){.landing-nav .dl-appearance-field{font-size:11px;gap:3px}.landing-nav .dl-appearance-field select{min-height:32px;max-width:100%;padding:4px}.landing-nav .dl-appearance-field>span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;}}
+
+/* Founder info and auth utility pages share the same optional palette. */
+html[data-theme="light"] body:has(.profile .portrait) :is(.profile,section[aria-label="DIAMOND ecosystem"]){background:var(--lounge-white-surface)!important;color:var(--lounge-white-ink)!important;box-shadow:none!important;border-color:var(--line)!important;}
+html[data-theme="light"] body:has(.profile .portrait) :is(h1,h2,p,footer,.brand,.secondary,section[aria-label="DIAMOND ecosystem"] a){color:var(--lounge-white-ink)!important;text-shadow:none!important;}
+.landing-footer>.dl-appearance-field{justify-content:center;flex-wrap:nowrap;margin-block:0 10px;}

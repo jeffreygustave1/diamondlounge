@@ -1,0 +1,23 @@
+name: Lounge appearance across viewports
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - lounge-appearance.css
+      - lounge-appearance-controls.js
+      - tests/lounge-appearance-live.mjs
+      - .github/workflows/appearance-live.yml
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright && npx playwright install chromium
+      - run: node tests/lounge-appearance-live.mjs
