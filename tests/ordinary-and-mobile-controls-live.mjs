@@ -4,7 +4,7 @@ const root="https://diamond-lounge.pages.dev";
 let html,script,chrome,watch,composer;
 for(let i=0;i<30;i++){
  try{
-  [html,script,chrome,watch,composer]=await Promise.all([root+"/dashboard?controls="+Date.now(),root+"/script.js?v=348",root+"/mobile-voice-chrome.js",root+"/watch-feature-youtube-v1.js?layout=5","https://diamondchat.pages.dev/diamond-composer.js"].map(u=>fetch(u,{cache:"no-store"}).then(r=>r.text())));
+  [html,script,chrome,watch,composer]=await Promise.all([root+"/dashboard?controls="+Date.now(),root+"/script.js?v=349",root+"/mobile-voice-chrome.js",root+"/watch-feature-youtube-v1.js?layout=6","https://diamondchat.pages.dev/diamond-composer.js"].map(u=>fetch(u,{cache:"no-store"}).then(r=>r.text())));
   if(html.includes("script.js?v=348")&&html.includes("voice-dock-fix.css?v=28")&&html.includes("style.css?v=403")&&script.includes('variant:"host-actions"')&&watch.includes("data-dl-watch-empty-open")&&composer.includes("host-actions"))break;
  }catch{}
  if(i===29)throw Error("Live controls release not available");

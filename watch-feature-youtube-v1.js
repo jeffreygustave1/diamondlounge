@@ -309,6 +309,7 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
       // grid row and gaps. Watch owns only its heading/player internals.
       const expanded=tile.classList.contains("dl-media-expanded");
       tile.style.setProperty("flex-direction","column","important");
+      for(const [p,v] of Object.entries({padding:"0",gap:"0",border:"0",outline:"0","box-shadow":"none",background:"transparent","background-image":"none"}))tile.style.setProperty(p,v,"important");
       const title=tile.querySelector(".dl-watch-voice-title"),screen=tile.querySelector(".dl-watch-video-screen");
       const scope=title?.querySelector(".dl-watch-scope-note");if(scope){scope.id ||= "watch-scope-"+Math.random().toString(36).slice(2);tile.setAttribute("aria-describedby",scope.id);}
       if(title){title.style.setProperty("position","relative","important");title.style.setProperty("inset","auto","important");title.style.setProperty("z-index","2","important");title.style.setProperty("display","flex","important");title.style.setProperty("flex",expanded?"0 0 30px":"0 0 22px","important");title.style.setProperty("min-height",expanded?"30px":"22px","important");title.style.setProperty("width","100%","important");title.style.setProperty("overflow","hidden","important");}
