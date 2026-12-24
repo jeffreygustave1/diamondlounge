@@ -992,3 +992,36 @@ html body #dmHomeButton > img[src*="diamond-favicon.gif"]{translate:0 3px!import
  html body :is(#loungeVoiceStage,#createdServerVoiceStage)>.dl-watch-voice-tile [data-dl-watch-empty-open]{position:relative!important;z-index:5!important;font:600 11px system-ui,sans-serif!important;border:1px solid #bca168!important;color:#f5eddf!important;background:#241f18!important;padding:6px 8px!important;border-radius:7px!important;cursor:pointer!important;}
 }
 @media(min-width:901px){.dl-mobile-voice-reveal{display:none!important;}}
+
+
+/* DM and Support use exactly the same production grid as server chats.
+   Legacy dm.css forced flex while the grid-oriented chat area had width:100%;
+   together they produced viewport+351px and clipped the Watchdog offscreen. */
+@media(min-width:901px){
+ html body.dm-mode .dashboard{display:grid!important;grid-template-columns:351px minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;width:100%!important;max-width:100%!important;min-width:0!important;}
+ html body.dm-mode .dashboard > .chat-area{grid-column:2!important;grid-row:1!important;width:100%!important;max-width:100%!important;min-width:0!important;flex:none!important;}
+}
+@media(max-width:900px){
+ html body.dm-mode .dashboard{width:100%!important;max-width:100%!important;min-width:0!important;}
+ html body.dm-mode .dashboard>.chat-area{width:100%!important;max-width:100%!important;min-width:0!important;}
+}
+html body.dm-mode #supportBotView {min-width:0!important;max-width:100%!important;width:100%!important;box-sizing:border-box!important;}
+html body.dm-mode #supportBotView>header.support-bot-header.dm-conversation-header {
+ display:flex!important;position:relative!important;align-items:center!important;justify-content:space-between!important;
+ flex:0 0 auto!important;gap:8px!important;padding:10px 14px!important;
+ width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;overflow:hidden!important;
+}
+html body.dm-mode #supportBotView>header.support-bot-header .chat-header-main.dm-contact-heading {
+ display:flex!important;flex:1 1 0%!important;align-items:center!important;gap:8px!important;
+ width:auto!important;min-width:0!important;max-width:100%!important;overflow:hidden!important;
+}
+html body.dm-mode #supportBotView>header.support-bot-header .chat-header-main.dm-contact-heading>div{
+ flex:1 1 0%!important;width:auto!important;min-width:0!important;max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important;overflow:hidden!important;
+}
+html body.dm-mode #supportBotView #supportBotTitle,html body.dm-mode #supportBotView .support-bot-online {
+ max-width:100%!important;min-width:0!important;width:auto!important;white-space:normal!important;overflow-wrap:anywhere!important;
+}
+html body .dashboard > .chat-area > :is(#loungeView,#serverView,#dmHomeView,#dmConversationView,#supportBotView){min-width:0!important;max-width:100%!important;box-sizing:border-box!important;}
+html body .dashboard .chat-area :is(.chat-header-main,.created-server-chat-header-title,.dm-contact-heading){min-width:0!important;max-width:100%!important;}
+html body .dashboard .chat-area :is(.channel-title,.created-server-chat-header-title,.sub-header){min-width:0;overflow-wrap:anywhere;}
+@media(max-width:900px){html body .dashboard .chat-area :is(.chat-header,.created-server-chat-header){gap:7px;min-width:0;max-width:100%;box-sizing:border-box;}}
