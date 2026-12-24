@@ -431,6 +431,8 @@ function renderVoiceRowMiniMembers(row, members) {
             avatar.style.color = "#ffffff";
             return;
         }
+        const entry={uid:person.uid,displayName:person.name||"Member"};
+        window.diamondBindMemberProfileEntry?.(avatar,()=>entry);
         let profilePromise = voiceSidebarProfileCache.get(person.uid);
         if (!profilePromise) {
             profilePromise = getDoc(doc(db, "users", person.uid))
@@ -441,6 +443,8 @@ function renderVoiceRowMiniMembers(row, members) {
         profilePromise.then(profile => {
             if (!avatar.isConnected) return;
             const picture = getVoiceProfilePicture(profile);
+            entry.displayName=profile.displayName||person.name||"Member";entry.photoURL=picture||"";
+            avatar.setAttribute("aria-label","View profile of "+entry.displayName);
             avatar.replaceChildren(createVoiceAvatarImage(picture || "/diamond.gif", picture ? "" : "DIAMOND"));
             avatar.classList.toggle("is-diamond-brand-avatar", !picture);
             if (!picture) avatar.style.background = "transparent";
@@ -3332,6 +3336,8 @@ window.diamondWatchCreatedVoiceSidebarRoom = (customRoomId, strip) => {
                     return;
                 }
 
+                const entry={uid:member.uid,displayName:member.name||"Member"};
+                window.diamondBindMemberProfileEntry?.(card,()=>entry);
                 let promise = profileCache.get(member.uid);
                 if (!promise) {
                     promise = getDoc(doc(db, "users", member.uid))
@@ -3345,6 +3351,8 @@ window.diamondWatchCreatedVoiceSidebarRoom = (customRoomId, strip) => {
                     label.textContent = displayName;
                     avatar.title = displayName;
                     const picture = getVoiceProfilePicture(profile);
+                    entry.displayName=displayName;entry.photoURL=picture||"";
+                    card.setAttribute("aria-label","View profile of "+displayName);
                     avatar.replaceChildren(createVoiceAvatarImage(picture || "/diamond.gif", picture ? "" : "DIAMOND"));
                     avatar.classList.toggle("is-diamond-brand-avatar", !picture);
                     if (!picture) avatar.style.background = "transparent";
@@ -3627,6 +3635,7 @@ window.diamondWatchCreatedVoiceRoom = (customRoomId, stage, audience, context = 
         const name = document.createElement("span");
         name.className = "created-server-voice-name-pill";
         name.textContent = member.name || "Member";
+        if(!member.isVoiceBot)window.diamondBindMemberProfileEntry?.(name,()=>({uid:member.uid,displayName:name.textContent||member.name||"Member"}));
 
         const identityStack = document.createElement("div");
         identityStack.className = "created-server-voice-identity-stack";
@@ -3675,7 +3684,7 @@ window.diamondWatchCreatedVoiceRoom = (customRoomId, stage, audience, context = 
         // On touch devices, reveal this member's card menu only after the card is tapped.
         tile.addEventListener("click", event => {
             if (!window.matchMedia("(max-width: 900px)").matches) return;
-            if (event.target.closest(".dl-card-menu, button, a, input, select, textarea")) return;
+            if (event.target.closest(".dl-card-menu, button, a, input, select, textarea, [data-diamond-member-entry]")) return;
             document.querySelectorAll(".created-server-voice-tile.dl-card-menu-visible").forEach(other => {
                 if (other !== tile) other.classList.remove("dl-card-menu-visible");
             });
@@ -3691,7 +3700,7 @@ window.diamondWatchCreatedVoiceRoom = (customRoomId, stage, audience, context = 
         if (!parts || !parts.tile.isConnected) return;
 
         const name = profile.displayName || member.name || "Member";
-        parts.name.textContent = name;
+        parts.name.textContent = name;if(parts.name.dataset.diamondMemberEntry)parts.name.setAttribute("aria-label","View profile of "+name);
 
         const picture = getVoiceProfilePicture(profile);
         const uidText = String(member.uid || name);

@@ -2113,43 +2113,37 @@ let dmMemberMenuEscapeHandler = null;
 let dmLongPressTimer = null;
 let suppressDmClick = false;
 
+let dmMemberProfilePreviousFocus=null;
+function canUseMemberInteractions(){const viewer=auth.currentUser;return Boolean(viewer?.uid&&viewer.uid===currentUser?.uid&&viewer.isAnonymous===false&&currentUser.isAnonymous===false);}
 function closeDmMemberProfile() {
-    document.getElementById("dlDmMemberProfile")?.remove();
+    const existing=document.getElementById("dlDmMemberProfile");if(!existing)return;
+    existing.remove();const previous=dmMemberProfilePreviousFocus;dmMemberProfilePreviousFocus=null;
+    if(previous?.isConnected)previous.focus({preventScroll:true});
 }
+// Only call this for a known member UID from an existing trusted user,
+// conversation, or voice-presence row. Never bind arbitrary text.
+function bindDiamondMemberProfileEntry(element,memberOrGetter){
+    if(!element||element.dataset.diamondMemberEntry)return;
+    const read=typeof memberOrGetter==="function"?memberOrGetter:()=>memberOrGetter;
+    const initial=read();if(!initial?.uid||initial.isVoiceBot)return;
+    element.dataset.diamondMemberEntry="1";
+    if(element.tagName!=="BUTTON"){element.setAttribute("role","button");element.tabIndex=0;}
+    element.setAttribute("aria-haspopup","dialog");
+    element.setAttribute("aria-label","View profile of "+String(initial.displayName||initial.fullName||initial.name||"member"));
+    const open=event=>{event.preventDefault();event.stopPropagation();const value=read();if(value?.uid&&!value.isVoiceBot)void openDmMemberProfile({...value,displayName:value.displayName||value.name||"Member"});};
+    element.addEventListener("click",open);
+    if(element.tagName!=="BUTTON")element.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){open(event);}});
+}
+window.diamondBindMemberProfileEntry=bindDiamondMemberProfileEntry;
+
 async function openDmMemberProfile(member) {
     if (!member?.uid) return;
-    // Refresh incoming requests before rendering actions so the recipient sees
-    // Accept/Decline even if the realtime listener has not delivered its first update.
-    if (currentUser && member.uid !== currentUser.uid) {
-        try {
-            const [incomingSnapshot, inboxSnapshot] = await Promise.all([
-                getDocs(query(collection(db, "friendRequests"), where("recipientUid", "==", currentUser.uid))),
-                getDocs(collection(db, "friendRequestInbox", currentUser.uid, "requests"))
-            ]);
-            dmGlobalFriendRequests = incomingSnapshot.docs.map(entry => ({ id: entry.id, ...entry.data() }));
-            dmInboxFriendRequests = inboxSnapshot.docs.map(entry => ({ id: entry.id, ...entry.data() }));
-            syncDmIncomingFriendRequests();
-        } catch (error) {
-            console.warn("Could not refresh incoming friend requests for profile:", error);
-        }
-        try {
-            const directRequest = await getDoc(doc(db, "friendRequests", getConversationId(currentUser.uid, member.uid)));
-            if (directRequest.exists()) {
-                const data = directRequest.data() || {};
-                if (data.senderUid === member.uid && data.recipientUid === currentUser.uid) {
-                    dmIncomingFriendRequests = [...dmIncomingFriendRequests.filter(item => item.senderUid !== member.uid), { id: directRequest.id, ...data }];
-                }
-            }
-        } catch (error) {
-            console.warn("Could not read direct friend request:", error);
-            if (dmStatus) {
-                dmStatus.textContent = "Friend request status could not load (" + (error.code || "permission-denied") + ").";
-                dmStatus.classList.add("error");
-            }
-        }
-    }
+    if(!currentUser?.uid||member.isVoiceBot)return;
+    const viewerUid=currentUser.uid,viewerMember=canUseMemberInteractions();
+    const viewerStillCurrent=()=>Boolean(auth.currentUser?.uid===viewerUid&&currentUser?.uid===viewerUid);
     closeDmMemberMenu();
     closeDmMemberProfile();
+    dmMemberProfilePreviousFocus=document.activeElement;
     const overlay = document.createElement("div");
     overlay.id = "dlDmMemberProfile";
     overlay.className = "dl-dm-profile-overlay";
@@ -2192,15 +2186,17 @@ async function openDmMemberProfile(member) {
         button.type = "button";
         button.textContent = label;
         if (className) button.className = className;
-        button.addEventListener("click", handler);
+        button.addEventListener("click", event=>{if(canUseMemberInteractions()&&viewerStillCurrent())return handler(event);});
         actions.appendChild(button);
         return button;
     };
+    function populateProfileActions(){
     if (!isSelf) {
-        addAction("Message", () => {
+        const messageButton=addAction("Message", () => {
             closeDmMemberProfile();
             void requestDmAccess(member);
-        }, "primary");
+        }, "primary");messageButton.disabled=dmBlockedUids.has(member.uid);
+        let friendActionButton=null;
         const incomingRequest = dmIncomingFriendRequests.find(request => request.senderUid === member.uid);
         const pairId = getConversationId(currentUser.uid, member.uid);
         if (incomingRequest) {
@@ -2233,7 +2229,7 @@ async function openDmMemberProfile(member) {
                 }
             }, "subtle");
         } else {
-            const friendButton = addAction(
+            const friendButton = friendActionButton=addAction(
                 dmFriendUids.has(member.uid) ? "Remove Friend" : (dmOutgoingFriendUids.has(member.uid) ? "Cancel Request" : "Add Friend"),
                 async () => {
                     friendButton.disabled = true;
@@ -2263,6 +2259,7 @@ async function openDmMemberProfile(member) {
                         friendButton.disabled = false;
                     }
                 });
+            if(dmBlockedUids.has(member.uid)&&!dmFriendUids.has(member.uid)&&!dmOutgoingFriendUids.has(member.uid))friendButton.disabled=true;
         }
         const blocked = dmBlockedUids.has(member.uid);
         const blockButton = addAction(blocked ? "Unblock" : "Block", async () => {
@@ -2294,27 +2291,51 @@ async function openDmMemberProfile(member) {
             openProfileModal();
         }, "primary");
     }
+    }
     panel.append(close, cover, avatar, name, handle, badges, status, actions);
     overlay.appendChild(panel);
     overlay.addEventListener("click", event => {
         if (event.target === overlay) closeDmMemberProfile();
     });
-    document.addEventListener("keydown", function onEscape(event) {
-        if (event.key === "Escape" && document.getElementById("dlDmMemberProfile") === overlay) {
-            closeDmMemberProfile();
-            document.removeEventListener("keydown", onEscape);
+    overlay.addEventListener("keydown",event=>{
+        if(event.key==="Escape"){event.preventDefault();event.stopPropagation();closeDmMemberProfile();return;}
+        if(event.key==="Tab"){
+            const items=[...panel.querySelectorAll('button:not([disabled]),[tabindex="0"]')].filter(el=>el.getClientRects().length);
+            const first=items[0],last=items.at(-1);
+            if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}
+            else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}
         }
     });
     document.body.appendChild(overlay);
     close.focus();
 
+    // Guest profiles are read-only and contain only identity already available
+    // in the current member entry. No private relationship/profile reads.
+    if(!viewerMember){setDmAvatarImage(avatar,member.photoURL||"","Member profile picture");status.textContent="Create a member account to add friends or send private messages.";return;}
     try {
-        let data = dmMemberProfileCache.get(member.uid);
-        if (!data || typeof data.then === "function") {
-            const snapshot = await getDoc(doc(db, "users", member.uid));
-            data = snapshot.exists() ? snapshot.data() : {};
-            dmMemberProfileCache.set(member.uid, data);
+        const snapshot=await getDoc(doc(db,"users",member.uid));
+        if(!overlay.isConnected||!viewerStillCurrent())return;
+        const targetMember=snapshot.exists();
+        const data=targetMember?snapshot.data():{};
+        if(targetMember)dmMemberProfileCache.set(member.uid,data);
+        if(targetMember&&!isSelf){
+            const pairId=getConversationId(viewerUid,member.uid);
+            // Refresh only this relationship, not the viewer's unrelated friends.
+            const [request,inbox,friendship,block]=await Promise.allSettled([
+                getDoc(doc(db,"friendRequests",pairId)),
+                getDoc(doc(db,"friendRequestInbox",viewerUid,"requests",member.uid)),
+                getDoc(doc(db,"friendships",pairId)),
+                getDoc(doc(db,"blocks",viewerUid,"members",member.uid))
+            ]);
+            if(!overlay.isConnected||!viewerStillCurrent())return;
+            const incoming=[request,inbox].filter(r=>r.status==="fulfilled"&&r.value.exists()).map(r=>({id:r.value.id,...r.value.data()})).find(r=>r.senderUid===member.uid&&r.recipientUid===viewerUid);
+            if(incoming)dmIncomingFriendRequests=[...dmIncomingFriendRequests.filter(r=>r.senderUid!==member.uid),incoming];
+            else if(request.status==="fulfilled"&&inbox.status==="fulfilled")dmIncomingFriendRequests=dmIncomingFriendRequests.filter(r=>r.senderUid!==member.uid);
+            if(request.status==="fulfilled"){const r=request.value.exists()?request.value.data():{};if(r.senderUid===viewerUid&&r.recipientUid===member.uid)dmOutgoingFriendUids.add(member.uid);else dmOutgoingFriendUids.delete(member.uid);}
+            if(friendship.status==="fulfilled"){if(friendship.value.exists())dmFriendUids.add(member.uid);else dmFriendUids.delete(member.uid);}
+            if(block.status==="fulfilled"){if(block.value.exists())dmBlockedUids.add(member.uid);else dmBlockedUids.delete(member.uid);}
         }
+        if(targetMember||isSelf)populateProfileActions();
         const photo = getDmMemberPhotoUrl(data, member.photoURL || "");
         if (photo) {
             const image = document.createElement("img");
@@ -2365,7 +2386,7 @@ async function openDmMemberProfile(member) {
             badge.textContent = String(value);
             badges.appendChild(badge);
         });
-        status.textContent = data.bio || data.aboutMe || data.about || "Member of Diamond Lounge";
+        status.textContent = targetMember?(data.bio || data.aboutMe || data.about || "Member of Diamond Lounge"):"No registered member profile is available.";
     } catch (error) {
         console.error("Member profile could not be loaded:", error);
         status.textContent = "Profile details are unavailable right now.";
@@ -2394,12 +2415,9 @@ function openDmMemberMenu(member, x, y) {
     const hasConversation = dmConversationUids.has(member.uid);
     const isBlocked = dmBlockedUids.has(member.uid);
     const isSelf = member.uid === currentUser?.uid;
-    const actions = [
-        ["View Profile", "view-profile"],
-        ["Copy Username", "copy-username"],
-        ["Copy User ID", "copy-user-id"]
-    ];
-    if (!isSelf) {
+    const actions = [["View Profile","view-profile"]];
+    if(canUseMemberInteractions())actions.push(["Copy Username","copy-username"],["Copy User ID","copy-user-id"]);
+    if (canUseMemberInteractions()&&!isSelf) {
         const hasIncomingRequest = dmIncomingFriendRequests.some(request => request.senderUid === member.uid);
         const hasOutgoingRequest = dmOutgoingFriendUids.has(member.uid);
         if (hasIncomingRequest) {
@@ -2426,6 +2444,7 @@ function openDmMemberMenu(member, x, y) {
         button.addEventListener("click", async () => {
             closeDmMemberMenu();
             try {
+                if(action!=="view-profile"&&!canUseMemberInteractions())return;
                 const pairId = getConversationId(currentUser.uid, member.uid);
                 if (action === "view-profile") {
                     await openDmMemberProfile(member);
@@ -3223,7 +3242,8 @@ async function declineDmFriendRequest(request, senderUid) {
 }
 
 async function sendOrAcceptDmFriendRequest(member) {
-    if (!currentUser || !member?.uid || member.uid === currentUser.uid) throw new Error("Choose another member.");
+    if(!canUseMemberInteractions()||!member?.uid||member.uid===currentUser.uid||dmBlockedUids.has(member.uid))throw new Error("Choose another eligible member.");
+    const target=await getDoc(doc(db,"users",member.uid));if(!target.exists())throw Error("This person does not have a registered member profile.");
     if (dmFriendUids.has(member.uid)) return "friends";
 
     const pairId = getConversationId(currentUser.uid, member.uid);
@@ -3296,7 +3316,8 @@ function getConversationId(firstUid, secondUid) {
 }
 
 async function requestDmAccess(member) {
-    if (!currentUser?.uid || !member?.uid || member.uid === currentUser.uid) return;
+    if(!canUseMemberInteractions()||!member?.uid||member.uid===currentUser.uid||dmBlockedUids.has(member.uid))return;
+    try{const target=await getDoc(doc(db,"users",member.uid));if(!target.exists()){if(dmStatus)dmStatus.textContent="This person does not have a registered member profile.";return;}}catch(error){if(dmStatus)dmStatus.textContent="Member profile is unavailable right now.";return;}
     if (dmFriendUids.has(member.uid) || dmConversationUids.has(member.uid) || dmConversationMessageUids.has(member.uid)) {
         await openConversation(member); return;
     }
@@ -3312,7 +3333,7 @@ async function requestDmAccess(member) {
 }
 
 async function openConversation(member) {
-    if (!currentUser || !member?.uid) return;
+    if(!canUseMemberInteractions()||!member?.uid)return;
     pinDmContact(member.uid);
     setMobileSidebar(false);
 
@@ -4195,7 +4216,7 @@ if (selectedChannel) {
                 createdServerActiveChannel.textContent = "Choose a channel";
             }
             if (createdServerChannelSymbol) {
-                createdServerChannelSymbol.textContent = "#";
+                createdServerChannelSymbol.textContent="";createdServerChannelSymbol.hidden=true;
             }
             if (createdServerMessages) {
                 createdServerMessages.textContent = createdServerChannels.some(channel => channel.type === "text")
@@ -4274,7 +4295,7 @@ function renderCreatedServerChannels() {
 
         const symbol = document.createElement("span");
         symbol.className = "created-server-channel-icon";
-        symbol.textContent = channel.type === "voice" ? "◖" : "#";
+        symbol.textContent=channel.type==="voice"?"◖":"";symbol.hidden=channel.type!=="voice";symbol.setAttribute("aria-hidden","true");
 
         const name = document.createElement("span");
         name.className = "created-server-channel-name";
@@ -4700,7 +4721,7 @@ function openCreatedServerChannel(channel) {
     }
 
     if (createdServerChannelSymbol) {
-        createdServerChannelSymbol.textContent = "#";
+        createdServerChannelSymbol.textContent="";createdServerChannelSymbol.hidden=true;
     }
 
     if (createdServerMessageInput) {
@@ -5344,8 +5365,7 @@ function closePrimaryVoiceCallView() {
     if (messages) messages.hidden = false;
     if (messageForm) messageForm.hidden = false;
     if (uploadStatus) uploadStatus.hidden = false;
-    const title = document.querySelector("#loungeView .channel-title");
-    if (title?.firstChild?.nodeType === 3) title.firstChild.textContent = "# ";
+    const titleSymbol=document.getElementById("activeChannelSymbol");if(titleSymbol){titleSymbol.textContent="";titleSymbol.hidden=true;}
     document.querySelector("#loungeView .chat-header")?.classList.remove("is-voice-header");
     updateCreatedServerVoiceUI();
 }
@@ -5527,8 +5547,7 @@ function openPrimaryVoiceCall(channelName, roomId) {
     if (activeChannelName) activeChannelName.textContent = channelName;
     if (activeChannelDescription) activeChannelDescription.textContent = "Voice channel";
 
-    const title = document.querySelector("#loungeView .channel-title");
-    if (title?.firstChild?.nodeType === 3) title.firstChild.textContent = "◖ ";
+    const titleSymbol=document.getElementById("activeChannelSymbol");if(titleSymbol){titleSymbol.textContent="◖";titleSymbol.hidden=false;}
     document.querySelector("#loungeView .chat-header")?.classList.add("is-voice-header");
 
     if (!callView) return;
@@ -5745,7 +5764,7 @@ function openCreatedServerVoiceChannel(channel) {
     activeCreatedServerChannelType = "voice";
 
     if (createdServerActiveChannel) createdServerActiveChannel.textContent = channel.name;
-    if (createdServerChannelSymbol) createdServerChannelSymbol.textContent = "◖";
+    if (createdServerChannelSymbol) createdServerChannelSymbol.textContent="◖";createdServerChannelSymbol.hidden=false;
     if (createdServerMessageInput) {
         createdServerMessageInput.disabled = true;
         createdServerMessageInput.placeholder = "Voice channels use the voice chat panel.";
@@ -6857,7 +6876,7 @@ async function serverSettingsDialog() {
     };
 }
 async function serverMembersDialog() {
-    if (!activeCreatedServerId) return;
+    if (!canUseMemberInteractions()||!activeCreatedServerId) return;
     const serverId = activeCreatedServerId;
     const canManageMembers = activeCreatedServerOwnerUid === currentUser?.uid;
     const content = serverFeatureDialog("Server Members");
@@ -6929,10 +6948,12 @@ async function serverMembersDialog() {
                 row.style.background = "linear-gradient(135deg,rgba(255,255,255,.13),rgba(125,177,220,.07))";
                 row.style.border = "1px solid rgba(190,220,255,.18)";
                 row.style.backdropFilter = "blur(16px)";
-                const heading = sfNode("strong",
-                    userData.displayName || userData.name ||
-                    (uid === activeCreatedServerOwnerUid ? "Server Owner" : "Member"));
-                if (uid === activeCreatedServerOwnerUid) heading.textContent += " · Owner";
+                const displayName=userData.displayName||userData.name||(uid===activeCreatedServerOwnerUid?"Server Owner":"Member");
+                const entry={uid,displayName,fullName:userData.fullName||displayName,username:userData.username||userData.handle||"",photoURL:getDmMemberPhotoUrl(userData)};
+                const heading=document.createElement("button");heading.type="button";heading.className="dl-server-member-profile-entry";
+                const avatar=document.createElement("span");avatar.className="dl-server-member-entry-avatar";setDmAvatarImage(avatar,entry.photoURL,"");
+                const label=sfNode("strong",displayName+(uid===activeCreatedServerOwnerUid?" · Owner":""));
+                heading.append(avatar,label);bindDiamondMemberProfileEntry(heading,entry);
                 const searchableRoleNames = (Array.isArray(memberData.roleIds) ? memberData.roleIds : []).map(id => roles.find(role => role.id === id)?.name || id);
                 exportRows.push({ name: userData.displayName || userData.name || (uid === activeCreatedServerOwnerUid ? "Server Owner" : "Member"), uid, roles: uid === activeCreatedServerOwnerUid ? "Owner" : (searchableRoleNames.join("; ") || "Member"), joinedAt: memberData.joinedAt?.toDate ? memberData.joinedAt.toDate().toISOString() : "" });
                 row.dataset.memberUid = uid;
@@ -7094,7 +7115,7 @@ async function serverMembersDialog() {
                 list.append(row);
             } catch (memberError) {
                 console.warn("Member profile unavailable:", memberError);
-                list.append(sfNode("div", uid === activeCreatedServerOwnerUid ? "Server Owner" : "Member"));
+                const fallback=document.createElement("button");fallback.type="button";fallback.className="dl-server-member-profile-entry";fallback.textContent=uid===activeCreatedServerOwnerUid?"Server Owner":"Member";bindDiamondMemberProfileEntry(fallback,{uid,displayName:fallback.textContent});list.append(fallback);
             }
         }
         content.append(list);
@@ -9694,7 +9715,7 @@ document.addEventListener("pointerdown", (event) => {
     const target = event.target instanceof Element ? event.target : event.target?.parentElement;
     // The cropper is a deliberate child workflow above Server Settings. Interacting
     // with it must not be treated as an outside tap that dismisses the parent modal.
-    if (target?.closest(".dl-server-image-crop-overlay")) return;
+    if (target?.closest(".dl-server-image-crop-overlay,.dl-dm-profile-overlay,.dl-dm-photo-viewer")) return;
     const backdrop = document.getElementById("serverFeatureDialog");
     if (backdrop && !backdrop.querySelector(".created-server-feature-modal")?.contains(event.target)) backdrop.remove();
 }, true);
@@ -9958,27 +9979,27 @@ document.addEventListener("pointerdown", (event) => {
         // On phones, member cards expand only through their three-dot menu.
         if (window.matchMedia("(max-width: 900px)").matches &&
             tile.matches(".created-server-voice-tile")) return;
-        if (event.target.closest("button, a, input, textarea, select")) return;
+        if (event.target.closest("button, a, input, textarea, select, [data-diamond-member-entry]")) return;
         event.preventDefault();
         event.stopImmediatePropagation();
         setExpanded(tile, !tile.classList.contains("dl-media-expanded"));
     }
 
     function blockDoubleClick(event) {
-        if (isDiamondAssistantModalOpen() || !mediaTileFrom(event.target)) return;
+        if (isDiamondAssistantModalOpen() || event.target.closest("[data-diamond-member-entry]") || !mediaTileFrom(event.target)) return;
         event.preventDefault();
         event.stopImmediatePropagation();
     }
 
     function handleKeydown(event) {
-        if (isDiamondAssistantModalOpen()) return;
+        if (isDiamondAssistantModalOpen()||document.getElementById("dlDmMemberProfile")) return;
         if (event.key === "Escape") {
             document.querySelectorAll(".dl-media-expanded").forEach(tile => setExpanded(tile, false));
             return;
         }
         if (!["Enter", " "].includes(event.key)) return;
         const tile = mediaTileFrom(event.target);
-        if (!tile || event.target.closest("button, a, input, textarea, select")) return;
+        if (!tile || event.target.closest("button, a, input, textarea, select, [data-diamond-member-entry]")) return;
         // Match touch behavior: mobile member cards use the menu's Expand action.
         if (window.matchMedia("(max-width: 900px)").matches &&
             tile.matches(".created-server-voice-tile")) return;
@@ -10038,4 +10059,4 @@ document.addEventListener("pointerdown", (event) => {
 // Shared entry points for voice and Watch member-card menus.
 // These call the same profile and conversation flows used by the Direct Messages UI.
 window.diamondOpenMemberProfile = member => openDmMemberProfile(member);
-window.diamondOpenMemberConversation = member => openConversation(member);
+window.diamondOpenMemberConversation=member=>requestDmAccess(member);

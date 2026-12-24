@@ -29,6 +29,7 @@
 <link rel="stylesheet" href="https://diamondchat.pages.dev/diamond-gif-fit.css?v=20261224.5">
 <link rel="stylesheet" href="https://diamondchat.pages.dev/diamond-composer.css">
 <link rel="stylesheet" href="/lounge-composer-layout.css?v=3">
+<link rel="stylesheet" href="/lounge-member-entry.css?v=1">
 </head>
 <body>
     <div class="dashboard">
@@ -117,7 +118,7 @@
                     <ul class="text-channels">
                         <li>
                             <button class="text-channel" type="button" data-channel="general">
-                                <span class="channel-symbol">#</span>
+                                <span class="channel-symbol" aria-hidden="true" hidden></span>
                                 <span>general</span>
                             </button>
                         
@@ -128,7 +129,7 @@
 
                         <li>
                             <button class="text-channel" type="button" data-channel="announcements">
-                                <span class="channel-symbol">#</span>
+                                <span class="channel-symbol" aria-hidden="true" hidden></span>
                                 <span>announcements</span>
                             </button>
                         
@@ -139,7 +140,7 @@
 
                         <li>
                             <button class="text-channel" type="button" data-channel="streaming">
-                                <span class="channel-symbol">#</span>
+                                <span class="channel-symbol" aria-hidden="true" hidden></span>
                                 <span>streaming</span>
                             </button>
                         
@@ -460,7 +461,7 @@
 
                         <div>
                             <div class="channel-title">
-                                # <span id="activeChannelName">general</span>
+                                <span id="activeChannelSymbol" aria-hidden="true" hidden></span><span id="activeChannelName">general</span>
                             </div>
 
                             <div
@@ -545,7 +546,7 @@
     </aside>
     <section class="created-server-chat">
         <header class="created-server-chat-header">
-            <div class="created-server-chat-header-title"><span class="created-server-channel-symbol" id="createdServerChannelSymbol">#</span><span id="createdServerActiveChannel">general</span></div>
+            <div class="created-server-chat-header-title"><span class="created-server-channel-symbol" id="createdServerChannelSymbol" aria-hidden="true" hidden></span><span id="createdServerActiveChannel">general</span></div>
             <div class="created-server-chat-header-actions">
                 <button type="button" class="created-server-header-chat" id="createdServerHeaderChatButton" title="Open channel chat" aria-label="Open channel chat" hidden>▱</button>
                 <button type="button" id="serverJoinRequestsButton" class="created-server-header-members" hidden>Join requests</button>
@@ -859,7 +860,7 @@
                 ×
             </button>
 
-            <div class="server-modal-icon">✦</div>
+            <div class="server-modal-icon dl-own-profile-brand-slot" aria-hidden="true"><img src="/diamond-favicon.gif" alt=""></div>
 
             <span class="eyebrow">YOUR PRESENCE</span>
 
@@ -1139,7 +1140,7 @@
     <script src="https://diamondchat.pages.dev/diamond-composer.js" defer></script>
     <script src="/lounge-composer-adapter.js?v=2" defer></script>
     <script src="/mobile-voice-chrome.js?v=2" defer></script>
-    <script type="module" src="script.js?v=351"></script>
+    <script type="module" src="script.js?v=352"></script>
 <script type="module" src="/watch-feature-youtube-v1.js?layout=8"></script>
 <script type="module" src="/apps-center-youtube-v1.js"></script>
 <script type="module" src="shared-apps.js?v=5"></script>
@@ -1151,7 +1152,7 @@
     
     <script type="module" src="supportbot.js?v=35"></script>
 <script type="module" src="dm-call.js?v=17"></script>
-<script type="module" src="voice.js?v=142"></script>
+<script type="module" src="voice.js?v=143"></script>
 <script defer src="/voice-stage-layout.js?v=9"></script>
 <script src="/vendor/gif.js?v=1"></script>
 <script type="module" src="assistant.js?v=42"></script>

@@ -1,0 +1,12 @@
+/* Lounge-owned member identity surfaces; native buttons and accessible
+   role buttons retain their existing profile/avatar and card geometry. */
+html body .dl-server-member-profile-entry{display:flex!important;align-items:center!important;gap:10px!important;width:100%!important;min-width:0!important;max-width:100%!important;margin:0!important;padding:4px 0!important;text-align:left!important;background:transparent!important;border:0!important;box-shadow:none!important;color:inherit!important;cursor:pointer!important;}
+html body .dl-server-member-profile-entry strong{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;white-space:normal;}
+html body .dl-server-member-entry-avatar{display:grid!important;place-items:center!important;width:36px;height:36px;flex:0 0 36px;border-radius:50%;overflow:hidden;}
+html body .dl-server-member-entry-avatar img{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;transform:none!important;}
+html body [data-diamond-member-entry]{cursor:pointer;}
+html body [data-diamond-member-entry]:focus-visible{outline:2px solid rgba(225,201,143,.9)!important;outline-offset:2px!important;}
+html body #profileModal .dl-own-profile-brand-slot{overflow:hidden!important;box-sizing:border-box;display:grid!important;place-items:center!important;padding:0!important;}
+html body #profileModal .dl-own-profile-brand-slot>img{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;transform:none!important;translate:none!important;display:block;}
+html body :is(.channel-symbol,.created-server-channel-icon,#activeChannelSymbol,#createdServerChannelSymbol)[hidden]{display:none!important;}
+html body .text-channel{justify-content:flex-start!important;}

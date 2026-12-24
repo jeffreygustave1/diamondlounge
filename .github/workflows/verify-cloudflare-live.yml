@@ -22,7 +22,7 @@ jobs:
           BASE_URL="https://diamond-lounge.pages.dev"
           JS_URL="$BASE_URL/watch-feature-youtube-v1.js?layout=8"
           CSS_URL="$BASE_URL/style.css?v=403"
-          VOICE_URL="$BASE_URL/voice.js?v=142"
+          VOICE_URL="$BASE_URL/voice.js?v=143"
           ASSISTANT_URL="$BASE_URL/assistant.js?v=42"
           SUPPORTBOT_CSS_URL="$BASE_URL/supportbot.css?v=24"
           GIF_LIB_URL="$BASE_URL/vendor/gif.js?v=1"
