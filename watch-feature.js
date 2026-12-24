@@ -36,14 +36,13 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
             <div class="dl-watch-search-hint" id="dlWatchMusicHint">Your music searches and results stay in this card.</div>
             <div class="dl-watch-search-results" id="dlWatchMusicResults" aria-live="polite"></div>
           </section>
-          <section class="dl-watch-search dl-watch-source-card" aria-label="YouTube video search">
-            <div class="dl-watch-source-heading"><span class="dl-watch-source-icon">▶</span><div><b>YouTube</b><small>Search videos and creators</small></div></div>
-            <form class="dl-watch-search-form" id="dlWatchVideoForm">
-              <input id="dlWatchVideoInput" type="search" maxlength="160" placeholder="Search YouTube videos…" autocomplete="off" aria-label="Search YouTube videos">
-              <button type="submit" id="dlWatchVideoButton">Search</button>
-            </form>
-            <div class="dl-watch-search-hint" id="dlWatchVideoHint">Your YouTube searches and results stay in this card.</div>
-            <div class="dl-watch-search-results" id="dlWatchVideoResults" aria-live="polite"></div>
+          <section class="dl-watch-search dl-watch-source-card" aria-label="Deploy YouTube">
+            <div class="dl-watch-source-heading"><span class="dl-watch-source-icon">▶</span><div><b>Deploy YouTube</b><small>Open the official YouTube app or website</small></div></div>
+            <div class="dl-watch-link-actions">
+              <button class="dl-watch-load" id="dlYoutubeDeployShared" type="button">▶ Deploy for everyone</button>
+              <button class="dl-watch-load dl-watch-load-personal" id="dlYoutubeDeployPersonal" type="button">◉ Deploy for me only</button>
+            </div>
+            <div class="dl-watch-search-hint">Your room card shares a launch link, not a copy of YouTube. Search and watch using YouTube’s own controls.</div>
           </section>
           <section class="dl-watch-search dl-watch-source-card dl-watch-link-card" aria-label="Shared Video">
             <div class="dl-watch-source-heading"><span class="dl-watch-source-icon">↗</span><div><b>Shared Video</b><small>Its own card, separate from YouTube and YouTube Music</small></div></div>
@@ -86,6 +85,10 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
   watchSearchStyle.textContent = `
     .dl-watch-search{margin:12px 0 16px;padding:12px;border:1px solid rgba(150,190,255,.2);border-radius:16px;background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(115,160,235,.055));}
     .dl-watch-source-card{margin:12px 0;padding:13px;border-color:rgba(150,190,255,.24);box-shadow:0 8px 24px rgba(12,35,75,.08)}
+    .dl-watch-youtube-launch-body{box-sizing:border-box;width:100%;min-height:0;overflow:auto;display:flex;flex-direction:column;align-items:stretch;gap:7px;padding:8px;text-align:left;max-height:100%}
+    .dl-watch-youtube-launch-body p,.dl-watch-youtube-launch-body small{margin:0;font-size:11px;line-height:1.35;overflow-wrap:anywhere;color:inherit}
+    .dl-watch-youtube-launch-body .dl-watch-load{display:block;min-width:0;text-align:center;text-decoration:none;padding:7px;margin:0;font-size:12px}
+    .dl-watch-youtube-launch-body form{flex-wrap:wrap;min-width:0}.dl-watch-youtube-launch-body form input{width:100%;font-size:11px;padding:7px}.dl-watch-youtube-launch-body form button{padding:5px 8px;font-size:11px}
     .dl-watch-source-heading{display:flex;align-items:center;gap:10px;margin-bottom:11px}
     .dl-watch-source-heading>div{display:grid;gap:3px;min-width:0}
     .dl-watch-source-heading b{font-size:13px;letter-spacing:.02em}
@@ -1142,9 +1145,74 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
       if (ownShared && ownVideoId && ownPlaybackAction === "play") void publishOwnState("play");
     },5000);
   }
+
+  function youtubeOfficialUrl(videoId="") {
+    return /^[A-Za-z0-9_-]{11}$/.test(videoId) ? "https://www.youtube.com/watch?v="+encodeURIComponent(videoId) : "https://www.youtube.com/";
+  }
+  function canDeployYoutube(shared,member,room) {
+    return Boolean(member?.uid && room?.connected && room?.roomId && (!shared || !member.isAnonymous));
+  }
+  async function deployYoutubeLink(shared=false,item=null) {
+    if(!canDeployYoutube(shared,user,voice)){
+      setStatus(shared&&user?.isAnonymous?"Guests can deploy YouTube for themselves only.":"Join a voice channel first to deploy YouTube.");return false;
+    }
+    const roomId=voice.roomId,uid=user.uid,id=uid+(shared?"_video":"_local_video");
+    if(item&&!/^[A-Za-z0-9_-]{11}$/.test(item.videoId||""))return false;
+    const videoId=item?.videoId||"";
+    const data={uid,name:String(user.displayName||user.email||"Member").slice(0,80),sourceType:"video",videoId,title:String(item?.title||"YouTube").slice(0,160),action:videoId?"play":"idle",updatedAt:Date.now(),localOnly:!shared};
+    // Existing Firestore action enum is a compatibility marker for selected link.
+    // It is not evidence that video is playing; no external media is embedded.
+    try {
+      if(shared) await setDoc(doc(db,"voiceRooms",roomId,"watch","state","activities",id),data);
+      else localActivityIds.add(id); // Personal launch never writes/deletes a room document.
+      if(!voice.connected||voice.roomId!==roomId||user?.uid!==uid)return false;
+      renderVoiceActivity(id,data);
+      setStatus(shared?"YouTube launch link deployed for everyone. Each member opens YouTube directly.":"Your personal YouTube launch card is ready; no room activity changed.");
+      return true;
+    }catch(error){console.error("YouTube deploy failed:",error);setStatus("Could not share YouTube in this voice channel. Personal deployment is still available.");return false}
+  }
+  function renderYoutubeLauncher(id,data,stage) {
+    if(data.localOnly&&data.uid!==user?.uid)return;
+    let entry=activityCards.get(id);
+    const owner=data.uid===user?.uid;
+    if(!entry) {
+      const launchRoom=voice.roomId;
+      const card=makeTile(data.name||"Member",Boolean(data.localOnly));
+      card.tile.classList.add("dl-watch-source-activity","dl-watch-source-video","dl-watch-youtube-launch");
+      card.tile.dataset.dlWatchUid=data.uid;card.tile.dataset.dlWatchActivity="video";
+      const chrome=document.createElement("div");chrome.className="dl-youtube-mini-chrome";
+      const brand=document.createElement("strong");brand.textContent="YouTube";chrome.append(brand);
+      const wrapper=document.createElement("div");wrapper.className="dl-watch-youtube-launch-body";
+      const launch=document.createElement("a");launch.className="dl-watch-load";launch.target="_blank";launch.rel="noopener noreferrer";launch.href=youtubeOfficialUrl();
+      const note=document.createElement("p");note.textContent="Opens the official YouTube website or app. Use its own search, video and playback controls.";
+      const scope=document.createElement("small");wrapper.append(launch,note,scope);
+      if(owner){
+        const form=document.createElement("form");form.className="dl-watch-search-form";
+        const input=document.createElement("input");input.type="url";input.placeholder="Paste a YouTube video link";input.setAttribute("aria-label","YouTube video link to open");input.required=true;
+        const save=document.createElement("button");save.type="submit";save.textContent=data.localOnly?"Set my link":"Share link";
+        form.append(input,save);
+        form.addEventListener("submit",async event=>{event.preventDefault();event.stopPropagation();const videoId=parseVideo(input.value.trim());if(!/^[A-Za-z0-9_-]{11}$/.test(videoId||"")){input.setCustomValidity("Enter a valid YouTube video link.");input.reportValidity();return}input.setCustomValidity("");save.disabled=true;try{await deployYoutubeLink(!data.localOnly,{videoId,title:"YouTube video"})}finally{save.disabled=false}});
+        input.addEventListener("input",()=>input.setCustomValidity(""));
+        const stop=document.createElement("button");stop.type="button";stop.className="dl-watch-load dl-watch-load-personal";stop.textContent=data.localOnly?"Remove my card":"Stop sharing";
+        stop.addEventListener("click",async event=>{event.preventDefault();event.stopPropagation();try{if(!data.localOnly){if(!voice.roomId||voice.roomId!==launchRoom||user?.uid!==data.uid)return;await deleteDoc(doc(db,"voiceRooms",launchRoom,"watch","state","activities",id))}localActivityIds.delete(id);activityCards.get(id)?.tile.remove();activityCards.delete(id);setStatus(data.localOnly?"Personal YouTube card removed.":"YouTube sharing stopped.")}catch(error){setStatus("Could not stop sharing. Please try again.")}});
+        wrapper.append(form,stop);
+      }
+      [wrapper,chrome].forEach(node=>{node.addEventListener("pointerdown",e=>e.stopPropagation());node.addEventListener("touchstart",e=>e.stopPropagation(),{passive:true});node.addEventListener("click",e=>e.stopPropagation())});
+      card.tile.insertBefore(chrome,card.screen);card.screen.append(wrapper);
+      entry={...card,uid:data.uid,sourceType:"video",videoId:data.videoId||"",videoTitle:data.title||"",launch,scope};activityCards.set(id,entry);
+    }
+    entry.videoId=data.videoId||"";entry.videoTitle=data.title||"";
+    entry.title.textContent="YouTube · "+(data.localOnly?"For me only":(data.name||"Member"));
+    entry.launch.href=youtubeOfficialUrl(data.videoId);
+    entry.launch.textContent=data.videoId?"Open video on YouTube ↗":"Open YouTube ↗";
+    entry.scope.textContent=data.localOnly?"Only visible to you.":"Shared with voice channel · Link only, not synchronized playback.";
+    if(entry.tile.parentElement!==stage)stage.append(entry.tile);
+    applyResponsiveWatchTileSizing(entry.tile);
+  }
   function renderVoiceActivity(id,data) {
     if (!activeVoiceUids.has(data.uid) && data.uid !== user?.uid) return;
     const stage=currentStage(); if (!stage) return;
+    if(data.sourceType==="video"){renderYoutubeLauncher(id,data,stage);return;}
     let entry=activityCards.get(id);
     const label=data.sourceType === "music" ? "YouTube Music" : "YouTube";
     if (!entry) {
@@ -1240,6 +1308,7 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
     applyResponsiveWatchTileSizing(entry.tile);
   }
   async function loadCatalogActivity(sourceType,item,shared=true) {
+    if(sourceType==="video")return deployYoutubeLink(shared,item);
     if(!voice.connected||!voice.roomId||!user){setStatus("Join a voice channel first to start this activity.");return false;}
     if(!["music","video"].includes(sourceType)||!/^[A-Za-z0-9_-]{11}$/.test(item?.videoId||""))return false;
     const sharedId=user.uid+"_"+sourceType;
@@ -1397,55 +1466,15 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
     });
   }
   connectCatalogSearch({formId:"dlWatchMusicForm",inputId:"dlWatchMusicInput",buttonId:"dlWatchMusicButton",hintId:"dlWatchMusicHint",resultsId:"dlWatchMusicResults",sourceType:"music"});
-  connectCatalogSearch({formId:"dlWatchVideoForm",inputId:"dlWatchVideoInput",buttonId:"dlWatchVideoButton",hintId:"dlWatchVideoHint",resultsId:"dlWatchVideoResults",sourceType:"video"});
+  $("dlYoutubeDeployShared").addEventListener("click",()=>void startYoutubeActivity(true));
+  $("dlYoutubeDeployPersonal").addEventListener("click",()=>void startYoutubeActivity(false));
 
   // Launch an empty YouTube activity card before a member searches for a video.
-  async function startYoutubeActivity(shared=true) {
-    if(!voice.connected||!voice.roomId||!user){setStatus("Join a voice channel first to open YouTube.");return false;}
-    const sharedId=user.uid+"_video", localId=user.uid+"_local_video";
-    // Reopening YouTube always starts with a fresh search card, never a stale player.
-    for (const id of [sharedId,localId]) {
-      const previous=activityCards.get(id);
-      if(previous){previous.tile.remove();activityCards.delete(id);}
-    }
-    const data={uid:user.uid,name:user.displayName||user.email||"Member",sourceType:"video",videoId:"",title:"YouTube",action:"idle",updatedAt:Date.now(),localOnly:!shared};
-    if(shared) {
-      localActivityIds.delete(localId);
-      const localEntry=activityCards.get(localId); if(localEntry){localEntry.tile.remove();activityCards.delete(localId);}
-      await setDoc(doc(db,"voiceRooms",voice.roomId,"watch","state","activities",sharedId),data);
-      renderVoiceActivity(sharedId,data);
-    } else {
-      localActivityIds.add(localId);
-      await deleteDoc(doc(db,"voiceRooms",voice.roomId,"watch","state","activities",sharedId)).catch(error=>{if(error?.code!=="not-found")throw error;});
-      const sharedEntry=activityCards.get(sharedId); if(sharedEntry){sharedEntry.tile.remove();activityCards.delete(sharedId);}
-      renderVoiceActivity(localId,data);
-    }
-    setStatus(shared?"YouTube is ready in the shared voice room.":"Your private YouTube card is ready.");
-    return true;
-  }
+  async function startYoutubeActivity(shared=false) { return deployYoutubeLink(Boolean(shared)); }
   window.diamondStartYoutubeForApps = shared => startYoutubeActivity(Boolean(shared));
+  window.diamondYoutubeScopeAllowed = shared => canDeployYoutube(Boolean(shared),user,voice);
   window.diamondSearchYoutubeForApps = term => searchWatchCatalog(String(term || "").trim(), "video");
   window.diamondLoadYoutubeForApps = (item, shared) => loadCatalogActivity("video", item, Boolean(shared));
-
-  async function clearOwnYouTubeActivity() {
-    if (!user || !voice.roomId) return;
-    const sharedId = user.uid + "_video";
-    // A pasted Shared Video link replaces this member's previous YouTube activity.
-    // Keep YouTube Music and other members' cards independent.
-    for (const id of [sharedId, user.uid + "_local_video"]) {
-      const entry = activityCards.get(id);
-      if (entry) {
-        entry.tile.remove();
-        activityCards.delete(id);
-      }
-      activityData.delete(id);
-      localActivityIds.delete(id);
-    }
-    await deleteDoc(doc(db,"voiceRooms",voice.roomId,"watch","state","activities",sharedId))
-      .catch(error => {
-        if (error?.code !== "not-found") throw error;
-      });
-  }
 
   async function loadFromInput(shared, sourceValue = input.value) {
     const id=parseVideo(String(sourceValue || "").trim());
@@ -1464,9 +1493,7 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
     loadButtons.forEach(button => { button.disabled = true; button.setAttribute("aria-busy", "true"); });
     try {
       await buildOwnPlayer(id,false,0);
-      // Replace this member's previous YouTube activity card instead of stacking
-      // it beside the newly pasted Shared Video. YouTube Music is unaffected.
-      await clearOwnYouTubeActivity();
+      // Shared Video remains independent from personal/shared YouTube launch cards.
       if(shared) {
         const published = await publishOwnState("pause");
         if (published) setStatus("Your video is ready and shared with everyone. Press Play when you want to start.");

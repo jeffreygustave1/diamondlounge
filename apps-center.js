@@ -36,7 +36,7 @@
     {id:"roomtimer",name:"Shared Room Timer",desc:"Start a countdown everyone in the voice room can see.",icon:"◷",category:"tools",tag:"Synchronized"},
     {id:"poll",name:"Quick poll",desc:"Create a poll and vote on this device.",icon:"☷",category:"games",tag:"Local poll"},
     {id:"soundboard",name:"Soundboard",desc:"Play simple built-in sound effects.",icon:"♫",category:"media",tag:"Audio"},
-    {id:"youtube",name:"YouTube",desc:"Search videos and display them here or in your voice room.",icon:"▶",category:"media",tag:"In-app video"},
+    {id:"youtube",name:"YouTube",desc:"Deploy the official YouTube launch link for yourself or your voice room.",icon:"▶",category:"media",tag:"Official YouTube"},
     {id:"watch",name:"Watch together",desc:"Open YouTube video and music search in Watch.",icon:"▷",category:"media",tag:"Voice activity"}
   ];
   let activeCategory = "all", timerInterval = null, timerRemaining = 0, stopwatchStart = 0, stopwatchElapsed = 0, stopwatchInterval = null;
@@ -76,14 +76,16 @@
       content.innerHTML = backButton(app.name)+`<div class="dl-app-panel"><label class="dl-app-label">Poll question<input id="dlPollQuestion" maxlength="180" placeholder="What should we do next?"></label><div id="dlPollOptions"><input class="dl-poll-option" maxlength="100" placeholder="Option 1"><input class="dl-poll-option" maxlength="100" placeholder="Option 2"></div><div class="dl-app-actions"><button type="button" data-poll-add>Add option</button><button type="button" data-poll-create>Create poll</button></div><div id="dlPollResult" class="dl-poll-result" aria-live="polite"></div><p class="dl-app-disclaimer">This is a local poll preview on this device; it does not collect votes from other members yet.</p></div>`;
     } else if (id==="youtube") {
       content.innerHTML = backButton(app.name)+`<div class="dl-app-panel dl-youtube-app">
-        <p>Choose where your YouTube card should appear before searching.</p>
+        <p>Deploy YouTube for yourself or share its launch link with your voice room.</p>
         <div class="dl-youtube-mode-choices">
-          <button type="button" data-youtube-mode="private"><span>◉</span><strong>Only for me</strong><small>Show the YouTube card only on your screen.</small></button>
-          <button type="button" data-youtube-mode="shared"><span>▶</span><strong>For everyone</strong><small>Show the YouTube card to everyone in this voice channel.</small></button>
+          <button type="button" data-youtube-mode="private"><span>◉</span><strong>Deploy for me only</strong><small>Show the YouTube card only on your screen.</small></button>
+          <button type="button" data-youtube-mode="shared"><span>▶</span><strong>Deploy for everyone</strong><small>Show the YouTube card to everyone in this voice channel.</small></button>
         </div>
-        <p class="dl-app-inline-status" id="dlAppsYoutubeStatus" role="status">Your choice opens a YouTube card in the voice stage. Expand it to search and play videos.</p>
+        <p class="dl-app-inline-status" id="dlAppsYoutubeStatus" role="status">Your choice opens a card in the voice stage. Tap Open YouTube to use the official website or app and its real controls. Guests can deploy for themselves only.</p>
       </div>`;
       const status=content.querySelector("#dlAppsYoutubeStatus");
+      const sharedChoice=content.querySelector("[data-youtube-mode=shared]");
+      if(typeof window.diamondYoutubeScopeAllowed==="function"&&!window.diamondYoutubeScopeAllowed(true)){sharedChoice.disabled=true;sharedChoice.title="Sharing requires an eligible signed-in voice participant.";}
       content.querySelectorAll("[data-youtube-mode]").forEach(button=>{
         button.addEventListener("click",async()=>{
           const shared=button.dataset.youtubeMode==="shared";
@@ -93,8 +95,8 @@
           try {
             const ok=await launch(shared);
             if(ok){status.textContent=shared?"YouTube card added to the shared voice stage.":"Your private YouTube card is ready.";overlay.hidden=true;}
-            else status.textContent="Join a voice channel first, then open YouTube again.";
-          } catch(error){console.error("YouTube activity could not start:",error);status.textContent="YouTube could not open. Please try again.";button.disabled=false;}
+            else status.textContent=shared?"Sharing requires an eligible signed-in voice participant. You can deploy for yourself.":"Join a voice channel first, then deploy YouTube again.";
+          } catch(error){console.error("YouTube activity could not start:",error);status.textContent="YouTube could not open. Please try again.";}finally{button.disabled=false;}
         });
       });
     } else if (id==="soundboard") {
