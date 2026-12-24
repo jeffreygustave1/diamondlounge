@@ -1,0 +1,67 @@
+import assert from "node:assert/strict";
+import {chromium} from "playwright";
+const root="https://diamond-lounge.pages.dev",core="https://diamond-support-ai.jeffreygustave1.workers.dev/diamondchat";
+for(let i=0;i<35;i++){
+ try{
+  const [home,dash,shared]=await Promise.all([fetch(root+"/?actions="+Date.now()).then(r=>r.text()),fetch(root+"/dashboard?actions="+Date.now()).then(r=>r.text()),fetch("https://diamondchat.pages.dev/diamond-message-actions.js",{cache:"no-store"}).then(r=>r.text())]);
+  if(home.includes("landing-support.js?v=16")&&dash.includes("assistant.js?v=35")&&dash.includes("supportbot.js?v=30")&&home.includes("diamond-message-actions.js")&&dash.includes("diamond-message-actions.js")&&shared.includes("editMode"))break;
+ }catch{}
+ if(i===34)throw Error("Timed out waiting for exact message action release");
+ await new Promise(r=>setTimeout(r,4000));
+}
+const browser=await chromium.launch({headless:true});
+async function create(mobile){
+ const context=await browser.newContext(mobile?{viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2}:{viewport:{width:1363,height:900}});
+ await context.addInitScript(()=>{
+   window.__copies=[];window.__shares=[];
+   Object.defineProperty(navigator,"clipboard",{configurable:true,value:{writeText:async text=>{window.__copies.push(text);}}});
+   Object.defineProperty(navigator,"share",{configurable:true,value:async payload=>{window.__shares.push(payload);}});
+ });
+ const page=await context.newPage(),requests=[];
+ await page.route(core,async route=>{
+   if(route.request().method()==="OPTIONS")return route.fulfill({status:204,headers:{"access-control-allow-origin":root,"access-control-allow-methods":"POST, OPTIONS","access-control-allow-headers":"content-type"}});
+   const payload=route.request().postDataJSON();requests.push(payload);
+   await route.fulfill({status:200,headers:{"access-control-allow-origin":root,"content-type":"application/json"},body:JSON.stringify({assistant:"DiamondChat",engine:"diamond-core",version:"synthetic-test",answer:"Diamond reply: "+payload.message})});
+ });
+ return {context,page,requests};
+}
+async function actionTest(page,requests,scope,input,conversation,submit){
+ await page.waitForFunction(()=>!!window.DiamondMessageActions);
+ const initial=requests.length;
+ const send=async text=>{await page.locator(input).fill(text);await page.locator(input).press("Enter");await page.waitForFunction(()=>document.querySelector(".diamond-user-message-actions"),{timeout:10000});await page.waitForFunction(({scope,text})=>document.querySelector(scope)?.textContent.includes("Diamond reply: "+text),{scope,text});};
+ await send("First private test text");await send("Later private test text");
+ const actions=page.locator(scope+" .diamond-user-message-actions").first();
+ assert.equal(await actions.getByRole("button").count(),3);assert.ok(await actions.getByRole("button",{name:"Copy your message"}).isVisible());
+ await actions.getByRole("button",{name:"Copy your message"}).click();
+ await actions.getByRole("button",{name:"Share your message"}).click();
+ assert.deepEqual(await page.evaluate(()=>window.__copies.slice(-1)),["First private test text"]);
+ assert.deepEqual(await page.evaluate(()=>window.__shares.slice(-1)),[{text:"First private test text"}]);
+ assert.equal(requests.length,initial+2,"copy/share do not call AI or send anything automatically");
+ await actions.getByRole("button",{name:"Edit your message"}).click();
+ const editor=page.getByRole("dialog",{name:"Edit your message"});await editor.waitFor();
+ await editor.getByRole("textbox",{name:"Edited message"}).fill("Revised first test text");
+ await editor.getByRole("button",{name:"Regenerate"}).click();
+ await editor.waitFor({state:"hidden"});
+ await page.waitForFunction(({scope})=>document.querySelector(scope)?.textContent.includes("Diamond reply: Revised first test text"),{scope});
+ assert.equal(requests.length,initial+3);assert.equal(requests.at(-1).message,"Revised first test text");
+ assert.ok(!JSON.stringify(requests.at(-1).history).includes("First private test text"));assert.ok(!JSON.stringify(requests.at(-1).history).includes("Later private test text"));
+ assert.ok(!(await page.locator(scope).innerText()).includes("Later private test text"));
+ assert.equal(await page.locator(scope+" .diamond-user-message-actions").count(),1);
+ const scroll=await page.locator(conversation).evaluate(el=>{
+   const style=getComputedStyle(el),f=document.createElement("div");f.style.height="800px";f.style.flex="0 0 800px";el.appendChild(f);let start=el.scrollTop;el.scrollTop=0;el.scrollTop=120;let after=el.scrollTop;f.remove();el.scrollTop=start;
+   return {width:style.scrollbarWidth,pseudo:getComputedStyle(el,"::-webkit-scrollbar").display,after,overflow:style.overflowY};});
+ assert.equal(scroll.width,"none");assert.equal(scroll.pseudo,"none");assert.ok(scroll.after>0,JSON.stringify(scroll));
+ console.log("Verified controls, selected copy/share, edit+regenerate, scrolling",scope,JSON.stringify(scroll));
+}
+try{
+ for(const mobile of [false,true]){
+  const {context,page,requests}=await create(mobile);await page.goto(root+"/?messageactions="+Date.now(),{waitUntil:"domcontentloaded"});await page.locator("#landingSupportOpen").click();
+  await actionTest(page,requests,"#landingSupportMessages","#landingSupportInput","#landingSupportMessages");await context.close();
+ }
+ const {context,page,requests}=await create(false);await page.goto(root+"/login?redirect=%2Fdashboard",{waitUntil:"domcontentloaded"});await page.locator("#guestButton").click();await page.waitForURL(/\/dashboard(?:\?|$)/);
+ await page.locator("#mainServerButton").click();await page.locator("#diamondAssistantButton").click();
+ await actionTest(page,requests,"#diamondAssistantConversation","#diamondAssistantText","#diamondAssistantConversation");
+ await page.keyboard.press("Escape");await page.locator("#diamondAssistantPanel").waitFor({state:"hidden"});
+ await page.locator("#dmHomeButton").click();await page.locator("#supportBotOpen").click();
+ await actionTest(page,requests,"#supportBotChat","#supportBotInput","#supportBotChat");await context.close();
+}finally{await browser.close();}
