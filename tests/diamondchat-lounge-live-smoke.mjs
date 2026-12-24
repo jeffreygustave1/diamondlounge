@@ -4,7 +4,7 @@ const root="https://diamond-lounge.pages.dev",healthUrl="https://diamond-support
 for(let i=0;i<35;i++){
  try{
   const [html,health,fit,home]=await Promise.all([fetch(root+"/dashboard?check="+Date.now()).then(r=>r.text()),fetch(healthUrl).then(r=>r.json()),fetch("https://diamondchat.pages.dev/diamond-gif-fit.css?v=20261224.5",{cache:"no-store"}).then(r=>r.text()),fetch(root+"/?release="+Date.now()).then(r=>r.text())]);
-  if(home.includes("landing-support.js?v=18")&&home.includes("brand.css?v=19")&&html.includes("supportbot.js?v=32")&&html.includes("assistant.js?v=37")&&health.build==="diamond-support-shared-core-v23-diamond-identity-2026-12-24"&&fit.includes("--diamondchat-logo-fit-diameter:"))break;
+  if(home.includes("landing-support.js?v=19")&&home.includes("brand.css?v=22")&&html.includes("supportbot.js?v=34")&&html.includes("assistant.js?v=39")&&health.build==="diamond-support-shared-core-v23-diamond-identity-2026-12-24"&&fit.includes("--diamondchat-logo-fit-diameter:"))break;
  }catch{}
  if(i===34)throw new Error("Timed out waiting for the exact Lounge & Worker release");
  await new Promise(resolve=>setTimeout(resolve,4000));
