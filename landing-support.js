@@ -19,7 +19,7 @@
   }
   function start(){
     if(started)return;started=true;
-    addMessage("Welcome to Diamond Lounge. I'm DiamondChat 💎. I can help with signing in, creating an account, password resets, and getting started. What can I help you with?");
+    addMessage("Welcome to Diamond Lounge. I'm Diamond 💎. I can help with signing in, creating an account, password resets, and getting started. What can I help you with?");
   }
   function positionPanel(){
     if(!openButton||!panel)return;
@@ -55,7 +55,7 @@
     value=String(value||"").trim();if(!value||busy)return;
     addMessage(value,"user");history.push({role:"user",content:value});input.value="";
     busy=true;sendButton.disabled=true;input.disabled=true;
-    const waiting=addMessage("DiamondChat is here with you…");
+    const waiting=addMessage("Diamond is here with you…");
     try{
       const prior=history.slice(-8,-1).map(m=>({role:m.role,content:m.content.slice(0,1200)}));
       const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:value.slice(0,1500),history:prior,surface:"public-home",client_time:{captured_at:new Date().toISOString(),time_zone:Intl.DateTimeFormat().resolvedOptions().timeZone||""}})});
@@ -67,7 +67,7 @@
       const reply=String(data.answer);
       addMessage(reply);history.push({role:"assistant",content:reply});
     }catch(error){
-      waiting.remove();addMessage("I'm having trouble reaching DiamondChat right now. Please try again in a moment. "+String(error.message||""));
+      waiting.remove();addMessage("I'm having trouble connecting right now. Please try again in a moment. "+String(error.message||""));
     }finally{busy=false;sendButton.disabled=false;input.disabled=false;if(!backdrop.hidden)input.focus({preventScroll:true});}
   }
   openButton.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();open();});
@@ -77,7 +77,10 @@
   window.visualViewport?.addEventListener("resize",()=>{if(!backdrop.hidden)positionPanel();});
   window.addEventListener("scroll",()=>{if(!backdrop.hidden)positionPanel();},true);
   closeButton?.addEventListener("click",close);
-  document.addEventListener("pointerdown",e=>{if(backdrop.hidden)return;if(!backdrop.querySelector("#landingSupportPanel")?.contains(e.target)&&e.target!==openButton&&!openButton.contains(e.target))close();});
+  // Dismiss on the completed outside click, not pointerdown, so the overlay
+  // still intercepts the complete gesture and underlying page controls never activate.
+  backdrop.addEventListener("pointerdown",e=>{if(!panel.contains(e.target))e.stopPropagation();});
+  backdrop.addEventListener("click",e=>{if(backdrop.hidden||panel.contains(e.target))return;e.preventDefault();e.stopImmediatePropagation();close();});
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!backdrop.hidden)close();});
   form.addEventListener("submit",e=>{e.preventDefault();send(input.value);});
   topics?.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>send(b.textContent)));
