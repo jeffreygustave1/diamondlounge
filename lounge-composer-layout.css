@@ -1,0 +1,6 @@
+/* Host placement only. DiamondChat supplies the options, artwork, keyboard,
+   draft appearance, voice menu and all future shared control revisions. */
+form[data-lounge-composer-host]{display:flex!important;align-items:center!important;gap:8px;overflow:visible!important;min-width:0;}
+form[data-lounge-composer-host] > textarea{display:block;flex:1 1 auto;min-width:0;max-width:100%;width:100%;box-sizing:border-box;min-height:44px;max-height:100px;padding:10px;overflow-y:auto;}
+form[data-lounge-composer-host] > [data-lounge-composer-slot]{flex:0 0 auto;align-self:center;}
+@media(max-width:900px){form[data-lounge-composer-host] > textarea{font-size:16px!important;}}
