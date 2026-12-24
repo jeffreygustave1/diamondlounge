@@ -15,6 +15,7 @@
      isMember:()=>false,allowModes:false,allowVoice:true,allowScreen:false,stopWake,status});
     if(!shared)throw Error("Shared composer unavailable");
     shared.refs?.talk?.addEventListener("click",stopWake,{capture:true});
+    visibilityHost?.addEventListener("pointerdown",event=>{if(!slot.contains(event.target))shared.close?.();},{capture:true});
     form.dataset.diamondComposer="canonical";
    }
   }catch(error){console.warn("Shared Diamond composer could not mount",error?.message);}
@@ -27,7 +28,7 @@
   const stop=()=>{shared?.reset?.();shared?.close?.();};
   const observe=visibilityHost&&new MutationObserver(()=>{if(visibilityHost.hidden)stop();});
   observe?.observe(visibilityHost,{attributes:true,attributeFilter:["hidden"]});
-  const api={stop,captureReply:()=>shared?.captureReply?.()??null,speakReply:(text,token)=>Boolean(shared?.speakReply?.(text,token)),refresh:()=>shared?.refreshAccess?.()};
+  const api={stop,menuOpen:()=>Boolean(shared?.refs?.menu&&!shared.refs.menu.hidden),closeMenu:()=>shared?.close?.(true),captureReply:()=>shared?.captureReply?.()??null,speakReply:(text,token)=>Boolean(shared?.speakReply?.(text,token)),refresh:()=>shared?.refreshAccess?.()};
   mounted.set(form,api);return api;
  }
  window.DiamondLoungeComposer=Object.freeze({mount});
