@@ -7,13 +7,14 @@ on:
       - "watch-feature*.js"
       - "apps-center*.js"
       - "tests/youtube-launch.test.mjs"
+      - "tests/youtube-launch-browser.mjs"
       - ".github/workflows/youtube-launch-test.yml"
 permissions:
   contents: read
 jobs:
   scope-tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -25,3 +26,10 @@ jobs:
           node --check apps-center-youtube-v1.js
       - name: Verify personal versus shared room state and official links
         run: node --test tests/youtube-launch.test.mjs
+
+      - name: Install headless Chromium for DOM-only launcher test
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Verify real mobile DOM without loading any external media
+        run: node tests/youtube-launch-browser.mjs
