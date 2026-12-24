@@ -902,3 +902,14 @@
     margin: 0 !important;
   }
 }
+
+/* The same existing 44-frame Lounge animation, cropped only across its
+   transparent margins (95×59 art / 107×107 canvas). Use explicit slot fit
+   for these native product icons rather than legacy 4×/5×/8× transforms.
+   User-created server images, custom profile images and DiamondChat logos
+   are not matched. Preserve the accepted DM optical footprint at 86%. */
+html body #mainServerButton > img[src*="diamond-favicon.gif"],
+html body #logoutButton > img[src*="diamond-favicon.gif"]{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;transform:none!important;filter:none!important;}
+html body #dmHomeButton > img[src*="diamond-favicon.gif"]{position:absolute!important;inset:7%!important;width:86%!important;height:86%!important;max-width:86%!important;max-height:86%!important;object-fit:contain!important;transform:none!important;filter:none!important;}
+html body #defaultServerOpenButton > img[src*="diamond-favicon.gif"]{width:94%!important;height:94%!important;max-width:94%!important;max-height:94%!important;object-fit:contain!important;transform:none!important;filter:none!important;}
+html body .workspace-gem[src*="diamond-favicon.gif"],html body .dl-mobile-voice-gem > img[src*="diamond-favicon.gif"]{object-fit:contain!important;transform:none!important;filter:none!important;}
