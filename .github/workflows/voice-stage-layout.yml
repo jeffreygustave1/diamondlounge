@@ -1,0 +1,29 @@
+name: Voice stage layout across form factors
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "tests/voice-stage-layout-live.mjs"
+      - "voice-stage-layout.js"
+      - "dashboard.html"
+      - "script.js"
+      - ".github/workflows/voice-stage-layout.yml"
+permissions:
+  contents: read
+jobs:
+  layout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          node --check voice-stage-layout.js
+          node --input-type=module --check < script.js
+          node --check tests/voice-stage-layout-live.mjs
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - run: node tests/voice-stage-layout-live.mjs
