@@ -4,8 +4,8 @@ const root="https://diamond-lounge.pages.dev";
 let html, script, layout;
 for(let i=0;i<30;i++){
  try{
-  [html,script,layout]=await Promise.all(["/dashboard?layoutcheck="+Date.now(),"/script.js?v=346","/voice-stage-layout.js?v=3"].map(url=>fetch(root+url,{cache:"no-store"}).then(r=>r.text())));
-  if(html.includes("script.js?v=346")&&html.includes("voice-stage-layout.js?v=3")&&html.includes("voice-dock-fix.css?v=22")&&script.includes("if (serverView && !serverView.hidden)")&&layout.includes("const STAGE"))break;
+  [html,script,layout]=await Promise.all(["/dashboard?layoutcheck="+Date.now(),"/script.js?v=346","/voice-stage-layout.js?v=4"].map(url=>fetch(root+url,{cache:"no-store"}).then(r=>r.text())));
+  if(html.includes("script.js?v=346")&&html.includes("voice-stage-layout.js?v=4")&&html.includes("voice-dock-fix.css?v=23")&&script.includes("if (serverView && !serverView.hidden)")&&layout.includes("const STAGE"))break;
  }catch{}
  if(i===29)throw Error("Production layout release not available");
  await new Promise(r=>setTimeout(r,4000));
@@ -15,10 +15,10 @@ assert.ok(layoutSource.includes("syncCreatedServerPanelLayout"));
 const sanitized=html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,"").replace(/<head>/i,'<head><base href="'+root+'/">');
 // Fetch the production CSS directly so about:blank fixture requests cannot
 // be blocked by the browser's cross-origin isolation or local route policy.
-const cssLinks=[...sanitized.matchAll(/<link\b[^>]*rel=["']stylesheet["'][^>]*href=["']([^"']+)["'][^>]*>/gi)].map(m=>new URL(m[1],root+"/")).filter(u=>u.origin===root);
+const cssLinks=[...sanitized.matchAll(/<link\b[^>]*rel=["']stylesheet["'][^>]*href=["']([^"']+)["'][^>]*>/gi)].map(m=>new URL(m[1],root+"/")).filter(u=>u.origin===root||u.origin==="https://diamondchat.pages.dev");
 const deployedCss=await Promise.all(cssLinks.map(async u=>{const r=await fetch(u);assert.ok(r.ok,u.href);return r.text();}));
 const browser=await chromium.launch();
-const cases=[{width:1920,height:1080,card:[467,293]},{width:1366,height:768,card:[180,180]},{width:1440,height:900,card:[180,180]},{width:1536,height:864,card:[467,293]},{width:390,height:844,card:[165,165]},{width:820,height:1180,card:[165,165]},{width:1024,height:768,card:[180,180]},{width:1024,height:768,card:[180,180],tablet:true}];
+const cases=[{width:1920,height:1080,card:[180,180]},{width:2560,height:1440,card:[467,293]},{width:1366,height:768,card:[180,180]},{width:1440,height:900,card:[180,180]},{width:1536,height:864,card:[180,180]},{width:390,height:844,card:[165,165]},{width:820,height:1180,card:[165,165]},{width:1024,height:768,card:[180,180]},{width:1024,height:768,card:[180,180],tablet:true}];
 try{
 for(const viewport of cases){
  const mobile=viewport.width<=900;
@@ -75,23 +75,36 @@ for(const viewport of cases){
   }
  };
  await page.waitForFunction(()=>document.querySelector('[data-fixture-card="0"]').style.position==="relative");
- let boxes=await measure();verify(boxes);console.log("Normal cards",viewport.width,JSON.stringify(boxes));
- if(!mobile&&viewport.width<=1440&&!viewport.tablet){const geo=await page.locator("#createdServerVoiceStage").evaluate(stage=>{const c=getComputedStyle(stage);return {gap:parseFloat(c.columnGap),available:stage.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight)};});assert.ok(Math.abs(geo.gap-geo.available*.01)<=1);assert.ok(Math.abs(boxes[1].x-boxes[0].x-boxes[0].w-geo.gap)<=.5);const other=boxes.find(b=>b.y>boxes[0].y);if(other)assert.ok(Math.abs(other.y-boxes[0].y-boxes[0].h-geo.gap)<=.5);console.log("Laptop exact 1% card spacing",viewport.width,JSON.stringify(geo));}
+ let boxes=await measure();verify(boxes);assert.equal(await page.locator("#createdServerVoiceStage").getAttribute("data-voice-size"),viewport.card[0]===467?"large":viewport.card[0]===165?"small":"compact");assert.equal(await page.getByRole("combobox",{name:"Voice card layout"}).count(),0);console.log("Automatic space-fit cards",viewport.width,viewport.height,JSON.stringify(boxes));
+ if(!mobile&&viewport.card[0]===180&&!viewport.tablet){const geo=await page.locator("#createdServerVoiceStage").evaluate(stage=>{const c=getComputedStyle(stage);return {gap:parseFloat(c.columnGap),available:stage.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight)};});assert.ok(Math.abs(geo.gap-geo.available*.01)<=1);assert.ok(Math.abs(boxes[1].x-boxes[0].x-boxes[0].w-geo.gap)<=.5);const other=boxes.find(b=>b.y>boxes[0].y);if(other)assert.ok(Math.abs(other.y-boxes[0].y-boxes[0].h-geo.gap)<=.5);console.log("Laptop exact 1% card spacing",viewport.width,JSON.stringify(geo));}
  await page.locator('[data-fixture-card="2"]').evaluate(el=>el.classList.add("dl-media-expanded"));
  await page.waitForFunction(()=>document.querySelector('[data-fixture-card="2"]').style.gridColumn==="1 / -1");
  boxes=await measure();verify(boxes,true);assert.ok(boxes[2].y+boxes[2].h<=Math.min(...boxes.filter((_,i)=>i!==2).map(x=>x.y))+.5);
- if(viewport.width>=1441)assert.equal(boxes[2].h,900);
- if(!mobile&&viewport.width<=1440){assert.equal(boxes[2].h,300);assert.ok(boxes[2].w<=420);}
+ if(viewport.card[0]===467)assert.equal(boxes[2].h,900);
+ if(!mobile&&viewport.card[0]===180){assert.equal(boxes[2].h,300);assert.ok(boxes[2].w<=420);}
  console.log("Expanded cards",viewport.width,JSON.stringify(boxes));
- await page.locator('[data-fixture-card="2"]').evaluate(el=>el.classList.remove("dl-media-expanded"));
- await page.waitForFunction(()=>document.querySelector('[data-fixture-card="2"]').style.gridColumn==="auto");
- verify(await measure());
  // Simulate a late shared activity and removal while a card is expanded.
  await page.locator("#createdServerVoiceStage").evaluate(stage=>{const el=document.createElement("article");el.className="created-server-voice-tile dl-watch-voice-tile dl-watch-source-activity";el.dataset.fixtureCard="6";el.style.cssText="position:absolute!important;grid-area:1/1!important;inset:0!important;";stage.append(el);});
  await page.waitForFunction(()=>document.querySelector('[data-fixture-card="6"]').style.position==="relative");
  let all=await measure();for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++){const a=all[i],b=all[j];assert.ok(a.x+a.w<=b.x+.5||b.x+b.w<=a.x+.5||a.y+a.h<=b.y+.5||b.y+b.h<=a.y+.5);}
  await page.locator('[data-fixture-card="6"]').evaluate(el=>el.remove());
- if(viewport.width===1920){await page.getByRole("combobox",{name:"Voice card layout"}).selectOption("compact");await page.waitForFunction(()=>document.querySelector('[data-fixture-card="0"]').getBoundingClientRect().width===180);const compact=await measure();assert.ok(compact.every(x=>x.w===180&&x.h===180));assert.ok(Math.abs(compact[1].x-compact[0].x-180-(await page.locator("#createdServerVoiceStage").evaluate(el=>parseFloat(getComputedStyle(el).columnGap))))<=.5);await page.getByRole("combobox",{name:"Voice card layout"}).selectOption("auto");await page.waitForFunction(()=>document.querySelector('[data-fixture-card="0"]').getBoundingClientRect().width===467);console.log("High-resolution laptop compact selector and return to automatic verified");}
+ await page.locator('[data-fixture-card="2"]').evaluate(el=>el.classList.remove("dl-media-expanded"));
+ await page.waitForFunction(()=>document.querySelector('[data-fixture-card="2"]').style.gridColumn==="auto");
+ verify(await measure());
+
+ // Exercise every visible native scroll surface without changing overflow rules.
+ const scrollStyles=await page.evaluate(()=>[...document.querySelectorAll("*")].filter(el=>el.getClientRects().length&&((el.scrollHeight>el.clientHeight+2&&["auto","scroll"].includes(getComputedStyle(el).overflowY))||(el.scrollWidth>el.clientWidth+2&&["auto","scroll"].includes(getComputedStyle(el).overflowX)))).map(el=>({id:el.id||el.className,width:getComputedStyle(el).scrollbarWidth,pseudo:getComputedStyle(el,"::-webkit-scrollbar").display})));
+ for(const el of scrollStyles){assert.equal(el.width,"none",JSON.stringify(el));assert.equal(el.pseudo,"none",JSON.stringify(el));}
+ await page.locator("#createdServerVoiceStage").evaluate(stage=>{for(let i=0;i<24;i++){const el=document.createElement("article");el.className="created-server-voice-tile";stage.append(el);}});
+ await page.waitForFunction(()=>{const stage=document.querySelector("#createdServerVoiceStage");return [...stage.children].some(el=>el.classList.contains("created-server-voice-tile")&&el.style.width);});
+ const target=await page.evaluate(()=>{let el=document.querySelector("#createdServerVoiceStage");while(el&&!(el.scrollHeight>el.clientHeight+20&&["auto","scroll"].includes(getComputedStyle(el).overflowY)))el=el.parentElement;if(!el)return null;el.id ||= "syntheticScrollTarget";el.tabIndex=0;el.scrollTop=0;const r=el.getBoundingClientRect();return {id:el.id,x:Math.max(8,Math.min(innerWidth-8,r.left+Math.min(r.width/2,50))),y:Math.max(8,Math.min(innerHeight-80,r.top+Math.min(r.height/2,180))),height:r.height,scrollHeight:el.scrollHeight,clientHeight:el.clientHeight};});
+ assert.ok(target,"No usable overflow scroll surface at "+viewport.width);
+ const scrollTarget=page.locator("#"+target.id);
+ if(mobile||viewport.tablet){const cdp=await page.context().newCDPSession(page);await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:target.x,y:target.y+50}]});for(let i=1;i<=5;i++)await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:target.x,y:target.y+50-i*14}]});await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});}
+ else{await page.mouse.move(target.x,target.y);await page.mouse.wheel(0,400);}
+ await page.waitForFunction(id=>document.getElementById(id).scrollTop>0,target.id,{timeout:5000});
+ await scrollTarget.evaluate(el=>{el.scrollTop=0;el.focus({preventScroll:true});});await page.keyboard.press("PageDown");await page.waitForFunction(id=>document.getElementById(id).scrollTop>0,target.id,{timeout:5000});
+ console.log("Invisible scrollbars, wheel/touch and keyboard scroll verified",viewport.width,viewport.height,scrollStyles.length,target.id);
  await page.close();
 }
 }finally{await browser.close();}
