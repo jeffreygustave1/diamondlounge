@@ -429,7 +429,7 @@ async function send(message,{regenerate=false}={}){
  if(!value||busy)return;
  const priorHistory=history.map(m=>({...m})),priorSharedHistory=sharedHistory.map(m=>({...m}));
  const row=bubble(value,"user");
- window.DiamondMessageActions?.attach(row.querySelector(".support-bot-message-stack"),{text:value,onEdit:async revised=>{
+ window.DiamondMessageActions?.attach(row.querySelector(".support-bot-message-stack"),{text:value,dialogHost:view,onEdit:async revised=>{
    if(busy||!row.isConnected)throw new Error("Wait for Diamond to finish first.");
    const text=String(revised||"").trim();if(!text||text.length>1000)throw new Error("Enter a message of 1–1000 characters.");
    history=priorHistory.map(m=>({...m}));sharedHistory=priorSharedHistory.map(m=>({...m}));
