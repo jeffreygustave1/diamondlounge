@@ -9006,26 +9006,12 @@ window.logout = logoutUser;
         plus.addEventListener("click", event => {
             const content = document.createElement("div");
             if(!allowed()){content.textContent="Sign in to use message attachments.";showComposerPopover(form,"Add to your message",content,event.currentTarget);return;}
-            const info=document.createElement("p");info.className="dl-composer-picker-note";info.textContent="File sending is not connected yet. You can select a file, but it will not be uploaded or sent.";content.append(info);
+            const info=document.createElement("p");info.className="dl-composer-picker-note";info.textContent="Message file uploads are not connected. No file will be selected, uploaded or sent here yet.";content.append(info);
             const upload = document.createElement("button");
             upload.type = "button";
             upload.className = "dl-composer-menu-action";
-            upload.textContent = "📎  Upload a file";
-            upload.addEventListener("click", () => {
-                const picker = document.createElement("input");
-                picker.type = "file";
-                picker.accept = "image/*,video/*,.pdf,.txt,.zip";
-                picker.addEventListener("change", () => {
-                    if (picker.files && picker.files[0]) {
-                        form.dispatchEvent(new CustomEvent("dl:attachment-selected", {
-                            bubbles: true,
-                            detail: { file: picker.files[0] }
-                        }));
-                    }
-                });
-                picker.click();
-                closeComposerPopovers(true);
-            });
+            upload.textContent = "📎  File upload unavailable";
+            upload.disabled=true;upload.setAttribute("aria-disabled","true");
             content.appendChild(upload);
             showComposerPopover(form, "Add to your message", content, event.currentTarget);
         });
