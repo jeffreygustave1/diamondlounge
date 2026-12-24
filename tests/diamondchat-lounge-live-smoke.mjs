@@ -4,7 +4,7 @@ const root="https://diamond-lounge.pages.dev",healthUrl="https://diamond-support
 for(let i=0;i<35;i++){
  try{
   const [html,health,fit,home]=await Promise.all([fetch(root+"/dashboard?check="+Date.now()).then(r=>r.text()),fetch(healthUrl).then(r=>r.json()),fetch("https://diamondchat.pages.dev/diamond-gif-fit.css?v=20261222.1",{cache:"no-store"}).then(r=>r.text()),fetch(root+"/?release="+Date.now()).then(r=>r.text())]);
-  if(home.includes("landing-support.js?v=13")&&home.includes("brand.css?v=17")&&html.includes("supportbot.js?v=27")&&html.includes("assistant.js?v=32")&&health.build==="diamond-support-shared-core-v22-unified-diamondchat-2026-12-24"&&fit.includes("--diamondchat-logo-fit-diameter:"))break;
+  if(home.includes("landing-support.js?v=14")&&home.includes("brand.css?v=18")&&html.includes("supportbot.js?v=28")&&html.includes("assistant.js?v=33")&&health.build==="diamond-support-shared-core-v23-diamond-identity-2026-12-24"&&fit.includes("--diamondchat-logo-fit-diameter:"))break;
  }catch{}
  if(i===34)throw new Error("Timed out waiting for the exact Lounge & Worker release");
  await new Promise(resolve=>setTimeout(resolve,4000));
@@ -48,9 +48,15 @@ try {
  const publicPage=await publicCtx.newPage();
  await publicPage.goto(root+"/?check="+Date.now(),{waitUntil:"domcontentloaded"});
  await publicPage.locator("#landingSupportOpen").click();
- assert.equal(await publicPage.locator("#landingSupportTitle").textContent(),"DiamondChat");
+ assert.equal(await publicPage.locator("#landingSupportTitle").textContent(),"Diamond");
+ assert.equal(await publicPage.locator("#landingSupportOpen").innerText(),"Diamond Support");
+ const brand=await publicPage.evaluate(()=>{const img=document.querySelector(".brand-lockup > img"),a=img.getBoundingClientRect(),word=document.querySelector(".brand-lockup > span").getBoundingClientRect(),sup=document.querySelector("#landingSupportOpen").getBoundingClientRect();return {logo:[a.width,a.height],title:[word.x,word.y,word.bottom],support:[sup.x,sup.y,sup.bottom],transform:getComputedStyle(img).transform};});
+ assert.deepEqual(brand.logo,[40,40]);assert.equal(brand.transform,"none");assert.ok(brand.support[1]>=brand.title[2]);console.log("Desktop brand stack",JSON.stringify(brand));
  assert.match(await publicPage.locator(".landing-support-identity [data-diamondchat-logo-slot] img").getAttribute("src"),/diamondchat\.pages\.dev\/api\/brand-logo/);
  console.log('Public homepage canonical identity verified (live model response tested separately)');
+ await publicPage.mouse.click(1100,600);
+ assert.ok(await publicPage.locator("#landingSupportBackdrop").isHidden(),"outside desktop click dismisses");
+ assert.equal(await publicPage.evaluate(()=>document.activeElement.id),"landingSupportOpen");
  await publicCtx.close();
  const mobilePublic=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2});
  const mobileHome=await mobilePublic.newPage();await mobileHome.goto(root+"/?zoomcheck="+Date.now(),{waitUntil:"domcontentloaded"});
@@ -61,7 +67,8 @@ try {
  await mobileHome.locator("#landingSupportInput").tap();assert.equal(await mobileHome.evaluate(()=>visualViewport.scale),before.scale);
  console.log("Mobile close geometry",JSON.stringify(await mobileHome.evaluate(()=>{const b=document.querySelector("#landingSupportClose"),p=document.querySelector("#landingSupportPanel"),r=b.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;return {button:[r.x,r.y,r.width,r.height],panel:JSON.stringify(p.getBoundingClientRect()),hit:document.elementFromPoint(x,y)?.outerHTML.slice(0,300),style:[getComputedStyle(b).pointerEvents,getComputedStyle(b).zIndex,getComputedStyle(b).visibility],viewport:[innerWidth,innerHeight,visualViewport.width,visualViewport.height,visualViewport.scale,visualViewport.offsetTop],scroll:[scrollX,scrollY]};})));
  await mobileHome.locator("#landingSupportClose").tap({timeout:5000});assert.ok(await mobileHome.locator("#landingSupportBackdrop").isHidden());
- console.log("Mobile public DiamondChat opens without focus zoom or scroll displacement",JSON.stringify(opened));await mobilePublic.close();
+ await mobileHome.locator("#landingSupportOpen").tap();await mobileHome.touchscreen.tap(380,800);assert.ok(await mobileHome.locator("#landingSupportBackdrop").isHidden(),"outside mobile tap dismisses");
+ console.log("Mobile public Diamond Support opens without focus zoom or scroll displacement and dismisses outside",JSON.stringify(opened));await mobilePublic.close();
  for(const mobile of [false,true]){
   const context=await browser.newContext(mobile?{viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2}:{viewport:{width:1363,height:900}});
   const page=await context.newPage();
@@ -105,7 +112,10 @@ try {
    const outside={x:viewport.width-35,y:Math.floor(viewport.height/2)};
    assert.ok(outside.x>bounds.x+bounds.width||outside.x<bounds.x||outside.y>bounds.y+bounds.height||outside.y<bounds.y);
    await page.mouse.click(outside.x,outside.y);
-   assert.ok(await panel.isVisible(),"outside click should hit shield, not launcher");
+   assert.ok(await panel.isHidden(),"outside click should dismiss, rather than activate underlying control");
+   await page.locator("#mainServerButton").click();
+   if(!await page.locator("#diamondAssistantButton").isVisible()) await page.locator("#mainServerButton").click();
+   await page.locator("#diamondAssistantButton").click();await panel.waitFor({state:"visible"});
    assert.ok(await panel.evaluate(el=>el.contains(document.activeElement)),"focus remains in dialog after sending");
   }
   await page.keyboard.press("Tab");assert.ok(await panel.evaluate(el=>el.contains(document.activeElement)),"Tab stays in dialog");
@@ -116,12 +126,13 @@ try {
    await page.locator("#mainServerButton").click();
    await page.locator("#dmHomeButton").click();
    await page.locator("#supportBotOpen").click();
-   assert.equal(await page.locator("#supportBotTitle").textContent(),"DiamondChat");
+   assert.equal(await page.locator("#supportBotTitle").textContent(),"Diamond");
+   assert.equal(await page.locator("#supportBotOpen").innerText(),"Diamond Support");
    assert.match(await page.locator("#supportBotView [data-diamondchat-logo-slot] img").getAttribute("src"),/diamondchat\.pages\.dev\/api\/brand-logo/);
    const dmResponse=page.waitForResponse(r=>r.url().endsWith("/diamondchat")&&r.request().method()==="POST",{timeout:60000});
-   await page.locator("#supportBotInput").fill("Reply with LOUNGE DM DIAMONDCHAT OK");
+   await page.locator("#supportBotInput").fill("What is your personal assistant name? Reply in one short sentence.");
    await page.locator("#supportBotInput").press("Enter");
-   const dr=await dmResponse,dd=await dr.json();assert.ok(dr.ok(),JSON.stringify(dd));assert.equal(dd.assistant,"DiamondChat");assert.equal(dd.engine,"diamond-core");assert.ok(dd.version&&dd.answer);
+   const dr=await dmResponse,dd=await dr.json();assert.ok(dr.ok(),JSON.stringify(dd));assert.equal(dd.assistant,"DiamondChat");assert.equal(dd.engine,"diamond-core");assert.ok(dd.version&&dd.answer);assert.match(dd.answer,/\bDiamond\b/i);
    await page.waitForFunction(()=>document.querySelector("#supportBotView")?.dataset.diamondchatEngine==="diamond-core");
    console.log("Guest DM DiamondChat canonical response verified",dd.version);
   }
