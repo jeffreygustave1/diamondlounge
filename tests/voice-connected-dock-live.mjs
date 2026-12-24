@@ -13,6 +13,7 @@ for(let attempt=0;attempt<30;attempt++){
 }
 const markup=html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,"");
 const css=await Promise.all([...markup.matchAll(/<link\b[^>]*rel=["']stylesheet["'][^>]*href=["']([^"']+)["'][^>]*>/gi)].map(m=>new URL(m[1],origin+"/")).filter(u=>u.origin===origin||u.origin==="https://diamondchat.pages.dev").map(u=>fetch(u).then(r=>r.text())));
+const placement=script.slice(script.indexOf("function placeProfileCardInVisibleSidebar("),script.indexOf("function returnToActiveVoiceChat("));
 const update=script.slice(script.indexOf("function updateCreatedServerVoiceUI("),script.indexOf('window.addEventListener("diamond-voice-state"'));
 const dialog=script.slice(script.indexOf("function serverFeatureDialog("),script.indexOf("async function serverInviteDialog("));
 const settings=script.slice(script.indexOf("function openCreatedServerVoiceSettings("),script.indexOf("function closePrimaryVoiceCallView("));
@@ -26,16 +27,16 @@ try {
   const mobile=width<=900;const page=await browser.newPage({viewport:{width,height},isMobile:mobile,hasTouch:mobile});
   await page.route("**/*",route=>route.request().url()===origin+"/mute-fixture"?route.fulfill({contentType:"text/html",body:markup}):route.abort());
   await page.goto(origin+"/mute-fixture");for(const source of css)await page.addStyleTag({content:source});
-  await page.evaluate(({update,dialog,settings,click,delegate,mobile})=>{new Function(`
+  await page.evaluate(({update,dialog,settings,click,delegate,mobile,placement})=>{new Function(`
    let activeCreatedServerId=null,activeCreatedServerVoiceChannel=null,primaryVoiceChannelName="Dance",serverViewName=null;
    if(${mobile})document.querySelector(".dashboard").classList.add("mobile-nav-open");
    window.calls=[];window.voiceState={connected:true,muted:false,serverName:"VIP-LOUNGE",selectedChannel:"Dance",outputVolume:.5};
    window.diamondVoiceControls={getState:()=>voiceState,toggleMute:()=>{voiceState.muted=!voiceState.muted;calls.push("mute");updateCreatedServerVoiceUI(voiceState)},getAudioDevices:async()=>{calls.push("list");return{inputs:[{deviceId:"mic1",label:"Microphone 1"},{deviceId:"mic2",label:"Microphone 2"}],outputs:[{deviceId:"out",label:"Headphones"}],supportsOutputSelection:true,supportsOutputPermissionPicker:true}},selectMicrophoneDevice:id=>calls.push("mic:"+id),selectSpeakerDevice:id=>calls.push("speaker:"+id),requestSpeakerDeviceAccess:async()=>{calls.push("permission");return true;},setOutputVolume:value=>calls.push("volume:"+value),toggleScreen:()=>calls.push("screen"),toggleCamera:()=>calls.push("camera"),toggleDeafen:()=>calls.push("deafen"),toggleRaiseHand:()=>calls.push("hand"),showSpeakerOutputHelp:()=>calls.push("help")};
    window.addEventListener("diamond-open-social-apps",()=>calls.push("social"));
-   `+update+dialog+settings+click+delegate+`
+   `+placement+update+dialog+settings+click+delegate+`
    window.fixtureUpdate=updateCreatedServerVoiceUI;window.fixtureSettings=openCreatedServerVoiceSettings;
-   updateCreatedServerVoiceUI(voiceState);
-  `)();},{update,dialog,settings,click,delegate,mobile});
+   placeProfileCardInVisibleSidebar();updateCreatedServerVoiceUI(voiceState);
+  `)();},{update,dialog,settings,click,delegate,mobile,placement});
   const panel=page.locator("#mainVoiceConnectionPanel");await panel.waitFor({state:"visible"});
   const row=panel.locator(".created-server-voice-quick-actions");
   const mute=row.getByRole("button",{name:"Mute microphone",exact:true});
