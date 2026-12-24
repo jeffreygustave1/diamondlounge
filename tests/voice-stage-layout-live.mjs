@@ -39,6 +39,7 @@ for(const viewport of cases){
    if(mobile)document.querySelector(".dashboard").classList.add("mobile-nav-open");
    new Function("const serverView=document.querySelector('#serverView');\n"+source+"\nsyncCreatedServerPanelLayout();")();
  },{source:layoutSource,mobile});
+ if(mobile)await page.waitForFunction(()=>{const r=document.querySelector("#mobileSidebar").getBoundingClientRect();return r.left>=-1&&r.right>200;},{},{timeout:5000});
  if(!mobile){
   const boxes=await page.evaluate(()=>{
    const r=e=>{let x=e.getBoundingClientRect();return [x.left,x.right,x.width];};
