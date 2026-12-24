@@ -1027,7 +1027,10 @@ html body .dashboard .chat-area :is(.channel-title,.created-server-chat-header-t
 @media(max-width:900px){html body .dashboard .chat-area :is(.chat-header,.created-server-chat-header){gap:7px;min-width:0;max-width:100%;box-sizing:border-box;}}
 
 /* Watchdog owns its icon/inline/stacked presentation. The surrounding
-   identity text, not the selected Watchdog wordmark, may shrink/wrap. */
+   identity text, not the selected Watchdog wordmark, may shrink/wrap.
+   This header slot uses intrinsic width for the stacked mode: the central
+   base launcher is otherwise a full-width button in the main sidebar. */
+html body :is(#loungeSupportWatchdog,#loungeAssistantWatchdog).dw-stacked{flex:0 0 auto!important;width:max-content!important;min-width:max-content!important;max-width:none!important;}
 html body #diamondAssistantPanel > .dl-ai-assistant-header > [data-diamond-wordmark]{
  flex:1 1 0!important;min-width:0!important;max-width:100%!important;overflow-wrap:anywhere!important;
 }
