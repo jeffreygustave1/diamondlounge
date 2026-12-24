@@ -34,6 +34,7 @@ Website includes profiles, messages/DMs, servers/channels, voice, video, screens
 const view=document.getElementById("supportBotView"),openBtn=document.getElementById("supportBotOpen"),chat=document.getElementById("supportBotChat"),choices=document.getElementById("supportBotChoices"),reset=document.getElementById("supportBotReset"),form=document.getElementById("supportBotForm"),input=document.getElementById("supportBotInput"),sendButton=document.getElementById("supportBotSend");
 const topics=["Account or login","Profile or avatar","Messages and DMs","Voice or microphone","Camera or video","Screen sharing","Servers or channels","Website bugs"];
 let history=[],sharedHistory=[],busy=false,projectSnapshotPromise=null;
+let branches;function branchManager(){return branches ||= window.DiamondLoungeConversationBranches?.create(chat,{getState:()=>({history,sharedHistory}),setState:state=>{history=state.history;sharedHistory=state.sharedHistory;},isBusy:()=>busy});}
 async function getProjectSnapshot(focus="",diagnosticReport=""){
  if(projectSnapshotPromise)return projectSnapshotPromise;
  projectSnapshotPromise=(async()=>{
@@ -429,13 +430,12 @@ async function send(message,{regenerate=false}={}){
  if(!value||busy)return;
  const priorHistory=history.map(m=>({...m})),priorSharedHistory=sharedHistory.map(m=>({...m}));
  const row=bubble(value,"user");
- window.DiamondMessageActions?.attach(row.querySelector(".support-bot-message-stack"),{text:value,dialogHost:view,editMode:"replace",onEdit:async revised=>{
+ window.DiamondMessageActions?.attach(row.querySelector(".support-bot-message-stack"),{text:value,dialogHost:view,editMode:"branch",onEdit:async revised=>{
    if(busy||!row.isConnected)throw new Error("Wait for Diamond to finish first.");
    const text=String(revised||"").trim();if(!text||text.length>1000)throw new Error("Enter a message of 1–1000 characters.");
-   history=priorHistory.map(m=>({...m}));sharedHistory=priorSharedHistory.map(m=>({...m}));
-   for(let current=row;current;){const next=current.nextElementSibling;current.remove();current=next;}
    // Editing a conversation never replays project-memory commands, repairs or already-reviewed diagnostics.
-   await send(text,{regenerate:true});
+   if(!branchManager())throw new Error("Version history is not available yet.");
+   await branches.fork(row,{history:priorHistory,sharedHistory:priorSharedHistory},()=>send(text,{regenerate:true}));
  },onStatus:text=>{view.dataset.messageActionStatus=text;}});
  if(!regenerate&&isDiamondMemoryCommand(value)){
   input.value="";busy=true;
@@ -500,10 +500,10 @@ async function send(message,{regenerate=false}={}){
   const answer=parseRepairAnswer(rawAnswer);
   bubble(answer,"bot",data.citations||[],data.tools_used||[]);
   history.push({role:"assistant",content:rawAnswer});
-  if(!appRequest){sharedHistory.push({role:"user",content:value},{role:"assistant",content:rawAnswer});sharedHistory=sharedHistory.slice(-8);}
+  if(!appRequest){sharedHistory.push({role:"user",content:value},{role:"assistant",content:rawAnswer});sharedHistory=sharedHistory.slice(-8);}return true;
  }catch(error){
   thinking.remove();
-  bubble("I couldn't connect just now. "+(error.message||"Request failed.")+" Your issue hasn't been diagnosed yet. Please try sending your message again in a moment.","bot");
+  bubble("I couldn't connect just now. "+(error.message||"Request failed.")+" Your issue hasn't been diagnosed yet. Please try sending your message again in a moment.","bot");return false;
  }finally{
   busy=false;
   input.disabled=false;
@@ -519,7 +519,7 @@ let supportConversationStarted=false;
 function start(force=false){
  if(supportConversationStarted&&!force)return;
  supportConversationStarted=true;
- chat.replaceChildren();history=[];sharedHistory=[];
+ chat.replaceChildren();history=[];sharedHistory=[];branches?.reset();
  bubble("Hi! I'm Diamond 💎. Ask me anything, or tell me what you need help with in Diamond Lounge.\n\nOwner memory commands: remember: ..., show memory, and forget memory.","bot");
  topicButtons();input.value="";
 }
