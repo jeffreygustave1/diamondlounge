@@ -5,7 +5,7 @@ let html,adapter,queue,canonical;
 for(let i=0;i<30;i++){
  try{
   [html,adapter,queue,canonical]=await Promise.all([root+"/dashboard?watchdog="+Date.now(),root+"/watchdog-lounge-mount.mjs",root+"/watchdog-review.mjs","https://diamondchat.pages.dev/diamond-watchdog.js"].map(u=>fetch(u,{cache:"no-store"}).then(r=>r.text())));
-  if(html.includes("voice-dock-fix.css?v=33")&&canonical.includes("display:inline-flex!important;flex:0 0 auto!important;flex-direction:row")&&html.includes("watchdog.js?v=27")&&html.includes("loungeSupportWatchdog")&&html.includes("loungeAssistantWatchdog")&&adapter.includes("monitor.addLauncher")&&canonical.includes("defaultDisplayMode"))break;
+  if(html.includes("voice-dock-fix.css?v=34")&&canonical.includes("display:inline-flex!important;flex:0 0 auto!important;flex-direction:row")&&html.includes("watchdog.js?v=27")&&html.includes("loungeSupportWatchdog")&&html.includes("loungeAssistantWatchdog")&&adapter.includes("monitor.addLauncher")&&canonical.includes("defaultDisplayMode"))break;
  }catch{}
  if(i===29)throw Error("Wait for canonical Watchdog release");
  await new Promise(r=>setTimeout(r,4000));

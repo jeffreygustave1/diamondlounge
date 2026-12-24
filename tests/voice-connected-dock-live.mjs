@@ -8,7 +8,7 @@ const audio=make();audio.toggleMute();assert.equal(audio.mic.enabled,false);asse
 const origin="https://diamond-lounge.pages.dev";
 let html,script;
 for(let attempt=0;attempt<30;attempt++){
- try{[html,script]=await Promise.all([origin+"/dashboard?mute="+Date.now(),origin+"/script.js?v=354"].map(u=>fetch(u,{cache:"no-store"}).then(r=>r.text())));if(html.includes("script.js?v=354")&&html.includes("voice-dock-fix.css?v=33")&&script.includes("dl-settings-activities-launch"))break;}catch{}
+ try{[html,script]=await Promise.all([origin+"/dashboard?mute="+Date.now(),origin+"/script.js?v=354"].map(u=>fetch(u,{cache:"no-store"}).then(r=>r.text())));if(html.includes("script.js?v=354")&&html.includes("voice-dock-fix.css?v=34")&&script.includes("dl-settings-activities-launch"))break;}catch{}
  if(attempt===29)throw Error("Live release not available");await new Promise(r=>setTimeout(r,4000));
 }
 const markup=html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,"");
