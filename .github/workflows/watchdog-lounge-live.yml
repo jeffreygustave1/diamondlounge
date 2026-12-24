@@ -1,0 +1,27 @@
+name: Diamond Lounge Watchdog members
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "tests/watchdog-lounge-live.mjs"
+      - "watchdog-lounge-mount.mjs"
+      - "watchdog.js"
+      - ".github/workflows/watchdog-lounge-live.yml"
+permissions:
+  contents: read
+jobs:
+  member-ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          node --check watchdog-lounge-mount.mjs
+          node --check tests/watchdog-lounge-live.mjs
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - run: node tests/watchdog-lounge-live.mjs
