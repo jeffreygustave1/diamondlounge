@@ -307,16 +307,26 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
     if(window.DiamondVoiceStageLayout?.owns(stage)){
       // The single server-stage layout owns all outer dimensions, position,
       // grid row and gaps. Watch owns only its heading/player internals.
-      const expanded=tile.classList.contains("dl-media-expanded");
-      tile.style.setProperty("flex-direction","column","important");
-      for(const [p,v] of Object.entries({padding:"0",gap:"0",border:"0",outline:"0","box-shadow":"none",background:"transparent","background-image":"none"}))tile.style.setProperty(p,v,"important");
+      // The stage owns in-flow header and screen geometry for every media type.
+      // Only Watch's player, accessible scope and empty action are host-specific.
+      const set=(el,values)=>{if(!el)return;for(const [p,v] of Object.entries(values))if(el.style.getPropertyValue(p)!==v||el.style.getPropertyPriority(p)!=="important")el.style.setProperty(p,v,"important");};
+      set(tile,{padding:"0",gap:"0",border:"0",outline:"0","box-shadow":"none",background:"transparent","background-image":"none"});
       const title=tile.querySelector(".dl-watch-voice-title"),screen=tile.querySelector(".dl-watch-video-screen");
       const scope=title?.querySelector(".dl-watch-scope-note");if(scope){scope.id ||= "watch-scope-"+Math.random().toString(36).slice(2);tile.setAttribute("aria-describedby",scope.id);}
-      if(title){title.style.setProperty("position","relative","important");title.style.setProperty("inset","auto","important");title.style.setProperty("z-index","2","important");title.style.setProperty("display","flex","important");title.style.setProperty("flex",expanded?"0 0 30px":"0 0 22px","important");title.style.setProperty("min-height",expanded?"30px":"22px","important");title.style.setProperty("width","100%","important");title.style.setProperty("overflow","hidden","important");}
-      if(screen){for(const [prop,value] of Object.entries({display:"flex",position:"relative",inset:"auto",flex:"1 1 0%",width:"100%",height:"0px","min-height":"0px","max-height":"none",overflow:"hidden","box-sizing":"border-box",background:"#101114"}))screen.style.setProperty(prop,value,"important");
-        screen.querySelectorAll(".dl-watch-player, .dl-watch-empty, iframe, video").forEach(media=>{for(const [prop,value] of Object.entries({width:"100%",height:"100%","min-width":"0px","min-height":"0px","max-height":"100%","box-sizing":"border-box"}))media.style.setProperty(prop,value,"important");});
-        const actualPlayer=screen.querySelector(".dl-watch-player");if(actualPlayer){for(const [prop,value] of Object.entries({position:"absolute",inset:"0px",display:"block","z-index":"1",width:"100%",height:"100%",background:"#101114",visibility:"visible",opacity:"1"}))actualPlayer.style.setProperty(prop,value,"important");}
-        const empty=screen.querySelector(".dl-watch-empty");if(empty){for(const [prop,value] of Object.entries({display:"flex",position:"absolute",inset:"0px","z-index":"4","flex-direction":"column","align-items":"center","justify-content":"center","text-align":"center",padding:"6px","overflow-wrap":"anywhere",background:"#101114",color:"#f5eddf",opacity:"1",visibility:"visible"}))empty.style.setProperty(prop,value,"important");if(!empty.querySelector("[data-dl-watch-empty-open]")){const choose=document.createElement("button");choose.type="button";choose.dataset.dlWatchEmptyOpen="1";choose.textContent="Choose a video";choose.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();show();});empty.append(choose);}}
+      if(screen){
+        screen.querySelectorAll(".dl-watch-player,iframe,video").forEach(media=>set(media,{width:"100%",height:"100%","min-width":"0px","min-height":"0px","max-height":"100%","box-sizing":"border-box"}));
+        const actualPlayer=screen.querySelector(".dl-watch-player");if(actualPlayer)set(actualPlayer,{position:"absolute",inset:"0px",transform:"none",translate:"none",display:"block","z-index":"1",width:"100%",height:"100%",background:"#101114",visibility:"visible",opacity:"1",overflow:"hidden"});
+        const empty=screen.querySelector(".dl-watch-empty");
+        if(empty){
+          // One title belongs in the header, one action in the media area.
+          // Remove the duplicate in-player title and subtitle, which collided
+          // with the added action in compact cards under legacy CSS.
+          let choose=empty.querySelector("[data-dl-watch-empty-open]");
+          if(!choose){choose=document.createElement("button");choose.type="button";choose.dataset.dlWatchEmptyOpen="1";choose.textContent="Choose a video to get started";choose.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();show();});}
+          if(choose.textContent!=="Choose a video to get started")choose.textContent="Choose a video to get started";if(empty.childElementCount!==1||empty.firstElementChild!==choose)empty.replaceChildren(choose);
+          set(empty,{display:"grid",position:"absolute",inset:"0px",transform:"none",translate:"none","z-index":"4","place-items":"center",width:"100%",height:"100%","min-width":"0px","min-height":"0px","max-width":"100%","max-height":"100%","box-sizing":"border-box","text-align":"center",padding:"8px",gap:"0px",overflow:"hidden",background:"#101114","background-image":"none",color:"#f5eddf",opacity:"1",visibility:"visible"});
+          set(choose,{display:"block",position:"static",inset:"auto",transform:"none",translate:"none","min-width":"0px","max-width":"100%","max-height":"100%","width":"max-content","height":"auto","box-sizing":"border-box","white-space":"normal","overflow-wrap":"anywhere","text-align":"center","font-size":"12px","line-height":"1.35",padding:"8px",margin:"0",color:"#f5eddf",background:"transparent",border:"0","border-radius":"10px","box-shadow":"none",cursor:"pointer"});
+        }
       }
       window.DiamondVoiceStageLayout.refresh(stage);return;
     }
@@ -526,7 +536,7 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
 
   function mountOwnTile() {
     if (!ownTile) {
-      ownTile = makeTile("Your Watch", !ownShared);
+      ownTile = makeTile("Your Watch Lounge", !ownShared);
       ownTile.tile.dataset.dlWatchUid = user?.uid || "self";
       ownTile.screen.append(player);
       ownTile.muted = true;
@@ -1502,7 +1512,7 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
     ownTile?.screen?.querySelector(".dl-watch-tile-empty")?.remove();
     ownPlaybackPosition=0; ownPlaybackStartedAt=0; ownPlaybackAction="pause";
     if(!ownTile) mountOwnTile();
-    ownTile.title.textContent="Your Watch";
+    ownTile.title.textContent="Your Watch Lounge";
     syncOwnControlsForViewport();
     ownTile.tile.querySelector("small").textContent=shared?"Shared with voice channel":"Only visible to you";
     mountOwnTile();

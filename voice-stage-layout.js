@@ -20,6 +20,41 @@
   function setHost(record,element,declarations){if(!record||!element)return;let saved=record.hostStyles.get(element);if(!saved){saved=new Map();record.hostStyles.set(element,saved);}for(const k of Object.keys(declarations))if(!saved.has(k))saved.set(k,[element.style.getPropertyValue(k),element.style.getPropertyPriority(k)]);set(element,declarations);}
   function restoreHost(record){for(const [element,saved] of record.hostStyles){for(const [key,[value,priority]] of saved){if(value)element.style.setProperty(key,value,priority);else element.style.removeProperty(key);}}record.hostStyles.clear();}
   const exposed = card => !card.hidden && !card.closest("[hidden]");
+  // One internal card contract. A Watch/social title gets its own in-flow row;
+  // camera/member identity and screen captions intentionally overlay media, but
+  // text, controls, and tags remain non-overlapping inside their own region.
+  function layoutCardInternals(card,expanded){
+    const header=card.querySelector(":scope > .dl-watch-voice-title"),screen=card.querySelector(":scope > .dl-watch-video-screen");
+    if(header&&screen){
+      const social=card.classList.contains("dl-social-stage-tile"),row=expanded?"32px":"26px";
+      set(card,{"flex-direction":"column",padding:"0px",gap:"0px"});
+      set(header,{position:"relative",inset:"auto",transform:"none",translate:"none",display:social?"grid":"flex","align-items":"center","justify-content":"flex-start","flex":"0 0 auto",width:"100%","min-width":"0px","max-width":"100%","height":"auto","min-height":row,"box-sizing":"border-box",margin:"0",padding:"3px 5px",gap:"4px",overflow:"hidden","z-index":"2"});
+      if(social)set(header,{"grid-template-columns":"auto minmax(0,1fr) auto","grid-template-rows":"auto auto","align-content":"center"});
+      const brand=header.querySelector(":scope > span"),name=header.querySelector(":scope > strong"),owner=header.querySelector(":scope > small:not(.dl-watch-scope-note)"),stop=header.querySelector(":scope > .dl-social-stage-stop"),expand=header.querySelector(":scope > .dl-watch-expand-button"),scope=header.querySelector(":scope > .dl-watch-scope-note");
+      if(brand)set(brand,{position:"static",inset:"auto",transform:"none",translate:"none",flex:"0 0 auto",margin:"0",padding:"0","line-height":"1.2","font-size":"12px","white-space":"nowrap",...(social?{"grid-column":"1","grid-row":"1"}:{})});
+      if(name)set(name,{position:"static",inset:"auto",transform:"none",translate:"none",flex:"1 1 auto","min-width":"0",width:"auto","max-width":"100%",height:"auto",margin:"0","font-size":expanded?"14px":"12px","line-height":"1.25","white-space":"nowrap",overflow:"hidden","text-overflow":"ellipsis","letter-spacing":"normal",...(social?{"grid-column":"2","grid-row":"1"}:{})});
+      if(owner)set(owner,{display:"block",position:"static",inset:"auto",transform:"none",translate:"none","grid-column":"2 / -1","grid-row":"2","min-width":"0",width:"auto",height:"auto",margin:"0","font-size":"10px","line-height":"1.25","white-space":"nowrap",overflow:"hidden","text-overflow":"ellipsis"});
+      if(stop)set(stop,{position:"static",inset:"auto",transform:"none",translate:"none","grid-column":"3","grid-row":"1",margin:"0",padding:"3px 5px","font-size":"10px","line-height":"1.2","white-space":"nowrap","min-width":"0","max-width":"90px",overflow:"hidden","text-overflow":"ellipsis"});
+      if(expand)set(expand,{position:"static",inset:"auto",transform:"none",translate:"none",flex:"0 0 auto",margin:"0","min-width":"22px",width:"22px","min-height":"22px",height:"22px",padding:"0"});
+      if(scope)set(scope,{position:"absolute",inset:"auto",width:"1px",height:"1px","min-width":"0",overflow:"hidden","clip-path":"inset(50%)","white-space":"nowrap","pointer-events":"none"});
+      set(screen,{position:"relative",inset:"auto",transform:"none",translate:"none",display:"flex","flex":"1 1 0%",width:"100%",height:"0px","min-width":"0px","min-height":"0px","max-height":"none",overflow:"hidden","box-sizing":"border-box",margin:"0",padding:"0",gap:"0",background:"#101114","z-index":"1"});
+      if(social){for(const media of screen.querySelectorAll(":scope > iframe,:scope > video"))set(media,{position:"absolute",inset:"0",transform:"none",translate:"none",width:"100%",height:"100%","object-fit":"contain",border:"0"});}
+    }else{
+      const footer=card.querySelector(":scope > .created-server-voice-tile-footer"),caption=card.querySelector(":scope > figcaption");
+      if(footer){
+        // The bottom-centered identity remains an intentional overlay on
+        // avatar/video. Its children now occupy distinct flow rows.
+        set(footer,{position:"absolute",inset:"auto",left:"50%",bottom:"4px",transform:"translateX(-50%)",translate:"none",display:"flex","flex-direction":"column","align-items":"center","justify-content":"flex-end",width:"calc(100% - 52px)","max-width":"calc(100% - 52px)","min-width":"0","max-height":"calc(100% - 12px)",overflow:"auto",margin:"0",padding:"0",gap:"2px","z-index":"4"});
+        const id=footer.querySelector(".created-server-voice-identity"),stack=footer.querySelector(".created-server-voice-identity-stack"),name=footer.querySelector(".created-server-voice-name-pill"),tags=footer.querySelector(".created-server-voice-tags"),badges=footer.querySelector(".created-server-voice-badges"),indicators=footer.querySelector(".created-server-voice-indicators");
+        if(id)set(id,{position:"static",inset:"auto",display:"flex","flex-direction":"column","align-items":"center",width:"100%","min-width":"0",gap:"2px",margin:"0",padding:"0"});
+        if(stack)set(stack,{position:"static",inset:"auto",display:"flex","flex-direction":"column","align-items":"center",width:"100%","min-width":"0",gap:"2px"});
+        if(name)set(name,{position:"static",inset:"auto",transform:"none",translate:"none",display:"block","max-width":"100%","min-width":"0",width:"auto",margin:"0","white-space":"nowrap",overflow:"hidden","text-overflow":"ellipsis","text-align":"center","line-height":"1.25"});
+        if(tags)set(tags,{position:"static",inset:"auto",transform:"none",display:"flex","flex-wrap":"wrap","justify-content":"center","max-width":"100%","min-width":"0",width:"100%",gap:"2px","overflow-wrap":"anywhere"});
+        for(const group of [badges,indicators])if(group)set(group,{position:"static",inset:"auto",transform:"none",display:"flex","flex-wrap":"wrap","justify-content":"center","max-width":"100%","min-width":"0",gap:"2px"});
+      }
+      if(caption)set(caption,{position:"absolute",inset:"auto",left:"7px",bottom:"7px",transform:"none",translate:"none",width:"max-content","max-width":"calc(100% - 54px)","min-width":"0","white-space":"nowrap",overflow:"hidden","text-overflow":"ellipsis","z-index":"3"});
+    }
+  }
   function layout(stage) {
     const record=stages.get(stage);
     if (!stage.isConnected || !stage.getClientRects().length) {if(record)restoreHost(record);return;}
@@ -95,6 +130,7 @@
         "order":expanded?"-100":card.classList.contains("dl-card-pinned")?"-1":"0",
         "align-self":"start","justify-self":expanded?"stretch":"start","margin":"0px","overflow":"hidden"
       });
+      layoutCardInternals(card,expanded);
     }
   }
   function schedule() {
