@@ -656,4 +656,4 @@ body.auth-page {
 
 #landingSupportClose{position:relative;z-index:3;flex:0 0 34px;width:34px;height:34px;pointer-events:auto!important;touch-action:manipulation;}
 #landingSupportPanel .landing-support-header{position:relative;z-index:2;flex:none;}
-@media(max-width:900px){#landingSupportPanel{left:12px!important;right:12px!important;width:auto!important;top:max(12px,env(safe-area-inset-top))!important;bottom:auto!important;}}
+@media(max-width:900px){#landingSupportPanel{left:12px!important;right:auto!important;width:calc(100vw - 24px)!important;max-width:calc(100vw - 24px)!important;box-sizing:border-box!important;top:max(12px,env(safe-area-inset-top))!important;bottom:auto!important;}}
