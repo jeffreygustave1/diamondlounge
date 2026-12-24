@@ -21,7 +21,7 @@
 <link rel="stylesheet" href="dm-call.css?v=16">
     <link rel="stylesheet" href="mobile-reference-layout.css?v=13">
     <link rel="stylesheet" href="apps-center.css?v=8">
-    <link rel="stylesheet" href="voice-dock-fix.css?v=23">
+    <link rel="stylesheet" href="voice-dock-fix.css?v=24">
     <link rel="manifest" href="/site.webmanifest?v=4">
     <link rel="apple-touch-icon" sizes="192x192" href="/diamond-home-icon.svg?v=2">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -622,7 +622,7 @@
             <!-- MAIN SCREEN SHARE VIEWER -->
 <!-- DIAMOND SUPPORT CONVERSATION IN THE MAIN CHAT COLUMN -->
     <section id="supportBotView" class="support-bot-view" hidden>
-      <header class="chat-header support-bot-header dm-conversation-header"><div class="chat-header-main dm-contact-heading"><span data-diamondchat-logo-slot style="display:inline-block;position:relative;width:32px;height:32px;flex:0 0 32px" aria-hidden="true"><img src="https://diamondchat.pages.dev/api/brand-logo" alt=""></span><div><div class="channel-title" id="supportBotTitle">Diamond</div><div class="sub-header"><span class="support-bot-online"><i></i> Online · Diamond Support</span></div></div></div></header>
+      <header class="chat-header support-bot-header dm-conversation-header"><div class="chat-header-main dm-contact-heading"><span data-diamondchat-logo-slot style="display:inline-block;position:relative;width:32px;height:32px;flex:0 0 32px" aria-hidden="true"><img src="https://diamondchat.pages.dev/api/brand-logo" alt=""></span><div><div class="channel-title" id="supportBotTitle">Diamond</div><div class="sub-header"><span class="support-bot-online"><i></i> Online · Diamond Support</span></div></div></div><button type="button" id="loungeSupportWatchdog" hidden disabled aria-hidden="true" aria-label="Diamond Watchdog"></button></header>
       <div id="supportBotChat" class="messages dm-messages support-bot-chat" aria-live="polite" aria-label="Diamond conversation"></div>
       <footer class="support-bot-footer"><span>Diamond Support · Never share passwords or verification codes.</span><button type="button" id="supportBotReset">Restart</button></footer>
       <div id="supportBotChoices" class="support-bot-choices"></div>
@@ -639,7 +639,8 @@
             <button type="button" id="diamondAssistantClose" class="dl-ai-assistant-gem-close" data-diamondchat-logo-slot aria-label="Close DIAMOND AI Assistant" title="Close assistant">
                 <img src="https://diamondchat.pages.dev/api/brand-logo" alt="" class="dl-ai-assistant-panel-gem">
             </button>
-            <div><strong>DIAMOND</strong><span>AI ASSISTANT</span></div>
+            <div data-diamond-wordmark><strong>DIAMOND</strong><span>AI ASSISTANT</span></div>
+            <button type="button" id="loungeAssistantWatchdog" hidden disabled aria-hidden="true" aria-label="Diamond Watchdog"></button>
         </header>
         <details class="dl-ai-assistant-settings dl-ai-mode-picker">
             <summary>Choose how you want to talk to DIAMOND.</summary>
@@ -1143,16 +1144,16 @@
     <script src="https://diamondchat.pages.dev/diamond-voice-composer.js" defer></script>
     <script src="https://diamondchat.pages.dev/diamond-composer.js" defer></script>
     <script src="/lounge-composer-adapter.js" defer></script>
-    <script type="module" src="supportbot.js?v=32"></script>
+    <script type="module" src="supportbot.js?v=33"></script>
 <script type="module" src="dm-call.js?v=17"></script>
 <script type="module" src="voice.js?v=142"></script>
-<script defer src="/voice-stage-layout.js?v=4"></script>
+<script defer src="/voice-stage-layout.js?v=5"></script>
 <script src="/vendor/gif.js?v=1"></script>
-<script type="module" src="assistant.js?v=37"></script>
+<script type="module" src="assistant.js?v=38"></script>
 <script type="module" src="social-apps.js?v=8"></script>
 <script type="module" src="mobile-nav.js?v=3"></script>
 <script src="https://diamondchat.pages.dev/diamond-watchdog.js"></script>
-<script type="module" src="watchdog.js?v=24"></script>
+<script type="module" src="watchdog.js?v=25"></script>
 
 
     <!-- ANIMATED, AUTO-CROPPED DIAMOND FAVICON -->
