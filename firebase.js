@@ -8,6 +8,7 @@ import {
   initializeAuth,
   browserLocalPersistence,
   indexedDBLocalPersistence,
+  browserSessionPersistence,
   browserPopupRedirectResolver
 } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
 
@@ -48,11 +49,15 @@ const app = getApps().length
 
 // Prefer Safari's browser-local storage to avoid IndexedDB cross-tab polling
 // timeouts. Keep IndexedDB as a migration fallback so existing sessions can
-// be restored and moved to browser-local persistence.
+// be restored and moved to browser-local persistence. If both long-term
+// mechanisms are unavailable (e.g. an isolated embedded browser context),
+// prefer the SDK's same-origin session persistence over memory-only auth.
+// Do not force a persistence change or bypass browser storage restrictions.
 export const auth = initializeAuth(app, {
   persistence: [
     browserLocalPersistence,
-    indexedDBLocalPersistence
+    indexedDBLocalPersistence,
+    browserSessionPersistence
   ],
   popupRedirectResolver: browserPopupRedirectResolver
 });
