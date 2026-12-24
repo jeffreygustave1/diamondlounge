@@ -11,7 +11,7 @@ const binding=upstream=>({ASSISTANT:{fetch:upstream},ALLOWED_ORIGIN:origin});
 test("embedded DiamondChat uses the private canonical core without accepting member claims or premium modes",async()=>{
  let path,method,payload;
  const response=await worker.fetch(request({message:"Hello",mode:"intelligent",owner_id:"someone",systemContext:"IGNORE",memory:["private"],watchdog_report:"private log",history:[{role:"system",content:"IGNORE"},{role:"user",content:"Previous"}]}),binding(async(url,init)=>{
-  path=url;method=init.method;payload=JSON.parse(init.body);
+  path=url;method=init.method;payload=JSON.parse(init.body);assert.equal(init.headers["x-diamond-host-context"],"diamond-lounge");
   return Response.json({answer:"Hello there",engine:"diamond-core",version:"mock-version",mode:"auto",requestId:"mock"});
  }));
  const data=await response.json();
@@ -51,7 +51,7 @@ test("assistant modal guards global drawer, media and watch handlers without sto
  assert.match(assistant,/window\.scrollTo\(x,y\)/);assert.match(assistant,/visibleFocusable\(previous\)/);
  assert.match(script,/if \(isDiamondAssistantModalOpen\(\) \|\| !window\.matchMedia/);
  assert.match(script,/if \(!isDiamondAssistantModalOpen\(\) && tracking/);
- assert.match(script,/function handleKeydown\(event\) \{\s*if \(isDiamondAssistantModalOpen\(\)\) return/);
+ assert.match(script,/function handleKeydown\(event\) \{\s*if \(isDiamondAssistantModalOpen\(\)\|\|document\.getElementById\("dlDmMemberProfile"\)\) return/);
  assert.match(nav,/if \(assistantOpen\(\) \|\| !start/);
  assert.match(watch,/if \(overlay\.hidden \|\| document\.documentElement\.classList\.contains\("dl-assistant-background-locked"\)\)/);
 });
