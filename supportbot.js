@@ -457,6 +457,8 @@ async function send(message){
  try{
   const projectMemory=await loadDiamondProjectMemory();
   const appRequest=isDiamondLoungeRequest(value);
+  // Determine audit mode before source retrieval and message assembly use it.
+  const auditRequest=/(audit|diagnos|inspect|investigat|technical|review)/i.test(value);
   const snapshot=appRequest
    ? await getProjectSnapshot(value,window.DiamondWatchdog?.getAIReport?.()||"")
    : {manifest:"General question: repository source was intentionally not included.",chunks:[]};
@@ -471,7 +473,6 @@ async function send(message){
   }
   // Preserve recent conversational context, including the first exchange, without duplicating the current question.
   // Reserve slots for the system context, retrieval manifest, source excerpts and current request.
-  const auditRequest=/(audit|diagnos|inspect|investigat|technical|review)/i.test(value);
   const priorTurns=history.slice(0,-1).slice(-(auditRequest?1:4)).map(m=>({role:m.role,content:String(m.content||"").slice(0,900)}));
   messages.push(...priorTurns,{role:"user",content:value.slice(0,1500)});
   const response=await fetch(DIAMOND_AI_ENDPOINT,{
