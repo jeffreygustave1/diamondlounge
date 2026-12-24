@@ -21,7 +21,7 @@
 <link rel="stylesheet" href="dm-call.css?v=16">
     <link rel="stylesheet" href="mobile-reference-layout.css?v=13">
     <link rel="stylesheet" href="apps-center.css?v=8">
-    <link rel="stylesheet" href="voice-dock-fix.css?v=28">
+    <link rel="stylesheet" href="voice-dock-fix.css?v=29">
     <link rel="manifest" href="/site.webmanifest?v=4">
     <link rel="apple-touch-icon" sizes="192x192" href="/diamond-home-icon.svg?v=2">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -393,10 +393,9 @@
                                             <button type="button" class="created-server-voice-disconnect" id="mainVoiceDisconnect" title="Disconnect from voice" aria-label="Disconnect from voice">⌁</button>
                                         </div>
                                         <div class="created-server-voice-quick-actions">
+                                            <button type="button" data-voice-action="mute" title="Mute microphone" aria-label="Mute microphone" aria-pressed="false" disabled><svg class="dl-mic-toggle-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/><path class="dl-mic-muted-slash" d="M3 3l18 18"/></svg></button>
                                             <button type="button" data-voice-action="camera" title="Toggle camera" aria-label="Toggle camera">▣</button>
                                             <button type="button" data-voice-action="screen" title="Share screen" aria-label="Share screen"><svg class="dl-screen-share-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 20v-5m-3 2 3-3 3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-                                            
-                                            <button type="button" data-voice-action="activities" title="Voice activities" aria-label="Voice activities">✣</button>
                                             <button type="button" class="dl-watch-dock-button" data-watch-launch title="Open Watch activities" aria-label="Open Watch activities">▶</button>
                                             <button type="button" data-voice-action="settings" title="Settings" aria-label="Settings">⚙</button>
                                         </div>
@@ -1140,8 +1139,8 @@
     <script src="https://diamondchat.pages.dev/diamond-voice-composer.js" defer></script>
     <script src="https://diamondchat.pages.dev/diamond-composer.js" defer></script>
     <script src="/lounge-composer-adapter.js?v=2" defer></script>
-    <script src="/mobile-voice-chrome.js?v=3" defer></script>
-    <script type="module" src="script.js?v=353"></script>
+    <script src="/mobile-voice-chrome.js?v=4" defer></script>
+    <script type="module" src="script.js?v=354"></script>
 <script type="module" src="/watch-feature-youtube-v1.js?layout=12"></script>
 <script type="module" src="/apps-center-youtube-v1.js?v=2"></script>
 <script type="module" src="shared-apps.js?v=5"></script>

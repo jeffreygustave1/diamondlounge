@@ -5065,16 +5065,25 @@ function updateCreatedServerVoiceUI(state = window.diamondVoiceControls?.getStat
         ?.classList.toggle("has-voice-connection", connectedOrJoining);
 
     document.querySelectorAll('[data-voice-action="mute"]').forEach(button => {
+        const action = state.muted ? "Unmute microphone" : "Mute microphone";
+        button.disabled = !state.connected;
         button.setAttribute("aria-pressed", String(Boolean(state.muted)));
-        button.title = state.muted ? "Unmute microphone" : "Mute microphone";
-        if (button.closest(".dl-mobile-voice-controls") && window.matchMedia("(max-width: 900px)").matches) {
-            if (!button.querySelector(".dl-mobile-voice-orb")) {
-                button.innerHTML = '<span class="dl-mobile-voice-orb"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/></svg></span><span></span>';
+        button.setAttribute("aria-label", action);
+        button.title = action;
+        const icon = '<svg class="dl-mic-toggle-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/><path class="dl-mic-muted-slash" d="M3 3l18 18"/></svg>';
+        if (button.closest(".dl-mobile-voice-controls")) {
+            if (!button.querySelector(".dl-mic-toggle-icon")) {
+                button.innerHTML = '<span class="dl-mobile-voice-orb">'+icon+'</span><span></span>';
             }
             const label = button.querySelector(":scope > span:last-child");
             if (label) label.textContent = state.muted ? "Unmute" : "Mute";
-        } else if (!button.closest(".dl-mobile-voice-controls")) {
-            button.textContent = state.muted ? "⊘⌄" : "♩⌄";
+        } else {
+            const label = button.querySelector("small");
+            if (!button.querySelector(".dl-mic-toggle-icon")) {
+                button.innerHTML = icon;
+                if(label)button.append(label);
+            }
+            if(label)label.textContent=state.muted?"Unmute":"Mute";
         }
     });
     document.querySelectorAll('[data-voice-action="deafen"]').forEach(button => {
@@ -5139,7 +5148,13 @@ mainVoiceConnectionPanel?.addEventListener("click", event => {
     }
     void controls.toggleScreen(button);
 }, true);
-
+mainVoiceConnectionPanel?.addEventListener("click", event => {
+    const button=event.target.closest?.('[data-voice-action="mute"]');
+    if(!button||!mainVoiceConnectionPanel.contains(button))return;
+    event.preventDefault();event.stopImmediatePropagation();
+    const controls=window.diamondVoiceControls;
+    if(controls?.getState?.().connected)controls.toggleMute?.();
+},true);
 
 function makeCreatedServerVoiceButton(action, icon, label, className = "") {
     const button = document.createElement("button");
@@ -5154,6 +5169,9 @@ function makeCreatedServerVoiceButton(action, icon, label, className = "") {
 
 function openCreatedServerVoiceSettings() {
     const content = serverFeatureDialog("Settings");
+    const settingsDialog = document.getElementById("serverFeatureDialog");
+    if(settingsDialog)settingsDialog.dataset.dialogType="voice-settings";
+    settingsDialog?.querySelector(".created-server-feature-close")?.setAttribute("aria-label","Close voice settings");
     content.classList.add("dl-voice-device-settings");
     content.append(sfNode("p", "Choose the microphone you speak through and the speaker or headphones you hear voice chat from."));
 
@@ -5269,10 +5287,19 @@ function openCreatedServerVoiceSettings() {
     social.className = "created-server-feature-action dl-settings-social-launch";
     social.textContent = "◎  Social Apps";
     social.addEventListener("click", () => { document.getElementById("serverFeatureDialog")?.remove(); window.dispatchEvent(new CustomEvent("diamond-open-social-apps")); });
-    content.append(social);
+    const activities = document.createElement("button");
+    activities.type = "button";
+    activities.className = "created-server-feature-action dl-settings-activities-launch";
+    activities.textContent = "✣  Voice Activities";
+    activities.addEventListener("click",openCreatedServerVoiceActivities);
+    content.append(social,activities);
 }
 function openCreatedServerVoiceActivities() {
     const content = serverFeatureDialog("Apps & Activities");
+    const dialog = document.getElementById("serverFeatureDialog");
+    if(dialog)dialog.dataset.dialogType="voice-activities";
+    dialog?.querySelector(".created-server-feature-close")?.setAttribute("aria-label","Close voice activities");
+    content.classList.remove("dl-voice-device-settings");
     content.append(sfNode("p", "Launch the built-in activities that are available in this voice room."));
 
     const grid = document.createElement("div");
@@ -5687,7 +5714,7 @@ document.addEventListener("click", event => {
             else openDefaultVoiceInvite();
             break;
         case "mute":
-            controls?.toggleMute?.();
+            if (controls?.getState?.().connected) controls.toggleMute?.();
             break;
         case "deafen":
             controls?.toggleDeafen?.();

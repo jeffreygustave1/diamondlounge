@@ -1,0 +1,26 @@
+name: Connected voice dock and settings
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - dashboard.html
+      - script.js
+      - voice-dock-fix.css
+      - mobile-voice-chrome.js
+      - tests/voice-connected-dock-live.mjs
+      - .github/workflows/voice-connected-dock-live.yml
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --input-type=module --check < script.js && node --check mobile-voice-chrome.js && node --check tests/voice-connected-dock-live.mjs
+      - run: npm install --no-save playwright && npx playwright install chromium
+      - run: node tests/voice-connected-dock-live.mjs

@@ -1066,3 +1066,28 @@ html body :is(#loungeVoiceStage,#createdServerVoiceStage)>.dl-watch-voice-tile .
 }
 html body :is(#loungeVoiceStage,#createdServerVoiceStage)>.dl-watch-voice-tile :is(video,iframe){object-fit:contain!important;max-width:100%!important;max-height:100%!important;}
 html body :is(#loungeVoiceStage,#createdServerVoiceStage)>.dl-watch-voice-tile .dl-watch-empty{padding:4px!important;gap:3px!important;border:0!important;background:#101114!important;background-image:none!important;}
+
+/* Connected-room microphone is a first-class action, not hidden in Activities.
+ * Five controls share the existing row, wrapping only when physically needed. */
+html body #mainVoiceConnectionPanel .created-server-voice-quick-actions,
+html body #serverView:not([hidden]) .created-server-channel-panel > #mainVoiceConnectionPanel .created-server-voice-quick-actions {
+ display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:space-between!important;
+ gap:6px!important;min-width:0!important;overflow:visible!important;
+}
+html body #mainVoiceConnectionPanel .created-server-voice-quick-actions button,
+html body #serverView:not([hidden]) .created-server-channel-panel > #mainVoiceConnectionPanel .created-server-voice-quick-actions button{
+ box-sizing:border-box!important;flex:1 1 34px!important;width:34px!important;min-width:32px!important;max-width:none!important;
+}
+button[data-voice-action="mute"] .dl-mic-toggle-icon{display:block;width:22px;height:22px;max-width:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+button[data-voice-action="mute"] .dl-mic-muted-slash{display:none;}
+button[data-voice-action="mute"][aria-pressed="true"] .dl-mic-muted-slash{display:block;}
+button[data-voice-action="mute"][aria-pressed="true"]{color:#f2ad91!important;}
+button[data-voice-action="mute"]:disabled{cursor:not-allowed;opacity:.6;}
+button[data-voice-action="mute"]:focus-visible{outline:2px solid #d8b66d!important;outline-offset:2px!important;}
+
+#serverFeatureDialog:is([data-dialog-type="voice-settings"],[data-dialog-type="voice-activities"]) .created-server-feature-modal{
+ box-sizing:border-box!important;max-width:min(520px,calc(100vw - 24px))!important;max-height:calc(100dvh - 28px)!important;
+ overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;
+}
+#serverFeatureDialog[data-dialog-type="voice-settings"] .dl-voice-device-select{min-width:0!important;max-width:100%!important;width:100%!important;box-sizing:border-box!important;}
+#serverFeatureDialog[data-dialog-type="voice-settings"] .dl-settings-activities-launch{width:100%!important;margin-top:6px!important;}
