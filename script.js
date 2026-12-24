@@ -766,14 +766,14 @@ async function refreshServerMemberPermissions(serverId) {
 // MOBILE NAVIGATION
 // ==================================================
 
-// Mobile created-server navigation is placed into the second column (channel sidebar).
+// Created-server navigation occupies column two on every viewport.
 const createdServerPanel = document.querySelector(".created-server-channel-panel");
 const createdServerPanelHome = createdServerPanel?.parentElement;
 const createdServerPanelMarker = document.createComment("created-server-panel-home");
 if (createdServerPanel) createdServerPanelHome?.insertBefore(createdServerPanelMarker, createdServerPanel);
 function syncCreatedServerPanelLayout() {
     if (!createdServerPanel || !createdServerPanelMarker.parentNode) return;
-    if (window.matchMedia("(max-width: 900px)").matches && serverView && !serverView.hidden) {
+    if (serverView && !serverView.hidden) {
         const destination = document.getElementById("channelsSidebar");
         if (destination && createdServerPanel.parentElement !== destination) destination.appendChild(createdServerPanel);
     } else if (createdServerPanel.parentElement !== createdServerPanelMarker.parentNode) {
@@ -7872,9 +7872,8 @@ function openServer(server) {
     if (!server?.id) return;
     if (primaryVoiceChannelName) closePrimaryVoiceCallView();
     const channelsSidebar = document.getElementById("channelsSidebar");
-    // On mobile, this is the drawer's second column and must stay visible
-    // while the created-server channel panel is moved into it.
-    if (channelsSidebar) channelsSidebar.hidden = !window.matchMedia("(max-width: 900px)").matches;
+    // Keep column two visible; the active server channel panel is moved into it.
+    if (channelsSidebar) channelsSidebar.hidden = false;
     placeProfileCardInVisibleSidebar(true);
     parkCreatedServerVoiceCall();
     restoreCreatedServerVoiceMedia();
