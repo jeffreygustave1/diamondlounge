@@ -16,6 +16,7 @@ const css=await Promise.all(cssLinks.map(u=>fetch(u).then(r=>r.text())));
 const marker=script.indexOf("DIAMOND LOUNGE — SITEWIDE GLASS COMPOSER"),begin=script.indexOf("(() => {",marker);
 const end=script.indexOf("})();",script.indexOf("Diamond Lounge sitewide glass composers initialized.",begin))+5;
 const ordinary=script.slice(begin,end);assert.ok(ordinary.includes('variant:"host-actions"'));
+const layoutSource=script.slice(script.indexOf("const createdServerPanel ="),script.indexOf('window.addEventListener("resize", syncCreatedServerPanelLayout);')+"window.addEventListener(\"resize\", syncCreatedServerPanelLayout);".length);
 const make=watch.slice(watch.indexOf("  function makeTile("),watch.indexOf("  function postYouTubeCommand("));
 const sizing=watch.slice(watch.indexOf("  function applyResponsiveWatchTileSizing("),watch.indexOf("  function syncResponsiveWatchTileSizing("));
 assert.ok(sizing.includes("actualPlayer"));
@@ -25,9 +26,9 @@ try{
   const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1366,height:768},isMobile:mobile,hasTouch:mobile});
   await page.route("**/*",route=>route.request().url()===root+"/control-fixture"?route.fulfill({contentType:"text/html",body:markup}):route.abort());
   await page.goto(root+"/control-fixture");for(const source of css)await page.addStyleTag({content:source});
-  await page.addScriptTag({content:composer});await page.evaluate(()=>{window.currentUser={uid:"synthetic-member",isAnonymous:false};});await page.addScriptTag({content:ordinary});
+  await page.addScriptTag({content:composer});await page.evaluate(()=>{window.currentUser={uid:"synthetic-member",isAnonymous:false};});await page.addScriptTag({content:ordinary});await page.evaluate(source=>{new Function("const serverView=document.querySelector(\'#serverView\');\n"+source+"\nwindow.fixtureSyncServerPanel=syncCreatedServerPanelLayout;")();},layoutSource);
   for(const [viewId,formId,inputId] of [["loungeView","messageForm","messageInput"],["serverView","createdServerMessageForm","createdServerMessageInput"],["dmConversationView","dmMessageForm","dmMessageInput"]]){
-   await page.evaluate(({viewId})=>{document.querySelectorAll(".dashboard > main > section").forEach(x=>x.hidden=true);document.querySelector("#"+viewId).hidden=false;document.body.classList.toggle("dm-mode",viewId==="dmConversationView");},{viewId});
+   await page.evaluate(({viewId})=>{document.querySelectorAll(".dashboard > main > section").forEach(x=>x.hidden=true);document.querySelector("#"+viewId).hidden=false;document.body.classList.toggle("dm-mode",viewId==="dmConversationView");window.fixtureSyncServerPanel?.();},{viewId});
    const form=page.locator("#"+formId),input=page.locator("#"+inputId),launcher=form.getByRole("button",{name:"Open message options"}),plus=form.getByRole("button",{name:"Add an attachment"});
    await launcher.waitFor({state:"visible"});assert.match(await launcher.locator("img").getAttribute("src"),/diamond-lounge\.pages\.dev\/diamond-favicon\.gif/);
    assert.equal(await form.locator(".dl-composer-gift,.dl-composer-gif,.dl-composer-sticker,.dl-composer-emoji").count(),0);
