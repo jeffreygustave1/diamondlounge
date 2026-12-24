@@ -995,9 +995,13 @@ function openTextChannel(channelName) {
             channelDescriptions[channelName] || `Welcome to #${channelName}.`;
     }
 
+    // The channel chooser intentionally disables the draft, so explicitly
+    // restore send access on entering a real text channel for a signed-in member.
     if (input) {
-        input.placeholder = `Message #${channelName}`;
+        input.disabled = isGuestAccount();
+        input.placeholder = isGuestAccount() ? "Create an account to send messages..." : `Message #${channelName}`;
     }
+    if(sendButton)sendButton.disabled=isGuestAccount();
 
     textChannelButtons.forEach((button) => {
         const selected = button.dataset.channel === channelName;
@@ -1030,6 +1034,8 @@ window.openTextChannel = openTextChannel;
 
 onAuthStateChanged(auth, async (user) => {
     if (!user) {
+        currentUser=null;
+        document.dispatchEvent(new Event("diamond-lounge-auth-changed"));
         const destination = window.location.pathname + window.location.search + window.location.hash;
         const loginUrl = new URL("/login.html", window.location.origin);
         loginUrl.searchParams.set("redirect", destination);
@@ -1040,6 +1046,7 @@ onAuthStateChanged(auth, async (user) => {
     currentUser = user;
     document.body.classList.toggle("dl-diamond-owner", isDiamondLoungeOwner());
     syncGuestMessageAccess();
+    document.dispatchEvent(new Event("diamond-lounge-auth-changed"));
 
     const displayName = (user.displayName || "Member").slice(0, 30);
 
@@ -9007,13 +9014,21 @@ window.logout = logoutUser;
         // The old tools remain detached only as the existing picker callbacks;
         // the hosted component renders the single native Diamond options launcher.
         form.insertBefore(plus,input);form.insertBefore(toolbar,submit);submit.hidden=true;input.setAttribute("enterkeyhint","send");
-        const allowed=()=>!!currentUser&&!currentUser.isAnonymous&&!input.disabled;
+        // Recheck the real Firebase user and the host's current-user session,
+        // not a stored UI flag or another product's identity. Disabled input
+        // still means no active/writable conversation (e.g. blocked DM).
+        const member=()=>Boolean(auth.currentUser?.uid&&currentUser?.uid===auth.currentUser.uid&&auth.currentUser.isAnonymous===false&&currentUser.isAnonymous===false);
+        const allowed=()=>member()&&!input.disabled;
         const tools={emoji,stickers:sticker,gif,gifts:gift};
         const central=window.DiamondComposer.mount({container:toolbar,draft:input,idPrefix:"loungeText-"+form.id,variant:"host-actions",brandLogo:"/diamond-favicon.gif",menuLabel:"Open message options",actions:[{id:"emoji",label:"Emoji"},{id:"stickers",label:"Stickers"},{id:"gif",label:"GIF"},{id:"gifts",label:"Gifts"}],isActionAllowed:()=>allowed(),onAction:id=>{if(allowed())tools[id]?.click();},keyboardSend:false});
 
+        const refresh=()=>central?.refreshActions?.();
+        document.addEventListener("diamond-lounge-auth-changed",refresh);
+        new MutationObserver(refresh).observe(input,{attributes:true,attributeFilter:["disabled"]});
         plus.addEventListener("click", event => {
             const content = document.createElement("div");
-            if(!allowed()){content.textContent="Sign in to use message attachments.";showComposerPopover(form,"Add to your message",content,event.currentTarget);return;}
+            if(!member()){content.textContent="Sign in with a member account to use message attachments.";showComposerPopover(form,"Add to your message",content,event.currentTarget);return;}
+            if(input.disabled){content.textContent="Choose a writable text conversation before adding an attachment.";showComposerPopover(form,"Add to your message",content,event.currentTarget);return;}
             const info=document.createElement("p");info.className="dl-composer-picker-note";info.textContent="Message file uploads are not connected. No file will be selected, uploaded or sent here yet.";content.append(info);
             const upload = document.createElement("button");
             upload.type = "button";
