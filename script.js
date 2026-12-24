@@ -8892,22 +8892,22 @@ window.logout = logoutUser;
     const composerSelectors = [
         "#messageForm",
         "#createdServerMessageForm",
-        "#dmMessageForm",
-        "#supportBotForm"
+        "#dmMessageForm"
     ];
     const emojiCatalog = [
         ["😀","grinning face smile happy"],["😃","grinning face big eyes"],["😄","smiling face open mouth"],["😁","beaming grin"],["😆","laughing squint"],["😅","grin sweat nervous"],["😂","face tears joy laugh"],["🤣","rolling floor laughing"],["🥹","holding back tears touched"],["😊","blush smile"],["😇","angel halo"],["🙂","slight smile"],["🙃","upside down"],["😉","wink"],["😍","heart eyes love"],["🥰","smiling hearts affection"],["😘","blowing kiss"],["😗","kissing face"],["😋","yum delicious"],["😛","tongue"],["😜","wink tongue"],["🤪","zany goofy"],["😎","sunglasses cool"],["🤓","nerd glasses"],["🧐","monocle"],["🤩","star struck"],["🥳","party celebration"],["😏","smirk"],["😒","unamused"],["😔","sad pensive"],["😢","cry"],["😭","loud crying"],["😤","triumph frustrated"],["😡","angry mad"],["🤬","cursing"],["🤯","mind blown"],["😳","flushed shocked"],["🥶","cold freezing"],["🥵","hot sweating"],["😱","scream fear"],["😴","sleep tired"],["🤔","thinking question"],["🫡","salute"],["🤗","hug"],["🤫","shush quiet"],["🤭","hand over mouth"],["🫣","peeking"],["🤥","lying"],["😶","no mouth silent"],["🙄","eye roll"],["😬","grimace awkward"],["🤐","zipper mouth"],["🤧","sneeze"],["🤒","sick fever"],["🤕","injured"],["🥴","woozy"],["😵","dizzy"],["🤠","cowboy"],["👻","ghost"],["💀","skull"],["☠️","skull crossbones"],["👽","alien"],["🤖","robot"],["💩","poop"],["😺","cat smile"],["😻","cat heart eyes"],["🙈","see no evil monkey"],["🙉","hear no evil monkey"],["🙊","speak no evil monkey"],["🐶","dog"],["🐱","cat"],["🦊","fox"],["🐼","panda"],["🐸","frog"],["🦋","butterfly"],["🐢","turtle"],["🌹","rose flower"],["🌻","sunflower"],["🌈","rainbow"],["☀️","sun"],["🌙","moon"],["⭐","star"],["✨","sparkles"],["🔥","fire lit"],["💧","water drop"],["❄️","snowflake"],["⚡","lightning"],["💎","diamond gem"],["💠","diamond shape"],["❤️","red heart love"],["🧡","orange heart"],["💛","yellow heart"],["💚","green heart"],["💙","blue heart"],["💜","purple heart"],["🤍","white heart"],["🖤","black heart"],["🤎","brown heart"],["💔","broken heart"],["💕","two hearts"],["💞","revolving hearts"],["💖","sparkling heart"],["💗","growing heart"],["💘","heart arrow"],["💝","heart ribbon"],["💯","hundred perfect"],["👍","thumbs up like"],["👎","thumbs down dislike"],["👏","clap applause"],["🙌","raised hands"],["🙏","pray please thanks"],["🤝","handshake deal"],["👋","wave hello"],["✌️","peace victory"],["🤞","crossed fingers luck"],["🤟","love you hand"],["👌","ok"],["💪","muscle strong"],["🫶","heart hands"],["👀","eyes look"],["💅","nail polish"],["🧠","brain"],["🎉","party popper"],["🎊","confetti"],["🎈","balloon"],["🎂","birthday cake"],["🎁","gift present"],["🏆","trophy winner"],["🥇","gold medal"],["🎮","video game"],["🎧","headphones music"],["🎵","music note"],["🎤","microphone"],["🎬","movie clapper"],["📸","camera"],["🚀","rocket"],["✈️","airplane"],["🚗","car"],["🏎️","race car"],["⚽","soccer"],["🏀","basketball"],["🎯","target"],["🧩","puzzle"],["📚","books"],["💻","laptop"],["📱","phone"],["☕","coffee"],["🍕","pizza"],["🍔","burger"],["🍟","fries"],["🍩","donut"],["🍓","strawberry"],["🍉","watermelon"],["🍰","cake"],["🥂","cheers"],["🍿","popcorn"],["🧋","bubble tea"],["🛸","UFO"],["🏡","house"],["🌍","earth"],["💰","money bag"],["💸","flying money"],["🔒","lock"],["🔑","key"],["💡","idea light bulb"],["📌","pin"],["✅","check"],["❌","cross"],["⚠️","warning"],["❓","question"],["❗","exclamation"],["♻️","recycle"],["©️","copyright"],["™️","trademark"],["🔔","bell"],["🎀","ribbon"],["👑","crown"],["🕶️","sunglasses"],["🧸","teddy bear"],["🪄","magic wand"],["🪩","disco ball"],["🧿","evil eye"],["🪷","lotus"],["🕊️","dove"],["🦄","unicorn"],["🐬","dolphin"],["🦁","lion"],["🐧","penguin"],["🐻","bear"],["🐰","rabbit"],["🐣","hatching chick"],["🦖","dinosaur"],["🍀","four leaf clover"],["🌸","cherry blossom"],["🌺","hibiscus"],["🌴","palm tree"],["🌊","ocean wave"],["⛅","cloud sun"],["🌧️","rain"],["☃️","snowman"],["🎃","jack o lantern"],["👹","ogre"],["👺","goblin"],["🧛","vampire"],["🧙","mage wizard"],["🧚","fairy"],["🧜","merperson"],["🧞","genie"],["🧟","zombie"]
     ];
     const emojiChoices = emojiCatalog.map(item => item[0]);
 
-    function closeComposerPopovers() {
-        document.querySelectorAll(".dl-composer-popover").forEach(popover => popover.remove());
+    function closeComposerPopovers(restore=false) {
+        document.querySelectorAll(".dl-composer-popover").forEach(popover => {const anchor=popover._diamondAnchor;popover.remove();if(restore&&anchor?.isConnected)anchor.focus({preventScroll:true});});
     }
 
     function showComposerPopover(form, title, content, trigger) {
         closeComposerPopovers();
+        if(!trigger?.isConnected)trigger=form.querySelector(".diamond-composer-launcher")||form.querySelector('input[type="text"]');
         const popover = document.createElement("div");
-        popover.className = "dl-composer-popover";
+        popover.className = "dl-composer-popover";popover.setAttribute("role","dialog");popover.setAttribute("aria-label",title);popover.tabIndex=-1;
         const heading = document.createElement("strong");
         heading.textContent = title;
         popover.append(heading, content);
@@ -8980,6 +8980,7 @@ window.logout = logoutUser;
 
     function initializeComposer(form) {
         if (!form || form.dataset.dlGlassComposer === "true") return;
+        if(!window.DiamondComposer?.mount){if(document.readyState==="loading"&&form.dataset.dlComposerWaiting!=="true"){form.dataset.dlComposerWaiting="true";document.addEventListener("DOMContentLoaded",()=>initializeComposer(form),{once:true});}return;}
         const input = form.querySelector('input[type="text"]');
         const submit = form.querySelector('button[type="submit"]');
         if (!input || !submit) return;
@@ -8995,14 +8996,17 @@ window.logout = logoutUser;
         const gif = makeTool("GIF", "GIF picker", "dl-composer-gif");
         const sticker = makeTool("▣", "Sticker picker", "dl-composer-sticker");
         const emoji = makeTool("☻", "Emoji picker", "dl-composer-emoji");
-        toolbar.append(gift, gif, sticker, emoji);
-
-        // Keep the attachment control beside the message field, not in a separate leading slot.
-        form.insertBefore(plus, submit);
-        form.insertBefore(toolbar, submit);
+        // The old tools remain detached only as the existing picker callbacks;
+        // the hosted component renders the single native Diamond options launcher.
+        form.insertBefore(plus,input);form.insertBefore(toolbar,submit);submit.hidden=true;input.setAttribute("enterkeyhint","send");
+        const allowed=()=>!!currentUser&&!currentUser.isAnonymous&&!input.disabled;
+        const tools={emoji,stickers:sticker,gif,gifts:gift};
+        const central=window.DiamondComposer.mount({container:toolbar,draft:input,idPrefix:"loungeText-"+form.id,variant:"host-actions",brandLogo:"/diamond-favicon.gif",menuLabel:"Open message options",actions:[{id:"emoji",label:"Emoji"},{id:"stickers",label:"Stickers"},{id:"gif",label:"GIF"},{id:"gifts",label:"Gifts"}],isActionAllowed:()=>allowed(),onAction:id=>{if(allowed())tools[id]?.click();},keyboardSend:false});
 
         plus.addEventListener("click", event => {
             const content = document.createElement("div");
+            if(!allowed()){content.textContent="Sign in to use message attachments.";showComposerPopover(form,"Add to your message",content,event.currentTarget);return;}
+            const info=document.createElement("p");info.className="dl-composer-picker-note";info.textContent="File sending is not connected yet. You can select a file, but it will not be uploaded or sent.";content.append(info);
             const upload = document.createElement("button");
             upload.type = "button";
             upload.className = "dl-composer-menu-action";
@@ -9013,7 +9017,6 @@ window.logout = logoutUser;
                 picker.accept = "image/*,video/*,.pdf,.txt,.zip";
                 picker.addEventListener("change", () => {
                     if (picker.files && picker.files[0]) {
-                        console.info("Composer attachment selected:", picker.files[0].name);
                         form.dispatchEvent(new CustomEvent("dl:attachment-selected", {
                             bubbles: true,
                             detail: { file: picker.files[0] }
@@ -9021,13 +9024,14 @@ window.logout = logoutUser;
                     }
                 });
                 picker.click();
-                closeComposerPopovers();
+                closeComposerPopovers(true);
             });
             content.appendChild(upload);
             showComposerPopover(form, "Add to your message", content, event.currentTarget);
         });
 
         function insertComposerText(value) {
+            if(!allowed())return;
             const start = input.selectionStart ?? input.value.length;
             const end = input.selectionEnd ?? start;
             input.setRangeText(value, start, end, "end");
@@ -9285,6 +9289,7 @@ window.logout = logoutUser;
             }
         };
         document.addEventListener("pointerdown", window.__dlComposerOutsideHandler, true);
+        document.addEventListener("keydown",event=>{if(event.key==="Escape"&&document.querySelector(".dl-composer-popover")){event.preventDefault();event.stopPropagation();closeComposerPopovers(true);}});
     }
 
     console.info("Diamond Lounge sitewide glass composers initialized.");
