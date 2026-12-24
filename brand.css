@@ -692,3 +692,5 @@ body.auth-page {
  .landing-page .landing-support-link{margin-left:16px;}
 }
 @media(max-width:365px){.landing-page .landing-nav{padding-left:12px;padding-right:12px;gap:6px;}.landing-page .brand-lockup{gap:5px;font-size:10px;}.landing-page .landing-nav nav a{font-size:11px;}}
+
+.landing-support-assistant-stack{display:flex;flex-direction:column;align-items:flex-start;gap:4px;max-width:88%;min-width:0;}.landing-support-assistant-stack>.landing-support-message{max-width:100%;}
