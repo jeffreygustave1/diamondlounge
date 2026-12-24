@@ -4,7 +4,7 @@ const root="https://diamond-lounge.pages.dev",healthUrl="https://diamond-support
 for(let i=0;i<35;i++){
  try{
   const [html,health]=await Promise.all([fetch(root+"/dashboard?check="+Date.now()).then(r=>r.text()),fetch(healthUrl).then(r=>r.json())]);
-  if(html.includes("assistant.js?v=31")&&health.build==="diamond-support-shared-core-v21-lounge-diamondchat-2026-12-24")break;
+  if(html.includes("assistant.js?v=32")&&health.build==="diamond-support-shared-core-v21-lounge-diamondchat-2026-12-24")break;
  }catch{}
  if(i===34)throw new Error("Timed out waiting for the exact Lounge & Worker release");
  await new Promise(resolve=>setTimeout(resolve,4000));
@@ -58,8 +58,10 @@ try {
    await page.locator("#diamondAssistantText").tap();
    assert.ok(await page.locator("#diamondAssistantText").evaluate(el=>document.activeElement===el));
   }else{
-   const anchor=await page.locator("#mainServerButton").boundingBox();
-   await page.mouse.click(anchor.x+anchor.width/2,anchor.y+anchor.height/2);
+   const bounds=await panel.boundingBox(), viewport=page.viewportSize();
+   const outside={x:viewport.width-35,y:Math.floor(viewport.height/2)};
+   assert.ok(outside.x>bounds.x+bounds.width||outside.x<bounds.x||outside.y>bounds.y+bounds.height||outside.y<bounds.y);
+   await page.mouse.click(outside.x,outside.y);
    assert.ok(await panel.isVisible(),"outside click should hit shield, not launcher");
    const resultPromise=page.waitForResponse(r=>r.url().includes("diamond-support-ai.jeffreygustave1.workers.dev/diamondchat")&&r.request().method()==="POST",{timeout:60000});
    await page.locator("#diamondAssistantText").fill("Reply with LOUNGE DIAMONDCHAT OK");
@@ -67,6 +69,7 @@ try {
    const result=await resultPromise,data=await result.json();
    assert.ok(result.ok(),JSON.stringify(data));assert.equal(data.assistant,"DiamondChat");assert.equal(data.engine,"diamond-core");assert.ok(data.version&&data.answer);
    await page.waitForFunction(()=>document.querySelector("#diamondAssistantPanel")?.dataset.diamondchatEngine==="diamond-core");
+   assert.ok(await panel.evaluate(el=>el.contains(document.activeElement)),"focus remains in dialog after sending");
   }
   await page.keyboard.press("Tab");assert.ok(await panel.evaluate(el=>el.contains(document.activeElement)),"Tab stays in dialog");
   await page.keyboard.press("Escape");await panel.waitFor({state:"hidden"});
