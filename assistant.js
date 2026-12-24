@@ -151,6 +151,7 @@ function closePanel(){
  const fallback=document.getElementById("mainServerButton");
  focusAssistant(visibleFocusable(previous)?previous:visibleFocusable(fallback)?fallback:null);
 }
+window.closeDiamondAssistantForWatchdog=()=>{if(!panel||panel.hidden)return true;if(listening)stopListening("Assistant voice paused for diagnostics.");if(speechEnabled)stopTalking();closePanel();return true;};
 function positionPanel(){if(!panel||panel.hidden)return;if(window.matchMedia("(max-width: 900px)").matches){panel.style.left="0px";panel.style.top="0px";panel.style.right="0px";panel.style.bottom="0px";return;}if(!button)return;panel.style.right="";panel.style.bottom="";const r=button.getBoundingClientRect(),w=panel.getBoundingClientRect().width;panel.style.left=Math.min(Math.max(8,r.right+10),innerWidth-w-8)+"px";panel.style.top=Math.min(Math.max(8,r.top),innerHeight-panel.offsetHeight-8)+"px";}
 function addLine(value,kind="reply"){if(!chat)return;const p=document.createElement("p");p.className="dl-ai-line "+(kind==="user"?"dl-ai-user":"dl-ai-reply");p.textContent=value;if(kind==="user"){const row=document.createElement("div");row.className="dl-ai-user-turn";row.append(p);chat.append(row);chat.scrollTop=chat.scrollHeight;return row;}chat.append(p);chat.scrollTop=chat.scrollHeight;return p;}
 function configureMessageActions(){window.DiamondMessageActions?.hideScrollbars(chat);}
