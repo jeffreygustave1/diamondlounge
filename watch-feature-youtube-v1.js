@@ -220,7 +220,7 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
     heading.className = "dl-watch-voice-title";
     const icon = document.createElement("span"); icon.textContent = "▶";
     const title = document.createElement("strong"); title.textContent = name || "Member's Watch";
-    const sub = document.createElement("small"); sub.textContent = personal ? "Only visible to you" : "Shared with voice channel";
+    const sub = document.createElement("small");sub.className="dl-watch-scope-note"; sub.textContent = personal ? "Only visible to you" : "Shared with voice channel";
     const expand = document.createElement("button");
     expand.type = "button";
     expand.className = "dl-watch-expand-button";
@@ -310,6 +310,7 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
       const expanded=tile.classList.contains("dl-media-expanded");
       tile.style.setProperty("flex-direction","column","important");
       const title=tile.querySelector(".dl-watch-voice-title"),screen=tile.querySelector(".dl-watch-video-screen");
+      const scope=title?.querySelector(".dl-watch-scope-note");if(scope){scope.id ||= "watch-scope-"+Math.random().toString(36).slice(2);tile.setAttribute("aria-describedby",scope.id);}
       if(title){title.style.setProperty("position","relative","important");title.style.setProperty("inset","auto","important");title.style.setProperty("z-index","2","important");title.style.setProperty("display","flex","important");title.style.setProperty("flex",expanded?"0 0 30px":"0 0 22px","important");title.style.setProperty("min-height",expanded?"30px":"22px","important");title.style.setProperty("width","100%","important");title.style.setProperty("overflow","hidden","important");}
       if(screen){for(const [prop,value] of Object.entries({display:"flex",position:"relative",inset:"auto",flex:"1 1 0%",width:"100%",height:"0px","min-height":"0px","max-height":"none",overflow:"hidden","box-sizing":"border-box",background:"#101114"}))screen.style.setProperty(prop,value,"important");
         screen.querySelectorAll(".dl-watch-player, .dl-watch-empty, iframe, video").forEach(media=>{for(const [prop,value] of Object.entries({width:"100%",height:"100%","min-width":"0px","min-height":"0px","max-height":"100%","box-sizing":"border-box"}))media.style.setProperty(prop,value,"important");});
