@@ -668,3 +668,7 @@ body.auth-page {
   .landing-page .landing-nav .landing-support-link { margin:0 0 0 32px; display:inline-flex; align-items:center; gap:0; white-space:nowrap; }
   .auth-page .auth-brand > .auth-brand-gem {width:40px!important;height:40px!important;max-width:40px!important;max-height:40px!important;object-fit:contain;transform:none!important;}
 }
+
+/* Shared message action controls sit below the actual user bubble, not inside its text. */
+.landing-support-user-stack{display:flex;flex-direction:column;align-items:flex-end;gap:4px;max-width:88%;min-width:0;}
+.landing-support-user-stack>.landing-support-message{max-width:100%;}
