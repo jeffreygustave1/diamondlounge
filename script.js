@@ -1078,6 +1078,12 @@ onAuthStateChanged(auth, async (user) => {
     await loadServerIcons();
     await consumeServerInviteFromUrl();
 
+    // Profile reads may be slow. Never reset a writable conversation that a
+    // member selected while the startup requests were still pending.
+    if(!auth.currentUser||auth.currentUser.uid!==user.uid||currentUser?.uid!==user.uid)return;
+    const userNavigated=Boolean(activeTextChannel||activeCreatedServerId||activeCreatedServerVoiceChannel||primaryVoiceChannelName||selectedMember||currentConversationId||(dmHomeView&&!dmHomeView.hidden));
+    if(userNavigated&&!pendingInviteServer&&!pendingDefaultVoiceInvite)return;
+
     // Start members in the default VIP-LOUNGE server and its general channel.
     stopCreatedServerChannels();
     stopPublicMessages();
@@ -5458,7 +5464,7 @@ function addMobileVoiceChrome(call, channelName) {
         }
         if (action === "settings") openCreatedServerVoiceSettings();
         if (action === "camera") void window.diamondVoiceControls?.toggleCamera?.();
-        if (action === "screen") void window.diamondVoiceControls?.toggleScreen?.();
+        if (action === "screen") void window.diamondVoiceControls?.toggleScreen?.(roomTrigger);
         if (action === "speaker") {
             const speakerItem = menu.querySelector('[data-mobile-voice-menu="speaker"]');
             void (async () => {
@@ -10001,7 +10007,9 @@ document.addEventListener("pointerdown", (event) => {
 // clicking a different button closes the previous menu before that button opens its own.
 (() => {
   let activeOptionMenuTrigger = null;
-  const menuSelector = ".server-context-menu, .dl-context-menu, .dl-member-menu, .dl-popover-menu, [role='menu']";
+  const menuSelector = ".server-context-menu, .dl-context-menu, .dl-member-menu, .dl-popover-menu";
+  // Only remove transient legacy menus; shared composer and mobile voice
+  // menus are persistent DOM with their own dismissal/focus lifecycle.
   document.addEventListener("click", event => {
     const target = event.target instanceof Element ? event.target : event.target?.parentElement;
     if (!target) return;

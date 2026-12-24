@@ -23,7 +23,7 @@ jobs:
           JS_URL="$BASE_URL/watch-feature-youtube-v1.js?layout=6"
           CSS_URL="$BASE_URL/style.css?v=403"
           VOICE_URL="$BASE_URL/voice.js?v=142"
-          ASSISTANT_URL="$BASE_URL/assistant.js?v=40"
+          ASSISTANT_URL="$BASE_URL/assistant.js?v=41"
           SUPPORTBOT_CSS_URL="$BASE_URL/supportbot.css?v=24"
           GIF_LIB_URL="$BASE_URL/vendor/gif.js?v=1"
           GIF_WORKER_URL="$BASE_URL/vendor/gif.worker.js"

@@ -38,3 +38,10 @@ html body > #diamondAssistantPanel:not([hidden]) > .dl-ai-composer-flow-spacer{d
  .dl-mobile-voice-room:focus-visible{outline:2px solid #e1c98f!important;outline-offset:2px!important;}
  .dl-mobile-voice-menu.dl-mobile-voice-menu-overlay{max-height:calc(100dvh - 16px)!important;overflow-y:auto!important;aspect-ratio:auto!important;box-sizing:border-box!important;}
 }
+
+/* Only host slot geometry; the hosted composer owns the plus/menu visuals. */
+#diamondAssistantTextForm>[data-lounge-composer-plus]{flex:0 0 auto;align-self:center;background:transparent!important;box-shadow:none!important;position:relative;overflow:visible!important;}
+#diamondAssistantTextForm>[data-lounge-composer-plus]:empty{display:none;}
+
+/* Move the entire Direct Messages hit target and border down together. */
+html body #dmHomeButton{margin-top:6px!important;}
