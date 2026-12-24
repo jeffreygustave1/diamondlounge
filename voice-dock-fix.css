@@ -1117,3 +1117,23 @@ button[data-voice-action="mute"]:focus-visible{outline:2px solid #d8b66d!importa
   grid-column:2!important;grid-row:2!important;min-width:0!important;width:100%!important;
  }
 }
+
+/* The original radial header styled every descendant span, including shared
+ * Watchdog artwork. Restore central typography inheritance only for its mark.
+ * A genuinely narrow assistant panel uses a second header row so its own
+ * identity stays readable and the selected inline wordmark remains intact. */
+html body #diamondAssistantPanel > .dl-ai-assistant-header > #loungeAssistantWatchdog .dw-wordmark > span{
+ font:inherit!important;letter-spacing:inherit!important;color:inherit!important;
+}
+html body > #diamondAssistantPanel{container-name:lounge-assistant;container-type:inline-size;}
+@container lounge-assistant (max-width:340px){
+ html body #diamondAssistantPanel > .dl-ai-assistant-header:has(#loungeAssistantWatchdog.dw-inline:not([hidden])){
+   display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;grid-template-rows:auto auto!important;gap:5px 8px!important;
+ }
+ html body #diamondAssistantPanel > .dl-ai-assistant-header:has(#loungeAssistantWatchdog.dw-inline:not([hidden])) > #loungeAssistantWatchdog{
+   grid-column:1/-1!important;grid-row:2!important;justify-self:end!important;align-self:end!important;margin-left:0!important;
+ }
+ html body #diamondAssistantPanel > .dl-ai-assistant-header:has(#loungeAssistantWatchdog.dw-inline:not([hidden])) > [data-diamond-wordmark]{
+   grid-column:2!important;grid-row:1!important;overflow-wrap:normal!important;
+ }
+}

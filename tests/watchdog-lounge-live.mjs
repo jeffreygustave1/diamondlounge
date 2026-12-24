@@ -5,7 +5,7 @@ let html,adapter,queue,canonical;
 for(let i=0;i<30;i++){
  try{
   [html,adapter,queue,canonical]=await Promise.all([root+"/dashboard?watchdog="+Date.now(),root+"/watchdog-lounge-mount.mjs",root+"/watchdog-review.mjs","https://diamondchat.pages.dev/diamond-watchdog.js"].map(u=>fetch(u,{cache:"no-store"}).then(r=>r.text())));
-  if(html.includes("voice-dock-fix.css?v=32")&&canonical.includes("display:inline-flex!important;flex:0 0 auto!important;flex-direction:row")&&html.includes("watchdog.js?v=27")&&html.includes("loungeSupportWatchdog")&&html.includes("loungeAssistantWatchdog")&&adapter.includes("monitor.addLauncher")&&canonical.includes("defaultDisplayMode"))break;
+  if(html.includes("voice-dock-fix.css?v=33")&&canonical.includes("display:inline-flex!important;flex:0 0 auto!important;flex-direction:row")&&html.includes("watchdog.js?v=27")&&html.includes("loungeSupportWatchdog")&&html.includes("loungeAssistantWatchdog")&&adapter.includes("monitor.addLauncher")&&canonical.includes("defaultDisplayMode"))break;
  }catch{}
  if(i===29)throw Error("Wait for canonical Watchdog release");
  await new Promise(r=>setTimeout(r,4000));
@@ -44,8 +44,8 @@ try{
     const header=el.closest("header"),identity=header.querySelector(".chat-header-main,[data-diamond-wordmark]");
     return {button:r(el),header:r(header),identity:r(identity),mark:r(mark),parts:parts.map(r),gem:r(el.querySelector(".diamond-watchdog-gem")),whiteSpace:getComputedStyle(mark).whiteSpace,display:getComputedStyle(mark).display};
    });
-   assert.ok(g.button.right<=g.header.right+1&&g.button.x>=g.identity.right-1&&g.button.right<=width+1,JSON.stringify(g));
-   assert.ok(Math.abs(g.gem.w-32)<1,JSON.stringify(g));
+   assert.ok(g.button.right<=g.header.right+1&&(g.button.x>=g.identity.right-1||g.button.y>=g.identity.bottom-1)&&g.button.right<=width+1,JSON.stringify(g));
+   assert.ok(Math.abs(g.gem.w-32)<1,JSON.stringify(g));assert.ok(g.identity.w>=65&&g.identity.h<=82,JSON.stringify(g));
    if(mode==="inline"){assert.equal(g.whiteSpace,"nowrap");assert.ok(Math.abs(g.parts[0].y-g.parts[1].y)<1.5&&g.parts[0].right<=g.parts[1].x+1&&g.parts[1].right<=g.button.right+1,JSON.stringify(g));}
    if(mode==="stacked")assert.ok(g.parts[0].bottom<=g.parts[1].y+1,JSON.stringify(g));
    if(mode==="icon")assert.equal(g.display,"none");
