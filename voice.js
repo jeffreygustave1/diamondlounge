@@ -620,6 +620,7 @@ function ensureScreenShareExpandControl(tile) {
     button.addEventListener("click", () => {
         const expanded = !tile.classList.contains("dl-screen-share-expanded");
         const stage = tile.closest("#loungeVoiceStage, #createdServerVoiceStage, .created-server-voice-stage, .created-server-voice-stage-mobile");
+        if(window.DiamondVoiceStageLayout?.owns(stage)&&typeof window.diamondToggleMediaExpanded==="function"){window.diamondToggleMediaExpanded(tile);const active=tile.classList.contains("dl-media-expanded");button.textContent=active?"Minimize":"Expand";button.setAttribute("aria-label",active?"Minimize shared screen":"Expand shared screen");return;}
         // Keep the screen-share class, but also apply the shared expanded-media
         // classes consumed by the laptop layout and Watch sizing code.
         tile.classList.toggle("dl-screen-share-expanded", expanded);
@@ -3452,6 +3453,7 @@ window.diamondWatchCreatedVoiceRoom = (customRoomId, stage, audience, context = 
     let mobileVoiceFlowActive = false;
     const applyMobileVoiceFlow = () => {
         if (!stage?.isConnected) return;
+        if(window.DiamondVoiceStageLayout?.owns(stage)){window.DiamondVoiceStageLayout.refresh(stage);return;}
         // The stage observer also fires while desktop expansion controls are added
         // or removed. Never clear desktop inline geometry on those later mutations:
         // doing so collapses the expanded card back to its minimized CSS footprint.
