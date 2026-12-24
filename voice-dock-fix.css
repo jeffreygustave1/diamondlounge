@@ -224,7 +224,7 @@
   box-sizing:border-box !important;
   overflow-x:hidden !important;
   overflow-y:auto !important;
-  scrollbar-gutter:stable !important;
+  
   overscroll-behavior-y:contain !important;
   -webkit-overflow-scrolling:touch !important;
 }
