@@ -4,7 +4,7 @@ const root="https://diamond-lounge.pages.dev",core="https://diamond-support-ai.j
 for(let i=0;i<35;i++){
  try{
   const [home,dash,shared]=await Promise.all([fetch(root+"/?actions="+Date.now()).then(r=>r.text()),fetch(root+"/dashboard?actions="+Date.now()).then(r=>r.text()),fetch("https://diamondchat.pages.dev/diamond-message-actions.js",{cache:"no-store"}).then(r=>r.text())]);
-  if(home.includes("landing-support.js?v=18")&&dash.includes("assistant.js?v=38")&&dash.includes("supportbot.js?v=33")&&dash.includes("voice-dock-fix.css?v=26")&&home.includes("diamond-composer.js")&&home.includes("diamond-message-actions.js")&&dash.includes("diamond-message-actions.js")&&shared.includes("editMode"))break;
+  if(home.includes("landing-support.js?v=19")&&dash.includes("assistant.js?v=39")&&dash.includes("supportbot.js?v=34")&&dash.includes("voice-dock-fix.css?v=27")&&home.includes("diamond-composer.js")&&home.includes("diamond-message-actions.js")&&dash.includes("diamond-message-actions.js")&&shared.includes("editMode"))break;
  }catch{}
  if(i===34)throw Error("Timed out waiting for exact message action release");
  await new Promise(r=>setTimeout(r,4000));
@@ -45,8 +45,11 @@ async function actionTest(page,requests,scope,input,conversation,submit){
  console.log("Canonical shared composer, permissions, keyboard and menu verified",scope);
  const send=async text=>{await page.locator(input).fill(text);await page.locator(input).press("Enter");await page.waitForFunction(()=>document.querySelector(".diamond-user-message-actions"),{timeout:10000});await page.waitForFunction(({scope,text})=>document.querySelector(scope)?.textContent.includes("Diamond reply: "+text),{scope,text});};
  await send("First private test text");await send("Later private test text");
- const actions=page.locator(scope+" .diamond-user-message-actions").first();
- assert.equal(await actions.getByRole("button").count(),3);assert.ok(await actions.getByRole("button",{name:"Copy your message"}).isVisible());
+ const userRow=page.locator(scope+" .diamond-message-action-row").filter({hasText:"First private test text"}).filter({has:page.getByRole("group",{name:"Your message actions"})}).first();
+ const actions=userRow.getByRole("group",{name:"Your message actions"});
+ assert.equal(await actions.getByRole("button").count(),3);assert.equal(await actions.evaluate(el=>getComputedStyle(el).opacity),"0");
+ const coarse=await page.evaluate(()=>matchMedia("(pointer:coarse)").matches);if(coarse)await userRow.tap();else await userRow.hover();
+ await actions.waitFor({state:"visible"});assert.equal(await actions.evaluate(el=>getComputedStyle(el).opacity),"1");
  await actions.getByRole("button",{name:"Copy your message"}).click();
  await actions.getByRole("button",{name:"Share your message"}).click();
  assert.deepEqual(await page.evaluate(()=>window.__copies.slice(-1)),["First private test text"]);
@@ -61,13 +64,13 @@ async function actionTest(page,requests,scope,input,conversation,submit){
  assert.equal(requests.length,initial+3);assert.equal(requests.at(-1).message,"Revised first test text");
  assert.ok(!JSON.stringify(requests.at(-1).history).includes("First private test text"));assert.ok(!JSON.stringify(requests.at(-1).history).includes("Later private test text"));
  assert.ok(!(await page.locator(scope).innerText()).includes("Later private test text"));
- assert.equal(await page.locator(scope+" .diamond-user-message-actions").count(),1);
+ assert.equal(await page.locator(scope).getByRole("group",{name:"Your message actions"}).count(),1);
  await page.getByRole("button",{name:"Previous conversation version"}).click();assert.ok((await page.locator(scope).innerText()).includes("Later private test text"));
  await page.getByRole("button",{name:"Next conversation version"}).click();assert.ok((await page.locator(scope).innerText()).includes("Revised first test text"));
- await page.locator(scope+" .diamond-user-message-actions").first().getByRole("button",{name:"Edit your message"}).click();
+ const revisedRow=page.locator(scope+" .diamond-message-action-row").filter({hasText:"Revised first test text"}).filter({has:page.getByRole("group",{name:"Your message actions"})}).first();if(coarse)await revisedRow.tap();else await revisedRow.hover();await revisedRow.getByRole("button",{name:"Edit your message"}).click();
  const failureEditor=page.getByRole("dialog",{name:"Edit your message"});await failureEditor.getByRole("textbox",{name:"Edited message"}).fill("Fail regeneration test");await failureEditor.getByRole("button",{name:"Regenerate"}).click();
  await failureEditor.getByText("Diamond could not regenerate. Your original conversation is unchanged.").waitFor();assert.ok((await page.locator(scope).innerText()).includes("Revised first test text"));assert.ok(!(await page.locator(scope).innerText()).includes("Fail regeneration test"));await failureEditor.getByRole("button",{name:"Cancel"}).click();
- console.log("Original conversation version restored and failed regeneration rolled back",scope);
+ const replyRow=page.locator(scope+" .diamond-message-action-row").filter({hasText:"Diamond reply: Revised first test text"}).filter({has:page.getByRole("group",{name:"Diamond reply actions"})}).first();if(coarse)await replyRow.tap();else await replyRow.hover();const replyActions=replyRow.getByRole("group",{name:"Diamond reply actions"});assert.equal(await replyActions.getByRole("button",{name:"Edit Diamond reply"}).count(),0);await replyActions.getByRole("button",{name:"Copy Diamond reply"}).click();assert.equal(await page.evaluate(()=>window.__copies.at(-1)),"Diamond reply: Revised first test text");await replyActions.getByRole("button",{name:"Retry Diamond reply"}).click();await page.waitForFunction(()=>[...document.querySelectorAll(".dl-conversation-versions")].some(el=>el.textContent.includes("Version 3 / 3")));assert.equal(requests.at(-1).message,"Revised first test text");console.log("Original conversation branch preserved, failure rolled back, role-aware reply Retry works",scope);
  const scroll=await page.locator(conversation).evaluate(el=>{
    const style=getComputedStyle(el),f=document.createElement("div");f.style.height="800px";f.style.flex="0 0 800px";el.appendChild(f);let start=el.scrollTop;el.scrollTop=0;el.scrollTop=120;let after=el.scrollTop;f.remove();el.scrollTop=start;
    return {width:style.scrollbarWidth,pseudo:getComputedStyle(el,"::-webkit-scrollbar").display,after,overflow:style.overflowY};});
