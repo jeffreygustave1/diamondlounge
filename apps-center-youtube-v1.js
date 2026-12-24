@@ -37,6 +37,8 @@
     {id:"poll",name:"Quick poll",desc:"Create a poll and vote on this device.",icon:"☷",category:"games",tag:"Local poll"},
     {id:"soundboard",name:"Soundboard",desc:"Play simple built-in sound effects.",icon:"♫",category:"media",tag:"Audio"},
     {id:"youtube",name:"YouTube",desc:"Deploy the official YouTube launch link for yourself or your voice room.",icon:"▶",category:"media",tag:"Official YouTube"},
+    {id:"youtube-music",name:"YouTube Music",desc:"Create an independent card for official music search and links.",icon:"♫",category:"media",tag:"Official YouTube Music"},
+    {id:"shared-video",name:"Shared Video",desc:"Create a separate official video link card without replacing other activities.",icon:"↗",category:"media",tag:"Watch activity"},
     {id:"watch",name:"Watch together",desc:"Open YouTube video and music search in Watch.",icon:"▷",category:"media",tag:"Voice activity"}
   ];
   let activeCategory = "all", timerInterval = null, timerRemaining = 0, stopwatchStart = 0, stopwatchElapsed = 0, stopwatchInterval = null;
@@ -74,31 +76,25 @@
       content.innerHTML = backButton(app.name)+`<div class="dl-app-panel"><p>Enter one item per line. The picker chooses one at random.</p><textarea id="dlPickerItems" placeholder="Alex&#10;Jordan&#10;Taylor"></textarea><div class="dl-app-actions"><button type="button" data-picker-run>Pick for me</button></div><div class="dl-picker-result" id="dlPickerResult" aria-live="polite">Your result will appear here.</div></div>`;
     } else if (id==="poll") {
       content.innerHTML = backButton(app.name)+`<div class="dl-app-panel"><label class="dl-app-label">Poll question<input id="dlPollQuestion" maxlength="180" placeholder="What should we do next?"></label><div id="dlPollOptions"><input class="dl-poll-option" maxlength="100" placeholder="Option 1"><input class="dl-poll-option" maxlength="100" placeholder="Option 2"></div><div class="dl-app-actions"><button type="button" data-poll-add>Add option</button><button type="button" data-poll-create>Create poll</button></div><div id="dlPollResult" class="dl-poll-result" aria-live="polite"></div><p class="dl-app-disclaimer">This is a local poll preview on this device; it does not collect votes from other members yet.</p></div>`;
-    } else if (id==="youtube") {
-      content.innerHTML = backButton(app.name)+`<div class="dl-app-panel dl-youtube-app">
-        <p>Deploy YouTube for yourself or share its launch link with your voice room.</p>
+    } else if (["youtube","youtube-music","shared-video"].includes(id)) {
+      const sourceType=id==="youtube-music"?"music":id==="shared-video"?"shared-video":"video";
+      content.innerHTML=backButton(app.name)+`<div class="dl-app-panel dl-youtube-app">
+        <p>Deploy ${app.name} independently of your other Watch cards. Official playback opens at the original source.</p>
         <div class="dl-youtube-mode-choices">
-          <button type="button" data-youtube-mode="private"><span>◉</span><strong>Deploy for me only</strong><small>Show the YouTube card only on your screen.</small></button>
-          <button type="button" data-youtube-mode="shared"><span>▶</span><strong>Deploy for everyone</strong><small>Show the YouTube card to everyone in this voice channel.</small></button>
+          <button type="button" data-youtube-mode="private"><span>◉</span><strong>Deploy for me only</strong><small>Show this card only on your screen.</small></button>
+          <button type="button" data-youtube-mode="shared"><span>▶</span><strong>Deploy for everyone</strong><small>Share its launch link with your voice channel.</small></button>
         </div>
-        <p class="dl-app-inline-status" id="dlAppsYoutubeStatus" role="status">Your choice opens a card in the voice stage. Tap Open YouTube to use the official website or app and its real controls. Guests can deploy for themselves only.</p>
+        <p class="dl-app-inline-status" id="dlAppsYoutubeStatus" role="status">Guests may deploy personal cards only. Search and playback open on the official website or app.</p>
       </div>`;
-      const status=content.querySelector("#dlAppsYoutubeStatus");
-      const sharedChoice=content.querySelector("[data-youtube-mode=shared]");
+      const status=content.querySelector("#dlAppsYoutubeStatus"),sharedChoice=content.querySelector("[data-youtube-mode=shared]");
       if(typeof window.diamondYoutubeScopeAllowed==="function"&&!window.diamondYoutubeScopeAllowed(true)){sharedChoice.disabled=true;sharedChoice.title="Sharing requires an eligible signed-in voice participant.";}
-      content.querySelectorAll("[data-youtube-mode]").forEach(button=>{
-        button.addEventListener("click",async()=>{
-          const shared=button.dataset.youtubeMode==="shared";
-          const launch=window.diamondStartYoutubeForApps;
-          if(typeof launch!=="function"){status.textContent="YouTube is still loading. Please try again.";return;}
-          button.disabled=true;status.textContent=shared?"Opening a YouTube card for everyone…":"Opening your private YouTube card…";
-          try {
-            const ok=await launch(shared);
-            if(ok){status.textContent=shared?"YouTube card added to the shared voice stage.":"Your private YouTube card is ready.";overlay.hidden=true;}
-            else status.textContent=shared?"Sharing requires an eligible signed-in voice participant. You can deploy for yourself.":"Join a voice channel first, then deploy YouTube again.";
-          } catch(error){console.error("YouTube activity could not start:",error);status.textContent="YouTube could not open. Please try again.";}finally{button.disabled=false;}
-        });
-      });
+      content.querySelectorAll("[data-youtube-mode]").forEach(button=>button.addEventListener("click",async()=>{
+        const shared=button.dataset.youtubeMode==="shared",launch=window.diamondStartWatchActivityForApps;
+        if(typeof launch!=="function"){status.textContent="Watch is still loading. Please try again.";return;}
+        button.disabled=true;status.textContent="Opening your "+app.name+" card…";
+        try{const ok=await launch(sourceType,shared);if(ok){status.textContent=sourceType==="shared-video"&&shared?"Card ready; choose a link before sharing.":app.name+" card ready.";overlay.hidden=true;}else status.textContent=shared?"Sharing requires an eligible signed-in voice participant.":"Join voice and try again.";}
+        catch(error){console.error("Watch card could not start:",error);status.textContent="Could not deploy this card. Please try again.";}finally{button.disabled=false;}
+      }));
     } else if (id==="soundboard") {
       content.innerHTML = backButton(app.name)+`<div class="dl-app-panel"><p>Tap a sound to play it. Audio is generated locally in your browser.</p><div class="dl-sound-grid">${[["Chime","chime"],["Soft ping","ping"],["Pop","pop"],["Low tone","low"],["Rising tone","rise"],["Applause","applause"]].map(([name,key])=>`<button type="button" data-sound="${key}">♫ <span>${name}</span></button>`).join("")}</div><p class="dl-app-inline-status" id="dlSoundStatus" role="status">Ready</p></div>`;
     }

@@ -4,8 +4,8 @@ const root="https://diamond-lounge.pages.dev";
 let html,script,chrome,watch,composer,stageLayout;
 for(let i=0;i<30;i++){
  try{
-  [html,script,chrome,watch,composer,stageLayout]=await Promise.all([root+"/dashboard?controls="+Date.now(),root+"/script.js?v=352",root+"/mobile-voice-chrome.js?v=2",root+"/watch-feature-youtube-v1.js?layout=8","https://diamondchat.pages.dev/diamond-composer.js",root+"/voice-stage-layout.js?v=9"].map(u=>fetch(u,{cache:"no-store"}).then(r=>r.text())));
-  if(html.includes("script.js?v=352")&&html.includes("voice-dock-fix.css?v=28")&&html.includes("style.css?v=403")&&script.includes('variant:"host-actions"')&&watch.includes("data-dl-watch-empty-open")&&composer.includes("host-actions")&&stageLayout.includes("layoutCardInternals"))break;
+  [html,script,chrome,watch,composer,stageLayout]=await Promise.all([root+"/dashboard?controls="+Date.now(),root+"/script.js?v=353",root+"/mobile-voice-chrome.js?v=2",root+"/watch-feature-youtube-v1.js?layout=9","https://diamondchat.pages.dev/diamond-composer.js",root+"/voice-stage-layout.js?v=9"].map(u=>fetch(u,{cache:"no-store"}).then(r=>r.text())));
+  if(html.includes("script.js?v=353")&&html.includes("voice-dock-fix.css?v=28")&&html.includes("style.css?v=403")&&script.includes('variant:"host-actions"')&&watch.includes("data-dl-watch-empty-open")&&composer.includes("host-actions")&&stageLayout.includes("layoutCardInternals"))break;
  }catch{}
  if(i===29)throw Error("Live controls release not available");
  await new Promise(r=>setTimeout(r,4000));
@@ -17,7 +17,7 @@ const marker=script.indexOf("DIAMOND LOUNGE — SITEWIDE GLASS COMPOSER"),begin=
 const end=script.indexOf("})();",script.indexOf("Diamond Lounge sitewide glass composers initialized.",begin))+5;
 const ordinary=script.slice(begin,end);assert.ok(ordinary.includes('variant:"host-actions"'));
 const layoutSource=script.slice(script.indexOf("const createdServerPanel ="),script.indexOf('window.addEventListener("resize", syncCreatedServerPanelLayout);')+"window.addEventListener(\"resize\", syncCreatedServerPanelLayout);".length);
-const make=watch.slice(watch.indexOf("  function makeTile("),watch.indexOf("  function postYouTubeCommand("));
+const make=watch.slice(watch.indexOf("  function makeTile("),watch.indexOf("  function attachWatchLinkCardMenu("));
 const sizing=watch.slice(watch.indexOf("  function applyResponsiveWatchTileSizing("),watch.indexOf("  function syncResponsiveWatchTileSizing("));
 assert.ok(sizing.includes("actualPlayer"));
 const browser=await chromium.launch();
@@ -82,7 +82,7 @@ try{
    return route.abort();
   });
   await page.goto(root+"/auth-fixture");for(const source of css)await page.addStyleTag({content:source});
-  await page.addScriptTag({content:voiceComposerSrc});await page.addScriptTag({content:composer});await page.addScriptTag({content:adapterSrc});await page.addScriptTag({type:"module",url:root+"/script.js?v=352"});
+  await page.addScriptTag({content:voiceComposerSrc});await page.addScriptTag({content:composer});await page.addScriptTag({content:adapterSrc});await page.addScriptTag({type:"module",url:root+"/script.js?v=353"});
   try{await page.waitForFunction(()=>window.__startupWaiting&&typeof window.openTextChannel==="function",{timeout:10000});}catch(error){throw new Error("Actual auth bootstrap failed: "+errors.join("; "));}
   // Member chooses channel while profile transaction is still suspended.
   await page.evaluate(()=>window.openTextChannel("general"));
@@ -137,5 +137,48 @@ try{
   assert.equal(await page.evaluate(()=>window.__relationshipWrites||0),0,"profile tests never send DMs, friend requests or modify relationships");
   console.log("Created server member profile, friend/DM/block eligibility, guest read-only, own GIF fit and text glyph removal verified",mobile?"mobile":"desktop",JSON.stringify(fit));
   console.log("Production full auth/bootstrap delayed member flow and shared AI plus verified",mobile?"mobile":"desktop",errors.slice(0,3));await page.close();
+ }
+
+ // Actual deployed Watch constructors/registry + Apps panel in isolated stage.
+ // All Firestore operations are spies; no media is loaded or real room written.
+ const apps=await fetch(root+"/apps-center-youtube-v1.js?v=2").then(r=>r.text());
+ const boxFrom=(source,start,end)=>source.slice(source.indexOf(start),source.indexOf(end,source.indexOf(start)));
+ const watchParts=[
+  boxFrom(watch,"  function parseVideo(","  function currentStage("),
+  boxFrom(watch,"  function makeTile(","  // One compact Watch tile size"),
+  boxFrom(watch,"  function applyResponsiveWatchTileSizing(","  function syncResponsiveWatchTileSizing("),
+  boxFrom(watch,"  function mountOwnTile(","  function refreshVoiceButtons("),
+  boxFrom(watch,"  function validVideoId(","  function renderChat(")
+ ].join("\n");
+ for(const mobile of [false,true]){
+  const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1366,height:768},isMobile:mobile,hasTouch:mobile});
+  await page.route("**/*",route=>route.request().url()===root+"/watch-registry-fixture"?route.fulfill({contentType:"text/html",body:markup}):route.abort());
+  await page.goto(root+"/watch-registry-fixture");for(const source of css)await page.addStyleTag({content:source});
+  await page.evaluate(()=>{document.querySelectorAll(".dashboard > main > section").forEach(x=>x.hidden=true);document.querySelector("#loungeView").hidden=false;document.querySelector("#loungeView").classList.add("is-voice-call");const call=document.createElement("div");call.className="created-server-voice-call";const stage=document.createElement("div");stage.id="loungeVoiceStage";stage.className="created-server-voice-stage";call.append(stage);const host=document.querySelector("#loungeVoiceCallView");host.hidden=false;host.replaceChildren(call);});
+  await page.addScriptTag({content:stageLayout});
+  await page.evaluate(source=>{
+   new Function(`const user={uid:"fixture-member",displayName:"Fixture Member",isAnonymous:false},auth={currentUser:user},voice={connected:true,roomId:"fixture-room"},db={};let ownTile=null,ownShared=false,ownVideoId=null,ownUrl="";const stage=document.querySelector("#loungeVoiceStage"),currentStage=()=>stage,activityCards=new Map(),activityData=new Map(),remoteVideoData=new Map(),localActivityData=new Map(),localActivityIds=new Set(),activeVoiceUids=new Set([user.uid]),writes=[],deletes=[];const doc=(_db,...p)=>p.join("/"),setDoc=async(path,data)=>writes.push({path,data}),deleteDoc=async path=>deletes.push(path);const setStatus=()=>{},hide=()=>{},show=()=>{};\n`+source+`\nwindow.__watch={activityCards,activityData,localActivityData,remoteVideoData,writes,deletes,deployActivityLink,renderAllActivities,removeActivity,activityId,stage,user};window.diamondStartWatchActivityForApps=deployActivityLink;window.diamondYoutubeScopeAllowed=shared=>canDeployYoutube(shared,user,voice);mountOwnTile();window.__initialWatchPlaceholder=ownTile.tile;`)();
+  },watchParts);
+  await page.addScriptTag({content:apps});
+  const deployViaApps=async(id,scope)=>{await page.evaluate(()=>window.diamondOpenApps());await page.locator('[data-open-app="'+id+'"]').click();await page.locator('[data-youtube-mode="'+scope+'"]').click();await page.locator(".dl-apps-overlay").waitFor({state:"hidden"});};
+  const cards=page.locator("#loungeVoiceStage > .dl-watch-voice-tile"),byId=id=>cards.filter({has:page.locator('[data-dl-watch-card-id="'+id+'"]')});
+  const card=id=>page.locator('#loungeVoiceStage > [data-dl-watch-card-id="'+id+'"]');
+  await cards.first().waitFor();assert.equal(await cards.count(),1);
+  await deployViaApps("youtube","private");assert.equal(await cards.count(),1);assert.ok(await page.evaluate(()=>document.querySelector('[data-dl-watch-card-id="fixture-member_local_video"]')===window.__initialWatchPlaceholder),"first deploy must reuse the actual empty card");
+  await deployViaApps("youtube-music","shared");await deployViaApps("shared-video","private");await deployViaApps("youtube","shared");assert.equal(await cards.count(),4);
+  const music=card("fixture-member_music");const field=music.getByRole("searchbox",{name:/Search YouTube Music/});await field.fill("synthetic title");await music.getByRole("button",{name:"Search",exact:true}).click();assert.equal(await music.getByRole("link",{name:"Open official search results ↗"}).getAttribute("href"),"https://music.youtube.com/search?q=synthetic+title");
+  const privateVideo=card("fixture-member_local_video");await privateVideo.getByRole("searchbox",{name:/Search YouTube or paste/}).fill("https://www.youtube.com/watch?v=A1234567890");await privateVideo.getByRole("button",{name:"Search",exact:true}).click();assert.equal(await privateVideo.getByRole("link",{name:"Open selected link ↗"}).getAttribute("href"),"https://www.youtube.com/watch?v=A1234567890");
+  await deployViaApps("youtube","private");assert.equal(await cards.count(),4);assert.equal(await privateVideo.getByRole("link",{name:"Open selected link ↗"}).getAttribute("href"),"https://www.youtube.com/watch?v=A1234567890");
+  await deployViaApps("shared-video","shared");assert.equal(await cards.count(),5);const pending=card("fixture-member_shared-video");assert.ok(await pending.getByText("Choose a link before this card is shared.").isVisible());assert.equal(await page.evaluate(()=>window.__watch.writes.length),2);
+  await pending.getByRole("searchbox",{name:/Search Shared Video/}).fill("https://youtu.be/B1234567890");await pending.getByRole("button",{name:"Search",exact:true}).click();assert.equal(await pending.getByRole("link",{name:"Open selected link ↗"}).getAttribute("href"),"https://www.youtube.com/watch?v=B1234567890");
+  assert.deepEqual(await page.evaluate(()=>window.__watch.writes.map(x=>x.path)),["voiceRooms/fixture-room/watch/state/activities/fixture-member_music","voiceRooms/fixture-room/watch/state/activities/fixture-member_video","voiceRooms/fixture-room/watch/state/videos/fixture-member"]);
+  await page.evaluate(()=>{window.__nodes=[...window.__watch.activityCards.values()].map(x=>x.tile);window.__watch.renderAllActivities();window.__watch.renderAllActivities();});assert.equal(await cards.count(),5);assert.ok(await page.evaluate(()=>[...window.__watch.activityCards.values()].every((x,i)=>x.tile===window.__nodes[i])));
+  await page.waitForFunction(()=>[...document.querySelectorAll("#loungeVoiceStage > .dl-watch-voice-tile")].every(c=>c.style.position==="relative"&&c.style.width));
+  const checkSpacing=async()=>{const boxes=await cards.evaluateAll(nodes=>nodes.map(el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,id:el.dataset.dlWatchCardId};}));for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++){const a=boxes[i],b=boxes[j];assert.ok(a.x+a.w<=b.x+1||b.x+b.w<=a.x+1||a.y+a.h<=b.y+1||b.y+b.h<=a.y+1,JSON.stringify([a,b]));}return boxes;};
+  let boxes=await checkSpacing();assert.ok(boxes.every(x=>Math.abs(x.w-(mobile?165:180))<1));
+  await music.evaluate(el=>{el.classList.add("dl-media-expanded");DiamondVoiceStageLayout.refresh(el.parentElement);});await page.waitForFunction(()=>document.querySelector('[data-dl-watch-card-id="fixture-member_music"]').style.gridColumn==="1 / -1");boxes=await checkSpacing();assert.ok(boxes.find(x=>x.id==="fixture-member_music").w>boxes.find(x=>x.id==="fixture-member_local_video").w);
+  assert.equal(await page.locator("#loungeVoiceStage iframe,#loungeVoiceStage audio,#loungeVoiceStage video").count(),0,"external Watch cards must not embed or play protected media");
+  await privateVideo.getByRole("button",{name:"Remove my card"}).click();await privateVideo.waitFor({state:"hidden"});assert.equal(await page.evaluate(()=>window.__watch.deletes.length),0);assert.ok(await card("fixture-member_video").isVisible());await music.getByRole("button",{name:"Stop sharing"}).click();await music.waitFor({state:"hidden"});assert.deepEqual(await page.evaluate(()=>window.__watch.deletes),["voiceRooms/fixture-room/watch/state/activities/fixture-member_music"]);
+  console.log("Real Apps deploy and Watch registry: placeholder reuse, 5 independent scoped cards, official search, expand, nonoverlap and private permissions verified",mobile?"mobile":"desktop");await page.close();
  }
 }finally{await browser.close();}

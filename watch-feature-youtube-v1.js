@@ -14,7 +14,7 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
     <div class="dl-watch-shell" role="dialog" aria-modal="true" aria-label="Watch activities">
       <div class="dl-watch-top">
         <div class="dl-watch-brand"><img src="diamond.gif" alt=""><span>DIAMOND LOUNGE · WATCH</span></div>
-        <div class="dl-watch-top-actions"><span class="dl-watch-live-label">VOICE ACTIVITY · SYNCED</span><button class="dl-watch-close" type="button" aria-label="Close Watch">×</button></div>
+        <div class="dl-watch-top-actions"><span class="dl-watch-live-label">VOICE ACTIVITY · SHARED LINKS</span><button class="dl-watch-close" type="button" aria-label="Close Watch">×</button></div>
       </div>
       <div class="dl-watch-grid">
         <div class="dl-watch-main">
@@ -28,12 +28,12 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
           <h3>WATCH CONTROLS</h3>
           <div class="dl-watch-live-chat-control"><span class="dl-watch-live-pill"><i></i> LIVE</span><button type="button" class="dl-watch-chat-launch">▤ Watch chat</button></div>
           <section class="dl-watch-search dl-watch-source-card" aria-label="YouTube Music search">
-            <div class="dl-watch-source-heading"><span class="dl-watch-source-icon">♫</span><div><b>YouTube Music</b><small>Search songs, artists and albums</small></div></div>
+            <div class="dl-watch-source-heading"><span class="dl-watch-source-icon">♫</span><div><b>YouTube Music</b><small>Official YouTube Music search or independent launch card</small></div></div>
             <form class="dl-watch-search-form" id="dlWatchMusicForm">
               <input id="dlWatchMusicInput" type="search" maxlength="160" placeholder="Search YouTube Music…" autocomplete="off" aria-label="Search YouTube Music">
               <button type="submit" id="dlWatchMusicButton">Search</button>
             </form>
-            <div class="dl-watch-search-hint" id="dlWatchMusicHint">Your music searches and results stay in this card.</div>
+            <div class="dl-watch-link-actions"><button class="dl-watch-load" id="dlMusicDeployShared" type="button">▶ Deploy for everyone</button><button class="dl-watch-load dl-watch-load-personal" id="dlMusicDeployPersonal" type="button">◉ Deploy for me only</button></div><div class="dl-watch-search-hint" id="dlWatchMusicHint">Official music search and playback open at YouTube Music.</div>
             <div class="dl-watch-search-results" id="dlWatchMusicResults" aria-live="polite"></div>
           </section>
           <section class="dl-watch-search dl-watch-source-card" aria-label="Deploy YouTube">
@@ -49,8 +49,8 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
             <label class="dl-watch-field-label" for="dlWatchUrl">YOUTUBE LINK</label>
             <input class="dl-watch-url" id="dlWatchUrl" type="url" placeholder="Paste a YouTube link…" autocomplete="url">
             <div class="dl-watch-link-actions">
-              <button class="dl-watch-load" id="dlWatchLoad" type="button">▶ Load for everyone</button>
-              <button class="dl-watch-load dl-watch-load-personal" id="dlWatchLoadPersonal" type="button">◉ Load for me only</button>
+              <button class="dl-watch-load" id="dlWatchLoad" type="button">▶ Deploy for everyone</button>
+              <button class="dl-watch-load dl-watch-load-personal" id="dlWatchLoadPersonal" type="button">◉ Deploy for me only</button>
             </div>
           </section>
           <section class="dl-watch-queue dl-watch-favorites" aria-label="My saved Watch playlist">
@@ -69,10 +69,10 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
             <button type="button" id="dlWatchBrowse">⌕ <span><b>Browse YouTube</b><small>Find something to watch</small></span><i>↗</i></button>
             <button type="button" id="dlWatchInvite">♧ <span><b>Invite to Watch</b><small>Copy your video link</small></span><i>⧉</i></button>
             <button type="button" id="dlWatchChatToggle" aria-pressed="true">▤ <span><b>Show chat overlay</b><small>Toggle the glass chat panel</small></span><i>◉</i></button>
-            <button type="button" id="dlWatchReload">↻ <span><b>Reload my video</b><small>Restart your current video</small></span><i>↻</i></button>
-            <button type="button" id="dlWatchClear">⌫ <span><b>Clear my video</b><small>Remove your video card</small></span><i>×</i></button>
+            <button type="button" id="dlWatchReload">↻ <span><b>Open my selected video link</b><small>Use playback controls at the official source</small></span><i>↻</i></button>
+            <button type="button" id="dlWatchClear">⌫ <span><b>Remove my selected Shared Video card</b><small>Other activity cards stay active</small></span><i>×</i></button>
           </div>
-          <p class="dl-watch-note">Shared Video, YouTube Music, and YouTube each have their own independent card. You can run all three at the same time in this voice channel.</p>
+          <p class="dl-watch-note">Shared Video, YouTube Music, and YouTube each have their own independent card. Each opens the official source independently. A personal card never shares or alters room activity.</p>
         </aside>
       </div>
     </div>`;
@@ -164,30 +164,16 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
   const skipCleanupInFlight = new Set();
   let voice = { connected:false, roomId:null, selectedChannel:null };
   let voiceStage = window.diamondActiveVoiceStage || document.querySelector(".created-server-voice-stage");
-  let ownTile = null, ownPlayer = null, ownVideoId = null, ownShared = false, ownUrl = "";
-  let ownPlaybackPosition = 0, ownPlaybackStartedAt = 0, ownPlaybackAction = "pause";
-  let ownControls = null;
-  let apiReady = !!window.YT?.Player, apiLoading = false, apiPromise = null, remoteVideosUnsub = null, remoteChatUnsub = null;
-  let chatRoom = null, queueRoom = null, syncTimer = null, remoteCards = new Map(), remoteVideoData = new Map(), activeVoiceUids = new Set(), attachedRoomId = null, presenceUnsub = null;
-  let activityUnsub = null;
-  const activityCards = new Map();
-  const activityData = new Map();
-  const localActivityIds = new Set();
+  let ownTile=null,ownVideoId=null,ownShared=false,ownUrl="";
+  let remoteVideosUnsub=null,remoteChatUnsub=null,chatRoom=null,queueRoom=null,activeVoiceUids=new Set(),attachedRoomId=null,attachedUid=null,presenceUnsub=null,activityUnsub=null;
+  // One card registry, with separate authoritative room data and in-memory private data.
+  const activityCards=new Map(),activityData=new Map(),localActivityData=new Map(),remoteVideoData=new Map(),localActivityIds=new Set();
   const muteButton = $("dlWatchMuteVoice"), deafenButton = $("dlWatchDeafenVoice");
 
   function setStatus(message) { status.textContent = message; }
-  // Custom playback buttons belong to the mobile voice layout only.
-  const isMobileWatchLayout = () => window.matchMedia("(max-width: 900px)").matches;
-  function syncOwnControlsForViewport() {
-    if (ownControls) {
-      const mobile = isMobileWatchLayout();
-      ownControls.hidden = !mobile || !ownVideoId;
-      ownControls.style.setProperty("display", mobile && ownVideoId ? "flex" : "none", "important");
-    }
-  }
   function parseVideo(raw) {
     try {
-      const url = new URL(raw);
+      const url = new URL(raw);if(!["http:","https:"].includes(url.protocol)||url.username||url.password)return null;
       const host = url.hostname.toLowerCase();
       if (host === "youtu.be") return url.pathname.slice(1).split("/")[0] || null;
       if (host === "youtube.com" || host.endsWith(".youtube.com")) {
@@ -206,12 +192,11 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
     } catch {}
     return null;
   }
-  function currentStage() {
-    const active = window.diamondActiveVoiceStage;
-    if (active?.isConnected && active.getClientRects().length) return active;
-    const stages = [...document.querySelectorAll(".created-server-voice-stage-mobile,.created-server-voice-stage")];
-    return stages.find(stage => stage.isConnected && stage.getClientRects().length && getComputedStyle(stage).visibility !== "hidden")
-      || (voiceStage?.isConnected && voiceStage.getClientRects().length ? voiceStage : null);
+  function currentStage(){
+    const visible=stage=>{if(!stage?.isConnected||stage.closest("[hidden]")||getComputedStyle(stage).visibility==="hidden")return false;const r=stage.getBoundingClientRect();return r.width>0&&r.height>0&&r.right>0&&r.bottom>0&&r.left<innerWidth&&r.top<innerHeight;};
+    const active=window.diamondActiveVoiceStage;
+    if(visible(active))return active;
+    return [...document.querySelectorAll("#loungeVoiceStage,#createdServerVoiceStage")].find(visible)||(visible(voiceStage)?voiceStage:null);
   }
   function makeTile(name, personal = false) {
     const tile = document.createElement("article");
@@ -241,39 +226,16 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
     return { tile, screen, title, mute: null };
   }
 
-  function postYouTubeCommand(frame, func, args = []) {
-    try {
-      frame?.contentWindow?.postMessage(
-        JSON.stringify({ event: "command", func, args }),
-        "https://www.youtube.com"
-      );
-    } catch {}
+  function attachWatchLinkCardMenu(card){
+    if(!card?.tile||card.tile.querySelector(".dl-card-menu"))return;
+    const menu=window.diamondAttachCardMenu?.(card.tile,{brightnessTargets:()=>[card.screen],volumeUnavailable:"Open the official media source to control playback and audio."});if(!menu)return;
+    card.watchMenu=menu;
+    const place={position:"absolute",top:"auto",left:"auto",right:"4px",bottom:"4px",width:"36px",height:"36px",margin:"0",transform:"none","z-index":"20","pointer-events":"auto"};
+    for(const [property,value] of Object.entries(place))menu.root.style.setProperty(property,value,"important");
+    for(const [property,value] of Object.entries({width:"36px",height:"36px","min-width":"36px","min-height":"36px",margin:"0",padding:"0"}))menu.trigger.style.setProperty(property,value,"important");
   }
+  function disposeWatchTile(card){if(!card)return;card.watchMenu?.close?.();card.tile.querySelector(":scope > .dl-card-menu")?._panel?.remove();card.tile.remove();
 
-  function attachWatchCardMenu(card, getPlayer, personal = false) {
-    if (!card?.tile || typeof window.diamondAttachCardMenu !== "function") return;
-    card.muted = card.muted ?? true;
-    card.volume = card.volume ?? 100;
-    window.diamondAttachCardMenu(card.tile, {
-      brightnessTargets: () => [card.screen?.querySelector("iframe"), card.screen].filter(Boolean),
-      getMuted: () => Boolean(card.muted),
-      onMuteChange: nextMuted => {
-        card.muted = nextMuted;
-        const player = getPlayer?.();
-        try {
-          if (nextMuted) player?.mute?.();
-          else player?.unMute?.();
-        } catch (error) {
-          console.warn("Watch card audio could not be changed:", error);
-        }
-      },
-      volume: card.volume,
-      onVolumeChange: value => {
-        card.volume = value;
-        const player = getPlayer?.();
-        try { player?.setVolume?.(value); } catch {}
-      }
-    });
   }
 
   // One compact Watch tile size is shared by VIP Lounge and every created-server room.
@@ -520,7 +482,6 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
   window.addEventListener("diamond-media-expanded-change", syncResponsiveWatchTileSizing);
   window.addEventListener("resize", () => {
     syncResponsiveWatchTileSizing();
-    syncOwnControlsForViewport();
   }, { passive: true });
 
   // Run synchronously when the stage class or Watch tile DOM changes. This
@@ -534,343 +495,22 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
   });
   syncResponsiveWatchTileSizing();
 
-  function mountOwnTile() {
-    if (!ownTile) {
-      ownTile = makeTile("Your Watch Lounge", !ownShared);
-      ownTile.tile.dataset.dlWatchUid = user?.uid || "self";
-      ownTile.screen.append(player);
-      ownTile.muted = true;
-      ownTile.volume = 100;
-      attachWatchCardMenu(ownTile, () => ownPlayer ? {
-        mute: () => ownPlayer.mute(),
-        unMute: () => ownPlayer.unMute(),
-        setVolume: value => ownPlayer.setVolume(value)
-      } : null, true);
-      // Native YouTube controls are shown directly in the iframe on every viewport.
-
+  function mountOwnTile(){
+    const stage=currentStage();if(!stage||!voice.connected||!user?.uid)return;
+    const ownActivity=[...activityCards.values()].some(entry=>entry.uid===user.uid);
+    if(ownActivity){disposeWatchTile(ownTile);ownTile=null;return;}
+    if(!ownTile){
+      ownTile=makeTile("Your Watch Lounge",true);
+      ownTile.tile.dataset.dlWatchUid=user.uid;ownTile.tile.dataset.dlWatchCardId="placeholder:"+user.uid;
+      const localPlayer=document.createElement("div");localPlayer.className="dl-watch-player";
+      const empty=document.createElement("div");empty.className="dl-watch-empty";localPlayer.append(empty);ownTile.screen.append(localPlayer);
+      attachWatchLinkCardMenu(ownTile);
     }
-    const stage = currentStage();
-    if (stage && voice.connected) {
-      stage.querySelectorAll(".dl-watch-voice-tile").forEach(tile => {
-        if (tile !== ownTile.tile && tile.dataset.dlWatchUid === (user?.uid || "self")) tile.remove();
-      });
-      if (ownTile.tile.parentElement !== stage) stage.prepend(ownTile.tile);
-      applyResponsiveWatchTileSizing(ownTile.tile);
-    }
-    requestAnimationFrame(() => requestAnimationFrame(resizePlayers));
+    if(ownTile.tile.parentElement!==stage)stage.prepend(ownTile.tile);
+    applyResponsiveWatchTileSizing(ownTile.tile);
   }
-  function removeOwnTile() {
-    if (ownPlayer) { try { ownPlayer.destroy(); } catch {} }
-    ownPlayer = null; ownVideoId = null; ownShared = false; ownUrl = "";
-    ownPlaybackPosition = 0; ownPlaybackStartedAt = 0; ownPlaybackAction = "pause";
-    if (ownTile) ownTile.tile.remove();
-    ownTile = null;
-    player.querySelectorAll("iframe,#dlWatchYT").forEach(node => node.remove());
-    if (!player.querySelector(".dl-watch-empty")) {
-      const empty = document.createElement("div");
-      empty.className = "dl-watch-empty";
-      empty.innerHTML = "<span>◆</span><strong>YOUR WATCH LOUNGE</strong><small>Choose a video to get started</small>";
-      player.prepend(empty);
-    }
-  }
-  function resizePlayers() {
-    for (const p of [ownPlayer, ...[...remoteCards.values()].map(card => card.player)]) {
-      if (!p?.setSize) continue;
-      const host = p.getIframe?.()?.parentElement;
-      const rect = host?.getBoundingClientRect();
-      if (rect?.width) try { p.setSize(Math.floor(rect.width), Math.floor(rect.height || rect.width * 9 / 16)); } catch {}
-    }
-  }
-  function ensureApi() {
-    if (window.YT?.Player) { apiReady = true; return Promise.resolve(); }
-    if (apiPromise) return apiPromise;
-    apiLoading = true;
-    apiPromise = new Promise((resolve, reject) => {
-      const previousReady = window.onYouTubeIframeAPIReady;
-      window.onYouTubeIframeAPIReady = () => {
-        apiReady = true;
-        apiLoading = false;
-        try { previousReady?.(); } catch {}
-        resolve();
-      };
-      const script = document.createElement("script");
-      script.src = "https://www.youtube.com/iframe_api";
-      script.onerror = () => {
-        apiLoading = false;
-        apiPromise = null;
-        reject(new Error("YouTube's video player could not load. Check your connection or browser content blocker."));
-      };
-      document.head.append(script);
-    });
-    return apiPromise;
-  }
-
-  function attachInAppRecommendations(card, sourceType, playSelection, destination = "this activity") {
-    if (!card?.tile || card.tile.querySelector(".dl-watch-recommendations")) return;
-    const panel=document.createElement("section");
-    panel.className="dl-watch-recommendations";
-    const toggle=document.createElement("button");
-    toggle.type="button"; toggle.className="dl-watch-more-button"; toggle.textContent=sourceType==="music"?"♫ More music":"▶ More videos";
-    const body=document.createElement("div"); body.className="dl-watch-more-body"; body.hidden=true;
-    const form=document.createElement("form"); form.className="dl-watch-more-form";
-    const field=document.createElement("input"); field.type="search"; field.maxLength=160; field.placeholder=sourceType==="music"?"Search more music…":"Search more videos…"; field.setAttribute("aria-label",field.placeholder);
-    const submit=document.createElement("button"); submit.type="submit"; submit.textContent="Search";
-    const hint=document.createElement("small"); hint.className="dl-watch-more-hint"; hint.textContent=destination==="your own Shared Video card"?"Choose a result to play it in your own Shared Video card. The other member’s video will keep playing.":"Search and play another selection here without leaving Diamond Lounge.";
-    const results=document.createElement("div"); results.className="dl-watch-more-results";
-    form.append(field,submit); body.append(form,hint,results); panel.append(toggle,body);
-    const host=card.screen||card.tile; host.style.position="relative"; host.append(panel);
-    panel.style.pointerEvents="auto";
-    panel.addEventListener("pointerdown",event=>event.stopPropagation());
-    panel.addEventListener("click",event=>event.stopPropagation());
-    toggle.addEventListener("click",()=>{body.hidden=!body.hidden; if(!body.hidden)field.focus();});
-    form.addEventListener("submit",async event=>{
-      event.preventDefault(); const term=field.value.trim(); if(!term)return;
-      submit.disabled=true; submit.textContent="Searching…"; hint.textContent="Searching inside Diamond Lounge…"; results.replaceChildren();
-      try {
-        const items=await searchWatchCatalog(term,sourceType==="music"?"music":"video");
-        items.slice(0,8).forEach(item=>{
-          const pick=document.createElement("button"); pick.type="button"; pick.className="dl-watch-more-result";
-          const img=document.createElement("img"); img.loading="lazy"; img.alt=""; img.src=item.thumbnail||"https://i.ytimg.com/vi/"+item.videoId+"/mqdefault.jpg";
-          const title=document.createElement("span"); title.textContent=item.title||"Video";
-          pick.append(img,title);
-          pick.addEventListener("click",async()=>{
-            pick.disabled=true; hint.textContent=destination==="your own Shared Video card"?"Loading into your own Shared Video card…":"Loading inside this activity…";
-            try {
-              const ok=await playSelection(item);
-              hint.textContent=ok?(destination==="your own Shared Video card"?"Playing in your own Shared Video card. The other member’s card is unchanged.":"Playing in Diamond Lounge. You stayed in this activity."):"This video could not be loaded here. Try another result.";
-            } finally {pick.disabled=false;}
-          });
-          results.append(pick);
-        });
-        if(!items.length)hint.textContent="No matching videos found. Try another search.";
-      } catch(error) {console.warn("In-app recommendations failed:",error);hint.textContent="Search is temporarily unavailable. Please try again in a moment.";}
-      finally {submit.disabled=false;submit.textContent="Search";}
-    });
-  }
-
-  async function buildOwnPlayer(id, autoplay = true, startAt = 0) {
-    if (!ownTile) mountOwnTile();
-    if (ownPlayer) { try { ownPlayer.destroy(); } catch {} ownPlayer = null; }
-    player.style.cssText = "position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;min-height:0!important;aspect-ratio:auto!important;overflow:hidden!important;background:#05070b!important;border:0!important;border-radius:0!important;padding:0!important;margin:0!important;";
-    player.querySelector(".dl-watch-empty")?.remove();
-    player.querySelectorAll("iframe,#dlWatchYT").forEach(node => node.remove());
-
-    setStatus("Loading YouTube video…");
-    await ensureApi();
-
-    const host = document.createElement("div");
-    host.id = "dlWatchYT";
-    host.className = "dl-watch-video-host";
-    host.style.cssText = "position:absolute;inset:0;width:100%;height:100%;";
-    player.prepend(host);
-    attachInAppRecommendations(ownTile, "video", item=>loadFromInput(ownShared,"https://www.youtube.com/watch?v="+item.videoId));
-
-    await new Promise((resolve, reject) => {
-      let settled = false;
-      const timeout = setTimeout(() => {
-        if (settled) return;
-        settled = true;
-        reject(new Error("YouTube is taking too long to load this video. Please try again."));
-      }, 18000);
-
-      const finish = (error) => {
-        if (settled) return;
-        settled = true;
-        clearTimeout(timeout);
-        if (error) reject(error);
-        else resolve();
-      };
-
-      try {
-        ownPlayer = new window.YT.Player(host, {
-          width: "100%",
-          height: "100%",
-          videoId: id,
-          playerVars: {
-            autoplay: 0,
-            controls: 1,
-            rel: 0,
-            playsinline: 1,
-            enablejsapi: 1,
-            origin: location.origin
-          },
-          events: {
-            onReady: event => {
-              event.target.mute();
-              if (startAt > 0) event.target.seekTo(Math.floor(startAt), true);
-              // Posting/loading a video must never start playback. Only the
-              // viewer's native YouTube Play control may start it.
-              event.target.pauseVideo();
-              [250, 700, 1400].forEach(delay => setTimeout(() => {
-                if (ownPlayer === event.target && ownPlaybackAction === "pause") event.target.pauseVideo();
-              }, delay));
-              const playerFrame=event.target.getIframe?.();
-              if(playerFrame) playerFrame.setAttribute("sandbox","allow-scripts allow-same-origin allow-presentation");
-              finish();
-              requestAnimationFrame(() => requestAnimationFrame(resizePlayers));
-            },
-            onError: event => {
-              const messages = {
-                2: "That YouTube video link is invalid.",
-                5: "YouTube could not play this video in the embedded player.",
-                100: "This YouTube video was removed or is private.",
-                101: "This video owner does not allow embedded playback.",
-                150: "This video owner does not allow embedded playback.",
-                153: "YouTube could not verify the player origin. Refresh Diamond Lounge and try again."
-              };
-              const message = messages[event.data] || "YouTube could not load this video (error " + event.data + ").";
-              setStatus(message);
-              finish(new Error(message));
-            }
-          }
-        });
-      } catch (error) {
-        finish(error);
-      }
-    });
-  }
-  function applyRemoteFrame(frame, data) {
-    const base = Math.max(0,Number(data.position || 0));
-    const age = data.action === "play" && Number(data.updatedAt) ? Math.max(0,(Date.now()-Number(data.updatedAt))/1000) : 0;
-    const target = base + age;
-    const send = (func, args = []) => {
-      try { frame?.contentWindow?.postMessage(JSON.stringify({ event:"command", func, args }), "https://www.youtube.com"); } catch {}
-    };
-    if (data.action === "play") {
-      send("mute");
-      if (Number.isFinite(target) && target > 0) send("seekTo", [target, true]);
-      [0, 300, 900].forEach(delay => setTimeout(() => {
-        if (frame?.isConnected) send("playVideo");
-      }, delay));
-    } else {
-      // YouTube's IFrame API can miss the first command while its player boots.
-      // Reassert pause after initialization so remote cards cannot keep playing.
-      [0, 250, 700, 1400].forEach(delay => setTimeout(() => {
-        if (frame?.isConnected) send("pauseVideo");
-      }, delay));
-      if (Number.isFinite(target) && target > 0) send("seekTo", [target, true]);
-    }
-  }
-  function buildRemotePlayer(uid, data) {
-    if (!activeVoiceUids.has(uid) || uid === user?.uid) return;
-    let entry = remoteCards.get(uid);
-    if (!entry) {
-      const card = makeTile(data.name || "Member's Watch", false);
-      card.tile.dataset.dlWatchUid = uid;
-      const stage = currentStage();
-      if (stage) {
-        stage.querySelectorAll(".dl-watch-voice-tile").forEach(tile => {
-          if (tile.dataset.dlWatchUid === uid) tile.remove();
-        });
-        stage.append(card.tile);
-        applyResponsiveWatchTileSizing(card.tile);
-      }
-      entry = { ...card, frame:null, videoId:null, data:null, muted:true, volume:100 };
-      attachWatchCardMenu(entry, () => entry.frame ? {
-        mute: () => postYouTubeCommand(entry.frame, "mute"),
-        unMute: () => postYouTubeCommand(entry.frame, "unMute"),
-        setVolume: value => postYouTubeCommand(entry.frame, "setVolume", [value])
-      } : null);
-      remoteCards.set(uid, entry);
-      attachInAppRecommendations(entry,"video",item=>loadFromInput(true,"https://www.youtube.com/watch?v="+item.videoId),"your own Shared Video card");
-    }
-    entry.title.textContent = data.name || "Member's Watch";
-    if (entry.videoId === data.videoId && entry.frame) {
-      if (entry.data?.action !== data.action || Math.abs(Number(entry.data?.position||0)-Number(data.position||0)) > 3) {
-        applyRemoteFrame(entry.frame, data);
-      }
-      entry.data = data;
-      return;
-    }
-    entry.frame?.remove();
-    entry.screen.replaceChildren();
-    const frame = document.createElement("iframe");
-    frame.className = "dl-watch-video-host";
-    frame.title = (data.name || "Member") + " shared video";
-    frame.loading = "eager";
-    frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
-    frame.allowFullscreen = true;
-    frame.setAttribute("sandbox","allow-scripts allow-same-origin allow-presentation");
-    frame.referrerPolicy = "strict-origin-when-cross-origin";
-    const embed = new URL("https://www.youtube.com/embed/" + encodeURIComponent(data.videoId));
-    embed.searchParams.set("autoplay", data.action === "play" ? "1" : "0");
-    embed.searchParams.set("mute", "1");
-    embed.searchParams.set("controls", isMobileWatchLayout() ? "0" : "1");
-    embed.searchParams.set("rel", "0");
-    embed.searchParams.set("playsinline", "1");
-    embed.searchParams.set("enablejsapi", "1");
-    embed.searchParams.set("origin", location.origin);
-    const start = Math.max(0, Math.floor(Number(data.position || 0)));
-    if (start) embed.searchParams.set("start", String(start));
-    frame.src = embed.toString();
-    entry.screen.append(frame);
-    entry.frame = frame;
-    entry.videoId = data.videoId;
-    entry.data = data;
-    frame.addEventListener("load", () => {
-      if (remoteCards.get(uid) === entry && entry.data) applyRemoteFrame(frame, entry.data);
-    }, { once:true });
-  }
-  async function publishOwnState(action) {
-    if (!ownShared || !user || !voice.roomId || !ownVideoId) return false;
-    const ref = doc(db,"voiceRooms",voice.roomId,"watch","state","videos",user.uid);
-    try {
-      const position = getOwnPlaybackPosition();
-      const updatedAt = Date.now();
-      await setDoc(ref,{ videoId:ownVideoId, action, position,
-        updatedAt, updatedBy:user.uid, name:user.displayName||user.email||"Member" });
-      return true;
-    } catch(error) {
-      console.error("Watch video sync failed:",error);
-      setStatus("Your video loaded, but sharing failed. Check Watch permissions.");
-      return false;
-    }
-  }
-  function getOwnPlaybackPosition() {
-    if (ownPlaybackAction === "play" && ownPlaybackStartedAt) {
-      return Math.max(0,ownPlaybackPosition + (Date.now()-ownPlaybackStartedAt)/1000);
-    }
-    return Math.max(0,ownPlaybackPosition);
-  }
-  function updateOwnControlLabels() {
-    if (!ownControls) return;
-    const toggle = ownControls.querySelector('[data-watch-action="toggle"]');
-    if (toggle) toggle.textContent = ownPlaybackAction === "play" ? "Ⅱ Pause" : "▶ Play";
-  }
-  async function setOwnPlayback(action, position = getOwnPlaybackPosition(), publish = true) {
-    ownPlaybackPosition = Math.max(0,Number(position)||0);
-    ownPlaybackStartedAt = Date.now();
-    ownPlaybackAction = action === "play" ? "play" : "pause";
-    if (ownPlayer) {
-      ownPlayer.seekTo(ownPlaybackPosition);
-      if (ownPlaybackAction === "play") ownPlayer.playVideo();
-      else {
-        ownPlayer.pauseVideo();
-        const currentPlayer = ownPlayer;
-        [250, 700, 1400].forEach(delay => setTimeout(() => {
-          if (ownPlayer === currentPlayer && ownPlaybackAction === "pause") currentPlayer.pauseVideo();
-        }, delay));
-      }
-    }
-    updateOwnControlLabels();
-    if (publish && ownShared) await publishOwnState(ownPlaybackAction);
-  }
-  async function handleOwnControl(event) {
-    const button = event.target.closest("button[data-watch-action]");
-    if (!button || !ownVideoId) return;
-    const action = button.dataset.watchAction;
-    if (action === "toggle") {
-      await setOwnPlayback(ownPlaybackAction === "play" ? "pause" : "play");
-    } else if (action === "back" || action === "forward") {
-      const delta = action === "back" ? -10 : 10;
-      await setOwnPlayback(ownPlaybackAction,getOwnPlaybackPosition()+delta);
-    } else if (action === "sync") {
-      await publishOwnState(ownPlaybackAction);
-      setStatus(ownShared ? "Your video is synced for everyone." : "Your personal video is synced locally.");
-    }
-  }
-
-
+  function removeOwnTile(){disposeWatchTile(ownTile);ownTile=null;ownVideoId=null;ownShared=false;ownUrl="";}
+  function refreshWatchStage(){const stage=currentStage();if(stage)window.DiamondVoiceStageLayout?.refresh(stage);}
   function refreshVoiceButtons() {
     const state = window.diamondVoiceControls?.getState?.() || {};
     muteButton.textContent = state.muted ? "🎙 Unmute microphone" : "🎙 Mute microphone";
@@ -886,7 +526,7 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
   function show() {
     overlay.hidden = false; overlay.classList.add("dl-watch-compact-open");
     launchButtons.forEach(button=>button.setAttribute("aria-expanded","true"));
-    requestAnimationFrame(resizePlayers);
+    requestAnimationFrame(refreshWatchStage);
   }
   window.addEventListener("diamond-watch-open", show);
   function hide() {
@@ -911,19 +551,8 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
   overlay.addEventListener("click",event=>{ if(event.target===overlay) hide(); });
   document.addEventListener("keydown",event=>{ if(event.key==="Escape"&&!overlay.hidden) hide(); });
   launchButtons.forEach(button=>button.addEventListener("click",toggle));
-  window.addEventListener("resize",resizePlayers,{passive:true});
-  window.addEventListener("diamond-voice-stage",event=>{
-    voiceStage=event.detail?.stage||null;
-    const stage = currentStage();
-    if (ownTile && stage) stage.prepend(ownTile.tile);
-    for (const [uid, card] of remoteCards) {
-      if (!activeVoiceUids.has(uid)) continue;
-      if (stage) stage.append(card.tile);
-    }
-    for (const [id,data] of activityData) if(data.uid!==user?.uid && activeVoiceUids.has(data.uid)) renderVoiceActivity(id,data);
-    for (const entry of activityCards.values()) if(stage && (entry.uid===user?.uid || activeVoiceUids.has(entry.uid))) stage.append(entry.tile);
-    requestAnimationFrame(() => requestAnimationFrame(resizePlayers));
-  });
+  window.addEventListener("resize",refreshWatchStage,{passive:true});
+  window.addEventListener("diamond-voice-stage",event=>{voiceStage=event.detail?.stage||null;renderAllActivities();});
 
   function roomVideos() { return voice.roomId ? collection(db,"voiceRooms",voice.roomId,"watch","state","videos") : null; }
   function chatCollection() { return voice.roomId ? collection(db,"voiceRooms",voice.roomId,"watch","state","messages") : null; }
@@ -958,10 +587,10 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
       const meta=document.createElement("small"); meta.textContent="Saved to your playlist";
       copy.append(title,meta);
       const actions=document.createElement("div"); actions.className="dl-watch-queue-actions";
-      const play=document.createElement("button"); play.type="button"; play.textContent="▶ Play";
+      const play=document.createElement("button"); play.type="button"; play.textContent="◉ Deploy for me";
       play.addEventListener("click",async()=>{
-        const ok=await loadFromInput(true,"https://www.youtube.com/watch?v="+item.videoId);
-        if(ok)setStatus("Playing your saved selection in this voice room.");
+        const ok=await loadFromInput(false,"https://www.youtube.com/watch?v="+item.videoId);
+        if(ok)setStatus("Your saved link is ready privately.");
       });
       const remove=document.createElement("button"); remove.type="button"; remove.textContent="×"; remove.setAttribute("aria-label","Remove from saved playlist");
       remove.addEventListener("click",async()=>{
@@ -1037,11 +666,11 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
         try { await updateDoc(doc(db,"voiceRooms",voice.roomId,"watch","state","queue",item.id),{skipVotes:arrayUnion(user.uid)}); }
         catch(error){console.error(error);setStatus("Your skip vote could not be saved.");}
       });
-      const play=document.createElement("button"); play.type="button"; play.textContent="▶ Play"; play.disabled=skipped;
+      const play=document.createElement("button"); play.type="button"; play.textContent="▶ Deploy link"; play.disabled=skipped;
       play.addEventListener("click",async()=>{
         if(skipped)return;
         const ok=await loadFromInput(true,"https://www.youtube.com/watch?v="+item.videoId);
-        if(ok)setStatus("Playing your queue selection in your Watch lounge.");
+        if(ok)setStatus("The queue selection is shared as an official link.");
       });
       actions.append(vote,skip,play);
       if(item.uid===user?.uid){
@@ -1053,315 +682,159 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
       row.append(img,copy,actions); queueBox.append(row);
     });
   }
-  function detachRoom() {
-    remoteVideosUnsub?.(); remoteChatUnsub?.(); presenceUnsub?.(); queueUnsub?.(); activityUnsub?.();
+  function detachRoom(){
+    remoteVideosUnsub?.();remoteChatUnsub?.();presenceUnsub?.();queueUnsub?.();activityUnsub?.();
     remoteVideosUnsub=remoteChatUnsub=presenceUnsub=queueUnsub=activityUnsub=null;
-    queueRoom=null; queueItems=[]; renderWatchQueue();
-    remoteVideoData.clear(); activeVoiceUids.clear();
-    chatRoom=null; messages.replaceChildren(); clearInterval(syncTimer); syncTimer=null;
-    for (const entry of remoteCards.values()) { try { entry.player?.destroy(); } catch {} entry.tile.remove(); }
-    remoteCards.clear();
-    for (const entry of activityCards.values()) entry.tile.remove();
-    activityCards.clear();
-    activityData.clear();
-    localActivityIds.clear();
+    queueRoom=null;queueItems=[];renderWatchQueue();remoteVideoData.clear();activeVoiceUids.clear();
+    chatRoom=null;messages.replaceChildren();
+    for(const entry of activityCards.values())disposeWatchTile(entry);activityCards.clear();activityData.clear();localActivityData.clear();localActivityIds.clear();removeOwnTile();
   }
-  function attachRoom() {
-    const nextRoomId = voice.connected && voice.roomId && user ? voice.roomId : null;
-    const previousRoomId = attachedRoomId;
-
-    // Voice-state updates and view navigation can re-emit the same room.
-    // Keep existing Watch players/listeners alive; rebuilding them restarts playback.
-    if (nextRoomId && nextRoomId === attachedRoomId) {
-      mountOwnTile();
-      return;
-    }
-
-    detachRoom();
-    attachedRoomId = null;
-
-    // Leaving voice must dismiss the overlay so it cannot block dashboard navigation.
-    if (!nextRoomId) {
-      hide();
-      overlay.classList.remove("dl-watch-theater-mode");
-      $("dlWatchTheater").textContent = "Theater mode";
-      removeOwnTile();
-      input.value = "";
-      ownShared = false;
-      ownVideoId = null;
-      ownUrl = "";
-      if (previousRoomId && user) {
-        deleteDoc(doc(db,"voiceRooms",previousRoomId,"watch","state","videos",user.uid))
-          .catch(error => console.warn("Could not remove Watch video after leaving voice:",error));
-        // Keep YouTube and YouTube Music activity records when voice state briefly
-        // disconnects; presence gating hides inactive members without deleting playback.
-      }
-      setStatus("Connect to a voice channel to use Watch.");
-      return;
-    }
-
-    if (previousRoomId && previousRoomId !== nextRoomId && user) {
-      deleteDoc(doc(db,"voiceRooms",previousRoomId,"watch","state","videos",user.uid))
-        .catch(error => console.warn("Could not remove Watch video after changing voice rooms:",error));
-      // Do not delete activity records on room transitions. Voice state can emit a
-      // brief disconnected state during navigation/reconnect; deleting here caused
-      // YouTube cards to vanish and forced members to deploy them repeatedly.
-    }
-    attachedRoomId = nextRoomId;
-    // A video document alone does not prove its owner is still in this voice room.
-    // Gate remote cards against the authoritative, fresh voice participant roster.
+  function attachRoom(){
+    const nextRoomId=voice.connected&&voice.roomId&&user?voice.roomId:null,nextUid=user?.uid||null;
+    if(nextRoomId&&nextRoomId===attachedRoomId&&nextUid===attachedUid){renderAllActivities();return;}
+    detachRoom();attachedRoomId=nextRoomId;attachedUid=nextUid;
+    if(!nextRoomId){hide();overlay.classList.remove("dl-watch-theater-mode");$("dlWatchTheater").textContent="Theater mode";input.value="";setStatus("Connect to a voice channel to use Watch.");return;}
+    const stillCurrent=()=>attachedRoomId===nextRoomId&&attachedUid===nextUid&&user?.uid===nextUid;
     presenceUnsub=onSnapshot(collection(db,"voiceRooms",nextRoomId,"participants"),snapshot=>{
-      const now=Date.now(), fresh=new Set();
-      snapshot.forEach(item=>{
-        const member=item.data(), serverMs=member.heartbeatServerAt?.toMillis?.();
-        // Match voice.js presence handling: tolerate small client/server clock skew.
-        const rawAge=Number.isFinite(serverMs) ? now-serverMs : now-Number(member.heartbeatAt||0);
-        const age=Math.max(0,rawAge);
-        if(member.uid && age<90000) fresh.add(member.uid);
-      });
-      activeVoiceUids=fresh;
-      renderWatchQueue();
-      for(const [uid,entry] of remoteCards) if(!fresh.has(uid) || uid===user?.uid) {
-        try { entry.player?.destroy(); } catch {}
-        entry.tile.remove(); remoteCards.delete(uid);
-      }
-      for(const [uid,data] of remoteVideoData) {
-        if(fresh.has(uid) && uid!==user?.uid && data.videoId) void buildRemotePlayer(uid,data);
-      }
-      for(const [id,data] of activityData) if(data.uid!==user?.uid && fresh.has(data.uid)) renderVoiceActivity(id,data);
+      if(!stillCurrent())return;const now=Date.now(),fresh=new Set();
+      snapshot.forEach(item=>{const member=item.data(),serverMs=member.heartbeatServerAt?.toMillis?.();const age=Math.max(0,Number.isFinite(serverMs)?now-serverMs:now-Number(member.heartbeatAt||0));if(member.uid&&age<90000)fresh.add(member.uid);});
+      activeVoiceUids=fresh;renderWatchQueue();renderAllActivities();
     },error=>console.warn("Watch voice roster:",error));
     activityUnsub=onSnapshot(collection(db,"voiceRooms",nextRoomId,"watch","state","activities"),snapshot=>{
-      const live = new Set();
-      snapshot.forEach(item=>{
-        const data=item.data();
-        // An empty shared YouTube card is valid: the owner searches after it
-        // appears. Other members see the waiting state until a video is chosen.
-        if (!data.uid || !["music","video"].includes(data.sourceType)) return;
-        live.add(item.id);
-        activityData.set(item.id,data);
-        if (data.uid === user.uid || activeVoiceUids.has(data.uid)) renderVoiceActivity(item.id,data);
-      });
-      for (const [id,entry] of activityCards) if ((!live.has(id) && !localActivityIds.has(id)) || (entry.uid !== user.uid && !activeVoiceUids.has(entry.uid))) { entry.tile.remove(); activityCards.delete(id); }
-      for (const id of activityData.keys()) if (!live.has(id)) activityData.delete(id);
-    },error=>{ console.error("Watch activity listener:",error); setStatus("Could not load YouTube activities. Check voice activity permissions."); });
+      if(!stillCurrent())return;activityData.clear();
+      snapshot.forEach(item=>{const data=item.data();if(!data.uid||data.localOnly!==false||!["music","video"].includes(data.sourceType)||item.id!==activityId(data.uid,data.sourceType,true)||!validVideoId(data.videoId,true))return;activityData.set(item.id,data);});
+      renderAllActivities();
+    },error=>{console.error("Watch activity listener:",error);setStatus("Could not load shared Watch activities.");});
     remoteVideosUnsub=onSnapshot(roomVideos(),snapshot=>{
-      const active = new Set();
-      remoteVideoData.clear();
-      snapshot.forEach(item=>{
-        const data=item.data(); active.add(item.id);
-        if(item.id===user.uid) return; // Own playback is rendered once, locally.
-        if(data.videoId) remoteVideoData.set(item.id,data);
-      });
-      for(const [uid,entry] of remoteCards) if(!active.has(uid) || !activeVoiceUids.has(uid)) {
-        try { entry.player?.destroy(); } catch {}
-        entry.tile.remove(); remoteCards.delete(uid);
-      }
-      for(const [uid,data] of remoteVideoData) {
-        if(activeVoiceUids.has(uid)) void buildRemotePlayer(uid,data);
-      }
-    },error=>{ console.error("Watch video listener:",error); setStatus("Could not load shared videos."); });
-    chatRoom=chatCollection();
-    remoteChatUnsub=onSnapshot(query(chatRoom,orderBy("createdAt","asc"),limit(60)),snapshot=>renderChat(snapshot.docs.map(d=>d.data())),error=>console.warn("Watch chat listener:",error));
-    queueRoom=queueCollection();
-    queueUnsub=onSnapshot(query(queueRoom,orderBy("createdAt","asc"),limit(40)),snapshot=>{
-      queueItems=snapshot.docs.map(item=>({id:item.id,...item.data()})); renderWatchQueue();
-    },error=>{console.warn("Watch queue listener:",error);setStatus("Could not load the shared Watch queue.");});
-    setStatus("Connected to "+(voice.selectedChannel||"voice")+" — Watch is ready.");
-    clearInterval(syncTimer);
-    syncTimer=setInterval(()=>{
-      if (ownShared && ownVideoId && ownPlaybackAction === "play") void publishOwnState("play");
-    },5000);
+      if(!stillCurrent())return;remoteVideoData.clear();
+      snapshot.forEach(item=>{const data=item.data();if(data.updatedBy!==item.id||!validVideoId(data.videoId))return;const id=activityId(item.id,"shared-video",true);remoteVideoData.set(id,{uid:item.id,name:String(data.name||"Member").slice(0,80),sourceType:"shared-video",videoId:data.videoId,title:"Shared Video link",localOnly:false});});
+      renderAllActivities();
+    },error=>{console.error("Watch video listener:",error);setStatus("Could not load shared video links.");});
+    chatRoom=chatCollection();remoteChatUnsub=onSnapshot(query(chatRoom,orderBy("createdAt","asc"),limit(60)),snapshot=>{if(stillCurrent())renderChat(snapshot.docs.map(d=>d.data()));},error=>console.warn("Watch chat listener:",error));
+    queueRoom=queueCollection();queueUnsub=onSnapshot(query(queueRoom,orderBy("createdAt","asc"),limit(40)),snapshot=>{if(!stillCurrent())return;queueItems=snapshot.docs.map(item=>({id:item.id,...item.data()}));renderWatchQueue();},error=>console.warn("Watch queue listener:",error));
+    setStatus("Connected to "+(voice.selectedChannel||"voice")+" — Watch is ready.");renderAllActivities();
   }
 
-  function youtubeOfficialUrl(videoId="") {
-    return /^[A-Za-z0-9_-]{11}$/.test(videoId) ? "https://www.youtube.com/watch?v="+encodeURIComponent(videoId) : "https://www.youtube.com/";
+  function validVideoId(videoId,empty=false){return typeof videoId==="string"&&((empty&&videoId==="")||/^[A-Za-z0-9_-]{11}$/.test(videoId));}
+  function sourceLabel(sourceType){return sourceType==="music"?"YouTube Music":sourceType==="shared-video"?"Shared Video":"YouTube";}
+  function youtubeOfficialUrl(videoId="",sourceType="video"){
+    const origin=sourceType==="music"?"https://music.youtube.com":"https://www.youtube.com";
+    return validVideoId(videoId)?origin+"/watch?v="+encodeURIComponent(videoId):origin+"/";
   }
-  function canDeployYoutube(shared,member,room) {
-    return Boolean(member?.uid && room?.connected && room?.roomId && (!shared || !member.isAnonymous));
+  function officialSearchUrl(term,sourceType="video"){
+    const params=new URLSearchParams(sourceType==="music"?{q:String(term||"").slice(0,160)}:{search_query:String(term||"").slice(0,160)});
+    return (sourceType==="music"?"https://music.youtube.com/search?":"https://www.youtube.com/results?")+params.toString();
   }
-  async function deployYoutubeLink(shared=false,item=null) {
-    if(!canDeployYoutube(shared,user,voice)){
-      setStatus(shared&&user?.isAnonymous?"Guests can deploy YouTube for themselves only.":"Join a voice channel first to deploy YouTube.");return false;
+  function activityId(uid,sourceType,shared){return uid+(shared?"_":"_local_")+sourceType;}
+  function canDeployYoutube(shared,member,room){return Boolean(member?.uid&&room?.connected&&room?.roomId&&(!shared||member.isAnonymous===false));}
+  function verifiedWatchUser(){return auth.currentUser?.uid===user?.uid?user:null;}
+  function findActivity(id){return localActivityData.get(id)||activityData.get(id)||remoteVideoData.get(id);}
+  async function deployActivityLink(sourceType,shared=false,item=null){
+    if(!["video","music","shared-video"].includes(sourceType)||!canDeployYoutube(shared,verifiedWatchUser(),voice)){
+      setStatus(shared?"Join voice with a member account to share. Guests may deploy personal cards.":"Join a voice channel first.");return false;
     }
-    const roomId=voice.roomId,uid=user.uid,id=uid+(shared?"_video":"_local_video");
-    if(item&&!/^[A-Za-z0-9_-]{11}$/.test(item.videoId||""))return false;
-    const videoId=item?.videoId||"";
-    const data={uid,name:String(user.displayName||user.email||"Member").slice(0,80),sourceType:"video",videoId,title:String(item?.title||"YouTube").slice(0,160),action:videoId?"play":"idle",updatedAt:Date.now(),localOnly:!shared};
-    // Existing Firestore action enum is a compatibility marker for selected link.
-    // It is not evidence that video is playing; no external media is embedded.
-    try {
-      if(shared) await setDoc(doc(db,"voiceRooms",roomId,"watch","state","activities",id),data);
-      else localActivityIds.add(id); // Personal launch never writes/deletes a room document.
-      if(!voice.connected||voice.roomId!==roomId||user?.uid!==uid)return false;
-      renderVoiceActivity(id,data);
-      setStatus(shared?"YouTube launch link deployed for everyone. Each member opens YouTube directly.":"Your personal YouTube launch card is ready; no room activity changed.");
+    const roomId=voice.roomId,uid=user.uid,id=activityId(uid,sourceType,shared),previous=findActivity(id);
+    if(!item&&previous){renderVoiceActivity(id,previous);revealVoiceActivity();return true;}
+    if(item&&!validVideoId(item.videoId))return false;
+    const videoId=item?.videoId||"",label=sourceLabel(sourceType);
+    // A shared-video record requires a real link under the existing rule.
+    // Its empty deploy is a private pending card, clearly not yet shared.
+    const pendingShare=shared&&sourceType==="shared-video"&&!videoId;
+    const data={uid,name:String(user.displayName||"Member").slice(0,80),sourceType,videoId,title:String(item?.title||label).slice(0,160),action:videoId?"play":"idle",updatedAt:Date.now(),localOnly:!shared||pendingShare};
+    if(pendingShare)data.pendingShare=true;
+    try{
+      if(shared&&!pendingShare){
+        if(sourceType==="shared-video"){
+          // Legacy room record retains its validated schema; it represents a
+          // link, never synchronized playback or an uploaded copy.
+          await setDoc(doc(db,"voiceRooms",roomId,"watch","state","videos",uid),{videoId,action:"pause",position:0,updatedAt:Date.now(),updatedBy:uid,name:data.name});
+        }else await setDoc(doc(db,"voiceRooms",roomId,"watch","state","activities",id),data);
+      }
+      if(!voice.connected||voice.roomId!==roomId||verifiedWatchUser()?.uid!==uid)return false;
+      if(!shared||pendingShare){localActivityIds.add(id);localActivityData.set(id,data);}
+      else{localActivityIds.delete(id);localActivityData.delete(id);(sourceType==="shared-video"?remoteVideoData:activityData).set(id,data);}
+      if(sourceType==="shared-video"){ownShared=shared;ownVideoId=videoId||null;ownUrl=videoId?youtubeOfficialUrl(videoId):"";}
+      renderVoiceActivity(id,data);revealVoiceActivity();
+      setStatus(pendingShare?"Shared Video card ready privately. Choose a link before it is shared with the room.":shared?label+" link card deployed for everyone. Playback stays on the official source.":label+" card ready just for you. No room activity changed.");
       return true;
-    }catch(error){console.error("YouTube deploy failed:",error);setStatus("Could not share YouTube in this voice channel. Personal deployment is still available.");return false}
+    }catch(error){console.error("Watch deploy failed:",error);setStatus("Could not deploy "+label+". Your existing cards were not changed.");return false;}
   }
-  function renderYoutubeLauncher(id,data,stage) {
+  async function deployYoutubeLink(shared=false,item=null){return deployActivityLink("video",shared,item);}
+  function revealVoiceActivity(){const room=voice.roomId,uid=user?.uid;if(!currentStage())window.diamondReturnToActiveVoiceChat?.();const refresh=()=>{if(voice.connected&&voice.roomId===room&&user?.uid===uid)renderAllActivities();};refresh();requestAnimationFrame(()=>requestAnimationFrame(refresh));setTimeout(refresh,300);hide();}
+  function renderAllActivities(){
+    if(!voice.connected||!user?.uid||!currentStage())return;
+    const ids=new Map([...activityData,...remoteVideoData,...localActivityData]);
+    for(const [id,data] of ids)if(data.uid===user.uid||(!data.localOnly&&activeVoiceUids.has(data.uid)))renderVoiceActivity(id,data);
+    for(const [id,entry] of activityCards){const data=ids.get(id);if(!data||(data.uid!==user.uid&&(data.localOnly||!activeVoiceUids.has(data.uid)))){disposeWatchTile(entry);activityCards.delete(id);}}
+    mountOwnTile();refreshWatchStage();
+  }
+  async function removeActivity(id,data,roomId=voice.roomId){
+    if(verifiedWatchUser()?.uid!==data.uid||voice.roomId!==roomId)return false;
+    try{
+      if(!data.localOnly){
+        if(!canDeployYoutube(true,user,voice))return false;
+        if(data.sourceType==="shared-video")await deleteDoc(doc(db,"voiceRooms",roomId,"watch","state","videos",data.uid));
+        else await deleteDoc(doc(db,"voiceRooms",roomId,"watch","state","activities",id));
+      }
+      if(verifiedWatchUser()?.uid!==data.uid||voice.roomId!==roomId)return false;
+      localActivityIds.delete(id);localActivityData.delete(id);activityData.delete(id);remoteVideoData.delete(id);
+      disposeWatchTile(activityCards.get(id));activityCards.delete(id);
+      if(data.sourceType==="shared-video"&&id===activityId(data.uid,"shared-video",ownShared)){ownVideoId=null;ownUrl="";}
+      mountOwnTile();setStatus(sourceLabel(data.sourceType)+" card removed.");return true;
+    }catch(error){setStatus("Could not remove this card. No other activity changed.");return false;}
+  }
+  function renderYoutubeLauncher(id,data,stage){
     if(data.localOnly&&data.uid!==user?.uid)return;
-    let entry=activityCards.get(id);
-    const owner=data.uid===user?.uid;
-    if(!entry) {
-      const launchRoom=voice.roomId;
-      const card=makeTile(data.name||"Member",Boolean(data.localOnly));
-      card.tile.classList.add("dl-watch-source-activity","dl-watch-source-video","dl-watch-youtube-launch");
-      card.tile.dataset.dlWatchUid=data.uid;card.tile.dataset.dlWatchActivity="video";
-      const chrome=document.createElement("div");chrome.className="dl-youtube-mini-chrome";
-      const brand=document.createElement("strong");brand.textContent="YouTube";chrome.append(brand);
+    let entry=activityCards.get(id);const owner=data.uid===user?.uid,label=sourceLabel(data.sourceType);
+    if(!entry){
+      const roomId=voice.roomId;
+      // Consume the empty Watch placeholder exactly once, then every other
+      // source/scope keeps its own node and independent stage position.
+      const card=owner&&ownTile?ownTile:makeTile(label,Boolean(data.localOnly));if(card===ownTile){ownTile=null;card.screen.replaceChildren();}
+      card.tile.classList.add("dl-watch-source-activity","dl-watch-source-"+data.sourceType,"dl-watch-youtube-launch");
+      card.tile.dataset.dlWatchUid=data.uid;card.tile.dataset.dlWatchActivity=data.sourceType;card.tile.dataset.dlWatchCardId=id;
       const wrapper=document.createElement("div");wrapper.className="dl-watch-youtube-launch-body";
-      const launch=document.createElement("a");launch.className="dl-watch-load";launch.target="_blank";launch.rel="noopener noreferrer";launch.href=youtubeOfficialUrl();
-      const note=document.createElement("p");note.textContent="Opens the official YouTube website or app. Use its own search, video and playback controls.";
-      const scope=document.createElement("small");wrapper.append(launch,note,scope);
-      if(owner){
-        const form=document.createElement("form");form.className="dl-watch-search-form";
-        const input=document.createElement("input");input.type="url";input.placeholder="Paste a YouTube video link";input.setAttribute("aria-label","YouTube video link to open");input.required=true;
-        const save=document.createElement("button");save.type="submit";save.textContent=data.localOnly?"Set my link":"Share link";
-        form.append(input,save);
-        form.addEventListener("submit",async event=>{event.preventDefault();event.stopPropagation();const videoId=parseVideo(input.value.trim());if(!/^[A-Za-z0-9_-]{11}$/.test(videoId||"")){input.setCustomValidity("Enter a valid YouTube video link.");input.reportValidity();return}input.setCustomValidity("");save.disabled=true;try{await deployYoutubeLink(!data.localOnly,{videoId,title:"YouTube video"})}finally{save.disabled=false}});
-        input.addEventListener("input",()=>input.setCustomValidity(""));
-        const stop=document.createElement("button");stop.type="button";stop.className="dl-watch-load dl-watch-load-personal";stop.textContent=data.localOnly?"Remove my card":"Stop sharing";
-        stop.addEventListener("click",async event=>{event.preventDefault();event.stopPropagation();try{if(!data.localOnly){if(!voice.roomId||voice.roomId!==launchRoom||user?.uid!==data.uid)return;await deleteDoc(doc(db,"voiceRooms",launchRoom,"watch","state","activities",id))}localActivityIds.delete(id);activityCards.get(id)?.tile.remove();activityCards.delete(id);setStatus(data.localOnly?"Personal YouTube card removed.":"YouTube sharing stopped.")}catch(error){setStatus("Could not stop sharing. Please try again.")}});
-        wrapper.append(form,stop);
-      }
-      [wrapper,chrome].forEach(node=>{node.addEventListener("pointerdown",e=>e.stopPropagation());node.addEventListener("touchstart",e=>e.stopPropagation(),{passive:true});node.addEventListener("click",e=>e.stopPropagation())});
-      card.tile.insertBefore(chrome,card.screen);card.screen.append(wrapper);
-      entry={...card,uid:data.uid,sourceType:"video",videoId:data.videoId||"",videoTitle:data.title||"",launch,scope};activityCards.set(id,entry);
-    }
-    entry.videoId=data.videoId||"";entry.videoTitle=data.title||"";
-    entry.title.textContent="YouTube · "+(data.localOnly?"For me only":(data.name||"Member"));
-    entry.launch.href=youtubeOfficialUrl(data.videoId);
-    entry.launch.textContent=data.videoId?"Open video on YouTube ↗":"Open YouTube ↗";
-    entry.scope.textContent=data.localOnly?"Only visible to you.":"Shared with voice channel · Link only, not synchronized playback.";
-    if(entry.tile.parentElement!==stage)stage.append(entry.tile);
-    applyResponsiveWatchTileSizing(entry.tile);
-  }
-  function renderVoiceActivity(id,data) {
-    if (!activeVoiceUids.has(data.uid) && data.uid !== user?.uid) return;
-    const stage=currentStage(); if (!stage) return;
-    if(data.sourceType==="video"){renderYoutubeLauncher(id,data,stage);return;}
-    let entry=activityCards.get(id);
-    const label=data.sourceType === "music" ? "YouTube Music" : "YouTube";
-    if (!entry) {
-      const card=makeTile(data.name || "Member",false);
-      card.tile.classList.add("dl-watch-source-activity","dl-watch-source-"+data.sourceType);
-      card.tile.dataset.dlWatchUid=data.uid; card.tile.dataset.dlWatchActivity=data.sourceType;
-      card.title.textContent=label+" · "+(data.videoId ? (data.title || "Now playing") : "Choose a video");
-      card.tile.querySelector(".dl-watch-voice-title small").textContent=data.localOnly?"Only visible to you":"Shared with voice channel";
-      const chrome=document.createElement("div"); chrome.className="dl-youtube-mini-chrome";
-      const brand=document.createElement("span"); brand.className="dl-youtube-mini-brand";
-      brand.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ff0033" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8Z"/><path fill="#fff" d="m9.6 15.5 6.2-3.5-6.2-3.5z"/></svg><b>YouTube</b>';
-      const search=document.createElement("form"); search.className="dl-youtube-mini-search";
-      const input=document.createElement("input"); input.type="search"; input.maxLength=160;
-      input.placeholder="Search"; input.setAttribute("aria-label","Search YouTube");
-      const submit=document.createElement("button"); submit.type="submit"; submit.setAttribute("aria-label","Search YouTube");
-      submit.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16 16 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-      const owner=data.uid===user?.uid;
-      if(!owner){input.disabled=true;input.placeholder="Search from your own YouTube card";}
-      search.append(input,submit); chrome.append(brand,search);
-      const results=document.createElement("div");results.className="dl-youtube-mini-results";results.hidden=true;
-      const player=document.createElement("div");player.className="dl-youtube-mini-player";
-      const empty=document.createElement("div");empty.className="dl-youtube-mini-empty";
-      empty.textContent=data.videoId?"Loading YouTube video…":(owner?"Search YouTube to start watching.":(data.name||"Member")+" is choosing a video…");
-      player.append(empty);
-      // Keep the search bar outside the media viewport so video controls,
-      // voice-stage overlays and recommendation menus cannot cover its input.
-      card.tile.insertBefore(chrome,card.screen);
-      card.tile.insertBefore(results,card.screen);
-      card.screen.classList.add("dl-youtube-mini-screen");
-      card.screen.style.position="relative";
-      card.screen.append(player);
-      const stopCardGesture=event=>event.stopPropagation();
-      [chrome,search,input,submit,results].forEach(node=>{
-        node.addEventListener("pointerdown",stopCardGesture);
-        node.addEventListener("touchstart",stopCardGesture,{passive:true});
-        node.addEventListener("click",stopCardGesture);
-      });
-      search.addEventListener("submit",async event=>{
-        event.preventDefault();event.stopPropagation();if(!owner)return;
-        const term=input.value.trim();if(!term)return;
-        submit.disabled=true;results.hidden=false;results.replaceChildren();
-        const status=document.createElement("p");status.className="dl-youtube-mini-status";status.textContent="Searching YouTube…";results.append(status);
-        try{
-          const items=await searchWatchCatalog(term,data.sourceType);
-          results.replaceChildren();
-          if(!items.length){status.textContent="No videos found. Try another search.";results.append(status);return;}
-          items.slice(0,8).forEach(item=>{
-            const pick=document.createElement("button");pick.type="button";pick.className="dl-youtube-mini-result";
-            const image=document.createElement("img");image.loading="lazy";image.alt="";image.src=item.thumbnail||"https://i.ytimg.com/vi/"+item.videoId+"/mqdefault.jpg";
-            const copy=document.createElement("span");copy.textContent=item.title||"YouTube video";pick.append(image,copy);
-            pick.addEventListener("pointerdown",stopCardGesture);
-            pick.addEventListener("click",async event=>{event.preventDefault();event.stopPropagation();pick.disabled=true;try{const ok=await loadCatalogActivity(data.sourceType,item,!data.localOnly);if(ok){results.replaceChildren();results.hidden=true;}}finally{pick.disabled=false;}});
-            results.append(pick);
-          });
-        }catch(error){console.warn("YouTube mini search failed:",error);results.replaceChildren();status.textContent="Search is temporarily unavailable. Try again.";results.append(status);}
-        finally{submit.disabled=false;}
-      });
-      entry={...card,uid:data.uid,sourceType:data.sourceType,videoId:data.videoId||"",videoTitle:data.title||"",player,chrome,results};
-      if(data.videoId){
-        const frame=document.createElement("iframe");frame.className="dl-watch-video-host";frame.title=label+" shared by "+(data.name||"member");frame.loading="lazy";
-        frame.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";frame.allowFullscreen=true;
-        frame.referrerPolicy="strict-origin-when-cross-origin";
-        const embed=new URL("https://www.youtube.com/embed/"+encodeURIComponent(data.videoId));
-        embed.searchParams.set("autoplay","0");embed.searchParams.set("controls","1");embed.searchParams.set("rel","0");
-        embed.searchParams.set("playsinline","1");embed.searchParams.set("enablejsapi","1");embed.searchParams.set("origin",location.origin);
-        frame.src=embed.toString();
-        player.replaceChildren(frame);
-      }
-      stage.append(card.tile);applyResponsiveWatchTileSizing(card.tile);activityCards.set(id,entry);
-      if(data.uid===user?.uid) attachInAppRecommendations(entry,"video",item=>loadCatalogActivity(data.sourceType,item,!data.localOnly),"this YouTube card");
-    } else {
-      entry.title.textContent=label+" · "+(data.title || (data.videoId ? "Now playing" : "Choose a video"));
-      entry.videoTitle=data.title||entry.videoTitle||"";
-      if (entry.results && data.videoId) entry.results.hidden = true;
-      if(entry.videoId!==(data.videoId||"")){
-        entry.videoId=data.videoId||"";
-        if(data.videoId){
-          const frame=document.createElement("iframe");frame.className="dl-watch-video-host";frame.title=label+" shared by "+(data.name||"member");frame.loading="lazy";
-          frame.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";frame.allowFullscreen=true;
-          frame.referrerPolicy="strict-origin-when-cross-origin";
-          const url=new URL("https://www.youtube.com/embed/"+encodeURIComponent(data.videoId));
-          url.searchParams.set("autoplay","0");url.searchParams.set("controls","1");url.searchParams.set("playsinline","1");
-          url.searchParams.set("enablejsapi","1");url.searchParams.set("origin",location.origin);
-          frame.src=url.toString();
-          entry.player.replaceChildren(frame);
-        } else {
-          const empty=document.createElement("div");empty.className="dl-youtube-mini-empty";empty.textContent=data.uid===user?.uid?"Search YouTube to start watching.":(data.name||"Member")+" is choosing a video…";
-          entry.player.replaceChildren(empty);
+      wrapper.style.cssText="width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-height:100%!important;box-sizing:border-box!important;overflow:auto!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:5px!important;padding:6px 6px 44px!important";
+      const launch=document.createElement("a");launch.className="dl-watch-load";launch.target="_blank";launch.rel="noopener noreferrer";
+      const form=document.createElement("form");form.className="dl-watch-search-form";form.style.cssText="display:flex!important;flex-wrap:wrap!important;gap:4px!important;width:100%!important;min-width:0!important";
+      const field=document.createElement("input");field.type="search";field.maxLength=160;field.required=true;field.placeholder="Search or paste link";field.setAttribute("aria-label","Search "+label+" or paste an official video link");field.style.cssText="width:100%!important;min-width:0!important;flex:1 1 100%!important;font-size:16px!important;box-sizing:border-box!important";
+      const search=document.createElement("button");search.type="submit";search.textContent="Search";form.append(field,search);
+      const results=document.createElement("a");results.className="dl-watch-load";results.target="_blank";results.rel="noopener noreferrer";results.hidden=true;
+      const note=document.createElement("small");note.setAttribute("role","status");note.textContent="Opens the official source. Link only, not synchronized playback.";
+      wrapper.append(launch,form,results,note);card.screen.append(wrapper);
+      entry={...card,uid:data.uid,sourceType:data.sourceType,data,launch,note,field,results,roomId};
+      activityCards.set(id,entry);
+      form.addEventListener("submit",async event=>{
+        event.preventDefault();event.stopPropagation();const term=field.value.trim();if(!term)return;
+        const current=entry.data,videoId=parseVideo(term);
+        if(validVideoId(videoId)){
+          if(owner&&verifiedWatchUser()?.uid===current.uid&&voice.roomId===entry.roomId){search.disabled=true;try{await deployActivityLink(current.sourceType,current.pendingShare||!current.localOnly,{videoId,title:label+" link"});results.hidden=true;}finally{search.disabled=false;}}
+          else {results.href=youtubeOfficialUrl(videoId,current.sourceType);results.textContent="Open selected link ↗";results.hidden=false;}
+          return;
         }
-      }
-      if(entry.tile.parentElement!==stage)stage.append(entry.tile);
+        if(/^https?:\/\//i.test(term)){note.textContent="Paste a valid official YouTube video link, or enter a search term.";return;}
+        results.href=officialSearchUrl(term,current.sourceType);results.textContent="Open official search results ↗";results.hidden=false;
+        note.textContent="Search results open on "+(current.sourceType==="music"?"YouTube Music":"YouTube")+".";
+      });
+      if(owner){const stop=document.createElement("button");stop.type="button";stop.className="dl-watch-load dl-watch-load-personal";stop.addEventListener("click",async event=>{event.preventDefault();event.stopPropagation();stop.disabled=true;try{await removeActivity(id,entry.data,entry.roomId);}finally{stop.disabled=false;}});wrapper.append(stop);entry.stop=stop;}
+      wrapper.addEventListener("pointerdown",event=>event.stopPropagation());wrapper.addEventListener("click",event=>event.stopPropagation());wrapper.addEventListener("touchstart",event=>event.stopPropagation(),{passive:true});
+      attachWatchLinkCardMenu(card);
     }
-    applyResponsiveWatchTileSizing(entry.tile);
+    entry.data=data;entry.videoId=data.videoId||"";
+    entry.title.textContent=owner?label:label+" · "+(data.name||"Member");
+    const scope=entry.tile.querySelector(".dl-watch-scope-note");if(scope)scope.textContent=data.pendingShare?"Private pending link; not shared":data.localOnly?"Only visible to you":"Shared with voice channel · Link only, not synchronized playback";
+    entry.launch.href=youtubeOfficialUrl(data.videoId,data.sourceType);
+    entry.launch.textContent=data.videoId?"Open selected link ↗":"Open "+(data.sourceType==="music"?"YouTube Music":"YouTube")+" ↗";
+    if(entry.stop)entry.stop.textContent=data.localOnly?"Remove my card":"Stop sharing";
+    entry.note.textContent=data.pendingShare?"Choose a link before this card is shared.":"Opens the official source. Link only, not synchronized playback.";
+    if(entry.tile.parentElement!==stage)stage.append(entry.tile);
+    attachWatchLinkCardMenu(entry);applyResponsiveWatchTileSizing(entry.tile);
   }
-  async function loadCatalogActivity(sourceType,item,shared=true) {
-    if(sourceType==="video")return deployYoutubeLink(shared,item);
-    if(!voice.connected||!voice.roomId||!user){setStatus("Join a voice channel first to start this activity.");return false;}
-    if(!["music","video"].includes(sourceType)||!/^[A-Za-z0-9_-]{11}$/.test(item?.videoId||""))return false;
-    const sharedId=user.uid+"_"+sourceType;
-    const localId=user.uid+"_local_"+sourceType;
-    const data={uid:user.uid,name:user.displayName||user.email||"Member",sourceType,videoId:item.videoId,title:String(item.title||"Now playing").slice(0,160),action:"play",updatedAt:Date.now(),localOnly:!shared};
-    try {
-      if(shared){
-        localActivityIds.delete(localId);
-        const localEntry=activityCards.get(localId);
-        if(localEntry){localEntry.tile.remove();activityCards.delete(localId);}
-        await setDoc(doc(db,"voiceRooms",voice.roomId,"watch","state","activities",sharedId),data);
-        renderVoiceActivity(sharedId,data);
-        setStatus((sourceType==="music"?"YouTube Music":"YouTube")+" is playing for everyone in its own card. Your other activity cards stay active.");
-      } else {
-        localActivityIds.add(localId);
-        await deleteDoc(doc(db,"voiceRooms",voice.roomId,"watch","state","activities",sharedId)).catch(error=>{
-          if(error?.code!=="not-found") throw error;
-        });
-        const sharedEntry=activityCards.get(sharedId);
-        if(sharedEntry){sharedEntry.tile.remove();activityCards.delete(sharedId);}
-        renderVoiceActivity(localId,data);
-        setStatus((sourceType==="music"?"YouTube Music":"YouTube")+" is playing only for you. Other members will not see this card.");
-      }
-      return true;
-    } catch(error){console.error("Watch activity load failed:",error);setStatus("This activity could not be loaded. Check Firestore voice activity permissions.");return false;}
+  function renderVoiceActivity(id,data){
+    if(!data||!["video","music","shared-video"].includes(data.sourceType)||(!data.localOnly&&data.uid!==user?.uid&&!activeVoiceUids.has(data.uid))||(data.localOnly&&data.uid!==user?.uid))return;
+    const stage=currentStage();if(!stage)return;renderYoutubeLauncher(id,data,stage);
   }
+  async function loadCatalogActivity(sourceType,item,shared=true){return deployActivityLink(sourceType,shared,item);}
 
   function renderChat(items) {
     messages.replaceChildren();
@@ -1381,169 +854,34 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
     catch(error) { setStatus("Chat message could not be sent."); console.error(error); }
   });
 
-  // Public Invidious instances replace the retired/unreliable Piped endpoints.
-  // Each endpoint is tried independently because community instances can rate-limit or go offline.
-  const searchInstances = [
-    "https://inv.nadeko.net",
-    "https://invidious.nerdvpn.de",
-    "https://yt.chocolatemoo53.com",
-    "https://invidious.tiekoetter.com"
-  ];
-  function renderWatchSearchResults(items, searchResults, searchHint, sourceType) {
-    searchResults.replaceChildren();
-    if (!items.length) {
-      searchHint.textContent = "No results found. Try a different title or artist.";
-      return;
-    }
-    items.slice(0, 12).forEach(item => {
-      if (!/^[A-Za-z0-9_-]{11}$/.test(item.videoId || "")) return;
-      const row=document.createElement("div"); row.className="dl-watch-result-row";
-      const pick=document.createElement("button"); pick.type="button"; pick.className="dl-watch-result";
-      const image=document.createElement("img"); image.loading="lazy"; image.alt="";
-      image.src=item.thumbnail||"https://i.ytimg.com/vi/"+item.videoId+"/mqdefault.jpg";
-      const copy=document.createElement("span"); copy.className="dl-watch-result-copy";
-      const title=document.createElement("strong"); title.textContent=item.title||"YouTube video";
-      const meta=document.createElement("small");
-      meta.textContent=[item.uploaderName||item.uploader||(sourceType==="music"?"YouTube Music":"YouTube"),item.duration?String(item.duration):""].filter(Boolean).join(" · ");
-      copy.append(title,meta); pick.append(image,copy);
-      const actions=document.createElement("div"); actions.className="dl-watch-result-actions";
-      const personal=document.createElement("button"); personal.type="button"; personal.className="dl-watch-result-personal"; personal.textContent="◉ Load for me";
-      const everyone=document.createElement("button"); everyone.type="button"; everyone.textContent="▶ Load for everyone";
-      const queue=document.createElement("button"); queue.type="button"; queue.textContent="+ Queue";
-      const save=document.createElement("button"); save.type="button"; save.textContent="♡ Save";
-      const setBusy=busy=>[pick,personal,everyone,queue,save].forEach(control=>control.disabled=busy);
-      const load=async shared=>{
-        if(!voice.connected||!voice.roomId||!user){setStatus("Join a voice channel first to play Watch activities.");searchHint.textContent="Join a voice channel first.";return;}
-        setBusy(true); searchHint.textContent="Loading "+(item.title||"your selection")+"…";
-        try{
-          const loaded=await loadCatalogActivity(sourceType,item,shared);
-          searchHint.textContent=loaded?(shared?"Playing for everyone in this voice room.":"Playing only for you. Other members will not see this card."):(status.textContent||"This selection could not be played.");
-        }finally{setBusy(false);}
-      };
-      personal.addEventListener("click",()=>void load(false));
-      everyone.addEventListener("click",()=>void load(true));
-      pick.addEventListener("click",()=>void load(true));
-      queue.addEventListener("click",()=>void addWatchQueueItem(item));
-      save.addEventListener("click",()=>void saveWatchFavorite(item));
-      actions.append(personal,everyone,queue,save); row.append(pick,actions); searchResults.append(row);
-    });
+  // Search opens an official result URL. This app has no configured official
+  // catalog API; do not scrape, frame, proxy or recreate protected playback.
+  function connectOfficialMusicSearch(){
+    const form=$("dlWatchMusicForm"),field=$("dlWatchMusicInput"),results=$("dlWatchMusicResults"),hint=$("dlWatchMusicHint");
+    form.addEventListener("submit",event=>{event.preventDefault();const term=field.value.trim();if(!term){field.focus();return;}
+      results.replaceChildren();const link=document.createElement("a");
+      link.href=officialSearchUrl(term,"music");link.target="_blank";link.rel="noopener noreferrer";link.className="dl-watch-load";link.textContent="Open official YouTube Music results ↗";results.append(link);hint.textContent="Search results and playback open at the official YouTube Music service.";});
   }
-  async function searchWatchCatalog(term, sourceType) {
-    const queryText = new URLSearchParams({ q: term, type: "video" }).toString();
-    let lastError = null;
-    for (const base of searchInstances) {
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 10000);
-      try {
-        const response = await fetch(base + "/api/v1/search?" + queryText, {
-          signal: controller.signal,
-          mode: "cors",
-          headers: { "Accept": "application/json" }
-        });
-        if (!response.ok) throw new Error("YouTube catalog returned HTTP " + response.status);
-        const data = await response.json();
-        if (!Array.isArray(data)) throw new Error("The catalog returned an unexpected response.");
-        const items = data
-          .filter(item => item && item.type === "video" && item.videoId)
-          .map(item => {
-            const thumbnails = Array.isArray(item.videoThumbnails) ? item.videoThumbnails : [];
-            const thumbnail = thumbnails.find(image => image.quality === "medium")
-              || thumbnails.find(image => image.quality === "high")
-              || thumbnails[0];
-            const seconds = Number(item.lengthSeconds || 0);
-            const duration = seconds > 0
-              ? Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0")
-              : "";
-            return {
-              videoId: item.videoId,
-              title: item.title || (sourceType === "music" ? "YouTube Music result" : "YouTube video"),
-              uploader: item.author || "",
-              uploaderName: item.author || (sourceType === "music" ? "YouTube Music" : "YouTube"),
-              duration,
-              thumbnail: thumbnail?.url || "https://i.ytimg.com/vi/" + item.videoId + "/mqdefault.jpg"
-            };
-          });
-        if (items.length) return items.slice(0, 20);
-        lastError = new Error("No matching videos were returned by this catalog.");
-      } catch (error) {
-        lastError = error;
-        console.warn("Watch catalog endpoint failed:", base, error?.message || error);
-      } finally {
-        clearTimeout(timeout);
-      }
-    }
-    throw lastError || new Error("All public YouTube search catalogs are unavailable.");
-  }
-  function connectCatalogSearch({formId,inputId,buttonId,hintId,resultsId,sourceType}) {
-    const form=$(formId), field=$(inputId), button=$(buttonId), hint=$(hintId), results=$(resultsId);
-    form.addEventListener("submit",async event=>{
-      event.preventDefault();
-      const term=field.value.trim();
-      if(!term){field.focus();return;}
-      button.disabled=true;button.textContent="Searching…";results.replaceChildren();
-      hint.textContent="Searching "+(sourceType==="music"?"YouTube Music":"YouTube")+"…";
-      try {
-        const items=await searchWatchCatalog(term,sourceType);
-        renderWatchSearchResults(items,results,hint,sourceType);
-        if(items.length)hint.textContent="Choose a result to play it in your voice room.";
-      } catch(error) {
-        console.warn(sourceType+" search failed:",error);
-        hint.textContent="In-app search is temporarily unavailable. Please try again shortly; Diamond Lounge will keep you on this page.";
-      } finally {button.disabled=false;button.textContent="Search";}
-    });
-  }
-  connectCatalogSearch({formId:"dlWatchMusicForm",inputId:"dlWatchMusicInput",buttonId:"dlWatchMusicButton",hintId:"dlWatchMusicHint",resultsId:"dlWatchMusicResults",sourceType:"music"});
-  $("dlYoutubeDeployShared").addEventListener("click",()=>void startYoutubeActivity(true));
-  $("dlYoutubeDeployPersonal").addEventListener("click",()=>void startYoutubeActivity(false));
+  connectOfficialMusicSearch();
+  $("dlYoutubeDeployShared").addEventListener("click",()=>void deployYoutubeLink(true));
+  $("dlYoutubeDeployPersonal").addEventListener("click",()=>void deployYoutubeLink(false));
+  function deployMusic(shared){const id=parseVideo($("dlWatchMusicInput").value.trim());return deployActivityLink("music",shared,validVideoId(id)?{videoId:id,title:"YouTube Music link"}:null);}
+  $("dlMusicDeployShared").addEventListener("click",()=>void deployMusic(true));
+  $("dlMusicDeployPersonal").addEventListener("click",()=>void deployMusic(false));
 
-  // Launch an empty YouTube activity card before a member searches for a video.
-  async function startYoutubeActivity(shared=false) { return deployYoutubeLink(Boolean(shared)); }
-  window.diamondStartYoutubeForApps = shared => startYoutubeActivity(Boolean(shared));
-  window.diamondYoutubeScopeAllowed = shared => canDeployYoutube(Boolean(shared),user,voice);
-  window.diamondSearchYoutubeForApps = term => searchWatchCatalog(String(term || "").trim(), "video");
-  window.diamondLoadYoutubeForApps = (item, shared) => loadCatalogActivity("video", item, Boolean(shared));
+  window.diamondStartWatchActivityForApps=(sourceType,shared)=>deployActivityLink(sourceType,Boolean(shared));
+  window.diamondStartYoutubeForApps=shared=>deployYoutubeLink(Boolean(shared));
+  window.diamondYoutubeScopeAllowed=shared=>canDeployYoutube(Boolean(shared),verifiedWatchUser(),voice);
+  window.diamondOfficialWatchSearchUrl=(term,sourceType)=>officialSearchUrl(term,sourceType);
+  window.diamondLoadYoutubeForApps=(item,shared)=>loadCatalogActivity("video",item,Boolean(shared));
 
-  async function loadFromInput(shared, sourceValue = input.value) {
-    const id=parseVideo(String(sourceValue || "").trim());
-    if(!id||!/^[A-Za-z0-9_-]{11}$/.test(id)) { input.setCustomValidity("Please enter a valid YouTube video link."); input.reportValidity(); return; }
+  async function loadFromInput(shared,sourceValue=input.value){
+    const raw=String(sourceValue||"").trim(),videoId=raw?parseVideo(raw):"";
+    if(raw&&!validVideoId(videoId)){input.setCustomValidity("Please enter a valid official YouTube video link.");input.reportValidity();return false;}
     input.setCustomValidity("");
-    if(!voice.connected||!voice.roomId||!user) { setStatus("Join a voice channel first."); return; }
-    ownVideoId=id; ownUrl="https://www.youtube.com/watch?v="+id; ownShared=shared;
-    ownTile?.screen?.querySelector(".dl-watch-tile-empty")?.remove();
-    ownPlaybackPosition=0; ownPlaybackStartedAt=0; ownPlaybackAction="pause";
-    if(!ownTile) mountOwnTile();
-    ownTile.title.textContent="Your Watch Lounge";
-    syncOwnControlsForViewport();
-    ownTile.tile.querySelector("small").textContent=shared?"Shared with voice channel":"Only visible to you";
-    mountOwnTile();
-    const loadButtons = [$("dlWatchLoad"), $("dlWatchLoadPersonal")];
-    loadButtons.forEach(button => { button.disabled = true; button.setAttribute("aria-busy", "true"); });
-    try {
-      await buildOwnPlayer(id,false,0);
-      // Shared Video remains independent from personal/shared YouTube launch cards.
-      if(shared) {
-        const published = await publishOwnState("pause");
-        if (published) setStatus("Your video is ready and shared with everyone. Press Play when you want to start.");
-      } else {
-        // Personal playback never creates a shared video document.
-        try {
-          await deleteDoc(doc(db,"voiceRooms",voice.roomId,"watch","state","videos",user.uid));
-        } catch(error) {
-          console.warn("Could not clear previous shared video:",error);
-          setStatus("Your personal video is playing, but an older shared card could not be removed.");
-          return;
-        }
-        setStatus("Your personal video is ready. Press Play when you want to start.");
-      }
-      updateOwnControlLabels();
-      return true;
-    } catch(error) {
-      console.error("Watch video load failed:", error);
-      setStatus(error?.message || "The video could not be loaded. Please try another YouTube link.");
-      return false;
-    } finally {
-      loadButtons.forEach(button => { button.disabled = false; button.removeAttribute("aria-busy"); });
-    }
+    const ok=await deployActivityLink("shared-video",Boolean(shared),videoId?{videoId,title:"Shared Video link"}:null);
+    if(ok){ownShared=Boolean(shared);const data=findActivity(activityId(user.uid,"shared-video",ownShared));ownVideoId=data?.videoId||null;ownUrl=ownVideoId?youtubeOfficialUrl(ownVideoId):"";}
+    return ok;
   }
   $("dlWatchLoad").addEventListener("click",()=>loadFromInput(true));
   $("dlWatchLoadPersonal").addEventListener("click",()=>loadFromInput(false));
@@ -1566,21 +904,15 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
     const active=overlay.classList.toggle("dl-watch-theater-mode");
     $("dlWatchTheater").textContent=active?"Exit theater mode":"Theater mode";
   });
-  $("dlWatchReload").addEventListener("click",async()=>{
-    if(!ownVideoId) { setStatus("Load your video first."); return; }
-    try {
-      await buildOwnPlayer(ownVideoId,true,0);
-      ownPlaybackPosition=0; ownPlaybackStartedAt=Date.now(); ownPlaybackAction="play";
-      updateOwnControlLabels();
-      if(ownShared) await publishOwnState("play");
-    } catch(error) {
-      console.error("Watch video reload failed:", error);
-      setStatus(error?.message || "The video could not be reloaded.");
-    }
+  $("dlWatchReload").addEventListener("click",()=>{
+    const data=user?.uid?findActivity(activityId(user.uid,"shared-video",ownShared)):null;
+    if(!data?.videoId){setStatus("Select a Shared Video link first.");return;}
+    window.open(youtubeOfficialUrl(data.videoId),"_blank","noopener,noreferrer");
   });
   $("dlWatchClear").addEventListener("click",async()=>{
-    if(ownShared&&user&&voice.roomId) try { await deleteDoc(doc(db,"voiceRooms",voice.roomId,"watch","state","videos",user.uid)); } catch(error) { console.error(error); }
-    removeOwnTile(); ownControls=null; setStatus("Your video card was removed.");
+    const id=user?.uid?activityId(user.uid,"shared-video",ownShared):null,data=id?findActivity(id):null;
+    if(!data){setStatus("No selected Shared Video card to remove.");return;}
+    if(await removeActivity(id,data)){ownVideoId=null;ownUrl="";}
   });
 
   renderWatchQueue();

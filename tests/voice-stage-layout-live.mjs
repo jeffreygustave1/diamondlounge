@@ -4,8 +4,8 @@ const root="https://diamond-lounge.pages.dev";
 let html, script, layout, watch;
 for(let i=0;i<30;i++){
  try{
-  [html,script,layout,watch]=await Promise.all(["/dashboard?layoutcheck="+Date.now(),"/script.js?v=352","/voice-stage-layout.js?v=9","/watch-feature-youtube-v1.js?layout=8"].map(url=>fetch(root+url,{cache:"no-store"}).then(r=>r.text())));
-  if(html.includes("script.js?v=352")&&html.includes("voice-stage-layout.js?v=9")&&html.includes("watch-feature-youtube-v1.js?layout=8")&&html.includes("voice-dock-fix.css?v=28")&&script.includes("if (serverView && !serverView.hidden)")&&layout.includes("layoutCardInternals")&&watch.includes("One title belongs in the header"))break;
+  [html,script,layout,watch]=await Promise.all(["/dashboard?layoutcheck="+Date.now(),"/script.js?v=353","/voice-stage-layout.js?v=9","/watch-feature-youtube-v1.js?layout=9"].map(url=>fetch(root+url,{cache:"no-store"}).then(r=>r.text())));
+  if(html.includes("script.js?v=353")&&html.includes("voice-stage-layout.js?v=9")&&html.includes("watch-feature-youtube-v1.js?layout=9")&&html.includes("voice-dock-fix.css?v=28")&&script.includes("if (serverView && !serverView.hidden)")&&layout.includes("layoutCardInternals")&&watch.includes("One title belongs in the header"))break;
  }catch{}
  if(i===29)throw Error("Production layout release not available");
  await new Promise(r=>setTimeout(r,4000));
@@ -71,7 +71,7 @@ for(const viewport of cases){
   call.append(stage);if(mobile){const dock=document.createElement("div");dock.className="dl-mobile-voice-panel";dock.dataset.fixtureDock="1";dock.textContent="Synthetic voice controls";dock.style.setProperty("height","110px","important");call.append(dock);}host.replaceChildren(call);
  },{mobile});
  await page.addScriptTag({content:layout});
- const make=watch.slice(watch.indexOf("  function makeTile("),watch.indexOf("  function postYouTubeCommand("));const sizing=watch.slice(watch.indexOf("  function applyResponsiveWatchTileSizing("),watch.indexOf("  function syncResponsiveWatchTileSizing("));
+ const make=watch.slice(watch.indexOf("  function makeTile("),watch.indexOf("  function attachWatchLinkCardMenu("));const sizing=watch.slice(watch.indexOf("  function applyResponsiveWatchTileSizing("),watch.indexOf("  function syncResponsiveWatchTileSizing("));
  await page.addScriptTag({content:make+"\n"+sizing+"\nwindow.__watchOpens=0;function show(){window.__watchOpens++}window.__watchFixture={makeTile,applyResponsiveWatchTileSizing};"});
  await page.evaluate(()=>{
   const stage=document.querySelector("#createdServerVoiceStage");

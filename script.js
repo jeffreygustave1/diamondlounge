@@ -5032,6 +5032,9 @@ function returnToActiveVoiceChat() {
     }
 }
 
+// Watch deployment reveals the current connected call without rejoining it.
+window.diamondReturnToActiveVoiceChat=returnToActiveVoiceChat;
+
 function updateCreatedServerVoiceUI(state = window.diamondVoiceControls?.getState?.() || {}) {
     const panel = document.getElementById("mainVoiceConnectionPanel");
     const panelState = document.getElementById("mainVoiceConnectionState");
