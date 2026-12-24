@@ -622,8 +622,8 @@ body.auth-page {
 .landing-support-form input { flex:1;min-width:0;height:42px;padding:0 14px;border:1px solid rgba(215,185,123,.23);border-radius:22px;outline:none;background:rgba(255,255,255,.055);color:#f3ecdf;font-size:12px; }
 .landing-support-form input:focus { border-color:rgba(225,201,143,.7);box-shadow:0 0 0 3px rgba(199,169,107,.1); }
 .landing-support-form input::placeholder { color:rgba(228,216,193,.45); }
-.landing-support-form button { flex:0 0 42px;width:42px;height:42px;border:1px solid rgba(238,216,172,.5);border-radius:50%;background:linear-gradient(135deg,#e3cc98,#b18e53);color:#211a10;font-size:17px;cursor:pointer; }
-.landing-support-form button:disabled { opacity:.55;cursor:wait; }
+.landing-support-form > button { flex:0 0 42px;width:42px;height:42px;border:1px solid rgba(238,216,172,.5);border-radius:50%;background:linear-gradient(135deg,#e3cc98,#b18e53);color:#211a10;font-size:17px;cursor:pointer; }
+.landing-support-form > button:disabled { opacity:.55;cursor:wait; }
 .landing-support-footnote { flex:0 0 auto;padding:0 14px 10px;color:rgba(220,207,182,.5);font-size:8px;text-align:center; }
 .landing-footer a { color:#d5b879;text-decoration:none;transition:color .18s,text-shadow .18s; }
 .landing-footer a:hover { color:#f2dfb2;text-shadow:0 0 10px rgba(199,169,107,.22); }
