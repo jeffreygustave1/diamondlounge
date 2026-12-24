@@ -672,3 +672,8 @@ body.auth-page {
 /* Shared message action controls sit below the actual user bubble, not inside its text. */
 .landing-support-user-stack{display:flex;flex-direction:column;align-items:flex-end;gap:4px;max-width:88%;min-width:0;}
 .landing-support-user-stack>.landing-support-message{max-width:100%;}
+
+/* Auth uses the original Lounge animation's existing optical crop: 44 frames,
+   actual art 95×59 inside a 107×107 transparent canvas instead of 500×316.
+   Fit that art inside the finite 34/40px slot without old 6× transforms. */
+.auth-page .auth-brand > img.auth-brand-gem[src*="diamond-favicon.gif"]{object-fit:contain!important;transform:none!important;filter:none!important;flex:none;}
