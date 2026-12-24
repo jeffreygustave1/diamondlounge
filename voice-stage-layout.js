@@ -17,11 +17,20 @@
         element.style.setProperty(property, value, "important");
     }
   };
+  function setHost(record,element,declarations){if(!record||!element)return;let saved=record.hostStyles.get(element);if(!saved){saved=new Map();record.hostStyles.set(element,saved);}for(const k of Object.keys(declarations))if(!saved.has(k))saved.set(k,[element.style.getPropertyValue(k),element.style.getPropertyPriority(k)]);set(element,declarations);}
+  function restoreHost(record){for(const [element,saved] of record.hostStyles){for(const [key,[value,priority]] of saved){if(value)element.style.setProperty(key,value,priority);else element.style.removeProperty(key);}}record.hostStyles.clear();}
   const exposed = card => !card.hidden && !card.closest("[hidden]");
   function layout(stage) {
-    if (!stage.isConnected || !stage.getClientRects().length) return;
+    const record=stages.get(stage);
+    if (!stage.isConnected || !stage.getClientRects().length) {if(record)restoreHost(record);return;}
     const mobile = matchMedia("(max-width:900px)").matches;
     const touchTablet=matchMedia("(pointer:coarse) and (hover:none)").matches;
+    const call=stage.closest(".created-server-voice-call");
+    const host=stage.closest("#createdServerMessages,#loungeVoiceCallView")||call?.parentElement;
+    // Scope these flow overrides to the mounted voice call; they are restored
+    // when the call is hidden/removed so text channel scrolling is untouched.
+    const flow={"display":"flex","flex-direction":"column","justify-content":"flex-start","align-items":"stretch","min-height":"0px","max-height":"none","overflow":"hidden","flex":"1 1 0%"};
+    setHost(record,host,flow);setHost(record,call,{...flow,"width":"100%","min-width":"0px"});
     set(stage, {
       "display":"grid","position":"relative","inset":"auto","transform":"none","translate":"none",
       "grid-auto-flow":"row","grid-template-rows":"none","grid-auto-rows":"max-content","grid-auto-columns":"auto",
@@ -39,8 +48,13 @@
     // the compact footprint (including a 1920×1080 laptop/monitor).
     const viewport=window.visualViewport;
     const viewportHeight=viewport&&Math.abs(viewport.scale-1)<.01?viewport.height:window.innerHeight;
-    const host=stage.closest("#createdServerMessages,#loungeVoiceCallView")||stage.parentElement;
-    const roomHeight=Math.max(0,viewportHeight-Math.max(0,host?.getBoundingClientRect().top||0)-8);
+    const stageTop=Math.max(0,stage.getBoundingClientRect().top,host?.getBoundingClientRect().top||0);
+    let bottom=viewportHeight-8;
+    const mobileDock=call?.querySelector(".dl-mobile-voice-panel");
+    if(mobile&&mobileDock&&mobileDock.getClientRects().length){const dock=mobileDock.getBoundingClientRect();if(dock.top>stageTop+100&&dock.bottom<=viewportHeight+12)bottom=Math.min(bottom,dock.top-8);}
+    const inlineControls=call?[...call.children].filter(el=>el!==stage&&!el.hidden&&el.getClientRects().length&&!["absolute","fixed"].includes(getComputedStyle(el).position)).reduce((sum,el)=>sum+el.getBoundingClientRect().height,0):0;
+    const roomHeight=Math.max(120,Math.round(bottom-stageTop-inlineControls));
+    set(stage,{"height":roomHeight+"px","max-height":roomHeight+"px","flex":"0 0 auto","align-self":"stretch"});
     const small=mobile||available<340;
     const wide=!small&&!touchTablet&&available>=3*467+2*12&&roomHeight>=900+293+12;
     const laptop=!mobile&&!wide&&!touchTablet;
@@ -51,7 +65,10 @@
     // even when fixed compact grid tracks leave trailing space. Prefer 16:9
     // height and reserve a normal row where the viewport permits; scroll if
     // more participants are present. Large stage retains the accepted 900px.
-    const featuredHeight=wide?900:Math.max(1,Math.min(Math.round(available*9/16),Math.max(220,Math.round(roomHeight-normalHeight-gap-16))));
+    const cards = [...stage.children].filter(card=>card.matches(CARD));
+    const normalCards=cards.filter(card=>!card.hidden&&!card.classList.contains("dl-media-expanded")&&!card.classList.contains("dl-screen-share-expanded")).length;
+    const reserve=normalCards?normalHeight+gap:0;
+    const featuredHeight=wide?900:Math.max(160,Math.round(roomHeight-reserve-32));
     const size=small?"small":wide?"large":"compact";if(stage.dataset.voiceSize!==size)stage.dataset.voiceSize=size;
     set(stage,{"gap":gap+"px"});
     const cols = Math.max(1,Math.floor((available+gap)/(normalWidth+gap)));
@@ -63,19 +80,18 @@
       if (!nested) set(layer,{"display":"none"});
       else set(layer,{"display":"contents","position":"static"});
     }
-    const cards = [...stage.children].filter(card=>card.matches(CARD));
     for (const card of cards) {
       if (card.hidden) { set(card,{"display":"none"}); continue; }
       const expanded = card.classList.contains("dl-media-expanded") || card.classList.contains("dl-screen-share-expanded");
       const w = (expanded ? available : Math.min(normalWidth,available))+"px";
-      const h = expanded ? small ? "auto" : featuredHeight+"px" : normalHeight+"px";
+      const h = (expanded ? featuredHeight : normalHeight)+"px";
       set(card,{
         "display":"flex","position":"relative","inset":"auto","top":"auto","right":"auto","bottom":"auto","left":"auto",
         "transform":"none","translate":"none","float":"none","clear":"none","box-sizing":"border-box",
         "grid-column":expanded?"1 / -1":"auto","grid-row":"auto",
         "width":w,"min-width":"0px","max-width":expanded?"none":"100%","height":h,
-        "min-height":expanded&&small?"0px":h,"max-height":expanded&&small?"none":h,
-        "aspect-ratio":expanded&&small?"16 / 9":"auto","flex":"0 0 auto",
+        "min-height":h,"max-height":h,
+        "aspect-ratio":"auto","flex":"0 0 auto",
         "order":expanded?"-100":card.classList.contains("dl-card-pinned")?"-1":"0",
         "align-self":"start","justify-self":expanded?"stretch":"start","margin":"0px","overflow":"hidden"
       });
@@ -87,7 +103,7 @@
     requestAnimationFrame(() => {
       queued = false;
       for (const [stage, item] of stages) {
-        if (!stage.isConnected) { item.stop(); stages.delete(stage); }
+        if (!stage.isConnected) { restoreHost(item);item.stop(); stages.delete(stage); }
         else layout(stage);
       }
     });
@@ -100,10 +116,10 @@
     });
     observer.observe(stage,{childList:true,subtree:true,attributes:true,attributeFilter:["style","hidden","class"]});
     const resize = new ResizeObserver(schedule); resize.observe(stage);
-    stages.set(stage,{stop:()=>{observer.disconnect();resize.disconnect();}});
+    stages.set(stage,{hostStyles:new Map(),stop:()=>{observer.disconnect();resize.disconnect();}});
     schedule();
   }
-  const discover = () => document.querySelectorAll(STAGE).forEach(observe);
+  const discover = () => {document.querySelectorAll(STAGE).forEach(observe);if(stages.size)schedule();};
   new MutationObserver(discover).observe(document.body,{childList:true,subtree:true});
   window.addEventListener("diamond-voice-stage", e=>{if(e.detail?.stage?.matches(STAGE))observe(e.detail.stage);});
   window.addEventListener("diamond-media-expanded-change",schedule);
