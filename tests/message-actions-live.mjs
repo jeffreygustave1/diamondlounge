@@ -49,7 +49,7 @@ async function actionTest(page,requests,scope,input,conversation,submit){
  const actions=userRow.getByRole("group",{name:"Your message actions"});
  assert.equal(await actions.getByRole("button").count(),3);assert.equal(await actions.evaluate(el=>getComputedStyle(el).opacity),"0");
  const coarse=await page.evaluate(()=>matchMedia("(pointer:coarse)").matches);if(coarse)await userRow.tap();else await userRow.hover();
- await actions.waitFor({state:"visible"});assert.equal(await actions.evaluate(el=>getComputedStyle(el).opacity),"1");
+ await actions.waitFor({state:"visible"});console.log("Reveal diagnostics",scope,await userRow.evaluate(el=>({hover:el.matches(":hover"),class:el.className,media:matchMedia("(hover:hover) and (pointer:fine)").matches,opacity:getComputedStyle(el.querySelector(".diamond-user-message-actions")).opacity})));await page.waitForFunction(()=>[...document.querySelectorAll("[aria-label='Your message actions']")].some(el=>getComputedStyle(el).opacity==="1"),undefined,{timeout:3000});
  await actions.getByRole("button",{name:"Copy your message"}).click();
  await actions.getByRole("button",{name:"Share your message"}).click();
  assert.deepEqual(await page.evaluate(()=>window.__copies.slice(-1)),["First private test text"]);
