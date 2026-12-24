@@ -27,6 +27,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="DIAMOND">
 <link rel="stylesheet" href="https://diamondchat.pages.dev/diamond-gif-fit.css?v=20261224.5">
+<link rel="stylesheet" href="https://diamondchat.pages.dev/diamond-composer.css">
+<link rel="stylesheet" href="/lounge-composer-layout.css">
 </head>
 <body>
     <div class="dashboard">
@@ -624,7 +626,8 @@
       <div id="supportBotChat" class="messages dm-messages support-bot-chat" aria-live="polite" aria-label="Diamond conversation"></div>
       <footer class="support-bot-footer"><span>Diamond Support · Never share passwords or verification codes.</span><button type="button" id="supportBotReset">Restart</button></footer>
       <div id="supportBotChoices" class="support-bot-choices"></div>
-      <form id="supportBotForm" class="message-box dm-message-box glass-surface support-bot-input-row"><input id="supportBotInput" type="text" maxlength="1000" autocomplete="off" placeholder="Message Diamond..." aria-label="Message Diamond"></form>
+      <p id="supportBotComposerStatus" class="diamond-composer-status" role="status" aria-live="polite"></p>
+       <form id="supportBotForm" class="message-box dm-message-box glass-surface support-bot-input-row" data-lounge-composer-host><textarea id="supportBotInput" rows="1" maxlength="1000" autocomplete="off" placeholder="Message Diamond..." aria-label="Message Diamond"></textarea><div data-lounge-composer-slot></div></form>
     </section>
 
             <div id="remoteVideoGrid" class="remote-video-grid"></div>
@@ -648,8 +651,9 @@
         </details>
         <div class="dl-ai-assistant-conversation" id="diamondAssistantConversation" aria-live="polite"><p class="dl-ai-line dl-ai-reply">Hi! I’m DIAMOND, your DiamondChat assistant. Ask me anything or use Lounge commands.</p></div>
         <div class="dl-ai-assistant-status" id="diamondAssistantStatus" role="status" aria-live="polite"></div>
-        <form id="diamondAssistantTextForm" class="dl-ai-assistant-text-form">
-            <input id="diamondAssistantText" type="text" maxlength="500" autocomplete="off" enterkeyhint="send" placeholder="Type a message and press return…" aria-label="Type a message">
+        <p id="diamondAssistantComposerStatus" class="diamond-composer-status" role="status" aria-live="polite"></p>
+        <form id="diamondAssistantTextForm" class="dl-ai-assistant-text-form" data-lounge-composer-host>
+            <textarea id="diamondAssistantText" rows="1" maxlength="500" autocomplete="off" enterkeyhint="send" placeholder="Type a message and press return…" aria-label="Type a message"></textarea><div data-lounge-composer-slot></div>
         </form>
         
         <div class="dl-ai-assistant-tools-scroll" aria-label="DIAMOND tools and settings">
@@ -1136,12 +1140,15 @@
 <script type="module" src="shared-apps.js?v=5"></script>
     <script src="https://diamondchat.pages.dev/diamond-message-actions.js" defer></script>
     <script src="/lounge-conversation-branches.js" defer></script>
-    <script type="module" src="supportbot.js?v=31"></script>
+    <script src="https://diamondchat.pages.dev/diamond-voice-composer.js" defer></script>
+    <script src="https://diamondchat.pages.dev/diamond-composer.js" defer></script>
+    <script src="/lounge-composer-adapter.js" defer></script>
+    <script type="module" src="supportbot.js?v=32"></script>
 <script type="module" src="dm-call.js?v=17"></script>
 <script type="module" src="voice.js?v=142"></script>
 <script defer src="/voice-stage-layout.js?v=3"></script>
 <script src="/vendor/gif.js?v=1"></script>
-<script type="module" src="assistant.js?v=36"></script>
+<script type="module" src="assistant.js?v=37"></script>
 <script type="module" src="social-apps.js?v=8"></script>
 <script type="module" src="mobile-nav.js?v=3"></script>
 <script src="https://diamondchat.pages.dev/diamond-watchdog.js"></script>
