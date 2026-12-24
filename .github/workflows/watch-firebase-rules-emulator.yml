@@ -1,0 +1,27 @@
+name: Watch Firestore rules emulator (local demo project only)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - firestore.rules
+      - tests/watch-firestore-rules-emulator.mjs
+      - .github/workflows/watch-firebase-rules-emulator.yml
+permissions:
+  contents: read
+jobs:
+  emulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm install --no-save firebase-tools @firebase/rules-unit-testing firebase
+      - name: Run synthetic Watch permissions on isolated local emulator
+        run: npx firebase emulators:exec --only firestore --project demo-diamond-watch-rules "node --test tests/watch-firestore-rules-emulator.mjs"
