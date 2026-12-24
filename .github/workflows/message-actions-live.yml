@@ -1,0 +1,51 @@
+name: Diamond message actions and animated logo audit
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "tests/message-actions-live.mjs"
+      - ".github/workflows/message-actions-live.yml"
+      - "tests/loung-gif-optical-audit.py"
+permissions:
+  contents: read
+jobs:
+  message-actions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          node --check tests/message-actions-live.mjs
+          node --input-type=module --check < assistant.js
+          node --input-type=module --check < supportbot.js
+          node --input-type=module --check < landing-support.js
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - run: node tests/message-actions-live.mjs
+  logo-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          pip install pillow
+          python3 - <<'PY'
+          from PIL import Image, ImageSequence
+          from pathlib import Path
+          for path in sorted(Path(".").glob("*.gif")):
+              try:
+                  im=Image.open(path)
+                  boxes=[frame.convert("RGBA").getchannel("A").getbbox() for frame in ImageSequence.Iterator(im)]
+                  boxes=[b for b in boxes if b]
+                  bounds=[min(b[0] for b in boxes),min(b[1] for b in boxes),max(b[2] for b in boxes),max(b[3] for b in boxes)]
+                  print(path, "canvas", im.size, "frames",len(boxes),"all-frame-alpha",bounds)
+              except Exception as exc:
+                  print(path, "failed",type(exc).__name__)
+          PY
