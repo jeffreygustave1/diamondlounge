@@ -803,8 +803,10 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
       const search=document.createElement("button");search.type="button";search.textContent="Search";form.append(field,search);
       const results=document.createElement("a");results.className="dl-watch-load dl-watch-launch-result";results.target="_blank";results.rel="noopener noreferrer";results.hidden=true;results.style.setProperty("display","none","important");
       const note=document.createElement("p");note.className="dl-watch-link-note";note.setAttribute("role","status");note.textContent="Opens the official source. Link only, not synchronized playback.";
-      wrapper.append(visual,launch,form,results,note);card.screen.append(wrapper);
-      entry={...card,uid:data.uid,sourceType:data.sourceType,data,launch,note,field,results,roomId,wrapper};
+      const surface=document.createElement("div");surface.className="dl-watch-launch-surface";
+      const controls=document.createElement("div");controls.className="dl-watch-launch-controls";controls.append(launch,form,results,note);
+      surface.append(visual,controls);wrapper.append(surface);card.screen.append(wrapper);
+      entry={...card,uid:data.uid,sourceType:data.sourceType,data,launch,note,field,results,roomId,wrapper,controls};
       activityCards.set(id,entry);
       const showResult=(url,label,scroll=true)=>{results.href=url;results.textContent=label;results.hidden=false;results.style.setProperty("display","block","important");if(scroll)results.scrollIntoView({block:"nearest",inline:"nearest"});};
       const hideResult=()=>{results.hidden=true;results.style.setProperty("display","none","important");};
@@ -838,7 +840,7 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
       search.addEventListener("pointerup",event=>{const start=pressed;pressed=null;if(start&&event.pointerId===start.id&&Math.hypot(event.clientX-start.x,event.clientY-start.y)<8){lastPointerAction=performance.now();void runSearch(event);}});
       search.addEventListener("click",event=>{if(event.detail>0&&performance.now()-lastPointerAction<700){event.preventDefault();event.stopPropagation();return;}void runSearch(event);});
       form.addEventListener("submit",runSearch);
-      if(owner){const stop=document.createElement("button");stop.type="button";stop.className="dl-watch-load dl-watch-load-personal dl-watch-launch-stop";stop.addEventListener("click",async event=>{event.preventDefault();event.stopPropagation();stop.disabled=true;try{await removeActivity(id,entry.data,entry.roomId);}finally{stop.disabled=false;}});wrapper.append(stop);entry.stop=stop;}
+      if(owner){const stop=document.createElement("button");stop.type="button";stop.className="dl-watch-load dl-watch-load-personal dl-watch-launch-stop";stop.addEventListener("click",async event=>{event.preventDefault();event.stopPropagation();stop.disabled=true;try{await removeActivity(id,entry.data,entry.roomId);}finally{stop.disabled=false;}});controls.append(stop);entry.stop=stop;}
       wrapper.addEventListener("pointerdown",event=>event.stopPropagation());wrapper.addEventListener("click",event=>event.stopPropagation());wrapper.addEventListener("touchstart",event=>event.stopPropagation(),{passive:true});
       attachWatchLinkCardMenu(card);
     }
@@ -850,7 +852,7 @@ import { doc, collection, setDoc, addDoc, deleteDoc, updateDoc, arrayUnion, onSn
     entry.wrapper.classList.toggle("dl-watch-pending",Boolean(data.pendingShare));
     if(entry.stop)entry.stop.textContent=data.localOnly?"Remove my card":"Stop sharing";
     entry.note.textContent=data.pendingShare?"Choose a link before this card is shared.":"Opens the official source. Link only, not synchronized playback.";
-    if(data.pendingShare&&entry.wrapper.firstElementChild!==entry.note)entry.wrapper.prepend(entry.note);
+    if(data.pendingShare&&entry.controls.firstElementChild!==entry.note)entry.controls.prepend(entry.note);
     else if(!data.pendingShare&&entry.note.previousElementSibling!==entry.results)entry.results.insertAdjacentElement("afterend",entry.note);
     if(entry.tile.parentElement!==stage)stage.append(entry.tile);
     attachWatchLinkCardMenu(entry);applyResponsiveWatchTileSizing(entry.tile);
