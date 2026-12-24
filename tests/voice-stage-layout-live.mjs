@@ -96,7 +96,15 @@ for(const viewport of cases){
  await page.locator('[data-fixture-card="2"]').evaluate(el=>el.classList.remove("dl-media-expanded"));
  await page.waitForFunction(()=>document.querySelector('[data-fixture-card="2"]').style.gridColumn==="auto");
  verify(await measure());
-
+ // Each direct member, Watch, screen-share and social tile uses the same featured geometry.
+ for(const index of [0,1,3,4,5]){
+  const tile=page.locator('[data-fixture-card="'+index+'"]');
+  await tile.evaluate(el=>el.classList.add("dl-media-expanded"));
+  await page.waitForFunction(i=>document.querySelector('[data-fixture-card="'+i+'"]').style.gridColumn==="1 / -1",index);
+  const expanded=await measure();verify(expanded,index);assert.ok(Math.abs(expanded[index].w-featured.available)<=1);
+  await tile.evaluate(el=>el.classList.remove("dl-media-expanded"));
+  await page.waitForFunction(i=>document.querySelector('[data-fixture-card="'+i+'"]').style.gridColumn==="auto",index);
+ }
  // Exercise every visible native scroll surface without changing overflow rules.
  const scrollStyles=await page.evaluate(()=>[...document.querySelectorAll("*")].filter(el=>el.getClientRects().length&&((el.scrollHeight>el.clientHeight+2&&["auto","scroll"].includes(getComputedStyle(el).overflowY))||(el.scrollWidth>el.clientWidth+2&&["auto","scroll"].includes(getComputedStyle(el).overflowX)))).map(el=>({id:el.id||el.className,width:getComputedStyle(el).scrollbarWidth,pseudo:getComputedStyle(el,"::-webkit-scrollbar").display})));
  const knownStyles=await page.evaluate(()=>[...document.querySelectorAll("#channelsSidebar,#loungeSidebar,#dmSidebar,.created-server-channel-panel,.created-server-channel-tree,.created-server-messages,#createdServerVoiceStage,#supportBotChat,#diamondAssistantConversation")].map(el=>({id:el.id||el.className,width:getComputedStyle(el).scrollbarWidth,pseudo:getComputedStyle(el,"::-webkit-scrollbar").display})));for(const el of [...scrollStyles,...knownStyles]){assert.equal(el.width,"none",JSON.stringify(el));assert.equal(el.pseudo,"none",JSON.stringify(el));}
