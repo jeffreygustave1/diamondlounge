@@ -19,11 +19,15 @@ jobs:
         with:
           project_id: diamond-lounge-7caf6
           credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          token_format: access_token
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save google-auth-library
       - name: Compare active rules source with restored repository path
-        env:
-          READBACK_TOKEN: ${{ steps.google.outputs.access_token }}
         run: |
+          READBACK_TOKEN=$(node --input-type=module -e "import { GoogleAuth } from 'google-auth-library'; const auth = new GoogleAuth({scopes:['https://www.googleapis.com/auth/cloud-platform']}); console.log(await auth.getAccessToken());")
+          echo "::add-mask::$READBACK_TOKEN"
+          export READBACK_TOKEN
           python3 - <<'PY'
           import os, json, hashlib, pathlib, time, urllib.request
           project = "diamond-lounge-7caf6"
