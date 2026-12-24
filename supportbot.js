@@ -12,7 +12,7 @@ const DIAMOND_REPAIR_PATHS = new Set([
 ]);
 import { auth, db } from "./firebase.js";
 import { doc as firestoreDoc, getDoc, setDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
-const DIAMOND_SUPPORT_SYSTEM = `You are DiamondChat, a code-aware diagnostic and repair-proposal agent for DIAMOND LOUNGE.
+const DIAMOND_SUPPORT_SYSTEM = `You are Diamond, the original DiamondChat assistant, a code-aware diagnostic and repair-proposal agent for DIAMOND LOUNGE.
 
 Analyze supplied repository excerpts and browser diagnostics before answering. Cross-reference files/functions where possible. For scan requests, inspect the supplied files for mismatched DOM IDs, event wiring, imports, undefined symbols, async/error handling, Firebase permission/data mismatches, UI state bugs, and security risks. Treat the repository snapshot status report as authoritative about which files were retrieved, failed, omitted, or truncated; never describe the snapshot as comprehensive when files are missing or truncated. Explain the coverage limits.
 
@@ -263,7 +263,7 @@ function bubble(text,kind="bot",sources=[],toolsUsed=[]){
    }catch(error){button.textContent="Copy failed";setTimeout(()=>{button.textContent="Copy";},1800);}
   });
   actionButton("Share",async event=>{
-   const button=event.currentTarget;const payload={title:"DiamondChat",text:message.textContent};
+   const button=event.currentTarget;const payload={title:"Diamond",text:message.textContent};
    try{
     if(navigator.share)await navigator.share(payload);
     else{await copyText(payload.text);button.textContent="Copied to share";}
@@ -442,7 +442,7 @@ async function send(message){
  if(sendButton)sendButton.disabled=true;
  input.disabled=true;
  choices.replaceChildren();
- bubble("DiamondChat is thinking…","bot");
+ bubble("Diamond is thinking…","bot");
  const thinking=chat.lastElementChild;
  try{
   // Explicit owner memory commands remain local; ordinary chat never attaches project memory.
@@ -494,7 +494,7 @@ async function send(message){
   if(!appRequest){sharedHistory.push({role:"user",content:value},{role:"assistant",content:rawAnswer});sharedHistory=sharedHistory.slice(-8);}
  }catch(error){
   thinking.remove();
-  bubble("I couldn't reach DiamondChat just now. "+(error.message||"Request failed.")+" Your issue hasn't been diagnosed yet. Please try sending your message again in a moment.","bot");
+  bubble("I couldn't connect just now. "+(error.message||"Request failed.")+" Your issue hasn't been diagnosed yet. Please try sending your message again in a moment.","bot");
  }finally{
   busy=false;
   input.disabled=false;
@@ -509,7 +509,7 @@ function start(force=false){
  if(supportConversationStarted&&!force)return;
  supportConversationStarted=true;
  chat.replaceChildren();history=[];sharedHistory=[];
- bubble("Hi! I'm DiamondChat 💎. Ask me anything, or tell me what you need help with in Diamond Lounge.\n\nOwner memory commands: remember: ..., show memory, and forget memory.","bot");
+ bubble("Hi! I'm Diamond 💎. Ask me anything, or tell me what you need help with in Diamond Lounge.\n\nOwner memory commands: remember: ..., show memory, and forget memory.","bot");
  topicButtons();input.value="";
 }
 form?.addEventListener("submit",e=>{e.preventDefault();send(input.value);});
