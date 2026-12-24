@@ -10,14 +10,15 @@
   const stages = new Map();
   let queued = false;
   const LAYOUT_KEY="diamond-lounge-voice-card-layout";
-  function preference(){try{return localStorage.getItem(LAYOUT_KEY)==="compact"?"compact":"auto";}catch{return "auto";}}
+  let sessionPreference="auto";
+  function preference(){try{return localStorage.getItem(LAYOUT_KEY)||sessionPreference;}catch{return sessionPreference;}}
   function hasDesktopControls(){return matchMedia("(min-width:901px) and (pointer:fine)").matches;}
   function addLayoutControl(stage){
     const bar=document.createElement("label");bar.className="dl-voice-layout-switch";bar.style.cssText="flex:0 0 auto;align-self:flex-end;display:flex;align-items:center;gap:7px;padding:2px 5px;color:inherit;font:11px system-ui,sans-serif";
     bar.append(document.createTextNode("Voice layout"));
     const select=document.createElement("select");select.setAttribute("aria-label","Voice card layout");select.style.cssText="font:inherit;color:inherit;background:#191a1e;border:1px solid #ad945f;border-radius:7px;padding:4px 7px";
     for(const [value,label] of [["auto","Automatic"],["compact","Laptop compact"]]){const o=document.createElement("option");o.value=value;o.textContent=label;select.append(o);}select.value=preference();bar.append(select);stage.before(bar);
-    select.addEventListener("change",()=>{try{localStorage.setItem(LAYOUT_KEY,select.value);}catch{};for(const control of document.querySelectorAll(".dl-voice-layout-switch select"))control.value=select.value;schedule();});
+    select.addEventListener("change",()=>{sessionPreference=select.value;try{localStorage.setItem(LAYOUT_KEY,select.value);}catch{};for(const control of document.querySelectorAll(".dl-voice-layout-switch select"))control.value=select.value;schedule();});
     return {bar,select};
   }
   const set = (element, declarations) => {
