@@ -4,7 +4,7 @@ const root="https://diamond-lounge.pages.dev",core="https://diamond-support-ai.j
 for(let i=0;i<35;i++){
  try{
   const [home,dash,shared]=await Promise.all([fetch(root+"/?actions="+Date.now()).then(r=>r.text()),fetch(root+"/dashboard?actions="+Date.now()).then(r=>r.text()),fetch("https://diamondchat.pages.dev/diamond-message-actions.js",{cache:"no-store"}).then(r=>r.text())]);
-  if(home.includes("landing-support.js?v=16")&&dash.includes("assistant.js?v=35")&&dash.includes("supportbot.js?v=30")&&home.includes("diamond-message-actions.js")&&dash.includes("diamond-message-actions.js")&&shared.includes("editMode"))break;
+  if(home.includes("landing-support.js?v=17")&&dash.includes("assistant.js?v=36")&&dash.includes("supportbot.js?v=31")&&home.includes("diamond-message-actions.js")&&dash.includes("diamond-message-actions.js")&&shared.includes("editMode"))break;
  }catch{}
  if(i===34)throw Error("Timed out waiting for exact message action release");
  await new Promise(r=>setTimeout(r,4000));
@@ -21,6 +21,7 @@ async function create(mobile){
  await page.route(core,async route=>{
    if(route.request().method()==="OPTIONS")return route.fulfill({status:204,headers:{"access-control-allow-origin":root,"access-control-allow-methods":"POST, OPTIONS","access-control-allow-headers":"content-type"}});
    const payload=route.request().postDataJSON();requests.push(payload);
+   if(payload.message==="Fail regeneration test")return route.fulfill({status:503,headers:{"access-control-allow-origin":root,"content-type":"application/json"},body:JSON.stringify({error:"Synthetic outage"})});
    await route.fulfill({status:200,headers:{"access-control-allow-origin":root,"content-type":"application/json"},body:JSON.stringify({assistant:"DiamondChat",engine:"diamond-core",version:"synthetic-test",answer:"Diamond reply: "+payload.message})});
  });
  return {context,page,requests};
@@ -47,6 +48,12 @@ async function actionTest(page,requests,scope,input,conversation,submit){
  assert.ok(!JSON.stringify(requests.at(-1).history).includes("First private test text"));assert.ok(!JSON.stringify(requests.at(-1).history).includes("Later private test text"));
  assert.ok(!(await page.locator(scope).innerText()).includes("Later private test text"));
  assert.equal(await page.locator(scope+" .diamond-user-message-actions").count(),1);
+ await page.getByRole("button",{name:"Previous conversation version"}).click();assert.ok((await page.locator(scope).innerText()).includes("Later private test text"));
+ await page.getByRole("button",{name:"Next conversation version"}).click();assert.ok((await page.locator(scope).innerText()).includes("Revised first test text"));
+ await page.locator(scope+" .diamond-user-message-actions").first().getByRole("button",{name:"Edit your message"}).click();
+ const failureEditor=page.getByRole("dialog",{name:"Edit your message"});await failureEditor.getByRole("textbox",{name:"Edited message"}).fill("Fail regeneration test");await failureEditor.getByRole("button",{name:"Regenerate"}).click();
+ await failureEditor.getByText("Diamond could not regenerate. Your original conversation is unchanged.").waitFor();assert.ok((await page.locator(scope).innerText()).includes("Revised first test text"));assert.ok(!(await page.locator(scope).innerText()).includes("Fail regeneration test"));await failureEditor.getByRole("button",{name:"Cancel"}).click();
+ console.log("Original conversation version restored and failed regeneration rolled back",scope);
  const scroll=await page.locator(conversation).evaluate(el=>{
    const style=getComputedStyle(el),f=document.createElement("div");f.style.height="800px";f.style.flex="0 0 800px";el.appendChild(f);let start=el.scrollTop;el.scrollTop=0;el.scrollTop=120;let after=el.scrollTop;f.remove();el.scrollTop=start;
    return {width:style.scrollbarWidth,pseudo:getComputedStyle(el,"::-webkit-scrollbar").display,after,overflow:style.overflowY};});
