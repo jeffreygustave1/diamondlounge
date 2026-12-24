@@ -23,5 +23,5 @@ jobs:
           node --check watchdog-lounge-mount.mjs
           node --check tests/watchdog-lounge-live.mjs
           npm install --no-save playwright
-          npx playwright install --with-deps chromium
+          npx playwright install chromium
       - run: node tests/watchdog-lounge-live.mjs
