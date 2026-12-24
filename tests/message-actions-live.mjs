@@ -4,7 +4,7 @@ const root="https://diamond-lounge.pages.dev",core="https://diamond-support-ai.j
 for(let i=0;i<35;i++){
  try{
   const [home,dash,shared]=await Promise.all([fetch(root+"/?actions="+Date.now()).then(r=>r.text()),fetch(root+"/dashboard?actions="+Date.now()).then(r=>r.text()),fetch("https://diamondchat.pages.dev/diamond-message-actions.js",{cache:"no-store"}).then(r=>r.text())]);
-  if(home.includes("landing-support.js?v=18")&&dash.includes("assistant.js?v=37")&&dash.includes("supportbot.js?v=32")&&dash.includes("voice-dock-fix.css?v=23")&&home.includes("diamond-composer.js")&&home.includes("diamond-message-actions.js")&&dash.includes("diamond-message-actions.js")&&shared.includes("editMode"))break;
+  if(home.includes("landing-support.js?v=18")&&dash.includes("assistant.js?v=38")&&dash.includes("supportbot.js?v=33")&&dash.includes("voice-dock-fix.css?v=26")&&home.includes("diamond-composer.js")&&home.includes("diamond-message-actions.js")&&dash.includes("diamond-message-actions.js")&&shared.includes("editMode"))break;
  }catch{}
  if(i===34)throw Error("Timed out waiting for exact message action release");
  await new Promise(r=>setTimeout(r,4000));
