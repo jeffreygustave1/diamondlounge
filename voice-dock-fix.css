@@ -926,3 +926,41 @@ html body #profileModal .profile-modal-preview img.dl-default-diamond-preview[sr
 }
 html body #myProfilePicture.member-picture.dl-default-diamond-dock{background-size:contain!important;}
 html body .dm-suggestion-avatar img[src*="diamond-favicon.gif"],html body .dm-member-avatar img[src*="diamond-favicon.gif"]{object-fit:contain!important;transform:none!important;}
+
+
+/* Created-server identity is a normal, bounded header in column two now that
+   every viewport uses the same sidebar mount. Do not let the generic native
+   Lounge .workspace-gem 90px styling affect custom server pictures. Keep any
+   banner art behind the community title and never over the server menu. */
+html body .created-server-channel-panel > .created-server-identity {
+  --dl-created-server-icon-size:40px;
+  position:relative!important;isolation:isolate!important;z-index:0!important;
+  display:flex!important;flex-direction:column!important;flex:0 0 auto!important;
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  height:auto!important;max-height:none!important;box-sizing:border-box!important;
+  overflow:hidden!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;
+}
+html body .created-server-channel-panel > .created-server-identity::before,
+html body .created-server-channel-panel > .created-server-identity::after {pointer-events:none!important;z-index:0!important;}
+html body .created-server-channel-panel > .created-server-identity > .workspace-title {
+  display:flex!important;flex-direction:row!important;align-items:center!important;gap:9px!important;
+  position:relative!important;z-index:1!important;flex:0 0 auto!important;
+  width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;min-height:var(--dl-created-server-icon-size)!important;
+  overflow:hidden!important;box-sizing:border-box!important;transform:none!important;
+}
+html body .created-server-channel-panel > .created-server-identity > .workspace-title > #createdServerIdentityIcon {
+  display:block!important;position:static!important;inset:auto!important;transform:none!important;translate:none!important;filter:none!important;
+  flex:0 0 var(--dl-created-server-icon-size)!important;width:var(--dl-created-server-icon-size)!important;height:var(--dl-created-server-icon-size)!important;
+  min-width:var(--dl-created-server-icon-size)!important;max-width:var(--dl-created-server-icon-size)!important;
+  min-height:var(--dl-created-server-icon-size)!important;max-height:var(--dl-created-server-icon-size)!important;
+  object-fit:cover!important;object-position:center!important;border-radius:7px!important;overflow:hidden!important;pointer-events:none!important;
+}
+html body .created-server-channel-panel > .created-server-identity > .workspace-title > #createdServerIdentityIcon[src*="diamond-favicon.gif"] {object-fit:contain!important;}
+html body .created-server-channel-panel > .created-server-identity > .workspace-title > h1 {
+  position:relative!important;z-index:1!important;flex:1 1 0%!important;min-width:0!important;max-width:100%!important;
+  white-space:normal!important;overflow-wrap:anywhere!important;overflow:hidden!important;margin:0!important;
+}
+html body .created-server-channel-panel > .created-server-identity > .eyebrow,
+html body .created-server-channel-panel > .created-server-identity > .created-server-identity-visibility {position:relative!important;z-index:1!important;flex:0 0 auto!important;max-width:100%!important;overflow-wrap:anywhere!important;}
+html body .created-server-channel-panel > .created-server-dropdown {position:relative!important;z-index:5!important;flex:0 0 auto!important;}
+@media(max-width:900px){html body .created-server-channel-panel > .created-server-identity{--dl-created-server-icon-size:27px;}}
