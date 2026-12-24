@@ -1039,3 +1039,7 @@ html body form.dl-discord-composer>.dl-composer-tools[data-diamond-composer]{ord
 html body form.dl-discord-composer>button[type="submit"][hidden]{display:none!important;}
 @media(max-width:900px){html body form.dl-discord-composer>input[type="text"]{font-size:16px!important;}}
 @media(min-width:901px){[data-dl-watch-empty-open]{display:none!important;}}
+
+/* Voice-only mobile views keep their original hidden text composer; the
+   standalone call-control reveal handle remains unobstructed at the bottom. */
+@media(max-width:900px){html body #loungeView.is-voice-call > #messageForm,html body #createdServerMessages.is-voice-call-view ~ #createdServerMessageForm{display:none!important;}}
