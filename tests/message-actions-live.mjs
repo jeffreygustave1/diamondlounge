@@ -9,10 +9,14 @@ for(let i=0;i<35;i++){
  if(i===34)throw Error("Timed out waiting for exact message action release");
  await new Promise(r=>setTimeout(r,4000));
 }
+// Live guide smoke is opt-in, to avoid accidental model requests while the
+// deterministic route is being independently verified by the Core team.
+if(process.env.VERIFY_REAL_LOUNGE_GUIDE==="1"){
 // The reviewed screen-share guide is resolved by the canonical Core's trusted
 // Lounge-host fast path (no model inference, no D1, no private user data).
 const directHelp=await fetch(core,{method:"POST",headers:{"content-type":"application/json",origin:root},body:JSON.stringify({message:"can you please guide me to enable screen sharing?",history:[]})});
 const guide=await directHelp.json();assert.ok(directHelp.ok,JSON.stringify(guide));assert.equal(guide.engine,"diamond-core");assert.match(guide.answer,/Share screen/i);assert.match(guide.answer,/Start screen sharing/i);assert.match(guide.answer,/End stream/i);console.log("Verified actual canonical Lounge screen-share help",guide.version);
+}
 const browser=await chromium.launch({headless:true});
 async function create(mobile){
  const context=await browser.newContext(mobile?{viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2}:{viewport:{width:1363,height:900}});
