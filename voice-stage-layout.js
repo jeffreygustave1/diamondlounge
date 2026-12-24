@@ -9,6 +9,17 @@
   const LEGACY_LAYER = ".created-server-voice-remote-media";
   const stages = new Map();
   let queued = false;
+  const LAYOUT_KEY="diamond-lounge-voice-card-layout";
+  function preference(){try{return localStorage.getItem(LAYOUT_KEY)==="compact"?"compact":"auto";}catch{return "auto";}}
+  function hasDesktopControls(){return matchMedia("(min-width:901px) and (pointer:fine)").matches;}
+  function addLayoutControl(stage){
+    const bar=document.createElement("label");bar.className="dl-voice-layout-switch";bar.style.cssText="flex:0 0 auto;align-self:flex-end;display:flex;align-items:center;gap:7px;padding:2px 5px;color:inherit;font:11px system-ui,sans-serif";
+    bar.append(document.createTextNode("Voice layout"));
+    const select=document.createElement("select");select.setAttribute("aria-label","Voice card layout");select.style.cssText="font:inherit;color:inherit;background:#191a1e;border:1px solid #ad945f;border-radius:7px;padding:4px 7px";
+    for(const [value,label] of [["auto","Automatic"],["compact","Laptop compact"]]){const o=document.createElement("option");o.value=value;o.textContent=label;select.append(o);}select.value=preference();bar.append(select);stage.before(bar);
+    select.addEventListener("change",()=>{try{localStorage.setItem(LAYOUT_KEY,select.value);}catch{};for(const control of document.querySelectorAll(".dl-voice-layout-switch select"))control.value=select.value;schedule();});
+    return {bar,select};
+  }
   const set = (element, declarations) => {
     for (const [property, value] of Object.entries(declarations)) {
       if (element.style.getPropertyValue(property) !== value || element.style.getPropertyPriority(property) !== "important")
@@ -19,7 +30,9 @@
   function layout(stage) {
     if (!stage.isConnected || !stage.getClientRects().length) return;
     const mobile = matchMedia("(max-width:900px)").matches;
-    const wide = matchMedia("(min-width:1441px)").matches;
+    const controls=stages.get(stage)?.control;
+    if(controls){controls.bar.hidden=!hasDesktopControls();controls.bar.style.display=controls.bar.hidden?"none":"flex";}
+    const wide = matchMedia("(min-width:1441px)").matches && !(hasDesktopControls()&&preference()==="compact");
     // A landscape touch tablet keeps the existing tablet classification only
     // when the screen is a coarse-pointer slate, not a desktop touch laptop.
     const laptop = !mobile && !wide && !(matchMedia("(pointer:coarse) and (hover:none)").matches);
@@ -70,8 +83,8 @@
     queued = true;
     requestAnimationFrame(() => {
       queued = false;
-      for (const [stage, stop] of stages) {
-        if (!stage.isConnected) { stop(); stages.delete(stage); }
+      for (const [stage, item] of stages) {
+        if (!stage.isConnected) { item.stop(); stages.delete(stage); }
         else layout(stage);
       }
     });
@@ -84,7 +97,8 @@
     });
     observer.observe(stage,{childList:true,subtree:true,attributes:true,attributeFilter:["style","hidden","class"]});
     const resize = new ResizeObserver(schedule); resize.observe(stage);
-    stages.set(stage,()=>{observer.disconnect();resize.disconnect();});
+    const control=addLayoutControl(stage);
+    stages.set(stage,{control,stop:()=>{observer.disconnect();resize.disconnect();control.bar.remove();}});
     schedule();
   }
   const discover = () => document.querySelectorAll(STAGE).forEach(observe);
