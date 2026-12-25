@@ -8,7 +8,7 @@ try {
   const page=await browser.newPage({viewport});
   await page.route("**/*",async route=>{
    const url=new URL(route.request().url());
-   if(url.hostname==="www.gstatic.com"&&url.pathname.endsWith("firebase-auth.js"))return route.fulfill({contentType:"text/javascript",body:"export function onAuthStateChanged(auth,fn){fn(auth.currentUser)};export const GoogleAuthProvider=class{},linkWithPopup=()=>{},EmailAuthProvider=class{},linkWithCredential=()=>{},RecaptchaVerifier=class{},linkWithPhoneNumber=()=>{},unlink=()=>{};"});
+   if(url.hostname==="www.gstatic.com"&&url.pathname.endsWith("firebase-auth.js"))return route.fulfill({contentType:"text/javascript",body:"export function onAuthStateChanged(auth,fn){fn(auth.currentUser)};export const GoogleAuthProvider=class{},linkWithPopup=()=>{},EmailAuthProvider=class{},linkWithCredential=()=>{},RecaptchaVerifier=class{},linkWithPhoneNumber=()=>{},unlink=()=>{},reauthenticateWithPopup=()=>{},reauthenticateWithCredential=()=>{};"});
    if(url.hostname!=="diamond-lounge.pages.dev")return route.fulfill({body:"",contentType:"text/javascript"});
    if(url.pathname==="/firebase.js")return route.fulfill({contentType:"text/javascript",body:`const user={uid:"existing",isAnonymous:false,email:"fixture@example.invalid",providerData:[{providerId:"google.com"}],reload:async()=>{},getIdTokenResult:async()=>({claims:${JSON.stringify(linked?{identityProvider:"diamond",diamondAccountVerified:true,diamondId:"fixture"}:{})}})};export const auth={currentUser:user};`});
    const file=new URL(url.pathname.slice(1),root);

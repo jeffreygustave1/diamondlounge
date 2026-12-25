@@ -16,7 +16,7 @@ function setup(){
  const store={async createChallenge(k,v){records.set(k,v)},async consumeChallenge(k,u,t){const r=records.get(k);if(r?.uid!==u||r.expiresAt<=t)return;records.delete(k);return r},async linkedIdForUid(u){return uids.get(u)?.diamondId||""},async bindExclusive({subjectHash,uid,diamondId}){if((subjects.has(subjectHash)&&subjects.get(subjectHash)!==uid)||(uids.has(uid)&&uids.get(uid).subjectHash!==subjectHash))throw Error("diamond_link_collision");subjects.set(subjectHash,uid);uids.set(uid,{subjectHash,diamondId})},async resolveOrReserve({subjectHash,legacyUid,diamondId}){if(subjects.has(subjectHash))return subjects.get(subjectHash);await this.bindExclusive({subjectHash,uid:legacyUid,diamondId});return legacyUid}};
  const fetcher=async(url,opts)=>{
   if(url.startsWith("https://www.googleapis.com/service_accounts/"))return Response.json({keys:[googleJwk]});
-  if(url.startsWith("https://identitytoolkit.googleapis.com/")){const token=JSON.parse(opts.body).idToken;return Response.json({users:[{localId:JSON.parse(Buffer.from(token.split(".")[1],"base64url").toString()).sub,validSince:String(clock/1000+(revoked?1:0))}]});}
+  if(url.startsWith("https://identitytoolkit.googleapis.com/")){const token=JSON.parse(opts.body).idToken;return Response.json({users:[{localId:JSON.parse(Buffer.from(token.split(".")[1],"base64url").toString()).sub,validSince:String(clock/1000+(revoked?1:-3600))}]});}
   if(url===CLOUD_URL+"/keys")return Response.json({keys:[diamondJwk]});
   if(url===CLOUD_URL+"/token"){const req=new URLSearchParams(opts.body),record=codes.get(req.get("code"));if(!record)return Response.json({}, {status:401});codes.delete(req.get("code"));
    const sha=Buffer.from(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(req.get("code_verifier")))).toString("base64url");assert.equal(sha,record.challenge);assert.equal(req.get("redirect_uri"),record.redirect);
@@ -37,7 +37,7 @@ test("signed two-identity link, nonce PKCE callback, later login preserves exist
  assert.equal((await f.request("link-complete",link,other)).status,401);
  assert.equal((await f.request("link-complete",link,owner)).status,200);
  assert.equal((await f.request("link-complete",link,owner)).status,401);
- assert.deepEqual(await (await f.request("status",{},owner)).json(),{enabled:true,linked:true,diamondId:"member"});
+ assert.deepEqual(await (await f.request("status",{},owner)).json(),{enabled:true,linked:true,diamondId:"member",needsReauth:false});
  const login=await f.start("login-start","","diamond-subject");
  assert.equal((await f.request("login-complete",login,"","__Host-diamond-login="+"a".repeat(64))).status,401);
  assert.equal((await f.request("login-complete",login,"",login.cookie)).status,200);
@@ -59,3 +59,5 @@ test("an already authenticated DIAMOND identity cannot attach a different subjec
  const link=await f.start("link-start",owner,"second-subject");
  assert.equal((await f.request("link-complete",link,owner)).status,409);
 });
+
+test("older verified session may view own link status but cannot initiate a new link",async()=>{const f=setup(),owner=await ftoken("existing",{auth_time:clock/1000-301});assert.deepEqual(await (await f.request("status",{},owner)).json(),{enabled:true,linked:false,diamondId:"",needsReauth:true});assert.equal((await f.request("link-start",{},owner)).status,401);});

@@ -37,10 +37,10 @@ export async function verifyJwt(token,{keys,algorithms,iss,aud,nonce,now=Date.no
 }
 export function firebaseOwnerVerifier({project,apiKey,fetcher=fetch,now=()=>Date.now()}){
  if(!project||!apiKey)throw Error("Firebase verifier unconfigured");
- return async token=>{
+ return async (token,{requireRecent=true}={})=>{
   const jwks=await getJson("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com",fetcher);
   const claims=await verifyJwt(token,{keys:jwks.keys,algorithms:["RS256"],iss:"https://securetoken.google.com/"+project,aud:project,now:now(),maxAge:3600});
-  if(!Number.isSafeInteger(claims.auth_time)||claims.auth_time>Math.floor(now()/1000)||now()-claims.auth_time*1000>300000||!claims.firebase?.sign_in_provider||claims.firebase.sign_in_provider==="anonymous")failure();
+  if(!Number.isSafeInteger(claims.auth_time)||claims.auth_time>Math.floor(now()/1000)||(requireRecent&&now()-claims.auth_time*1000>300000)||!claims.firebase?.sign_in_provider||claims.firebase.sign_in_provider==="anonymous")failure();
   const lookup=await getJson("https://identitytoolkit.googleapis.com/v1/accounts:lookup?key="+encodeURIComponent(apiKey),fetcher,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({idToken:token})});
   const u=lookup.users?.length===1?lookup.users[0]:null;
   if(!u||u.localId!==claims.sub||u.disabled===true||!/^\d+$/.test(String(u.validSince))||Number(u.validSince)>claims.auth_time)failure();
