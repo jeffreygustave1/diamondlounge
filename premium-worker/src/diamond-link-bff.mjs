@@ -25,9 +25,9 @@ export function secureLinkHandler({store,verifyFirebase,exchangeAndVerify,verify
     case "readiness":return response({enabled:true,linkEnabled,loginDefault});
     case "status":{
       if(!linkEnabled)return response({enabled:true,linkEnabled:false},503);
-      const owner=await verifyFirebase(firebaseToken);
+      const owner=await verifyFirebase(firebaseToken,{requireRecent:false});
       const id=await store.linkedIdForUid(owner.uid);
-      return response({enabled:true,linked:!!id,diamondId:id});
+      return response({enabled:true,linked:!!id,diamondId:id,needsReauth:!Number.isFinite(owner.authTime)||now()-owner.authTime>300000});
     }
     case "link-start":return linkEnabled?response(await svc.start(firebaseToken)):response({error:"secure_identity_unavailable"},503);
     case "link-complete":return linkEnabled?response(await svc.complete({firebaseToken,state:body.state,code:body.code})):response({error:"secure_identity_unavailable"},503);
