@@ -1,0 +1,29 @@
+name: DIAMOND Lounge sign-in transport
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'login.html'
+      - 'functions/api/diamond-identity/**'
+      - 'premium-worker/src/index.js'
+      - 'scripts/test-lounge-signin-transport.mjs'
+      - '.github/workflows/diamond-signin-transport.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'functions/api/diamond-identity/**'
+      - 'premium-worker/src/index.js'
+      - 'scripts/test-lounge-signin-transport.mjs'
+      - '.github/workflows/diamond-signin-transport.yml'
+permissions:
+  contents: read
+jobs:
+  transport:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/test-diamond-firebase-bridge.mjs
+      - run: node scripts/test-lounge-signin-transport.mjs
