@@ -1,0 +1,3 @@
+html body #diamondAssistantPanel .dl-ai-account-close{width:24px!important;height:30px!important;min-width:24px!important;flex:0 0 24px!important;font:22px/1 system-ui!important;display:grid!important;place-items:center!important;transform:none!important;}
+html body #diamondAssistantPanel .dl-ai-assistant-header{gap:5px!important;}
+@media(max-width:360px){html body #diamondAssistantPanel > .dl-ai-assistant-header:has(#loungeAssistantWatchdog.dw-inline:not([hidden])){grid-template-columns:auto auto minmax(0,1fr)!important;}html body #diamondAssistantPanel > .dl-ai-assistant-header:has(#loungeAssistantWatchdog.dw-inline:not([hidden])) > [data-diamond-wordmark]{grid-column:3!important;}}

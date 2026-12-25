@@ -1,0 +1,2 @@
+/* Lounge AI transport remains guest-only absent a verified canonical DiamondChat session. Never treat a local Lounge/Firebase account as that identity. */
+(()=>{const open=mode=>window.open("https://diamondchat.pages.dev/?account="+mode,"_blank","noopener,noreferrer");document.querySelectorAll("[data-lounge-ai-account]").forEach(container=>window.DiamondAccountHeader?.mount({container,getState:()=>({member:false}),onSignIn:()=>open("signin"),onSignUp:()=>open("signup")}));})();

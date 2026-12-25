@@ -31,7 +31,7 @@
 <link rel="stylesheet" href="/lounge-composer-layout.css?v=4">
 <link rel="stylesheet" href="/lounge-member-entry.css?v=1"><link rel="stylesheet" href="/watch-launch-layout.css?v=3">
 <script src="/diamondsite-tab-refresh.js?v=1" defer></script><script defer src="https://diamondchat.pages.dev/diamond-favicon.js?v=20261224.1" data-diamond-favicon="/diamond-favicon-frames.json?v=20261224.1"></script>
-<style>.dl-camera-chooser{position:fixed;z-index:2147483000;box-sizing:border-box;width:min(280px,calc(100vw - 16px));max-height:min(360px,calc(100dvh - 16px));overflow-y:auto;display:grid;gap:8px;padding:12px;color:var(--text-color,#f5e7cd);background:rgba(31,23,18,.94);border:1px solid rgba(221,183,108,.6);border-radius:14px;box-shadow:0 10px 30px #0005}.dl-camera-chooser p{font-size:13px;margin:0;line-height:1.4}.dl-camera-chooser [role=group]{display:grid;gap:5px}.dl-camera-chooser button{color:inherit;background:transparent;border:1px solid #ac935966;border-radius:8px;padding:9px;text-align:left;cursor:pointer;min-height:40px}.dl-camera-chooser button:focus-visible{outline:2px solid #deb770}</style><script src="https://diamondchat.pages.dev/diamond-appearance.js?v=20261224.1" data-diamond-appearance-key="diamond-lounge-theme"></script><link rel="stylesheet" href="/lounge-appearance.css?v=1"><script src="/lounge-appearance-controls.js?v=1" defer></script></head>
+<style>.dl-camera-chooser{position:fixed;z-index:2147483000;box-sizing:border-box;width:min(280px,calc(100vw - 16px));max-height:min(360px,calc(100dvh - 16px));overflow-y:auto;display:grid;gap:8px;padding:12px;color:var(--text-color,#f5e7cd);background:rgba(31,23,18,.94);border:1px solid rgba(221,183,108,.6);border-radius:14px;box-shadow:0 10px 30px #0005}.dl-camera-chooser p{font-size:13px;margin:0;line-height:1.4}.dl-camera-chooser [role=group]{display:grid;gap:5px}.dl-camera-chooser button{color:inherit;background:transparent;border:1px solid #ac935966;border-radius:8px;padding:9px;text-align:left;cursor:pointer;min-height:40px}.dl-camera-chooser button:focus-visible{outline:2px solid #deb770}</style><script src="https://diamondchat.pages.dev/diamond-appearance.js?v=20261224.1" data-diamond-appearance-key="diamond-lounge-theme"></script><link rel="stylesheet" href="/lounge-appearance.css?v=1"><script src="/lounge-appearance-controls.js?v=1" defer></script><link rel="stylesheet" href="https://diamondchat.pages.dev/diamond-account-header.css"><script defer src="https://diamondchat.pages.dev/diamond-account-header.js"></script><script defer src="/lounge-ai-account-header.js?v=1"></script><link rel="stylesheet" href="/lounge-ai-account-header.css?v=1"></head>
 <body>
     <div class="dashboard">
 
@@ -623,7 +623,7 @@
             <!-- MAIN SCREEN SHARE VIEWER -->
 <!-- DIAMOND SUPPORT CONVERSATION IN THE MAIN CHAT COLUMN -->
     <section id="supportBotView" class="support-bot-view" hidden>
-      <header class="chat-header support-bot-header dm-conversation-header"><div class="chat-header-main dm-contact-heading"><span data-diamondchat-logo-slot style="display:inline-block;position:relative;width:32px;height:32px;flex:0 0 32px" aria-hidden="true"><img src="https://diamondchat.pages.dev/api/brand-logo" alt=""></span><div><div class="channel-title" id="supportBotTitle">Diamond</div><div class="sub-header"><span class="support-bot-online"><i></i> Online · Diamond Support</span></div></div></div><button type="button" id="loungeSupportWatchdog" hidden disabled aria-hidden="true" aria-label="Diamond Watchdog"></button></header>
+      <header class="chat-header support-bot-header dm-conversation-header"><div class="chat-header-main dm-contact-heading"><span data-lounge-ai-account></span><div><div class="channel-title" id="supportBotTitle">Diamond</div><div class="sub-header"><span class="support-bot-online"><i></i> Online · Diamond Support</span></div></div></div><button type="button" id="loungeSupportWatchdog" hidden disabled aria-hidden="true" aria-label="Diamond Watchdog"></button></header>
       <div id="supportBotChat" class="messages dm-messages support-bot-chat" aria-live="polite" aria-label="Diamond conversation"></div>
       <footer class="support-bot-footer"><span>Diamond Support · Never share passwords or verification codes.</span><button type="button" id="supportBotReset">Restart</button></footer>
       <div id="supportBotChoices" class="support-bot-choices"></div>
@@ -637,9 +637,7 @@
 
     <section class="dl-ai-assistant-panel" id="diamondAssistantPanel" role="dialog" aria-modal="true" aria-label="DIAMOND AI Assistant" tabindex="-1" hidden>
         <header class="dl-ai-assistant-header">
-            <button type="button" id="diamondAssistantClose" class="dl-ai-assistant-gem-close" data-diamondchat-logo-slot aria-label="Close DIAMOND AI Assistant" title="Close assistant">
-                <img src="https://diamondchat.pages.dev/api/brand-logo" alt="" class="dl-ai-assistant-panel-gem">
-            </button>
+            <button type="button" id="diamondAssistantClose" class="dl-ai-assistant-gem-close dl-ai-account-close" aria-label="Close DIAMOND AI Assistant" title="Close assistant">×</button><span data-lounge-ai-account></span>
             <div data-diamond-wordmark><strong>DIAMOND</strong><span>AI ASSISTANT</span></div>
             <button type="button" id="loungeAssistantWatchdog" hidden disabled aria-hidden="true" aria-label="Diamond Watchdog"></button>
         </header>
