@@ -9,8 +9,14 @@ export async function probeLinkCredentials({project,serviceProject,token,fetcher
  const id="diamond-link-preflight-"+random();
  const request=async(url,scope,opts={})=>{
   let access;try{access=await token(scope);}catch(e){throw Object.assign(new Error("token_exchange_failed"),{safeStatus:e?.probeStatus||"token_exchange_failed"});}
-  try{return await fetcher(url,{redirect:"error",cache:"no-store",...opts,headers:{Authorization:"Bearer "+access,"Content-Type":"application/json"}});}
-  catch{throw Object.assign(new Error("endpoint_transport_failed"),{safeStatus:"endpoint_transport_failed"});}
+  try{
+   // Workers compatibility_date 2026-11-20 predates redirect:error support.
+   // Manual mode still never follows a redirect or forwards credentials.
+   const response=await fetcher(url,{redirect:"manual",cache:"no-store",...opts,headers:{Authorization:"Bearer "+access,"Content-Type":"application/json"}});
+   if(response.status>=300&&response.status<400)throw Object.assign(new Error("redirect_rejected"),{safeStatus:"redirect_rejected"});
+   return response;
+  }
+  catch(e){throw Object.assign(new Error("endpoint_transport_failed"),{safeStatus:e?.safeStatus==="redirect_rejected"?"redirect_rejected":"endpoint_transport_failed"});}
  };
  const errorStatus=e=>e.safeStatus||"probe_failed";
  try{
