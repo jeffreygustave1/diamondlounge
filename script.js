@@ -1038,6 +1038,7 @@ let diamondIdDisplayVersion = 0;
 function refreshOwnDiamondIdDisplay(user) {
     const version = ++diamondIdDisplayVersion;
     ownDiamondIdLabel = "";
+    if (document.querySelector("#dlDmMemberProfile [data-own-diamond-id]")) closeDmMemberProfile();
     renderDiamondIdLabel(document.getElementById("profileDiamondId"), "");
     if (user?.isAnonymous !== false) return;
     void readOwnDiamondIdLabel(user, auth).then(label => {

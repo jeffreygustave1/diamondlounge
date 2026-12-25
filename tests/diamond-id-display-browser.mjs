@@ -6,7 +6,7 @@ const [dashboard,account,css,script,moduleSource]=files;
 const start=script.indexOf("let ownDiamondIdLabel =");
 const end=script.indexOf("onAuthStateChanged(auth, async (user) => {",start);
 assert.ok(start>=0&&end>start);
-const fixtureScript=moduleSource.replaceAll("export ","")+"\nlet auth={currentUser:null};\n"+script.slice(start,end)+"\nwindow.setFixtureUser=(user)=>{auth.currentUser=user;refreshOwnDiamondIdDisplay(user);};";
+const fixtureScript=moduleSource.replaceAll("export ","")+"\nlet auth={currentUser:null};function closeDmMemberProfile(){document.getElementById(\"dlDmMemberProfile\")?.remove();}\n"+script.slice(start,end)+"\nwindow.setFixtureUser=(user)=>{auth.currentUser=user;refreshOwnDiamondIdDisplay(user);};";
 const browser=await chromium.launch();
 try {
  for (const width of [320,390,1366,1920]) {
@@ -23,7 +23,7 @@ try {
   await own.waitFor({state:"visible"});assert.equal(await own.textContent(),"A".repeat(32)+"@Diamond.com");
   const fit=await own.evaluate(el=>({box:el.getBoundingClientRect().width,scroll:el.scrollWidth,viewport:innerWidth,right:el.getBoundingClientRect().right}));
   assert.ok(fit.scroll<=Math.ceil(fit.box)+1&&fit.right<=fit.viewport+1,JSON.stringify(fit));
-  await page.evaluate(()=>window.setFixtureUser(null));assert.ok(await own.isHidden());
+  await page.evaluate(()=>{const card=document.createElement("div");card.id="dlDmMemberProfile";card.innerHTML="<p data-own-diamond-id>old@Diamond.com</p>";document.body.append(card);window.setFixtureUser(null);});assert.ok(await own.isHidden());assert.equal(await page.locator("#dlDmMemberProfile").count(),0);
   await page.close();
  }
  assert.ok(account.includes('id="accountDiamondId"')&&account.includes("readOwnDiamondIdLabel(u,auth)"));
