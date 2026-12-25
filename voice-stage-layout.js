@@ -99,6 +99,7 @@
     const expanded=card=>card.classList.contains("dl-media-expanded")||card.classList.contains("dl-screen-share-expanded");
     const visible=cards.filter(card=>!card.hidden), featured=visible.filter(expanded);
     const normalCards=visible.filter(card=>!expanded(card)).sort((a,b)=>Number(b.classList.contains("dl-card-pinned"))-Number(a.classList.contains("dl-card-pinned")));
+    if(stage.dataset.voiceCardCount!==String(visible.length))stage.dataset.voiceCardCount=String(visible.length);
     const reserve=normalCards.length?normalHeight+gap:0;
     const featuredHeight=Math.min(900,Math.max(160,Math.round(roomHeight-reserve-32)));
     const size=small?"small":wide?"large":"compact";if(stage.dataset.voiceSize!==size)stage.dataset.voiceSize=size;
