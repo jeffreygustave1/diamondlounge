@@ -8,6 +8,12 @@ on:
       - "premium-worker/**"
       - "scripts/test-diamond-firebase-bridge.mjs"
       - ".github/workflows/deploy-premium-worker.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "premium-worker/**"
+      - "scripts/test-diamond-firebase-bridge.mjs"
+      - ".github/workflows/deploy-premium-worker.yml"
   workflow_dispatch:
 
 jobs:
