@@ -1,0 +1,20 @@
+/* Scoped to account linking, not the rest of Lounge's controls. */
+.dl-link-settings .login-container { box-sizing:border-box; max-width: min(100%, 540px); width:100%; }
+.dl-link-settings .method {
+  padding:14px; border:1px solid rgba(217,190,141,.22); border-radius:14px;
+  margin:12px 0; background:rgba(255,255,255,.025);
+}
+.dl-link-settings .method input,
+.dl-link-settings .method button,
+.dl-linked-methods-action {
+  box-sizing:border-box; padding:12px 14px; background:rgba(217,190,141,.045);
+  border:1px solid rgba(217,190,141,.38); border-radius:11px;
+  color:inherit; font:inherit; box-shadow:inset 0 1px 0 rgba(255,255,255,.07);
+}
+.dl-link-settings .method input { width:100%; margin:8px 0; }
+.dl-link-settings .method button:not(:disabled), .dl-linked-methods-action { cursor:pointer; }
+.dl-link-settings .method button:disabled { opacity:.65; cursor:not-allowed; }
+.dl-linked-methods-action { display:inline-flex; align-items:center; text-decoration:none; max-width:100%; white-space:normal; }
+.dl-link-settings .method button:not(:disabled):hover, .dl-linked-methods-action:hover { background:rgba(217,190,141,.10); }
+.dl-link-settings .method :focus-visible,.dl-linked-methods-action:focus-visible { outline:2px solid #b89559; outline-offset:3px; }
+.dl-link-settings [hidden] { display:none !important; }
