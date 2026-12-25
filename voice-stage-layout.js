@@ -90,10 +90,11 @@
     const roomHeight=Math.max(120,Math.round(bottom-stageTop-inlineControls));
     set(stage,{"height":roomHeight+"px","max-height":roomHeight+"px","flex":"0 0 auto","align-self":"stretch"});
     const small=mobile||available<340;
-    const wide=!small&&!touchTablet&&window.innerWidth>=1441&&available>=360;
+    const wide=!small&&!touchTablet&&window.innerWidth>=1441&&viewportHeight>=1200&&roomHeight>=900&&available>=700;
     const laptop=!mobile&&!wide&&!touchTablet;
     const gap=mobile?8:laptop?Math.max(1,Math.round(available*.01)):12;
-    const normalWidth=Math.min(available,small?165:wide?Math.min(467,Math.max(220,Math.floor((available-2*gap)/3))):180);
+    const mobileWidth=available>=288?Math.min(165,Math.floor((available-gap)/2)):Math.min(165,available);
+    const normalWidth=Math.min(available,small?mobileWidth:wide?Math.min(467,Math.floor((available-2*gap)/3)):180);
     const normalHeight=wide?Math.max(180,Math.round(normalWidth*293/467)):normalWidth;
     const cards = [...stage.children].filter(card=>card.matches(CARD));
     const expanded=card=>card.classList.contains("dl-media-expanded")||card.classList.contains("dl-screen-share-expanded");
@@ -101,10 +102,11 @@
     const normalCards=visible.filter(card=>!expanded(card)).sort((a,b)=>Number(b.classList.contains("dl-card-pinned"))-Number(a.classList.contains("dl-card-pinned")));
     if(stage.dataset.voiceCardCount!==String(visible.length))stage.dataset.voiceCardCount=String(visible.length);
     const reserve=normalCards.length?normalHeight+gap:0;
-    const featuredHeight=Math.min(900,Math.max(160,Math.round(roomHeight-reserve-32)));
+    const fitHeight=Math.max(120,Math.round(roomHeight-reserve-32));
+    const featuredHeight=Math.min(wide?900:mobile?Math.max(120,Math.round(available*9/16)):520,fitHeight);
     const size=small?"small":wide?"large":"compact";if(stage.dataset.voiceSize!==size)stage.dataset.voiceSize=size;
     set(stage,{"gap":gap+"px"});
-    const maxCols=Math.max(1,Math.floor((available+gap)/(normalWidth+gap)));
+    const maxCols=Math.min(mobile?2:Infinity,Math.max(1,Math.floor((available+gap)/(normalWidth+gap))));
     const cols=Math.min(maxCols,Math.max(1,normalCards.length));
     const rows=Math.ceil(normalCards.length/cols);
     const groupHeight=rows?rows*normalHeight+(rows-1)*gap:0;

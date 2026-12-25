@@ -366,7 +366,7 @@
  #remoteVideoGrid > #dmCallVideos.dm-call-main-stage:not([hidden]),#dmCallVideos.dm-call-main-stage:not([hidden]){gap:1%!important;}
  #remoteVideoGrid > #dmCallVideos video,#dmCallVideos.dm-call-main-stage video{width:min(180px,100cqw)!important;height:180px!important;min-height:180px!important;max-height:180px!important;}
 }
-@media(min-width:1441px) and (pointer:fine){
+@media(min-width:1441px) and (min-height:1200px) and (pointer:fine){
  #remoteVideoGrid > #dmCallVideos.dm-call-main-stage:not([hidden]),#dmCallVideos.dm-call-main-stage:not([hidden]){gap:12px!important;}
  #remoteVideoGrid > #dmCallVideos video,#dmCallVideos.dm-call-main-stage video{
   width:min(467px,calc(50cqw - 6px))!important;height:clamp(180px,calc(31.37cqw - 4px),293px)!important;
@@ -385,5 +385,26 @@
  html body #remoteVideoGrid > #dmCallVideos.dm-call-main-stage:not([hidden]){
   width:100%!important;min-width:0!important;max-width:100%!important;align-self:stretch!important;
  }
- html body #remoteVideoGrid > #dmCallVideos video{width:min(165px,100cqw)!important;height:min(165px,100cqw)!important;min-height:0!important;max-height:165px!important;}
+ html body #remoteVideoGrid > #dmCallVideos video{width:min(165px,max(140px,calc(50cqw - 4px)),100cqw)!important;height:min(165px,max(140px,calc(50cqw - 4px)),100cqw)!important;min-height:0!important;max-height:165px!important;}
+}
+
+/* Legacy private-call panel follows the same bounded normal-card footprint. */
+.dm-call-backdrop:not([hidden]) .dm-call-videos{
+ container-type:inline-size;display:flex!important;flex-flow:row wrap!important;
+ justify-content:center!important;align-content:safe center!important;align-items:center!important;
+ width:100%!important;min-width:0!important;max-width:100%!important;gap:8px!important;box-sizing:border-box!important;
+}
+.dm-call-backdrop:not([hidden]) .dm-call-videos video{
+ box-sizing:border-box!important;flex:0 0 auto!important;width:min(165px,max(140px,calc(50cqw - 4px)),100cqw)!important;
+ min-width:0!important;max-width:100%!important;height:min(165px,max(140px,calc(50cqw - 4px)),100cqw)!important;
+ min-height:0!important;max-height:165px!important;object-fit:contain!important;aspect-ratio:1!important;
+}
+@media(min-width:901px){
+ .dm-call-backdrop:not([hidden]) .dm-call-videos{gap:1%!important;}
+ .dm-call-backdrop:not([hidden]) .dm-call-videos video{width:min(180px,100cqw)!important;height:min(180px,100cqw)!important;min-height:0!important;max-height:180px!important;}
+}
+@media(min-width:1441px) and (min-height:1200px) and (pointer:fine){
+ @container (min-width:700px){
+  .dm-call-backdrop:not([hidden]) .dm-call-videos video{width:min(467px,calc(50cqw - 6px))!important;height:clamp(180px,calc(31.37cqw - 4px),293px)!important;max-height:293px!important;aspect-ratio:auto!important;}
+ }
 }
