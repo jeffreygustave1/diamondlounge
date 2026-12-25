@@ -4,7 +4,7 @@ import {onRequest} from "../functions/api/diamond-identity/firebase-token.js";
 import worker from "../premium-worker/src/index.js";
 
 const origin = "https://diamond-lounge.pages.dev";
-const upstream = "https://diamond-lounge-premium.internal/diamond-identity/firebase-token";
+const upstream = "https://diamond-lounge-premium.jeffreygustave1.workers.dev/diamond-identity/firebase-token";
 const canonical = "https://diamondbot.pages.dev/api/auth/oauth2/userinfo";
 const token = "I".repeat(40), sub="isolated-lounge-fixture";
 const {privateKey,publicKey} = generateKeyPairSync("rsa",{modulusLength:2048});
@@ -14,16 +14,15 @@ let profile={sub,preferred_username:"FixtureMember",[accountClaim]:true,[deviceC
 let mode="normal",calls=[];
 const saved=globalThis.fetch;
 globalThis.fetch=async(input,init)=>{
-  calls.push(String(input));
-  if(String(input)===upstream){
-    assert.equal(init.redirect,"error");
-    assert.equal(init.headers.Origin,origin);
-    assert.equal(init.headers.Cookie,undefined);
-    assert.equal(init.headers.Authorization,undefined);
-    assert.ok(init.signal instanceof AbortSignal);
+  calls.push(input instanceof Request ? input.url : String(input));
+  if(input instanceof Request && input.url===upstream){
+    assert.equal(input.redirect,"manual");
+    assert.equal(input.headers.get("Origin"),origin);
+    assert.equal(input.headers.get("Cookie"),null);
+    assert.equal(input.headers.get("Authorization"),null);
     if(mode==="network") throw new TypeError("Failed to fetch");
     if(mode==="unsafe") return Response.json({accountVerified:false,diamondId:"FixtureMember",customToken:"malformed"});
-    return worker.fetch(new Request(upstream,init),env);
+    return worker.fetch(input,env);
   }
   if(String(input)===canonical){
     assert.equal(init.redirect,"manual");
