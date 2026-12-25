@@ -5,6 +5,8 @@
  */
 const enc=new TextEncoder();
 const hash=async text=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(text))),b=>b.toString(16).padStart(2,"0")).join("");
+const CHECK_AUTHORIZATION_TTL_MS=600000;
+const OTHER_CHALLENGE_TTL_MS=300000;
 const random=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,"0")).join("");
 const challengeOf=async text=>btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(text))))).replace(/=+$/,"").replace(/\+/g,"-").replace(/\//g,"_");
 const die=(code)=>{throw Object.assign(new Error(code),{code});};
@@ -21,7 +23,7 @@ export function createLinkService({store,verifyFirebase,exchangeAndVerify,verify
   async function start(firebaseToken,checkOnly=false){
     const proof=await owner(firebaseToken),uid=proof.uid;
     const state=random(),nonce=random(),verifier=random();
-    const record={uid:(checkOnly?"check:":"owner:")+uid,nonce,verifier,expiresAt:now()+300000};
+    const record={uid:(checkOnly?"check:":"owner:")+uid,nonce,verifier,expiresAt:now()+(checkOnly?CHECK_AUTHORIZATION_TTL_MS:OTHER_CHALLENGE_TTL_MS)};
     await store.createChallenge(await hash(state),record);
     const url=new URL(authorizationUrl);
     url.search=new URLSearchParams({client_id:clientId,redirect_uri:redirectUri,response_type:"code",scope:"openid profile",state,nonce,code_challenge:await challengeOf(verifier),code_challenge_method:"S256",prompt:"login"}).toString();
@@ -33,8 +35,9 @@ export function createLinkService({store,verifyFirebase,exchangeAndVerify,verify
     // Unique, atomic delete/consume; the adapter must check both uid and expiry
     // before consumption, preventing another account from burning the challenge.
     const principal=(checkOnly?"check:":"owner:")+uid;
-    const record=await store.consumeChallenge(await hash(state),principal,now());
-    if(!record||record.uid!==principal||record.expiresAt<=now())die("invalid_or_replayed_challenge");
+    const record=await store.consumeChallenge(await hash(state),principal,now(),{reportExpired:checkOnly});
+    if(!record||record.uid!==principal)die("invalid_or_replayed_challenge");
+    if(record.expiresAt<=now())die(checkOnly?"link_challenge_expired":"invalid_or_replayed_challenge");
     const id=await exchangeAndVerify({code,verifier:record.verifier,redirectUri,clientId,issuer,nonce:record.nonce});
     if(!validSubject(id?.sub)||id.iss!==issuer||id.aud!==clientId||id.nonce!==record.nonce||id.accountVerified!==true||!Number.isFinite(id.exp)||id.exp*1000<=now())die("invalid_diamond_proof");
     if(proof.diamondSub&&proof.diamondSub!==id.sub)die("diamond_account_already_has_lounge_identity");

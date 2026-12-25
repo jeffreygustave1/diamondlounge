@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Link sign-in methods | Diamond Lounge</title><link rel="stylesheet" href="style.css?v=404"><link rel="stylesheet" href="brand.css?v=7"><link rel="stylesheet" href="account-linking.css?v=1"><script src="https://diamondchat.pages.dev/diamond-appearance.js?v=20261224.1" data-diamond-appearance-key="diamond-lounge-theme"></script><link rel="stylesheet" href="/lounge-appearance.css?v=1"><script src="/lounge-appearance-controls.js?v=1" defer></script></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Link sign-in methods | Diamond Lounge</title><link rel="stylesheet" href="style.css?v=404"><link rel="stylesheet" href="brand.css?v=7"><link rel="stylesheet" href="account-linking.css?v=2"><script src="https://diamondchat.pages.dev/diamond-appearance.js?v=20261224.1" data-diamond-appearance-key="diamond-lounge-theme"></script><link rel="stylesheet" href="/lounge-appearance.css?v=1"><script src="/lounge-appearance-controls.js?v=1" defer></script></head>
 <body class="auth-page dl-link-settings"><main class="login-container"><a class="auth-brand" href="index.html">💎 DIAMOND LOUNGE</a><h1>Connect sign-in methods</h1><p>Connect methods to your currently signed-in account. You can choose which methods you use.</p><div id="status" role="status" aria-live="polite"></div><div id="account"></div><p id="accountDiamondId" class="own-diamond-account-id" aria-label="Verified DIAMOND ID" hidden></p>
 <section class="method"><h3>Currently linked</h3><div id="providerList">Loading…</div></section>
-<section class="method"><h3>DIAMOND ID</h3><p id="diamondMethodStatus" aria-live="polite">Checking verified sign-in methods…</p><button type="button" id="linkDiamond" disabled aria-describedby="diamondMethodStatus">Link DIAMOND ID</button><form id="diamondReauthForm" hidden><label for="diamondReauthPassword">Confirm your existing Lounge password</label><input id="diamondReauthPassword" type="password" autocomplete="current-password" required><button type="submit">Confirm and link DIAMOND ID</button></form></section>
+<section class="method dl-diamond-link-card"><div class="dl-diamond-link-brand"><span class="dl-diamond-link-mark" aria-hidden="true"><img src="diamond.gif" alt=""></span><div><h3>DIAMOND ID</h3><p class="dl-diamond-link-subtitle">One identity. Your existing Lounge account.</p></div></div><p id="diamondMethodStatus" aria-live="polite">Checking verified sign-in methods…</p><button type="button" id="linkDiamond" class="dl-diamond-continue" disabled aria-describedby="diamondMethodStatus">Continue with DIAMOND</button><div id="diamondReauthCard" class="dl-diamond-reauth" hidden><h4>Confirm your Lounge account</h4><p id="diamondReauthReason"></p><button type="button" id="diamondReauthGoogle" class="dl-diamond-continue" hidden>Continue with Google</button><form id="diamondReauthForm" hidden><label for="diamondReauthPassword">Lounge account password</label><input id="diamondReauthPassword" type="password" autocomplete="current-password" required><button type="submit" class="dl-diamond-continue">Continue</button></form><button type="button" id="diamondReauthCancel" class="dl-diamond-cancel">Cancel</button></div></section>
 <section class="method"><h3>Google</h3><button id="google">Link Google account</button><p id="googleStatus" aria-live="polite"></p></section>
 <section class="method"><h3>Email and password</h3><p id="emailStatus" aria-live="polite"></p><form id="emailForm"><input type="email" id="email" placeholder="Email address" required><input type="password" id="password" placeholder="Password (6+ characters)" minlength="6" required><button id="linkEmail">Link email/password</button></form><button id="unlinkEmail" hidden>Unlink email/password</button></section>
 <section class="method"><h3>Phone</h3><p id="phoneStatus" aria-live="polite"></p><input id="phone" type="tel" placeholder="+1 555 123 4567"><button id="send">Send verification SMS</button><div id="recaptcha-container"></div><input id="code" inputmode="numeric" placeholder="SMS code" hidden><button id="verify" hidden>Verify and link</button><button id="unlinkPhone" hidden>Unlink phone</button></section>
@@ -11,13 +11,14 @@
 import {auth} from "./firebase.js";
 import {readOwnDiamondIdLabel,renderDiamondIdLabel} from "./diamond-id-display.js?v=1";
 import {onAuthStateChanged,GoogleAuthProvider,linkWithPopup,EmailAuthProvider,linkWithCredential,RecaptchaVerifier,linkWithPhoneNumber,unlink,reauthenticateWithPopup,reauthenticateWithCredential} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
-import {diamondMethodState} from "./lounge-account-link-settings.js?v=1";
+import {diamondMethodState,loungeReauthPresentation} from "./lounge-account-link-settings.js?v=2";
 const status=document.getElementById("status");let user=null,confirmation=null,recaptcha=null;
 async function refreshProviders(){if(!user)return;await user.reload();user=auth.currentUser;const box=document.getElementById("providerList");const labels={"google.com":"Google","password":"Email/password","phone":"Phone"};const current=user; const id=await readOwnDiamondIdLabel(current,auth);if(auth.currentUser!==current)return;const state=diamondMethodState(id);const control=document.getElementById("linkDiamond");control.textContent=state.button;control.disabled=true;document.getElementById("diamondMethodStatus").textContent=state.description;renderDiamondIdLabel(document.getElementById("accountDiamondId"),id);const names=[...new Set([...user.providerData.map(p=>labels[p.providerId]||p.providerId),...(state.linked?["DIAMOND ID"]:[])])];box.textContent=names.length?names.join(" · "):"No sign-in methods listed.";const linked=user.providerData.some(p=>p.providerId==="google.com");const phoneLinked=user.providerData.some(p=>p.providerId==="phone");const emailLinked=user.providerData.some(p=>p.providerId==="password");document.getElementById("emailStatus").textContent=emailLinked?"Email/password sign-in linked.":"Email/password sign-in not linked.";document.getElementById("unlinkEmail").hidden=!emailLinked;document.getElementById("phoneStatus").textContent=phoneLinked?"Phone number linked: "+(user.phoneNumber||"verified number"):"Phone number not linked.";document.getElementById("unlinkPhone").hidden=!phoneLinked;const g=document.getElementById("google");g.textContent=linked?"Unlink Google account":"Link Google account";document.getElementById("googleStatus").textContent=linked?"Google account linked.":"Google account not linked.";g.dataset.linked=String(linked);}
 async function secureAccountRequest(action,body={}){
  const token=await user?.getIdToken();const r=await fetch("/api/diamond-identity/secure/"+action,{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{})},body:JSON.stringify(body)});const value=await r.json();if(!r.ok)throw Error(value.error||"secure_identity_unavailable");return value;
 }
-let linkChecked=false,needsDiamondReauth=false,checkMode=false,checkedApproval="",approvalDeadline=0,pendingCallback=null;
+let linkChecked=false,needsDiamondReauth=false,checkMode=false,checkedApproval="",approvalDeadline=0,pendingCallback=null,verifiedReauthMethod="";
+const sameAccount=current=>!!current?.uid&&auth.currentUser?.uid===current.uid;
 // The OAuth code/state enter this document once. Remove them from visible
 // history immediately and keep them only transiently while restoring auth.
 let incomingCallback=(()=>{const q=new URL(location.href).searchParams;return q.get("diamond_link_callback")==="1"?{state:q.get("state"),code:q.get("code"),cancelled:q.has("error")}:null;})();
@@ -34,11 +35,11 @@ function displayLinked(id){
 }
 async function waitForConfirm(current){
  const control=document.getElementById("linkDiamond"),message=document.getElementById("diamondMethodStatus");
- while(checkedApproval&&auth.currentUser===current&&Date.now()<approvalDeadline){
+ while(checkedApproval&&sameAccount(current)&&Date.now()<approvalDeadline){
   try{const ready=await secureAccountRequest("readiness");if(ready.linkEnabled){control.disabled=false;control.textContent="Confirm Link DIAMOND ID";message.textContent="Both accounts verified. Confirm to connect your DIAMOND ID without creating another Lounge account or moving messages.";return;}}catch{}
   await new Promise(resolve=>setTimeout(resolve,10000));
  }
- if(checkedApproval){checkedApproval="";control.disabled=false;control.textContent="Link DIAMOND ID";message.textContent="Verification expired before linking. Please verify again.";}
+ if(checkedApproval){checkedApproval="";control.disabled=false;control.textContent="Continue with DIAMOND";message.textContent="Verification expired before linking. Please verify again.";}
 }
 function callbackFailure(e,callback){
  const message=document.getElementById("diamondMethodStatus"),control=document.getElementById("linkDiamond");
@@ -48,10 +49,24 @@ function callbackFailure(e,callback){
  }
  pendingCallback=null;return false;
 }
+async function loadReauthMethod(current){
+ verifiedReauthMethod="";try{const own=await secureAccountRequest("status");if(sameAccount(current))verifiedReauthMethod=own.reauthMethod||"";}catch{}
+}
+function openReauthCard(current){
+ const method=loungeReauthPresentation(verifiedReauthMethod),panel=document.getElementById("diamondReauthCard"),google=document.getElementById("diamondReauthGoogle"),form=document.getElementById("diamondReauthForm"),reason=document.getElementById("diamondReauthReason");
+ panel.hidden=false;google.hidden=method!=="google";form.hidden=method!=="password";document.getElementById("linkDiamond").disabled=true;
+ if(method==="google")reason.textContent="Use the Google account already connected to Lounge. This protects your messages and existing account.";
+ else if(method==="password")reason.textContent="This Lounge account uses an email and password. Enter its Lounge password, not your DIAMOND ID password. If you originally used Google, return to that Lounge account instead.";
+ else if(method==="original-google-required")reason.textContent="Return to the original Google sign-in for this Lounge account. A different password or DIAMOND ID cannot confirm ownership.";
+ else reason.textContent="Use your existing Lounge sign-in method in the original browser, then return here. No new account will be created.";
+}
+function closeReauthCard(){
+ document.getElementById("diamondReauthCard").hidden=true;document.getElementById("diamondReauthPassword").value="";
+}
 async function completeLinkCallback(current,callback){
  try{
   const result=await secureAccountRequest("link-check-complete",callback);
-  if(auth.currentUser!==current)throw Error("user_mismatch");
+  if(!sameAccount(current))throw Error("user_mismatch");
   pendingCallback=null;
   if(result.alreadyLinked){displayLinked(result.diamondId);return;}
   if(result.verified!==true||result.eligible!==true||typeof result.approval!=="string")throw Error("invalid_diamond_proof");
@@ -60,7 +75,7 @@ async function completeLinkCallback(current,callback){
   control.disabled=true;control.textContent="Confirm Link DIAMOND ID";
   message.textContent="Both accounts verified. No new Lounge account created. Keep this screen open for the Confirm Link button.";
   void waitForConfirm(current);
- }catch(e){if(!callbackFailure(e,callback))throw e;}
+ }catch(e){if(!callbackFailure(e,callback))throw e;await loadReauthMethod(current);if(sameAccount(current))openReauthCard(current);}
 }
 function scrubCallback(){
  const clean=new URL(location.href);["diamond_link_callback","code","state","iss","error","error_description"].forEach(k=>clean.searchParams.delete(k));
@@ -72,7 +87,7 @@ async function refreshSecureLink(current){
  checkMode=false; // rely only on verified server readiness, not browser storage
  try{
   const capability=await secureAccountRequest("readiness");
-  if(auth.currentUser!==current){incomingCallback=null;return;}
+  if(!sameAccount(current)){incomingCallback=null;return;}
   if(capability.checkEnabled||capability.linkEnabled)checkMode=true;
   if(!capability.enabled||!(capability.checkEnabled||capability.linkEnabled)){incomingCallback=null;message.textContent="Secure DIAMOND ID connection is unavailable right now. Your Lounge account is unchanged. Refresh to retry.";return;}
   if(incomingCallback){
@@ -81,22 +96,23 @@ async function refreshSecureLink(current){
    await completeLinkCallback(current,{state,code});return;
   }
   const result=await secureAccountRequest("status");
-  if(auth.currentUser!==current)return;
+  if(!sameAccount(current))return;
+  verifiedReauthMethod=result.reauthMethod||"";
   if(result.linked){displayLinked(result.diamondId);return;}
   if(control.textContent==="DIAMOND ID linked")return;
   needsDiamondReauth=result.needsReauth===true;
-  control.disabled=false;control.textContent="Link DIAMOND ID";
-  message.textContent=needsDiamondReauth?"Confirm your existing Lounge sign-in before connecting DIAMOND ID.":checkMode?"Verify your existing Lounge account and DIAMOND ID first; then explicitly confirm linking. No additional Lounge account will be created.":"Connect your verified DIAMOND ID without changing your Lounge account or messages.";
+  control.disabled=false;control.textContent="Continue with DIAMOND";
+  message.textContent=needsDiamondReauth?"Connect your DIAMOND ID. First, confirm your existing Lounge account.":"Connect your DIAMOND ID without changing your Lounge account or messages.";
  }catch(e){
   incomingCallback=null;
-  if(e.message==="invalid_identity_proof"||e.message==="fresh_firebase_reauthentication_required"){needsDiamondReauth=true;message.textContent="Confirm your existing Lounge sign-in before connecting DIAMOND ID.";control.disabled=false;control.textContent="Link DIAMOND ID";}
+  if(e.message==="invalid_identity_proof"||e.message==="fresh_firebase_reauthentication_required"){needsDiamondReauth=true;message.textContent="Confirm your Lounge account before continuing with DIAMOND.";control.disabled=false;control.textContent="Continue with DIAMOND";}
   else if(e.message==="diamond_account_already_has_lounge_identity"||e.message==="diamond_link_collision"){message.textContent="This DIAMOND ID already belongs to a different Lounge account. No account was changed or merged.";control.disabled=true;}
   else if(hadCallback){diamondLinkFailure(e);control.disabled=false;}
   else{message.textContent="Could not verify your existing Lounge account. Your account is unchanged. Refresh to retry.";control.disabled=true;}
  }
 }
 async function navigateDiamondLink(current){
- if(auth.currentUser!==current)throw Error("user_mismatch");
+ if(!sameAccount(current))throw Error("user_mismatch");
  if(pendingCallback){await completeLinkCallback(current,pendingCallback);return;}
  if(checkedApproval){
   const ready=await secureAccountRequest("readiness");if(!ready.linkEnabled)throw Error("secure_identity_unavailable");
@@ -108,37 +124,56 @@ async function navigateDiamondLink(current){
 }
 function diamondLinkFailure(e){
  const message=document.getElementById("diamondMethodStatus");
- if(e.message==="invalid_identity_proof"||e.message==="fresh_firebase_reauthentication_required"){needsDiamondReauth=true;message.textContent="Confirm your existing Lounge sign-in, then try linking again.";}
- else if(e.message==="diamond_code_exchange_failed"||e.message==="invalid_or_replayed_challenge"||e.message==="invalid_callback"){message.textContent="The DIAMOND sign-in request expired or could not finish. Start a new verification; no account was changed.";}
+ if(e.message==="invalid_identity_proof"||e.message==="fresh_firebase_reauthentication_required"){needsDiamondReauth=true;message.textContent="Confirm your Lounge account, then continue with DIAMOND.";}
+ else if(e.message==="diamond_code_exchange_failed"){message.textContent="Your Lounge account was verified, but DIAMOND Cloud could not finish the approval exchange. Start a new DIAMOND request. No account was linked.";}
+ else if(e.message==="link_challenge_expired"){message.textContent="This Lounge verification request expired. Start again and complete DIAMOND approval within 10 minutes. No account was linked.";}
+ else if(e.message==="invalid_or_replayed_challenge"){message.textContent="This verification request no longer matches this Lounge session or was already used. Restart from your original Lounge account. No account was linked.";}
+ else if(e.message==="invalid_callback"){message.textContent="DIAMOND returned an incomplete sign-in response. Start a new DIAMOND verification. No account was linked.";}
  else if(e.message==="invalid_diamond_proof"){message.textContent="DIAMOND could not verify this account. Sign in again with your verified DIAMOND ID; no Lounge account was changed.";}
  else if(e.message==="diamond_authorization_cancelled"){message.textContent="DIAMOND verification was cancelled. No account was changed.";}
  else if(e.code==="auth/popup-blocked")message.textContent="Your browser blocked Google verification. Allow the popup and try again.";
  else if(e.code==="auth/popup-closed-by-user")message.textContent="Google verification was cancelled. No account was changed.";
- else if(e.code==="auth/user-mismatch")message.textContent="That is not the Google account connected to this Lounge account. No changes were made.";
+ else if(e.code==="auth/user-mismatch"||e.message==="user_mismatch")message.textContent="That is not the Google account connected to this Lounge account. No changes were made.";
+ else if(e.code==="auth/wrong-password"||e.code==="auth/invalid-credential")message.textContent="That Lounge sign-in did not match this account. Try again or return to your original Google sign-in.";
  else if(e.message==="diamond_account_already_has_lounge_identity"||e.message==="diamond_link_collision"){checkedApproval="";message.textContent="This DIAMOND ID already belongs to a different Lounge account. No account was merged.";}
  else message.textContent="Could not complete the secure DIAMOND ID connection. Please try again.";
 }
 document.getElementById("linkDiamond").addEventListener("click",async()=>{
- const button=document.getElementById("linkDiamond"),message=document.getElementById("diamondMethodStatus"),current=user;button.disabled=true;
+ const button=document.getElementById("linkDiamond"),current=user;button.disabled=true;
  try{
-  if(needsDiamondReauth){
-   if(current.providerData.some(p=>p.providerId==="google.com")){
-    const provider=new GoogleAuthProvider();provider.setCustomParameters({prompt:"select_account"});await reauthenticateWithPopup(current,provider);
-    if(auth.currentUser!==current)throw Error("user_mismatch");await current.getIdToken(true);needsDiamondReauth=false;
-   }else if(current.providerData.some(p=>p.providerId==="password")&&current.email){document.getElementById("diamondReauthForm").hidden=false;button.disabled=false;return;}
-   else{message.textContent="Sign in again with your existing Lounge sign-in method, then return to these settings.";button.disabled=false;return;}
-  }
+  if(!sameAccount(current))throw Error("user_mismatch");
+  if(needsDiamondReauth){await loadReauthMethod(current);if(!sameAccount(current))throw Error("user_mismatch");openReauthCard(current);return;}
   await navigateDiamondLink(current);
  }catch(e){diamondLinkFailure(e);button.disabled=false;}
 });
+async function finishLoungeReauth(current){
+ if(!sameAccount(current))throw Error("user_mismatch");
+ await auth.currentUser.getIdToken(true);if(!sameAccount(current))throw Error("user_mismatch");
+ needsDiamondReauth=false;closeReauthCard();await navigateDiamondLink(auth.currentUser);
+}
+document.getElementById("diamondReauthGoogle").addEventListener("click",async()=>{
+ const button=document.getElementById("diamondReauthGoogle"),current=auth.currentUser;button.disabled=true;
+ try{
+  if(!sameAccount(current)||loungeReauthPresentation(verifiedReauthMethod)!=="google")throw Error("user_mismatch");
+  const provider=new GoogleAuthProvider();provider.setCustomParameters({prompt:"select_account"});
+  await reauthenticateWithPopup(current,provider);await finishLoungeReauth(current);
+ }catch(e){diamondLinkFailure(e);if(sameAccount(current))openReauthCard(current);}finally{button.disabled=false;}
+});
 document.getElementById("diamondReauthForm").addEventListener("submit",async event=>{
- event.preventDefault();const field=document.getElementById("diamondReauthPassword"),current=user;
- const password=field.value;field.value="";
- try{await reauthenticateWithCredential(current,EmailAuthProvider.credential(current.email,password));if(auth.currentUser!==current)throw Error("user_mismatch");await current.getIdToken(true);needsDiamondReauth=false;event.target.hidden=true;await navigateDiamondLink(current);}
- catch(e){diamondLinkFailure(e);}
+ event.preventDefault();const field=document.getElementById("diamondReauthPassword"),current=auth.currentUser;
+ const password=field.value;field.value="";const button=event.target.querySelector("button[type=submit]");button.disabled=true;
+ try{
+  if(!sameAccount(current)||loungeReauthPresentation(verifiedReauthMethod)!=="password")throw Error("user_mismatch");
+  await reauthenticateWithCredential(current,EmailAuthProvider.credential(current.email,password));await finishLoungeReauth(current);
+ }catch(e){diamondLinkFailure(e);if(sameAccount(current))openReauthCard(current);}finally{button.disabled=false;}
+});
+document.getElementById("diamondReauthCancel").addEventListener("click",()=>{
+ closeReauthCard();pendingCallback=null;checkedApproval="";const control=document.getElementById("linkDiamond");
+ control.disabled=false;control.textContent="Continue with DIAMOND";
+ document.getElementById("diamondMethodStatus").textContent="Verification cancelled. Your Lounge account is unchanged.";
 });
 function show(e){const messages={"auth/credential-already-in-use":"That credential is already attached to another Diamond Lounge account. Sign into that account instead; automatic merging isn't supported.","auth/email-already-in-use":"That email is already linked to a different account.","auth/phone-number-already-exists":"That phone number is already linked to a different account.","auth/provider-already-linked":"This sign-in method is already linked.","auth/operation-not-allowed":"This provider is disabled in Firebase Authentication. Enable it in Firebase Console.","auth/popup-blocked":"The popup was blocked. Allow popups for this website and try again.","auth/popup-closed-by-user":"The Google linking popup was closed.","auth/invalid-phone-number":"Enter the phone number in international format.","auth/captcha-check-failed":"reCAPTCHA verification failed. Refresh and retry.","auth/invalid-verification-code":"The SMS code is incorrect.","auth/code-expired":"The SMS code expired. Request a new one.","auth/quota-exceeded":"Firebase SMS quota exceeded. Check the Firebase phone provider settings.","auth/invalid-app-credential":"Firebase rejected the verification request. Check reCAPTCHA, authorized domains, and phone provider configuration.","auth/too-many-requests":"Too many verification attempts. Wait before trying again.","auth/missing-phone-number":"Enter a phone number first.","auth/internal-error":"Firebase could not complete the SMS request. Try again after refreshing."};status.textContent=(messages[e.code]||e.message||"Something went wrong.")+(e.code?" [Firebase: "+e.code+"]":"");}
-onAuthStateChanged(auth,async u=>{user=u;const label=document.getElementById("accountDiamondId");renderDiamondIdLabel(label,"");document.getElementById("diamondMethodStatus").textContent="Checking verified sign-in methods…";document.getElementById("linkDiamond").textContent="Link DIAMOND ID";if(!u){if(incomingCallback){incomingCallback=null;document.getElementById("linkDiamond").disabled=true;document.getElementById("diamondMethodStatus").textContent="This browser does not have your existing Lounge session. Open the original signed-in Google Lounge app or browser and start linking again. No account was created.";status.textContent="Existing Lounge sign-in required.";return;}status.textContent="Sign in first. Redirecting…";location.href="login.html?redirect=account-linking.html";return;}document.getElementById("account").textContent="Signed in: "+(u.email||u.phoneNumber||u.displayName||"Member");try{await refreshProviders();await refreshSecureLink(u);}catch{incomingCallback=null;document.getElementById("diamondMethodStatus").textContent="The existing Lounge session could not be restored. Refresh or open the original signed-in Lounge browser to try again.";document.getElementById("linkDiamond").disabled=true;}});
+onAuthStateChanged(auth,async u=>{const prior=user;user=u;if(prior?.uid&&u?.uid===prior.uid&&linkChecked)return;if(prior?.uid&&prior.uid!==u?.uid){pendingCallback=null;checkedApproval="";incomingCallback=null;verifiedReauthMethod="";linkChecked=false;closeReauthCard();}const label=document.getElementById("accountDiamondId");renderDiamondIdLabel(label,"");document.getElementById("diamondMethodStatus").textContent="Checking verified sign-in methods…";document.getElementById("linkDiamond").textContent="Continue with DIAMOND";if(!u){if(incomingCallback){incomingCallback=null;document.getElementById("linkDiamond").disabled=true;document.getElementById("diamondMethodStatus").textContent="This browser does not have your existing Lounge session. Open the original signed-in Google Lounge app or browser and start linking again. No account was created.";status.textContent="Existing Lounge sign-in required.";return;}status.textContent="Sign in first. Redirecting…";location.href="login.html?redirect=account-linking.html";return;}document.getElementById("account").textContent="Signed in: "+(u.email||u.phoneNumber||u.displayName||"Member");try{await refreshProviders();await refreshSecureLink(u);}catch{incomingCallback=null;document.getElementById("diamondMethodStatus").textContent="The existing Lounge session could not be restored. Refresh or open the original signed-in Lounge browser to try again.";document.getElementById("linkDiamond").disabled=true;}});
 document.getElementById("google").onclick=async()=>{const button=document.getElementById("google");if(!user)return;try{if(button.dataset.linked==="true"){await user.reload();user=auth.currentUser;if(!user.providerData.some(p=>p.providerId==="google.com")){status.textContent="No Google sign-in method is linked.";await refreshProviders();return;}if(user.providerData.length<=1){status.textContent="You cannot unlink your only sign-in method. Link another method first.";return;}if(!confirm("Unlink Google sign-in from this Diamond Lounge account?"))return;button.disabled=true;await unlink(user,"google.com");status.textContent="Google account unlinked.";await refreshProviders();return;}button.disabled=true;const provider=new GoogleAuthProvider();provider.setCustomParameters({prompt:"select_account"});await linkWithPopup(user,provider);status.textContent="Google linked successfully.";await refreshProviders();}catch(e){show(e);}finally{button.disabled=false;}};
 document.getElementById("emailForm").onsubmit=async e=>{e.preventDefault();try{await linkWithCredential(user,EmailAuthProvider.credential(document.getElementById("email").value.trim(),document.getElementById("password").value));status.textContent="Email/password linked.";await refreshProviders();}catch(e){show(e)}};
 document.getElementById("unlinkEmail").onclick=async()=>{const button=document.getElementById("unlinkEmail");if(!user)return;try{await user.reload();user=auth.currentUser;const emailProvider=user.providerData.some(p=>p.providerId==="password");if(!emailProvider){status.textContent="No email/password sign-in method is linked.";await refreshProviders();return;}if(user.providerData.length<=1){status.textContent="You cannot unlink your only sign-in method. Link Google or phone first.";return;}if(!confirm("Unlink email/password sign-in from this Diamond Lounge account? You will no longer be able to sign in with this email and password."))return;button.disabled=true;await unlink(user,"password");status.textContent="Email/password sign-in unlinked.";document.getElementById("password").value="";await refreshProviders();}catch(e){show(e);}finally{button.disabled=false;}};

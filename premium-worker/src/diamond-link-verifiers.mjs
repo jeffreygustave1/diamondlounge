@@ -36,6 +36,15 @@ export async function verifyJwt(token,{keys,algorithms,iss,aud,nonce,now=Date.no
  (nonce!==undefined&&(typeof nonce!=="string"||claims.nonce!==nonce)))failure();
  return claims;
 }
+// Only return a coarse provider choice from the verified Firebase lookup.
+// The founder must always prove the original Google account, not a password.
+export function verifiedLoungeReauthMethod(claims,user){
+ if(claims.sub===LOUNGE_OWNER_UID)return isVerifiedOriginalGoogleOwner(user,claims.sub)?"google":"original-google-required";
+ const providers=new Set((Array.isArray(user.providerUserInfo)?user.providerUserInfo:[]).map(p=>p.providerId));
+ if(providers.has("google.com"))return "google";
+ if(user.email&&(providers.has("password")||claims.firebase?.sign_in_provider==="password"))return "password";
+ return "original-provider-required";
+}
 export function firebaseOwnerVerifier({project,apiKey,fetcher=fetch,now=()=>Date.now()}){
  if(!project||!apiKey)throw Error("Firebase verifier unconfigured");
  return async (token,{requireRecent=true}={})=>{
@@ -48,7 +57,7 @@ export function firebaseOwnerVerifier({project,apiKey,fetcher=fetch,now=()=>Date
   // An owner link must begin and be confirmed using the original Google login.
   if(requireRecent&&claims.sub===LOUNGE_OWNER_UID&&(claims.firebase.sign_in_provider!=="google.com"||!isVerifiedOriginalGoogleOwner(u,claims.sub)))failure();
   if(requireRecent&&now()-claims.auth_time*1000>300000)throw Error("fresh_firebase_reauthentication_required");
-  return {uid:claims.sub,authTime:claims.auth_time*1000,anonymous:false,disabled:false,...(claims.identityProvider==="diamond"&&claims.diamondAccountVerified===true&&typeof claims.diamondSub==="string"?{diamondSub:claims.diamondSub}:{})};
+  return {uid:claims.sub,authTime:claims.auth_time*1000,anonymous:false,disabled:false,reauthMethod:verifiedLoungeReauthMethod(claims,u),requiresOriginalGoogle:claims.sub===LOUNGE_OWNER_UID&&(claims.firebase.sign_in_provider!=="google.com"||!isVerifiedOriginalGoogleOwner(u,claims.sub)),...(claims.identityProvider==="diamond"&&claims.diamondAccountVerified===true&&typeof claims.diamondSub==="string"?{diamondSub:claims.diamondSub}:{})};
  };
 }
 export function cloudCodeVerifier({fetcher=fetch,now=()=>Date.now()}={}){

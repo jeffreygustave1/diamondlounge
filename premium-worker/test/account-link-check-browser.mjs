@@ -8,14 +8,14 @@ try{
  const page=await browser.newPage({viewport:{width:390,height:844}});let bind=false,callbackAttempts=0;const actions=[];
  await page.route("**/*",async route=>{
   const u=new URL(route.request().url());
-  if(u.hostname==="www.gstatic.com"&&u.pathname.endsWith("firebase-auth.js"))return route.fulfill({contentType:"text/javascript",body:"export function onAuthStateChanged(auth,fn){fn(auth.currentUser)};export const GoogleAuthProvider=class{setCustomParameters(){}},linkWithPopup=()=>{},EmailAuthProvider=class{},linkWithCredential=()=>{},RecaptchaVerifier=class{},linkWithPhoneNumber=()=>{},unlink=()=>{},reauthenticateWithPopup=()=>{},reauthenticateWithCredential=()=>{};"});
+  if(u.hostname==="www.gstatic.com"&&u.pathname.endsWith("firebase-auth.js"))return route.fulfill({contentType:"text/javascript",body:"export function onAuthStateChanged(auth,fn){window.fixtureAuthState=fn;window.fixtureUser=auth.currentUser;fn(auth.currentUser)};export const GoogleAuthProvider=class{setCustomParameters(){}},linkWithPopup=()=>{},EmailAuthProvider=class{},linkWithCredential=()=>{},RecaptchaVerifier=class{},linkWithPhoneNumber=()=>{},unlink=()=>{},reauthenticateWithPopup=()=>{},reauthenticateWithCredential=()=>{};"});
   if(u.hostname==="diamondcloud.pages.dev")return route.fulfill({contentType:"text/html",body:'<script>location.href="https://diamond-lounge.pages.dev/account-linking.html?diamond_link_callback=1&code=code&state='+"s".repeat(64)+'";</script>'});
   if(u.hostname!=="diamond-lounge.pages.dev")return route.fulfill({body:"",contentType:"text/javascript"});
   if(u.pathname.startsWith("/api/diamond-identity/secure/")){
    const action=u.pathname.split("/").at(-1);actions.push(action);
    if(action==="readiness")return route.fulfill({json:{enabled:true,checkEnabled:true,linkEnabled:bind,loginDefault:bind}});
    assert.equal(route.request().headers().authorization,"Bearer signed-google-fixture");
-   if(action==="status")return route.fulfill({json:{enabled:true,linked:false,needsReauth:false}});
+   if(action==="status")return route.fulfill({json:{enabled:true,linked:false,needsReauth:false,reauthMethod:"google"}});
    if(action==="link-check-start")return route.fulfill({json:{authorizationUrl:"https://diamondcloud.pages.dev/identity/authorize?client_id=fixture"}});
    if(action==="link-check-complete"){callbackAttempts++;assert.equal(route.request().postDataJSON().code,"code");if(stale&&callbackAttempts===1)return route.fulfill({status:401,json:{error:"fresh_firebase_reauthentication_required"}});return route.fulfill({json:{verified:true,eligible:true,alreadyLinked:false,diamondId:"fixture",approval:"a".repeat(64)}});}
    if(action==="link-confirm"){assert.equal(bind,true);assert.equal(route.request().postDataJSON().approval,"a".repeat(64));return route.fulfill({json:{linked:true,diamondId:"fixture"}});}
@@ -25,9 +25,12 @@ try{
   try{return route.fulfill({body:await readFile(new URL(u.pathname.slice(1),root)),contentType:u.pathname.endsWith(".css")?"text/css":u.pathname.endsWith(".js")?"text/javascript":"text/html"});}catch{return route.fulfill({status:404,body:""});}
  });
  await page.goto(entry);
- await page.getByText("Verify your existing Lounge account and DIAMOND ID first",{exact:false}).waitFor();
+ await page.getByText("Connect your DIAMOND ID without changing your Lounge account or messages.",{exact:false}).waitFor();
  await page.locator("#linkDiamond").click();
- if(stale){await page.getByText("DIAMOND ID approved. Confirm your existing Lounge sign-in to finish this request.").waitFor();assert.equal(new URL(page.url()).searchParams.has("code"),false);assert.equal(await page.evaluate(()=>sessionStorage.length),0);await page.locator("#linkDiamond").click();}
+ if(stale){await page.getByText("DIAMOND ID approved. Confirm your existing Lounge sign-in to finish this request.").waitFor();assert.equal(new URL(page.url()).searchParams.has("code"),false);assert.equal(await page.evaluate(()=>sessionStorage.length),0);await page.locator("#diamondReauthGoogle").click();}
+ await page.getByText("Both accounts verified. No new Lounge account created.",{exact:false}).waitFor();
+ assert.equal(await page.locator("#linkDiamond").isDisabled(),true);
+ await page.evaluate(()=>window.fixtureAuthState(window.fixtureUser));
  await page.getByText("Both accounts verified. No new Lounge account created.",{exact:false}).waitFor();
  assert.equal(await page.locator("#linkDiamond").isDisabled(),true);
  assert.ok(!actions.includes("link-confirm"));

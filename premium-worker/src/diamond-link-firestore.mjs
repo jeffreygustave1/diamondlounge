@@ -28,9 +28,14 @@ export function createFirestoreLinkStore({project,token,fetcher=fetch}){
     async createChallenge(key,value){
       if(!await commit([insert("diamondLinkChallenges",key,{uid:str(value.uid),nonce:str(value.nonce),verifier:str(value.verifier),expiresAt:num(value.expiresAt),...(value.subjectHash?{subjectHash:str(value.subjectHash),legacyUid:str(value.legacyUid),diamondId:str(value.diamondId)}:{})})]))throw Error("challenge collision");
     },
-    async consumeChallenge(key,uid,now){
+    async consumeChallenge(key,uid,now,{reportExpired=false}={}){
       const doc=await get("diamondLinkChallenges",key);
-      if(!doc||read(doc,"uid")!==uid||Number(doc.fields.expiresAt.integerValue)<=now)return;
+      if(!doc||read(doc,"uid")!==uid)return;
+      if(Number(doc.fields.expiresAt.integerValue)<=now){
+        // Reveal expiry only to the already-verified exact challenge owner.
+        if(reportExpired&&uid.startsWith("check:"))throw Error("link_challenge_expired");
+        return;
+      }
       if(!await commit([{delete:doc.name,currentDocument:{updateTime:doc.updateTime}}]))return;
       return {uid,nonce:read(doc,"nonce"),verifier:read(doc,"verifier"),expiresAt:Number(doc.fields.expiresAt.integerValue),...(read(doc,"subjectHash")?{subjectHash:read(doc,"subjectHash"),legacyUid:read(doc,"legacyUid"),diamondId:read(doc,"diamondId")}:{})};
     },

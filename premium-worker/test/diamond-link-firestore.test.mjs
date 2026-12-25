@@ -40,3 +40,12 @@ test("legacy bearer bridge only reserves deterministic UIDs and never resolves a
  await assert.rejects(store.reserveLegacy({subjectHash:"b",legacyUid:"legacy-b"}),/collision/);
  assert.equal(await store.resolveOrReserve({subjectHash:"b",legacyUid:"legacy-b"}),"existing");
 });
+test("only the exact authenticated check owner can receive an expired challenge diagnosis",async()=>{
+ const store=makeAdapter();
+ await store.createChallenge("expired",{uid:"check:owner",nonce:"n",verifier:"v",expiresAt:1000});
+ assert.equal(await store.consumeChallenge("expired","check:other",1001,{reportExpired:true}),undefined);
+ assert.equal(await store.consumeChallenge("expired","check:owner",1001),undefined);
+ await assert.rejects(store.consumeChallenge("expired","check:owner",1001,{reportExpired:true}),/link_challenge_expired/);
+ await store.createChallenge("normal",{uid:"browser:owner",nonce:"n",verifier:"v",expiresAt:1000});
+ assert.equal(await store.consumeChallenge("normal","browser:owner",1001,{reportExpired:true}),undefined);
+});
