@@ -1,7 +1,7 @@
 // Same-origin transport for the existing DIAMOND-to-Firebase bridge.
 // The upstream Worker alone validates canonical identity and signs tokens.
 const ORIGIN = "https://diamond-lounge.pages.dev";
-const BRIDGE = "https://diamond-lounge-premium.jeffreygustave1.workers.dev/diamond-identity/firebase-token";
+const BRIDGE = "https://diamond-lounge-premium.internal/diamond-identity/firebase-token";
 const HEADERS = {"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"};
 const reply = (value,status) => new Response(JSON.stringify(value),{status,headers:HEADERS});
 
@@ -22,7 +22,7 @@ async function limitedJson(source, maxBytes) {
   } finally { await reader.cancel().catch(()=>{}); }
 }
 
-export async function onRequest({ request }) {
+export async function onRequest({ request, env }) {
   if (request.method !== "POST") return reply({error:"Method not allowed."},405);
   if (new URL(request.url).origin !== ORIGIN || request.headers.get("Origin") !== ORIGIN) {
     return reply({error:"Same-origin DIAMOND sign-in required."},403);
@@ -37,7 +37,10 @@ export async function onRequest({ request }) {
     return reply({error:"A valid DIAMOND access token is required."},400);
   }
   try {
-    const result = await fetch(BRIDGE,{
+    if (!env?.DIAMOND_PREMIUM_BRIDGE || typeof env.DIAMOND_PREMIUM_BRIDGE.fetch !== "function") {
+      return reply({error:"DIAMOND Lounge sign-in is temporarily unavailable. Please try again."},503);
+    }
+    const result = await env.DIAMOND_PREMIUM_BRIDGE.fetch(BRIDGE,{
       method:"POST",
       headers:{"Origin":ORIGIN,"Content-Type":"application/json","Cache-Control":"no-store"},
       body:JSON.stringify({accessToken:token}),
