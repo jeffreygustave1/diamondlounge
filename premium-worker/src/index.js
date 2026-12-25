@@ -1,4 +1,7 @@
 import {probeLinkCredentials} from "./diamond-link-preflight.mjs";
+import {createFirestoreLinkStore} from "./diamond-link-firestore.mjs";
+import {diamondSubjectHash,legacyDiamondUid} from "./diamond-link.mjs";
+import {productionSecureHandler} from "./diamond-link-bff.mjs";
 // Cloudflare Worker: DIAMOND LOUNGE premium checkout + Stripe webhook.
 // Bind STRIPE_SECRET, STRIPE_WEBHOOK_SECRET, FIREBASE_API_KEY, FIREBASE_SERVICE_ACCOUNT_JSON as secrets.
 // Add PRICE_SILVER_GIF_PACK (Stripe Price ID) and SITE_URL as vars.
@@ -47,6 +50,15 @@ async function patchFirestore(env,path,fields,mask){
  if(!r.ok)throw new Error("Could not update profile record");return await r.json();
 }
 function addCalendarMonths(date,months){const result=new Date(date),day=result.getDate();result.setDate(1);result.setMonth(result.getMonth()+months);result.setDate(Math.min(day,new Date(result.getFullYear(),result.getMonth()+1,0).getDate()));return result;}
+async function mintLinkedDiamondToken(env,uid,id){
+ const sa=JSON.parse(env.FIREBASE_SERVICE_ACCOUNT_JSON),now=Math.floor(Date.now()/1000);
+ const enc=value=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(value)))).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");
+ const unsigned=enc({alg:"RS256",typ:"JWT"})+"."+enc({iss:sa.client_email,sub:sa.client_email,aud:"https://identitytoolkit.googleapis.com/google.identity.identitytoolkit.v1.IdentityToolkit",iat:now,exp:now+3600,uid,claims:{diamondId:id.diamondId,diamondSub:id.sub,identityProvider:"diamond",diamondAccountVerified:true,diamondDeviceVerified:id.deviceVerified===true}});
+ const der=Uint8Array.from(atob(sa.private_key.replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s/g,"")),c=>c.charCodeAt(0));
+ const key=await crypto.subtle.importKey("pkcs8",der,{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["sign"]);
+ const sig=await crypto.subtle.sign("RSASSA-PKCS1-v1_5",key,new TextEncoder().encode(unsigned));
+ return unsigned+"."+btoa(String.fromCharCode(...new Uint8Array(sig))).replace(/=+$/,"").replace(/\+/g,"-").replace(/\//g,"_");
+}
 async function internalLinkPreflight(req,env){
  if(req.method!=="POST"||typeof env.DIAMOND_SECURE_LINK_PREFLIGHT_SECRET!=="string"||env.DIAMOND_SECURE_LINK_PREFLIGHT_SECRET.length<48)return json({error:"not_found"},404,{"Cache-Control":"no-store"});
  const supplied=req.headers.get("X-Diamond-Link-Preflight-Key")||"";
@@ -55,7 +67,23 @@ async function internalLinkPreflight(req,env){
  const result=await probeLinkCredentials({project:env.FIREBASE_PROJECT_ID,serviceProject:sa.project_id,token:scope=>googleAccessToken(env,scope)});
  return json(result,200,{"Cache-Control":"no-store"});
 }
+async function secureDiamondRoute(req,env,action){
+ let dbAccess;const handler=productionSecureHandler(env,{
+  dbToken:()=>dbAccess??=googleAccessToken(env),
+  verifyExistingUid:async uid=>{
+   const token=await googleAccessToken(env,"https://www.googleapis.com/auth/identitytoolkit");
+   const r=await fetch("https://identitytoolkit.googleapis.com/v1/projects/"+encodeURIComponent(env.FIREBASE_PROJECT_ID)+"/accounts:lookup",{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({localId:[uid]}),redirect:"manual",cache:"no-store"});
+   if(r.status>=300&&r.status<400)throw Error("legacy identity redirect rejected");
+   if(!r.ok){const value=await r.json().catch(()=>({}));if(r.status!==400||value.error?.message!=="USER_NOT_FOUND")throw Error("legacy identity lookup unavailable");return !!await firestoreDoc(env,"users/"+encodeURIComponent(uid));}
+   const result=await r.json();
+   return !!result.users?.length||!!await firestoreDoc(env,"users/"+encodeURIComponent(uid));
+  },
+  mint:(uid,id)=>mintLinkedDiamondToken(env,uid,id)
+ });
+ return handler(req,action);
+}
 async function diamondIdentityFirebaseToken(req,env){
+
  const origin=req.headers.get("Origin")||"";
  if(origin!==env.SITE_URL)return json({error:"Origin not allowed"},403);
  if(!env.FIREBASE_SERVICE_ACCOUNT_JSON)return json({error:"Firebase identity signing is not configured"},503);
@@ -75,6 +103,17 @@ async function diamondIdentityFirebaseToken(req,env){
  const now=Math.floor(Date.now()/1000);
  const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("diamond-id:"+sub));
  const uid="d_"+[...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,"0")).join("").slice(0,40);
+ // Existing clients retain deterministic sign-in only. During migration, all
+ // mints claim the same registry slot before issuing a token; never look up a
+ // mapped nonlegacy UID using the old audience-unbound bearer.
+ if(env.DIAMOND_SECURE_LINK_RESERVE_LEGACY==="1"||env.DIAMOND_SECURE_LINK_REGISTRY_REQUIRED==="1"){
+  try{
+   let access;const registry=createFirestoreLinkStore({project:env.FIREBASE_PROJECT_ID,token:()=>access??=googleAccessToken(env)});
+   await registry.reserveLegacy({subjectHash:await diamondSubjectHash(sub),legacyUid:await legacyDiamondUid(sub),diamondId});
+  }catch(e){
+   return json({error:e.message==="diamond_link_collision"?"This DIAMOND ID is connected to another Lounge sign-in method. Use the updated secure DIAMOND sign-in.":"DIAMOND sign-in temporarily unavailable.",code:e.message==="diamond_link_collision"?"secure_login_required":"secure_identity_unavailable"},e.message==="diamond_link_collision"?409:503,{...cors(origin,env),"Cache-Control":"no-store"});
+  }
+ }
  const enc=value=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(value)))).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");
  const header=enc({alg:"RS256",typ:"JWT"});
  const payload=enc({
@@ -120,4 +159,4 @@ async function changeName(req,env){
  return json({changed:true,nextFreeNameChangeAt:owner?null:nextFree?nextFree.toISOString():null,usedPass});
 }
 async function webhook(req,env){if(!env.STRIPE_WEBHOOK_SECRET)return json({error:"Webhook secret is not configured"},503);const raw=await req.text();if(!await verifyStripeSignature(raw,req.headers.get("Stripe-Signature")||"",env.STRIPE_WEBHOOK_SECRET))return json({error:"Signature verification failed"},400);const event=JSON.parse(raw);if(["checkout.session.completed","checkout.session.async_payment_succeeded"].includes(event.type)){const s=event.data.object;const sku=s.metadata?.sku;const uid=s.metadata?.uid;if(s.payment_status==="paid"&&uid&&s.client_reference_id===uid&&["silver-gif-pack","customization-collection","profile-auras","avatar-frames","nameplate-styles","profile-badges","profile-backdrops","name-change-pass"].includes(sku)){await writeEntitlement(env,uid,sku,s.id);}}return json({received:true});}
-export default {async fetch(req,env){const h=cors(req.headers.get("Origin"),env);if(req.method==="OPTIONS")return new Response(null,{status:204,headers:h});const u=new URL(req.url);try{if(u.pathname==="/diamond-identity/internal/link-preflight")return await internalLinkPreflight(req,env);if(u.pathname==="/diamond-identity/firebase-token"&&req.method==="POST")return await diamondIdentityFirebaseToken(req,env).then(r=>new Response(r.body,{status:r.status,headers:{...Object.fromEntries(r.headers),...h}}));if(u.pathname==="/checkout/silver-gif-pack"&&req.method==="POST")return await checkout(req,env,"silver-gif-pack").then(r=>new Response(r.body,{status:r.status,headers:{...Object.fromEntries(r.headers),...h}}));if(u.pathname.startsWith("/checkout/")&&req.method==="POST"){const sku=u.pathname.slice("/checkout/".length);if(["customization-collection","profile-auras","avatar-frames","nameplate-styles","profile-badges","profile-backdrops","name-change-pass"].includes(sku))return await checkout(req,env,sku).then(r=>new Response(r.body,{status:r.status,headers:{...Object.fromEntries(r.headers),...h}}));}if(u.pathname==="/profile/change-name"&&req.method==="POST")return await changeName(req,env).then(r=>new Response(r.body,{status:r.status,headers:{...Object.fromEntries(r.headers),...h}}));if(u.pathname==="/webhook/stripe"&&req.method==="POST")return webhook(req,env);return json({error:"Not found"},404,h);}catch(e){return json({error:"Request failed",message:e.message},500,h);}}};
+export default {async fetch(req,env){const h=cors(req.headers.get("Origin"),env);if(req.method==="OPTIONS")return new Response(null,{status:204,headers:h});const u=new URL(req.url);try{if(u.pathname==="/diamond-identity/internal/link-preflight")return await internalLinkPreflight(req,env);if(u.pathname.startsWith("/diamond-identity/secure/"))return await secureDiamondRoute(req,env,u.pathname.slice("/diamond-identity/secure/".length));if(u.pathname==="/diamond-identity/firebase-token"&&req.method==="POST")return await diamondIdentityFirebaseToken(req,env).then(r=>new Response(r.body,{status:r.status,headers:{...Object.fromEntries(r.headers),...h}}));if(u.pathname==="/checkout/silver-gif-pack"&&req.method==="POST")return await checkout(req,env,"silver-gif-pack").then(r=>new Response(r.body,{status:r.status,headers:{...Object.fromEntries(r.headers),...h}}));if(u.pathname.startsWith("/checkout/")&&req.method==="POST"){const sku=u.pathname.slice("/checkout/".length);if(["customization-collection","profile-auras","avatar-frames","nameplate-styles","profile-badges","profile-backdrops","name-change-pass"].includes(sku))return await checkout(req,env,sku).then(r=>new Response(r.body,{status:r.status,headers:{...Object.fromEntries(r.headers),...h}}));}if(u.pathname==="/profile/change-name"&&req.method==="POST")return await changeName(req,env).then(r=>new Response(r.body,{status:r.status,headers:{...Object.fromEntries(r.headers),...h}}));if(u.pathname==="/webhook/stripe"&&req.method==="POST")return webhook(req,env);return json({error:"Not found"},404,h);}catch(e){return json({error:"Request failed",message:e.message},500,h);}}};

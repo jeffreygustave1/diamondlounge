@@ -12,3 +12,11 @@ PRICE_NAMEPLATE_STYLES = "price_1UhMfNBVuweTys7weF3UljEo"
 PRICE_PROFILE_BADGES = "price_1UhMfOBVuweTys7wWVayyaCG"
 PRICE_PROFILE_BACKDROPS = "price_1UhMfQBVuweTys7wL9JEQbl1"
 # Keep the existing Silver GIF pack price configured separately as PRICE_SILVER_GIF_PACK.
+
+# Staged namespace; routes remain gated off until reviewed credentials and issuer client.
+[[ratelimits]]
+name = "DIAMOND_SECURE_LINK_RATE_LIMITER"
+namespace_id = "3105251263"
+[ratelimits.simple]
+limit = 30
+period = 60
