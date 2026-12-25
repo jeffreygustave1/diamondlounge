@@ -166,6 +166,10 @@ for(const viewport of cases){
  await page.waitForFunction(id=>document.getElementById(id).scrollTop>0,target.id,{timeout:5000});
  await scrollTarget.evaluate(el=>{el.scrollTop=0;el.focus({preventScroll:true});});await page.keyboard.press("PageDown");await page.waitForFunction(id=>document.getElementById(id).scrollTop>0,target.id,{timeout:5000});
  console.log("Invisible scrollbars, wheel/touch and keyboard scroll verified",viewport.width,viewport.height,scrollStyles.length+knownStyles.length,target.id);
+ // Private calls use their existing actual video stage; no camera or call.
+ await page.evaluate(()=>{document.querySelector("#serverView").hidden=true;document.querySelector("#dmConversationView").hidden=false;document.body.classList.add("dm-mode");const stage=document.querySelector("#remoteVideoGrid"),videos=document.querySelector("#dmCallVideos");stage.hidden=false;stage.append(videos);videos.hidden=false;});
+ const dm=await page.locator("#dmCallVideos").evaluate(el=>{const r=el.getBoundingClientRect(),cards=[...el.querySelectorAll("video")].map(v=>{const b=v.getBoundingClientRect();return {x:b.x,y:b.y,w:b.width,h:b.height,right:b.right,bottom:b.bottom,fit:getComputedStyle(v).objectFit};});return {w:r.width,left:r.left,right:r.right,cards};});
+ assert.ok(dm.w>0&&dm.cards.every(c=>c.w>0&&c.x>=dm.left-1&&c.right<=dm.right+1&&c.fit==="contain"),JSON.stringify(dm));const [a,b]=dm.cards;assert.ok(a.right<=b.x+1||a.bottom<=b.y+1,JSON.stringify(dm));if(Math.abs(a.y-b.y)<2)assert.ok(Math.abs((a.x+b.right)/2-(dm.left+dm.right)/2)<=3,JSON.stringify(dm));else assert.ok(dm.cards.every(c=>Math.abs(c.x+c.w/2-(dm.left+dm.right)/2)<=3),JSON.stringify(dm));if(!mobile&&viewport.width<=1440)assert.ok(Math.abs(a.w-180)<1,JSON.stringify(dm));console.log("Private call centered media",viewport.width,JSON.stringify(dm));
  await page.close();
 }
 }finally{await browser.close();}
