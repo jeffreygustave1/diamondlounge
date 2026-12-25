@@ -51,7 +51,7 @@ export function secureLinkHandler({store,verifyFirebase,exchangeAndVerify,verify
     }
     default:return response({error:"unknown_operation"},404);
    }
-  }catch(e){const c=e.code||e.message;const known=["fresh_firebase_reauthentication_required","invalid_or_replayed_challenge","link_confirmation_not_available","diamond_account_already_has_lounge_identity","diamond_link_collision","invalid_identity_proof","invalid_callback","invalid_diamond_proof","invalid_browser_binding"];return response({error:known.includes(c)?c:"secure_identity_unavailable"},known.includes(c)?(c==="link_confirmation_not_available"?403:c.includes("collision")||c.includes("already_has")?409:401):503);}
+  }catch(e){const c=e.code||e.message;const known=["fresh_firebase_reauthentication_required","invalid_or_replayed_challenge","link_confirmation_not_available","diamond_account_already_has_lounge_identity","diamond_link_collision","invalid_identity_proof","invalid_callback","diamond_code_exchange_failed","invalid_diamond_proof","invalid_browser_binding"];return response({error:known.includes(c)?c:"secure_identity_unavailable"},known.includes(c)?(c==="link_confirmation_not_available"?403:c.includes("collision")||c.includes("already_has")?409:401):503);}
  };
 }
 export function productionSecureHandler(env,{dbToken,verifyExistingUid,mint}){

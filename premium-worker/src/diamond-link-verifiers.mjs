@@ -41,26 +41,34 @@ export function firebaseOwnerVerifier({project,apiKey,fetcher=fetch,now=()=>Date
  return async (token,{requireRecent=true}={})=>{
   const jwks=await getJson("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com",fetcher);
   const claims=await verifyJwt(token,{keys:jwks.keys,algorithms:["RS256"],iss:"https://securetoken.google.com/"+project,aud:project,now:now(),maxAge:3600});
-  if(!Number.isSafeInteger(claims.auth_time)||claims.auth_time>Math.floor(now()/1000)||(requireRecent&&now()-claims.auth_time*1000>300000)||!claims.firebase?.sign_in_provider||claims.firebase.sign_in_provider==="anonymous")failure();
+  if(!Number.isSafeInteger(claims.auth_time)||claims.auth_time>Math.floor(now()/1000)||!claims.firebase?.sign_in_provider||claims.firebase.sign_in_provider==="anonymous")failure();
   const lookup=await getJson("https://identitytoolkit.googleapis.com/v1/accounts:lookup?key="+encodeURIComponent(apiKey),fetcher,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({idToken:token})});
   const u=lookup.users?.length===1?lookup.users[0]:null;
   if(!u||u.localId!==claims.sub||u.disabled===true||!/^\d+$/.test(String(u.validSince))||Number(u.validSince)>claims.auth_time)failure();
   // An owner link must begin and be confirmed using the original Google login.
   if(requireRecent&&claims.sub===LOUNGE_OWNER_UID&&(claims.firebase.sign_in_provider!=="google.com"||!isVerifiedOriginalGoogleOwner(u,claims.sub)))failure();
+  if(requireRecent&&now()-claims.auth_time*1000>300000)throw Error("fresh_firebase_reauthentication_required");
   return {uid:claims.sub,authTime:claims.auth_time*1000,anonymous:false,disabled:false,...(claims.identityProvider==="diamond"&&claims.diamondAccountVerified===true&&typeof claims.diamondSub==="string"?{diamondSub:claims.diamondSub}:{})};
  };
 }
 export function cloudCodeVerifier({fetcher=fetch,now=()=>Date.now()}={}){
  return async ({code,verifier,redirectUri,clientId,issuer,nonce})=>{
-  if(issuer!==CLOUD_ISSUER||typeof nonce!=="string"||!nonce)failure();
-  const tokens=await getJson(CLOUD_URL+"/token",fetcher,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({grant_type:"authorization_code",code,code_verifier:verifier,redirect_uri:redirectUri,client_id:clientId})});
-  if(typeof tokens.access_token!=="string"||!tokens.access_token||!tokens.id_token)failure();
-  const jwks=await getJson(CLOUD_URL+"/keys",fetcher);
-  const claims=await verifyJwt(tokens.id_token,{keys:jwks.keys,algorithms:["EdDSA","RS256","ES256","PS256"],iss:issuer,aud:clientId,nonce,now:now()});
-  const profile=await getJson(CLOUD_URL+"/userinfo",fetcher,{headers:{Authorization:"Bearer "+tokens.access_token}});
-  if(profile.sub!==claims.sub||claims[accountClaim]!==true||profile[accountClaim]!==true)failure();
-  const id=profile[diamondClaim]||profile.preferred_username;
-  if(typeof id!=="string"||!/^[-A-Za-z0-9._]{3,32}$/.test(id)||(claims[diamondClaim]&&claims[diamondClaim]!==id))failure();
-  return {...claims,accountVerified:true,diamondId:id,deviceVerified:claims[deviceClaim]===true&&profile[deviceClaim]===true};
+  if(issuer!==CLOUD_ISSUER||typeof nonce!=="string"||!nonce)throw Error("invalid_diamond_proof");
+  // Never retry a code after issuer exchange has started: transport failures
+  // are ambiguous and the code may already be consumed. Only a fresh Google
+  // proof error raised before the challenge is consumed allows callback retry.
+  let tokens;
+  try{tokens=await getJson(CLOUD_URL+"/token",fetcher,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({grant_type:"authorization_code",code,code_verifier:verifier,redirect_uri:redirectUri,client_id:clientId})});}
+  catch{throw Error("diamond_code_exchange_failed");}
+  try{
+   if(typeof tokens.access_token!=="string"||!tokens.access_token||!tokens.id_token)failure();
+   const jwks=await getJson(CLOUD_URL+"/keys",fetcher);
+   const claims=await verifyJwt(tokens.id_token,{keys:jwks.keys,algorithms:["EdDSA","RS256","ES256","PS256"],iss:issuer,aud:clientId,nonce,now:now()});
+   const profile=await getJson(CLOUD_URL+"/userinfo",fetcher,{headers:{Authorization:"Bearer "+tokens.access_token}});
+   if(profile.sub!==claims.sub||claims[accountClaim]!==true||profile[accountClaim]!==true)failure();
+   const id=profile[diamondClaim]||profile.preferred_username;
+   if(typeof id!=="string"||!/^[-A-Za-z0-9._]{3,32}$/.test(id)||(claims[diamondClaim]&&claims[diamondClaim]!==id))failure();
+   return {...claims,accountVerified:true,diamondId:id,deviceVerified:claims[deviceClaim]===true&&profile[deviceClaim]===true};
+  }catch{throw Error("invalid_diamond_proof");}
  };
 }
