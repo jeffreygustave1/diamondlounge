@@ -171,3 +171,36 @@ route preserved deterministic UID in full signed synthetic Worker test.
 member link occurred. Before proceeding verify provider version history has
 continuously kept compatible reservation active during the full drain. Set
 DIAMOND_SECURE_LINK_REGISTRY_REQUIRED=1 before allowing any mapped nonlegacy UID.
+
+## Existing-member opt-in verification (no duplicate identity)
+
+Never send an account-linking member to the ordinary sign-in pilot. If their
+DIAMOND subject has never signed into Lounge, normal login could create a
+deterministic separate Firebase UID, making the desired account link impossible.
+Use only the already signed-in Lounge settings route
+https://diamond-lounge.pages.dev/account-linking.html?diamond_link_pilot=1.
+
+After the recorded continuous reservation drain and exact issuer client review,
+enable DIAMOND_SECURE_LINK_READY=1 and DIAMOND_SECURE_LINK_CHECK_READY=1 only.
+Keep DIAMOND_SECURE_LOGIN_DEFAULT=0 and DIAMOND_SECURE_LINK_BIND_READY=0. Ordinary
+new login-start/complete is explicitly rejected while default is off. Existing
+legacy login continues its deterministic reservation. The check-only actions
+require fresh existing Firebase ownership, server-held PKCE/nonce, exact issuer
+signature/audience/userinfo, and a read-only collision/legacy UID check. They
+create/consume temporary private challenge state only, never bind a subject or
+mint a Firebase account. Return a five-minute one-use owner-bound confirmation
+proof, kept only in browser memory. The settings page remains open and polls
+readiness without registry writes.
+
+After successful eligible verification by the authorized member, and reviewed
+runtime/role continuity, enable secure default and registry-required/binding
+gates while leaving check gate enabled. The settings page exposes Confirm Link
+DIAMOND ID, and the member explicitly clicks it. Confirmation verifies existing
+Firebase ownership again, consumes the owner-bound proof exactly once, rechecks
+both mapping directions and deterministic Firebase/profile collisions, then
+atomically binds subject to the existing UID. No repeated DIAMOND OAuth within
+proof validity; stale Firebase proof requires only existing provider reauth.
+No profile/history rewrite and no silent account merge. If an existing separate
+DIAMOND Lounge account is discovered, reject and explain; do not create/merge IDs.
+Production one-stage direct link-start/link-complete is disabled; ordinary
+settings uses the same check+confirm sequence once linking is enabled.
