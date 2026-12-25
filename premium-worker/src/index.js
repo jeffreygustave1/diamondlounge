@@ -1,7 +1,7 @@
 import {probeLinkCredentials} from "./diamond-link-preflight.mjs";
 import {createFirestoreLinkStore} from "./diamond-link-firestore.mjs";
 import {diamondSubjectHash,legacyDiamondUid} from "./diamond-link.mjs";
-import {verifiedOwnerLinkClaim} from "./diamond-link-owner.mjs";
+import {LOUNGE_OWNER_UID,verifiedOwnerLinkClaim} from "./diamond-link-owner.mjs";
 import {productionSecureHandler} from "./diamond-link-bff.mjs";
 // Cloudflare Worker: DIAMOND LOUNGE premium checkout + Stripe webhook.
 // Bind STRIPE_SECRET, STRIPE_WEBHOOK_SECRET, FIREBASE_API_KEY, FIREBASE_SERVICE_ACCOUNT_JSON as secrets.
@@ -51,10 +51,12 @@ async function patchFirestore(env,path,fields,mask){
  if(!r.ok)throw new Error("Could not update profile record");return await r.json();
 }
 function addCalendarMonths(date,months){const result=new Date(date),day=result.getDate();result.setDate(1);result.setMonth(result.getMonth()+months);result.setDate(Math.min(day,new Date(result.getFullYear(),result.getMonth()+1,0).getDate()));return result;}
-async function mintLinkedDiamondToken(env,uid,id,ownerClaims={}){
+export async function mintLinkedDiamondToken(env,uid,id,ownerClaims={}){
+ const founderClaim=ownerClaims.diamondLoungeOwnerLink;
+ if(founderClaim!==undefined&&(uid!==LOUNGE_OWNER_UID||founderClaim!==await diamondSubjectHash(id.sub)))throw Error("invalid owner claim");
  const sa=JSON.parse(env.FIREBASE_SERVICE_ACCOUNT_JSON),now=Math.floor(Date.now()/1000);
  const enc=value=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(value)))).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");
- const unsigned=enc({alg:"RS256",typ:"JWT"})+"."+enc({iss:sa.client_email,sub:sa.client_email,aud:"https://identitytoolkit.googleapis.com/google.identity.identitytoolkit.v1.IdentityToolkit",iat:now,exp:now+3600,uid,claims:{diamondId:id.diamondId,diamondSub:id.sub,identityProvider:"diamond",diamondAccountVerified:true,diamondDeviceVerified:id.deviceVerified===true,...ownerClaims}});
+ const unsigned=enc({alg:"RS256",typ:"JWT"})+"."+enc({iss:sa.client_email,sub:sa.client_email,aud:"https://identitytoolkit.googleapis.com/google.identity.identitytoolkit.v1.IdentityToolkit",iat:now,exp:now+3600,uid,claims:{diamondId:id.diamondId,diamondSub:id.sub,identityProvider:"diamond",diamondAccountVerified:true,diamondDeviceVerified:id.deviceVerified===true,...(founderClaim?{diamondLoungeOwnerLink:founderClaim}:{})}});
  const der=Uint8Array.from(atob(sa.private_key.replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s/g,"")),c=>c.charCodeAt(0));
  const key=await crypto.subtle.importKey("pkcs8",der,{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["sign"]);
  const sig=await crypto.subtle.sign("RSASSA-PKCS1-v1_5",key,new TextEncoder().encode(unsigned));
