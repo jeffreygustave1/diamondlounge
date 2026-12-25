@@ -1,8 +1,9 @@
 // Same-origin transport for the existing DIAMOND-to-Firebase bridge.
 // The upstream Worker alone validates canonical identity and signs tokens.
 const ORIGIN = "https://diamond-lounge.pages.dev";
-const BRIDGE = "https://diamond-lounge-premium.internal/diamond-identity/firebase-token";
+const BRIDGE = "https://diamond-lounge-premium.jeffreygustave1.workers.dev/diamond-identity/firebase-token";
 const HEADERS = {"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"};
+const unavailable = code => reply({error:"DIAMOND Lounge sign-in is temporarily unavailable. Please try again.",code},503);
 const reply = (value,status) => new Response(JSON.stringify(value),{status,headers:HEADERS});
 
 async function limitedJson(source, maxBytes) {
@@ -36,24 +37,24 @@ export async function onRequest({ request, env }) {
   if (typeof token !== "string" || !/^[A-Za-z0-9_-]{24,256}$/.test(token)) {
     return reply({error:"A valid DIAMOND access token is required."},400);
   }
+  let stage = "bridge_transport";
   try {
     if (!env?.DIAMOND_PREMIUM_BRIDGE || typeof env.DIAMOND_PREMIUM_BRIDGE.fetch !== "function") {
-      return reply({error:"DIAMOND Lounge sign-in is temporarily unavailable. Please try again."},503);
+      return unavailable("bridge_binding_missing");
     }
-    const result = await env.DIAMOND_PREMIUM_BRIDGE.fetch(BRIDGE,{
+    const result = await env.DIAMOND_PREMIUM_BRIDGE.fetch(new Request(BRIDGE,{
       method:"POST",
       headers:{"Origin":ORIGIN,"Content-Type":"application/json","Cache-Control":"no-store"},
       body:JSON.stringify({accessToken:token}),
-      redirect:"error",
-      signal:AbortSignal.timeout(12000)
-    });
-    const value = await limitedJson(result,16384);
+      redirect:"manual"
+    }));
+    stage = "bridge_response";
     if (result.status === 401 || result.status === 403) return reply({error:"DIAMOND could not verify this account. Sign in again."},result.status);
     if (result.status === 400) return reply({error:"Invalid DIAMOND sign-in request."},400);
     if (result.status === 429) return reply({error:"Too many sign-in attempts. Please try again later."},429);
-    if (!result.ok || !value || typeof value.accountVerified !== "boolean") {
-      return reply({error:"DIAMOND Lounge sign-in is temporarily unavailable. Please try again."},503);
-    }
+    if (!result.ok) return unavailable("bridge_http_"+result.status);
+    const value = await limitedJson(result,16384);
+    if (!value || typeof value.accountVerified !== "boolean") return unavailable("bridge_response_invalid");
     const diamondId = value.diamondId;
     if (typeof diamondId !== "string" || !/^[A-Za-z0-9._-]{3,32}$/.test(diamondId)) return reply({error:"DIAMOND Lounge could not confirm your account."},503);
     const data = {accountVerified:value.accountVerified,deviceVerified:value.deviceVerified===true,diamondId,name:String(value.name||diamondId).slice(0,120)};
@@ -67,6 +68,6 @@ export async function onRequest({ request, env }) {
     }
     return reply(data,200);
   } catch {
-    return reply({error:"DIAMOND Lounge sign-in is temporarily unavailable. Please try again."},503);
+    return unavailable(stage);
   }
 }

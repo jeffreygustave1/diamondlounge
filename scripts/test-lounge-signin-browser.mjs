@@ -6,7 +6,7 @@ import {onRequest} from "../functions/api/diamond-identity/firebase-token.js";
 import worker from "../premium-worker/src/index.js";
 
 const origin="https://diamond-lounge.pages.dev", issuer="https://diamondbot.pages.dev/api/auth", proxy=origin+"/api/diamond-identity/firebase-token", bridge="https://diamond-lounge-premium.jeffreygustave1.workers.dev/diamond-identity/firebase-token", cloud="https://diamondcloud.pages.dev";
-const privateBridge="https://diamond-lounge-premium.internal/diamond-identity/firebase-token";
+const privateBridge="https://diamond-lounge-premium.jeffreygustave1.workers.dev/diamond-identity/firebase-token";
 const client="2zX1FarFbtg1dn5mgru4acm0cFGOSXvn", redirect=origin+"/login.html?diamond_auth_callback=1", token="I".repeat(40), subject="synthetic-lounge-member", state="synthetic-state", nonce="synthetic-nonce";
 const accountClaim=issuer.replace("/api/auth","")+"/claims/diamond_account_verified",deviceClaim=issuer.replace("/api/auth","")+"/claims/diamond_device_verified";
 const {privateKey,publicKey}=generateKeyPairSync("ed25519");
@@ -24,8 +24,8 @@ const firebaseUid="d_"+createHash("sha256").update("diamond-id:"+subject).digest
 const originalFetch=globalThis.fetch;
 let serverCalls=[];
 globalThis.fetch=async(input,init)=>{
- const url=String(input);serverCalls.push(url);
- if(url===privateBridge) return worker.fetch(new Request(url,init),env);
+ const url=input instanceof Request ? input.url : String(input);serverCalls.push(url);
+ if(url===privateBridge) return worker.fetch(input,env);
  if(url===issuer+"/oauth2/userinfo") return new Headers(init.headers).get("Authorization")==="Bearer "+token?Response.json(profile):Response.json({error:"invalid_token"},{status:401});
  throw Error("unexpected fixture server call "+url);
 };
