@@ -11,5 +11,5 @@ test("only linking shell is no-store and BFCache refresh preserves pending callb
  const [headers,html]=await Promise.all(["_headers","account-linking.html"].map(x=>readFile(new URL(x,root),"utf8")));
  assert.match(headers,/\/account-linking\.html\s+Cache-Control: no-store, no-cache/);
  assert.match(headers,/\/account-linking\s+Cache-Control: no-store, no-cache/);
- assert.match(html,/event\.persisted&&!checkedApproval&&!new URL\(location\.href\)\.searchParams\.has\("diamond_link_callback"\)/);
+ assert.match(html,/event\.persisted&&!checkedApproval&&!pendingCallback&&!incomingCallback/);
 });

@@ -82,3 +82,22 @@ test("owner-only binding gate allows general checks but only original verified G
  assert.equal((await(await f.request("status",{},other)).json()).linked,false);
  const login=await f.start("login-start","","founder-subject");assert.equal((await f.request("login-complete",login,"",login.cookie)).status,200);assert.deepEqual(f.minted,[{uid:LOUNGE_OWNER_UID,sub:"founder-subject"}]);
 });
+
+test("a signed still-valid but stale Google session can reauthenticate and retry the exact pending callback before exchange",async()=>{
+ const f=setup({linkEnabled:false,checkEnabled:true,loginDefault:false}),owner=await ftoken("existing"),stale=await ftoken("existing",{auth_time:clock/1000-301});
+ const callback=await f.start("link-check-start",owner,"subject");
+ const first=await f.request("link-check-complete",callback,stale);
+ assert.equal(first.status,401);assert.equal((await first.json()).error,"fresh_firebase_reauthentication_required");
+ const fresh=await f.request("link-check-complete",callback,owner);
+ assert.equal(fresh.status,200);assert.equal((await fresh.json()).eligible,true);assert.equal(f.minted.length,0);
+ const replay=await f.request("link-check-complete",callback,owner);
+ assert.equal(replay.status,401);assert.equal((await replay.json()).error,"invalid_or_replayed_challenge");
+});
+test("a failed or uncertain Cloud token exchange is distinct from Google proof and cannot replay the challenge",async()=>{
+ const f=setup({linkEnabled:false,checkEnabled:true,loginDefault:false}),owner=await ftoken("existing");
+ const callback=await f.start("link-check-start",owner,"subject");
+ const first=await f.request("link-check-complete",{...callback,code:"nonexistent-code"},owner);
+ assert.equal(first.status,401);assert.equal((await first.json()).error,"diamond_code_exchange_failed");
+ const replay=await f.request("link-check-complete",callback,owner);assert.equal(replay.status,401);
+ assert.equal((await replay.json()).error,"invalid_or_replayed_challenge");assert.equal(f.minted.length,0);
+});
