@@ -373,3 +373,17 @@
   min-height:0!important;max-height:293px!important;aspect-ratio:auto!important;
  }
 }
+
+/* A mobile private call uses the available conversation width, rather than
+ * inheriting one small remote-grid column. Never affect ordinary voice cards. */
+@media(max-width:900px){
+ html body #remoteVideoGrid:has(> #dmCallVideos:not([hidden])){
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;align-self:stretch!important;
+  grid-column:1/-1!important;width:100%!important;min-width:0!important;max-width:100%!important;
+  box-sizing:border-box!important;
+ }
+ html body #remoteVideoGrid > #dmCallVideos.dm-call-main-stage:not([hidden]){
+  width:100%!important;min-width:0!important;max-width:100%!important;align-self:stretch!important;
+ }
+ html body #remoteVideoGrid > #dmCallVideos video{width:min(165px,100cqw)!important;height:min(165px,100cqw)!important;min-height:0!important;max-height:165px!important;}
+}
