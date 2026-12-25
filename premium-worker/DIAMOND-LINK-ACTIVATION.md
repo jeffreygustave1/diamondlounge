@@ -153,3 +153,21 @@ reviewed. Coordinate separate Site Chat migration numbering.
    remain; an already separate legacy DIAMOND Lounge member cannot silently
    merge. After links exist, rollback can set the bind gate off but must retain
    registry-backed normal sign-in and deterministic-only legacy reservation.
+
+## Actual production compatibility checkpoint
+
+Exact canonical main bef64c21ca42a8876c268c000f289303c2f81ba8 and Worker
+583b7ba9-d629-4098-a800-b3ee74afd55e deployed deterministic reservation at
+2026-12-25T16:14:39.904593Z. Earliest compatible old-token drain cutoff
+2026-12-25T17:14:39.904593Z. Actual service credentials capability probe passed
+with no missing permissions: Firestore synthetic nonexistent document 404,
+Firebase Admin synthetic absent UID lookup 200, IAM testIamPermissions 200.
+Temporary operator secrets removed. Actual Firestore rules deployment compiled
+and released; local full-source emulator denied all private registry client reads
+and writes, public synthetic negative probes return 403. Original compatibility
+route preserved deterministic UID in full signed synthetic Worker test.
+
+0034 remains disabled, secure readiness and link-start return 503. No real
+member link occurred. Before proceeding verify provider version history has
+continuously kept compatible reservation active during the full drain. Set
+DIAMOND_SECURE_LINK_REGISTRY_REQUIRED=1 before allowing any mapped nonlegacy UID.

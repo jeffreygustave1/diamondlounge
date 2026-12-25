@@ -3,6 +3,10 @@ main = "src/index.js"
 compatibility_date = "2026-11-20"
 
 [vars]
+# Canonicalize the verified live deterministic-only reservation. Do not disable
+# reservation once registry-backed links exist. New secure subflow stays off.
+DIAMOND_SECURE_LINK_RESERVE_LEGACY = "1"
+DIAMOND_SECURE_LINK_LEGACY_RESERVED_SINCE = "2026-12-25T16:14:39.904593Z"
 SITE_URL = "https://diamond-lounge.pages.dev"
 FIREBASE_PROJECT_ID = "diamond-lounge-7caf6"
 PRICE_CUSTOMIZATION_COLLECTION = "price_1UhMFLBVuweTys7wqxPrTxSV"
