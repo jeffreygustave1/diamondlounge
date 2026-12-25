@@ -35,7 +35,7 @@ const session=await stripeRequest(env,"checkout/sessions",form);return json({url
 }
 async function verifyStripeSignature(raw,header,secret){const parts=header.split(",").map(x=>x.trim());const ts=parts.find(x=>x.startsWith("t="))?.slice(2);const sigs=parts.filter(x=>x.startsWith("v1=")).map(x=>x.slice(3));if(!ts||!sigs.length)return false;const payload=ts+"."+raw;const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(secret),{name:"HMAC",hash:"SHA-256"},false,["sign"]);const digest=await crypto.subtle.sign("HMAC",key,new TextEncoder().encode(payload));const hex=[...new Uint8Array(digest)].map(b=>b.toString(16).padStart(2,"0")).join("");return sigs.some(s=>s.length===hex.length&&timingSafeEqual(s,hex));}
 function timingSafeEqual(a,b){if(a.length!==b.length)return false;let x=0;for(let i=0;i<a.length;i++)x|=a.charCodeAt(i)^b.charCodeAt(i);return x===0;}
-async function googleAccessToken(env,scope="https://www.googleapis.com/auth/datastore"){const sa=JSON.parse(env.FIREBASE_SERVICE_ACCOUNT_JSON);const now=Math.floor(Date.now()/1000);const header={alg:"RS256",typ:"JWT"};const claim={iss:sa.client_email,scope,aud:"https://oauth2.googleapis.com/token",iat:now,exp:now+3600};const enc=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");const unsigned=enc(header)+"."+enc(claim);const pk=sa.private_key.replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s/g,"");const der=Uint8Array.from(atob(pk),c=>c.charCodeAt(0));const key=await crypto.subtle.importKey("pkcs8",der,{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["sign"]);const sig=await crypto.subtle.sign("RSASSA-PKCS1-v1_5",key,new TextEncoder().encode(unsigned));const signed=unsigned+"."+btoa(String.fromCharCode(...new Uint8Array(sig))).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");const res=await fetch("https://oauth2.googleapis.com/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({grant_type:"urn:ietf:params:oauth:grant-type:jwt-bearer",assertion:signed})});if(!res.ok)throw new Error("Service token request failed");return (await res.json()).access_token;}
+async function googleAccessToken(env,scope="https://www.googleapis.com/auth/datastore"){const sa=JSON.parse(env.FIREBASE_SERVICE_ACCOUNT_JSON);const now=Math.floor(Date.now()/1000);const header={alg:"RS256",typ:"JWT"};const claim={iss:sa.client_email,scope,aud:"https://oauth2.googleapis.com/token",iat:now,exp:now+3600};const enc=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");const unsigned=enc(header)+"."+enc(claim);const pk=sa.private_key.replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s/g,"");const der=Uint8Array.from(atob(pk),c=>c.charCodeAt(0));const key=await crypto.subtle.importKey("pkcs8",der,{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["sign"]);const sig=await crypto.subtle.sign("RSASSA-PKCS1-v1_5",key,new TextEncoder().encode(unsigned));const signed=unsigned+"."+btoa(String.fromCharCode(...new Uint8Array(sig))).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");const res=await fetch("https://oauth2.googleapis.com/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({grant_type:"urn:ietf:params:oauth:grant-type:jwt-bearer",assertion:signed})});if(!res.ok){const detail=await res.json().catch(()=>({}));const allowed=new Set(["invalid_grant","invalid_scope","unauthorized_client","invalid_client","access_denied","temporarily_unavailable"]);const error=new Error("Service token request failed");error.probeStatus="token_http_"+res.status+(allowed.has(detail.error)?":"+detail.error:"");throw error;}const response=await res.json();if(typeof response.access_token!=="string"||!response.access_token){const error=new Error("Service token request failed");error.probeStatus="token_missing_access_token";throw error;}return response.access_token;}
 async function writeEntitlement(env,uid,sku,sessionId){const token=await googleAccessToken(env);const project=env.FIREBASE_PROJECT_ID||"diamond-lounge-7caf6";const fieldsBySku={"customization-collection":"customizationCollection","silver-gif-pack":"silverGifPack","profile-auras":"profileAuras","avatar-frames":"avatarFrames","nameplate-styles":"nameplateStyles","profile-badges":"profileBadges","profile-backdrops":"profileBackdrops","name-change-pass":"nameChangePass"};const field=fieldsBySku[sku];const fields={uid:{stringValue:uid},[field]:{booleanValue:true},lastPurchaseSku:{stringValue:sku},stripeSessionId:{stringValue:sessionId},updatedAt:{timestampValue:new Date().toISOString()}};const mask=["uid",field,"lastPurchaseSku","stripeSessionId","updatedAt"].map(x=>"updateMask.fieldPaths="+encodeURIComponent(x)).join("&");const url="https://firestore.googleapis.com/v1/projects/"+project+"/databases/(default)/documents/premiumEntitlements/"+encodeURIComponent(uid)+"?"+mask;const r=await fetch(url,{method:"PATCH",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({fields})});if(!r.ok)throw new Error("Entitlement write failed: "+await r.text());}
 
 async function firestoreDoc(env,path){
@@ -60,7 +60,7 @@ async function mintLinkedDiamondToken(env,uid,id){
  return unsigned+"."+btoa(String.fromCharCode(...new Uint8Array(sig))).replace(/=+$/,"").replace(/\+/g,"-").replace(/\//g,"_");
 }
 async function internalLinkPreflight(req,env){
- if(req.method!=="POST"||env.DIAMOND_SECURE_LINK_PREFLIGHT_ENABLED!=="1"||typeof env.DIAMOND_SECURE_LINK_PREFLIGHT_SECRET!=="string"||env.DIAMOND_SECURE_LINK_PREFLIGHT_SECRET.length<48)return json({error:"not_found"},404,{"Cache-Control":"no-store"});
+ if(req.method!=="POST"||typeof env.DIAMOND_SECURE_LINK_PREFLIGHT_SECRET!=="string"||env.DIAMOND_SECURE_LINK_PREFLIGHT_SECRET.length<48)return json({error:"not_found"},404,{"Cache-Control":"no-store"});
  const supplied=req.headers.get("X-Diamond-Link-Preflight-Key")||"";
  if(!timingSafeEqual(supplied,env.DIAMOND_SECURE_LINK_PREFLIGHT_SECRET))return json({error:"not_found"},404,{"Cache-Control":"no-store"});
  const sa=JSON.parse(env.FIREBASE_SERVICE_ACCOUNT_JSON);
@@ -68,12 +68,13 @@ async function internalLinkPreflight(req,env){
  return json(result,200,{"Cache-Control":"no-store"});
 }
 async function secureDiamondRoute(req,env,action){
- const handler=productionSecureHandler(env,{
-  dbToken:()=>googleAccessToken(env),
+ let dbAccess;const handler=productionSecureHandler(env,{
+  dbToken:()=>dbAccess??=googleAccessToken(env),
   verifyExistingUid:async uid=>{
    const token=await googleAccessToken(env,"https://www.googleapis.com/auth/identitytoolkit");
-   const r=await fetch("https://identitytoolkit.googleapis.com/v1/projects/"+encodeURIComponent(env.FIREBASE_PROJECT_ID)+"/accounts:lookup",{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({localId:[uid]}),redirect:"error"});
-   if(!r.ok)throw Error("legacy identity lookup unavailable");
+   const r=await fetch("https://identitytoolkit.googleapis.com/v1/projects/"+encodeURIComponent(env.FIREBASE_PROJECT_ID)+"/accounts:lookup",{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({localId:[uid]}),redirect:"manual",cache:"no-store"});
+   if(r.status>=300&&r.status<400)throw Error("legacy identity redirect rejected");
+   if(!r.ok){const value=await r.json().catch(()=>({}));if(r.status!==400||value.error?.message!=="USER_NOT_FOUND")throw Error("legacy identity lookup unavailable");return !!await firestoreDoc(env,"users/"+encodeURIComponent(uid));}
    const result=await r.json();
    return !!result.users?.length||!!await firestoreDoc(env,"users/"+encodeURIComponent(uid));
   },
@@ -105,9 +106,9 @@ async function diamondIdentityFirebaseToken(req,env){
  // Existing clients retain deterministic sign-in only. During migration, all
  // mints claim the same registry slot before issuing a token; never look up a
  // mapped nonlegacy UID using the old audience-unbound bearer.
- if(env.DIAMOND_SECURE_LINK_RESERVE_LEGACY==="1"){
+ if(env.DIAMOND_SECURE_LINK_RESERVE_LEGACY==="1"||env.DIAMOND_SECURE_LINK_REGISTRY_REQUIRED==="1"){
   try{
-   const registry=createFirestoreLinkStore({project:env.FIREBASE_PROJECT_ID,token:()=>googleAccessToken(env)});
+   let access;const registry=createFirestoreLinkStore({project:env.FIREBASE_PROJECT_ID,token:()=>access??=googleAccessToken(env)});
    await registry.reserveLegacy({subjectHash:await diamondSubjectHash(sub),legacyUid:await legacyDiamondUid(sub),diamondId});
   }catch(e){
    return json({error:e.message==="diamond_link_collision"?"This DIAMOND ID is connected to another Lounge sign-in method. Use the updated secure DIAMOND sign-in.":"DIAMOND sign-in temporarily unavailable.",code:e.message==="diamond_link_collision"?"secure_login_required":"secure_identity_unavailable"},e.message==="diamond_link_collision"?409:503,{...cors(origin,env),"Cache-Control":"no-store"});

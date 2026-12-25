@@ -12,7 +12,7 @@ test("readiness can enable pilot without switching legacy default or binding",as
  const wrong=productionSecureHandler({...base,DIAMOND_SECURE_LINK_CLIENT_ID:"other"},adapters);assert.equal((await wrong(req(),"readiness")).status,503);
 });
 test("binding requires default secure login, legacy reservation and elapsed full hour",async()=>{
- const gate={...base,DIAMOND_SECURE_LINK_BIND_READY:"1",DIAMOND_SECURE_LOGIN_DEFAULT:"1",DIAMOND_SECURE_LINK_RESERVE_LEGACY:"1"};
+ const gate={...base,DIAMOND_SECURE_LINK_BIND_READY:"1",DIAMOND_SECURE_LINK_REGISTRY_REQUIRED:"1",DIAMOND_SECURE_LOGIN_DEFAULT:"1",DIAMOND_SECURE_LINK_RESERVE_LEGACY:"1"};
  for(const e of [{...gate,DIAMOND_SECURE_LINK_LEGACY_RESERVED_SINCE:new Date(Date.now()-300000).toISOString()},{...gate,DIAMOND_SECURE_LINK_LEGACY_RESERVED_SINCE:new Date(Date.now()-3601000).toISOString(),DIAMOND_SECURE_LINK_RESERVE_LEGACY:"0"},{...gate,DIAMOND_SECURE_LINK_LEGACY_RESERVED_SINCE:"not-date"}]){
   const handler=productionSecureHandler(e,adapters);assert.equal((await (await handler(req(),"readiness")).json()).linkEnabled,false);
  }

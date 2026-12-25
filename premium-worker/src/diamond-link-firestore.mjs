@@ -4,7 +4,10 @@ export function createFirestoreLinkStore({project,token,fetcher=fetch}){
   if(!/^[a-z0-9-]+$/.test(project)||!token)throw Error("private registry credentials required");
   const db="projects/"+project+"/databases/(default)", api="https://firestore.googleapis.com/v1/"+db;
   const name=(collection,key)=>db+"/documents/"+collection+"/"+encodeURIComponent(key);
-  const request=async (url,options={})=>fetcher(url,{...options,headers:{Authorization:"Bearer "+await token(),"Content-Type":"application/json",...options.headers}});
+  const request=async (url,options={})=>{
+    const response=await fetcher(url,{...options,redirect:"manual",cache:"no-store",headers:{Authorization:"Bearer "+await token(),"Content-Type":"application/json",...options.headers}});
+    if(response.status>=300&&response.status<400)throw Error("registry redirect rejected");return response;
+  };
   const get=async (collection,key)=>{
     const r=await request("https://firestore.googleapis.com/v1/"+name(collection,key));if(r.status===404)return null;if(!r.ok)throw Error("registry unavailable");return r.json();
   };

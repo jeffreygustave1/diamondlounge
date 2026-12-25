@@ -9,7 +9,7 @@ const accountClaim="https://diamondbot.pages.dev/claims/diamond_account_verified
 const deviceClaim="https://diamondbot.pages.dev/claims/diamond_device_verified";
 const diamondClaim="https://diamondbot.pages.dev/claims/diamond_id";
 async function getJson(url,fetcher,options={}){
- const result=await fetcher(url,{redirect:"error",cache:"no-store",...options});
+ const result=await fetcher(url,{redirect:"manual",cache:"no-store",...options});
  if(!result.ok)failure();return await result.json();
 }
 export async function verifyJwt(token,{keys,algorithms,iss,aud,nonce,now=Date.now(),maxAge=300}){

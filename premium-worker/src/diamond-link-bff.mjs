@@ -51,7 +51,7 @@ export function productionSecureHandler(env,{dbToken,verifyExistingUid,mint}){
   loginDefault:env.DIAMOND_SECURE_LOGIN_DEFAULT==="1",
   // Require the compatible legacy bridge to have operated with reservation for
   // a full hour before links can leave the deterministic UID namespace.
-  linkEnabled:env.DIAMOND_SECURE_LINK_BIND_READY==="1"&&env.DIAMOND_SECURE_LINK_RESERVE_LEGACY==="1"&&env.DIAMOND_SECURE_LOGIN_DEFAULT==="1"&&Number.isFinite(Date.parse(env.DIAMOND_SECURE_LINK_LEGACY_RESERVED_SINCE))&&Date.now()-Date.parse(env.DIAMOND_SECURE_LINK_LEGACY_RESERVED_SINCE)>=3600000
+  linkEnabled:env.DIAMOND_SECURE_LINK_BIND_READY==="1"&&env.DIAMOND_SECURE_LINK_REGISTRY_REQUIRED==="1"&&env.DIAMOND_SECURE_LINK_RESERVE_LEGACY==="1"&&env.DIAMOND_SECURE_LOGIN_DEFAULT==="1"&&Number.isFinite(Date.parse(env.DIAMOND_SECURE_LINK_LEGACY_RESERVED_SINCE))&&Date.now()-Date.parse(env.DIAMOND_SECURE_LINK_LEGACY_RESERVED_SINCE)>=3600000
  });
  return async(req,action)=>{
   const supplied=req.headers.get("X-Diamond-Link-Ingress")||"",secret=env.DIAMOND_SECURE_LINK_BRIDGE_SECRET;
