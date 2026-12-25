@@ -26,15 +26,22 @@ export function createFirestoreLinkStore({project,token,fetcher=fetch}){
   };
   return {
     async createChallenge(key,value){
-      if(!await commit([insert("diamondLinkChallenges",key,{uid:str(value.uid),nonce:str(value.nonce),verifier:str(value.verifier),expiresAt:num(value.expiresAt)})]))throw Error("challenge collision");
+      if(!await commit([insert("diamondLinkChallenges",key,{uid:str(value.uid),nonce:str(value.nonce),verifier:str(value.verifier),expiresAt:num(value.expiresAt),...(value.subjectHash?{subjectHash:str(value.subjectHash),legacyUid:str(value.legacyUid),diamondId:str(value.diamondId)}:{})})]))throw Error("challenge collision");
     },
     async consumeChallenge(key,uid,now){
       const doc=await get("diamondLinkChallenges",key);
       if(!doc||read(doc,"uid")!==uid||Number(doc.fields.expiresAt.integerValue)<=now)return;
       if(!await commit([{delete:doc.name,currentDocument:{updateTime:doc.updateTime}}]))return;
-      return {uid,nonce:read(doc,"nonce"),verifier:read(doc,"verifier"),expiresAt:Number(doc.fields.expiresAt.integerValue)};
+      return {uid,nonce:read(doc,"nonce"),verifier:read(doc,"verifier"),expiresAt:Number(doc.fields.expiresAt.integerValue),...(read(doc,"subjectHash")?{subjectHash:read(doc,"subjectHash"),legacyUid:read(doc,"legacyUid"),diamondId:read(doc,"diamondId")}:{})};
     },
     bindExclusive:bind,
+    async inspectBinding({subjectHash,uid}){
+      const [a,b]=await Promise.all([get("diamondLinkSubjects",subjectHash),get("diamondLinkUids",uid)]);
+      if(!a&&!b)return {linked:false};
+      if(read(a,"uid")===uid&&read(b,"subjectHash")===subjectHash)return {linked:true};
+      if((a&&read(a,"uid")!==uid)||(b&&read(b,"subjectHash")!==subjectHash))throw Error("diamond_link_collision");
+      throw Error("registry integrity mismatch");
+    },
     // Compatibility bridge may only reserve its pre-existing deterministic UID.
     // Never resolve a mapped nonlegacy UID from bearer-token-only sign-in.
     async reserveLegacy({subjectHash,legacyUid,diamondId}){

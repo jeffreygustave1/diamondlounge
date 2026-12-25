@@ -1,6 +1,6 @@
 // Same-origin server binding only. No token is sent to an arbitrary public URL.
 const ORIGIN="https://diamond-lounge.pages.dev";
-const ALLOWED=new Set(["readiness","status","link-start","link-complete","login-start","login-complete"]);
+const ALLOWED=new Set(["readiness","status","link-start","link-complete","link-check-start","link-check-complete","link-confirm","login-start","login-complete"]);
 const reply=(error,status)=>new Response(JSON.stringify({enabled:false,error}),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store"}});
 export async function onRequest({request,env,params}){
  if(request.method!=="POST"||new URL(request.url).origin!==ORIGIN||request.headers.get("Origin")!==ORIGIN)return reply("invalid_request",403);

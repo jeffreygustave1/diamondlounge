@@ -14,7 +14,7 @@ async function run(){
  const params=new URLSearchParams(location.search),callback=params.get("diamond_secure_callback")==="1",pilot=params.get("diamond_secure_pilot")==="1";
  button.disabled=params.get("diamond_auth_callback")!=="1";
  const ready=await request("readiness").catch(()=>({enabled:false}));
- if(!ready.enabled&&pilot){status.textContent="Secure DIAMOND sign-in pilot is unavailable. Regular sign-in remains available.";return;}
+ if((!ready.enabled||!ready.loginDefault)&&pilot){status.textContent="Secure DIAMOND sign-in pilot is unavailable. Regular sign-in remains available.";return;}
  if((!ready.enabled||(!ready.loginDefault&&!pilot))&&!callback){legacy(params.get("diamond_auth_callback")==="1");return;}
  if(!ready.enabled&&callback){status.textContent="DIAMOND sign-in is temporarily unavailable. Please try again.";return;}
  if(callback){

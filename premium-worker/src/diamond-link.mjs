@@ -18,30 +18,52 @@ export function createLinkService({store,verifyFirebase,exchangeAndVerify,verify
     if(!f?.uid||f.anonymous||f.disabled||!Number.isFinite(f.authTime)||f.authTime>now()+5000||now()-f.authTime>300000)die("fresh_firebase_reauthentication_required");
     return f;
   }
-  async function start(firebaseToken){
+  async function start(firebaseToken,checkOnly=false){
     const proof=await owner(firebaseToken),uid=proof.uid;
     const state=random(),nonce=random(),verifier=random();
-    const record={uid:"owner:"+uid,nonce,verifier,expiresAt:now()+300000};
+    const record={uid:(checkOnly?"check:":"owner:")+uid,nonce,verifier,expiresAt:now()+300000};
     await store.createChallenge(await hash(state),record);
     const url=new URL(authorizationUrl);
     url.search=new URLSearchParams({client_id:clientId,redirect_uri:redirectUri,response_type:"code",scope:"openid profile",state,nonce,code_challenge:await challengeOf(verifier),code_challenge_method:"S256",prompt:"login"}).toString();
     return {authorizationUrl:url.toString()};
   }
-  async function complete({firebaseToken,state,code}){
+  async function complete({firebaseToken,state,code},checkOnly=false){
     const proof=await owner(firebaseToken),uid=proof.uid;
     if(!/^[0-9a-f]{64}$/.test(state||"")||typeof code!=="string"||!code||code.length>4096)die("invalid_callback");
     // Unique, atomic delete/consume; the adapter must check both uid and expiry
     // before consumption, preventing another account from burning the challenge.
-    const record=await store.consumeChallenge(await hash(state),"owner:"+uid,now());
-    if(!record||record.uid!=="owner:"+uid||record.expiresAt<=now())die("invalid_or_replayed_challenge");
+    const principal=(checkOnly?"check:":"owner:")+uid;
+    const record=await store.consumeChallenge(await hash(state),principal,now());
+    if(!record||record.uid!==principal||record.expiresAt<=now())die("invalid_or_replayed_challenge");
     const id=await exchangeAndVerify({code,verifier:record.verifier,redirectUri,clientId,issuer,nonce:record.nonce});
     if(!validSubject(id?.sub)||id.iss!==issuer||id.aud!==clientId||id.nonce!==record.nonce||id.accountVerified!==true||!Number.isFinite(id.exp)||id.exp*1000<=now())die("invalid_diamond_proof");
     if(proof.diamondSub&&proof.diamondSub!==id.sub)die("diamond_account_already_has_lounge_identity");
     const legacyUid=await legacyDiamondUid(id.sub);
     // Independent legacy UID cannot be merged, even if its email/name matches.
     if(legacyUid!==uid&&await verifyExistingUid(legacyUid))die("diamond_account_already_has_lounge_identity");
-    await store.bindExclusive({subjectHash:await hash(id.sub),uid,diamondId:id.diamondId});
+    const subjectHash=await hash(id.sub);
+    if(checkOnly){
+      const inspected=await store.inspectBinding({subjectHash,uid});
+      if(inspected.linked)return {verified:true,eligible:true,alreadyLinked:true,diamondId:id.diamondId};
+      // Store only a short-lived owner-bound proof; never a token, raw subject,
+      // or account association. The explicit confirm action consumes this proof.
+      const approval=random();
+      await store.createChallenge(await hash(approval),{uid:"approval:"+uid,nonce:"",verifier:"",expiresAt:now()+300000,subjectHash,legacyUid,diamondId:id.diamondId});
+      return {verified:true,eligible:true,alreadyLinked:false,diamondId:id.diamondId,approval};
+    }
+    await store.bindExclusive({subjectHash,uid,diamondId:id.diamondId});
     return {linked:true};
+  }
+  async function confirm({firebaseToken,approval}){
+    const proof=await owner(firebaseToken),uid=proof.uid;
+    if(!/^[0-9a-f]{64}$/.test(approval||""))die("invalid_callback");
+    const record=await store.consumeChallenge(await hash(approval),"approval:"+uid,now());
+    if(!record||record.uid!=="approval:"+uid||record.expiresAt<=now()||!/^[0-9a-f]{64}$/.test(record.subjectHash||"")||!/^d_[0-9a-f]{40}$/.test(record.legacyUid||"")||!/^[-A-Za-z0-9._]{3,32}$/.test(record.diamondId||""))die("invalid_or_replayed_challenge");
+    if(proof.diamondSub&&await hash(proof.diamondSub)!==record.subjectHash)die("diamond_account_already_has_lounge_identity");
+    if(record.legacyUid!==uid&&await verifyExistingUid(record.legacyUid))die("diamond_account_already_has_lounge_identity");
+    await store.inspectBinding({subjectHash:record.subjectHash,uid});
+    await store.bindExclusive({subjectHash:record.subjectHash,uid,diamondId:record.diamondId});
+    return {linked:true,diamondId:record.diamondId};
   }
   async function resolveAuthenticatedDiamond(id){
     // Only use after real server-side signed token+nonce validation of normal sign-in.
@@ -64,5 +86,5 @@ export function createLinkService({store,verifyFirebase,exchangeAndVerify,verify
     if(id.nonce!==record.nonce)die("invalid_diamond_proof");
     return {uid:await resolveAuthenticatedDiamond(id),id};
   }
-  return {start,complete,startLogin,completeLogin,resolveAuthenticatedDiamond};
+  return {start,complete,startCheck:token=>start(token,true),completeCheck:args=>complete(args,true),confirm,startLogin,completeLogin,resolveAuthenticatedDiamond};
 }
