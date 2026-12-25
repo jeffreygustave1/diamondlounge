@@ -25,3 +25,13 @@
 
 /diamondsite-tab-refresh.js
   Cache-Control: no-cache, max-age=0, must-revalidate
+
+# Account linking is security-sensitive; never keep an obsolete settings shell.
+/account-linking.html
+  Cache-Control: no-store, no-cache, must-revalidate, max-age=0
+  Pragma: no-cache
+/account-linking
+  Cache-Control: no-store, no-cache, must-revalidate, max-age=0
+  Pragma: no-cache
+/lounge-account-link-settings.js
+  Cache-Control: no-cache, max-age=0, must-revalidate
