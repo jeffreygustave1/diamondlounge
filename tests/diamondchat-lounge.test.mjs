@@ -36,7 +36,7 @@ test("embedded route preserves origin gate, request validation, and fails closed
 test("Lounge header consumes canonical shared logo and text uses only canonical conversation history",()=>{
  const html=read("dashboard.html"),assistant=read("assistant.js");
  assert.match(html,/id="diamondAssistantPanel" role="dialog" aria-modal="true"/);
- assert.match(html,/id="diamondAssistantClose"[^>]*data-diamondchat-logo-slot[^>]*>\s*<img src="https:\/\/diamondchat\.pages\.dev\/api\/brand-logo"/);
+ assert.match(html,/id="diamondAssistantClose"[^>]*aria-label="Close DIAMOND AI Assistant"[^>]*>×<\/button><span data-lounge-ai-account>/);assert.match(html,/https:\/\/diamondchat\.pages\.dev\/diamond-account-header\.js/);
  assert.match(assistant,/DIAMONDCHAT_ENDPOINT=AI_ENDPOINT\+"\/diamondchat"/);
  assert.match(assistant,/history:sharedChatHistory\.slice\(-8\)/);
  assert.match(assistant,/data\.engine!=="diamond-core"/);

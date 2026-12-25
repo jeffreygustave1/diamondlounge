@@ -5,7 +5,7 @@ let html,adapter,queue,canonical,accountHeader,accountAdapter;
 for(let i=0;i<30;i++){
  try{
   [html,adapter,queue,canonical,accountHeader,accountAdapter]=await Promise.all([root+"/dashboard?watchdog="+Date.now(),root+"/watchdog-lounge-mount.mjs",root+"/watchdog-review.mjs","https://diamondchat.pages.dev/diamond-watchdog.js","https://diamondchat.pages.dev/diamond-account-header.js",root+"/lounge-ai-account-header.js?v=1"].map(u=>fetch(u,{cache:"no-store"}).then(r=>r.text())));
-  if(html.includes("lounge-ai-account-header.js?v=1")&&accountHeader.includes("DiamondAccountHeader")&&html.includes("voice-dock-fix.css?v=34")&&canonical.includes("display:inline-flex!important;flex:0 0 auto!important;flex-direction:row")&&html.includes("watchdog.js?v=27")&&html.includes("loungeSupportWatchdog")&&html.includes("loungeAssistantWatchdog")&&adapter.includes("monitor.addLauncher")&&canonical.includes("defaultDisplayMode"))break;
+  if(html.includes("lounge-ai-account-header.css?v=2")&&html.includes("lounge-ai-account-header.js?v=1")&&accountHeader.includes("DiamondAccountHeader")&&html.includes("voice-dock-fix.css?v=34")&&canonical.includes("display:inline-flex!important;flex:0 0 auto!important;flex-direction:row")&&html.includes("watchdog.js?v=27")&&html.includes("loungeSupportWatchdog")&&html.includes("loungeAssistantWatchdog")&&adapter.includes("monitor.addLauncher")&&canonical.includes("defaultDisplayMode"))break;
  }catch{}
  if(i===29)throw Error("Wait for canonical Watchdog release");
  await new Promise(r=>setTimeout(r,4000));
