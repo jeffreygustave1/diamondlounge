@@ -4,8 +4,8 @@ const root="https://diamond-lounge.pages.dev";
 let html,script,chrome,watch,composer,stageLayout;
 for(let i=0;i<30;i++){
  try{
-  [html,script,chrome,watch,composer,stageLayout]=await Promise.all([root+"/dashboard?controls="+Date.now(),root+"/script.js?v=354",root+"/mobile-voice-chrome.js?v=4",root+"/watch-feature-youtube-v1.js?layout=14","https://diamondchat.pages.dev/diamond-composer.js",root+"/voice-stage-layout.js?v=11"].map(u=>fetch(u,{cache:"no-store"}).then(r=>r.text())));
-  if(html.includes("watch-launch-layout.css?v=3")&&html.includes("lounge-composer-layout.css?v=4")&&html.includes("script.js?v=354")&&html.includes("watch-feature-youtube-v1.js?layout=14")&&watch.includes('let pressed=null,lastPointerAction')&&html.includes("voice-dock-fix.css?v=34")&&html.includes("style.css?v=403")&&script.includes('variant:"host-actions"')&&watch.includes("data-dl-watch-empty-open")&&composer.includes("host-actions")&&stageLayout.includes("layoutCardInternals"))break;
+  [html,script,chrome,watch,composer,stageLayout]=await Promise.all([root+"/dashboard?controls="+Date.now(),root+"/script.js?v=355",root+"/mobile-voice-chrome.js?v=4",root+"/watch-feature-youtube-v1.js?layout=14","https://diamondchat.pages.dev/diamond-composer.js",root+"/voice-stage-layout.js?v=11"].map(u=>fetch(u,{cache:"no-store"}).then(r=>r.text())));
+  if(html.includes("watch-launch-layout.css?v=3")&&html.includes("lounge-composer-layout.css?v=4")&&html.includes("script.js?v=355")&&html.includes("watch-feature-youtube-v1.js?layout=14")&&watch.includes('let pressed=null,lastPointerAction')&&html.includes("voice-dock-fix.css?v=34")&&html.includes("style.css?v=404")&&script.includes('variant:"host-actions"')&&watch.includes("data-dl-watch-empty-open")&&composer.includes("host-actions")&&stageLayout.includes("layoutCardInternals"))break;
  }catch{}
  if(i===29)throw Error("Live controls release not available");
  await new Promise(r=>setTimeout(r,4000));
@@ -72,6 +72,7 @@ try{
  // Use the actual production ES module (all its listeners, including capture
  // listeners and auth startup), replacing Firebase/network with a delayed
  // authenticated fixture; no real account or messages involved.
+ const diamondIdDisplaySrc=await fetch(root+"/diamond-id-display.js?v=1").then(r=>r.text());
  const [assistantSrc,adapterSrc,voiceComposerSrc,voiceSrc]=await Promise.all(["/assistant.js?v=42","/lounge-composer-adapter.js?v=2"].map(p=>fetch(root+p).then(r=>r.text())).concat(fetch("https://diamondchat.pages.dev/diamond-voice-composer.js").then(r=>r.text()),fetch(root+"/voice.js?v=143").then(r=>r.text())));
  for(const mobile of [false,true]){
   const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1366,height:768},isMobile:mobile,hasTouch:mobile});
@@ -82,12 +83,12 @@ try{
   await page.route("**/*",route=>{
    const u=new URL(route.request().url());let body;
    if(u.pathname==="/auth-fixture")return route.fulfill({contentType:"text/html",body:markup});
-   if(u.pathname==="/script.js")body=script;else if(u.pathname==="/assistant.js")body=assistantSrc;else if(u.pathname==="/firebase.js")body=fakeAuth;else if(u.pathname.endsWith("/firebase-auth.js"))body=fakeAuthApi;else if(u.pathname.endsWith("/firebase-firestore.js"))body=fakeDb;
+   if(u.pathname==="/script.js")body=script;else if(u.pathname==="/diamond-id-display.js")body=diamondIdDisplaySrc;else if(u.pathname==="/assistant.js")body=assistantSrc;else if(u.pathname==="/firebase.js")body=fakeAuth;else if(u.pathname.endsWith("/firebase-auth.js"))body=fakeAuthApi;else if(u.pathname.endsWith("/firebase-firestore.js"))body=fakeDb;
    if(body!==undefined)return route.fulfill({contentType:"application/javascript",headers:{"access-control-allow-origin":"*"},body});
    return route.abort();
   });
   await page.goto(root+"/auth-fixture");for(const source of css)await page.addStyleTag({content:source});
-  await page.addScriptTag({content:voiceComposerSrc});await page.addScriptTag({content:composer});await page.addScriptTag({content:adapterSrc});await page.addScriptTag({type:"module",url:root+"/script.js?v=354"});
+  await page.addScriptTag({content:voiceComposerSrc});await page.addScriptTag({content:composer});await page.addScriptTag({content:adapterSrc});await page.addScriptTag({type:"module",url:root+"/script.js?v=355"});
   try{await page.waitForFunction(()=>window.__startupWaiting&&typeof window.openTextChannel==="function",{timeout:10000});}catch(error){throw new Error("Actual auth bootstrap failed: "+errors.join("; "));}
   // Member chooses channel while profile transaction is still suspended.
   await page.evaluate(()=>window.openTextChannel("general"));
