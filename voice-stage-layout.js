@@ -69,7 +69,7 @@
     set(stage, {
       "display":"grid","position":"relative","inset":"auto","transform":"none","translate":"none",
       "grid-auto-flow":"row","grid-template-rows":"none","grid-auto-rows":"max-content","grid-auto-columns":"auto",
-      "align-content":"start","align-items":"start","justify-items":"start","justify-content":"start",
+      "align-content":"start","align-items":"start","justify-items":"center","justify-content":"center",
       "width":"100%","min-width":"0px","max-width":"100%","box-sizing":"border-box",
       "min-height":"0px","overflow-x":"hidden","overflow-y":"auto","padding":mobile?"8px 4px 24px":"8px 4px 24px"
     });
@@ -77,10 +77,9 @@
     // grid deliberately drops to one column instead of clipping neighboring cards.
     const css = getComputedStyle(stage);
     const available = Math.max(1, stage.clientWidth - parseFloat(css.paddingLeft||0) - parseFloat(css.paddingRight||0));
-    // Use one space budget rather than guessing physical hardware. Large cards
-    // need room for three 467px tiles and a 900px featured row plus a normal
-    // row beneath it. If either dimension is constrained, automatically use
-    // the compact footprint (including a 1920×1080 laptop/monitor).
+    // Use the actual stage and screen class: compact laptop stays square,
+    // wide desktop gets larger normal cards without requiring a hypothetical
+    // 900px expanded tile and normal row to fit simultaneously.
     const viewport=window.visualViewport;
     const viewportHeight=viewport&&Math.abs(viewport.scale-1)<.01?viewport.height:window.innerHeight;
     const stageTop=Math.max(0,stage.getBoundingClientRect().top,host?.getBoundingClientRect().top||0);
@@ -91,23 +90,30 @@
     const roomHeight=Math.max(120,Math.round(bottom-stageTop-inlineControls));
     set(stage,{"height":roomHeight+"px","max-height":roomHeight+"px","flex":"0 0 auto","align-self":"stretch"});
     const small=mobile||available<340;
-    const wide=!small&&!touchTablet&&available>=3*467+2*12&&roomHeight>=900+293+12;
+    const wide=!small&&!touchTablet&&window.innerWidth>=1441&&available>=360;
     const laptop=!mobile&&!wide&&!touchTablet;
-    const normalWidth=small?165:wide?467:180;
-    const normalHeight=wide?293:normalWidth;
     const gap=mobile?8:laptop?Math.max(1,Math.round(available*.01)):12;
-    // Featured media fills the actual stage content width on every device,
-    // even when fixed compact grid tracks leave trailing space. Prefer 16:9
-    // height and reserve a normal row where the viewport permits; scroll if
-    // more participants are present. Large stage retains the accepted 900px.
+    const normalWidth=Math.min(available,small?165:wide?Math.min(467,Math.max(220,Math.floor((available-2*gap)/3))):180);
+    const normalHeight=wide?Math.max(180,Math.round(normalWidth*293/467)):normalWidth;
     const cards = [...stage.children].filter(card=>card.matches(CARD));
-    const normalCards=cards.filter(card=>!card.hidden&&!card.classList.contains("dl-media-expanded")&&!card.classList.contains("dl-screen-share-expanded")).length;
-    const reserve=normalCards?normalHeight+gap:0;
-    const featuredHeight=wide?900:Math.max(160,Math.round(roomHeight-reserve-32));
+    const expanded=card=>card.classList.contains("dl-media-expanded")||card.classList.contains("dl-screen-share-expanded");
+    const visible=cards.filter(card=>!card.hidden), featured=visible.filter(expanded);
+    const normalCards=visible.filter(card=>!expanded(card)).sort((a,b)=>Number(b.classList.contains("dl-card-pinned"))-Number(a.classList.contains("dl-card-pinned")));
+    const reserve=normalCards.length?normalHeight+gap:0;
+    const featuredHeight=Math.min(900,Math.max(160,Math.round(roomHeight-reserve-32)));
     const size=small?"small":wide?"large":"compact";if(stage.dataset.voiceSize!==size)stage.dataset.voiceSize=size;
     set(stage,{"gap":gap+"px"});
-    const cols = Math.max(1,Math.floor((available+gap)/(normalWidth+gap)));
-    set(stage, {"grid-template-columns":laptop?"repeat("+cols+", "+Math.min(normalWidth,available)+"px)":"repeat("+cols+", minmax(0px, 1fr))"});
+    const maxCols=Math.max(1,Math.floor((available+gap)/(normalWidth+gap)));
+    const cols=Math.min(maxCols,Math.max(1,normalCards.length));
+    const rows=Math.ceil(normalCards.length/cols);
+    const groupHeight=rows?rows*normalHeight+(rows-1)*gap:0;
+    set(stage,{"align-content":!featured.length&&groupHeight<=roomHeight-32?"center":"start",
+      "grid-template-columns":"repeat("+(cols*2)+", "+Math.max(1,(normalWidth-gap)/2)+"px)"});
+    // Two subtracks per tile allow every partial row to be centered exactly.
+    // Featured rows retain the full content width and occupy the top.
+    const placement=new Map();
+    featured.forEach((card,i)=>placement.set(card,{column:"1 / -1",row:String(i+1)}));
+    normalCards.forEach((card,i)=>{const row=Math.floor(i/cols),count=Math.min(cols,normalCards.length-row*cols),column=cols-count+2*(i%cols)+1;placement.set(card,{column:column+" / span 2",row:String(featured.length+row+1)});});
     for (const layer of stage.querySelectorAll(":scope > "+LEGACY_LAYER)) {
       // Live screen publishers now insert directly into the stage; the old
       // media container is not a second tile unless it actually has visible media.
@@ -118,17 +124,17 @@
     for (const card of cards) {
       if (card.hidden) { set(card,{"display":"none"}); continue; }
       const expanded = card.classList.contains("dl-media-expanded") || card.classList.contains("dl-screen-share-expanded");
-      const w = (expanded ? available : Math.min(normalWidth,available))+"px";
+      const w = (expanded ? available : normalWidth)+"px";
       const h = (expanded ? featuredHeight : normalHeight)+"px";
       set(card,{
         "display":"flex","position":"relative","inset":"auto","top":"auto","right":"auto","bottom":"auto","left":"auto",
         "transform":"none","translate":"none","float":"none","clear":"none","box-sizing":"border-box",
-        "grid-column":expanded?"1 / -1":"auto","grid-row":"auto",
+        "grid-column":placement.get(card)?.column||"auto","grid-row":placement.get(card)?.row||"auto",
         "width":w,"min-width":"0px","max-width":expanded?"none":"100%","height":h,
         "min-height":h,"max-height":h,
         "aspect-ratio":"auto","flex":"0 0 auto",
         "order":expanded?"-100":card.classList.contains("dl-card-pinned")?"-1":"0",
-        "align-self":"start","justify-self":expanded?"stretch":"start","margin":"0px","overflow":"hidden"
+        "align-self":"start","justify-self":"center","margin":"0px","overflow":"hidden"
       });
       layoutCardInternals(card,expanded);
     }

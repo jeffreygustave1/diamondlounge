@@ -4,8 +4,8 @@ const root="https://diamond-lounge.pages.dev";
 let html, script, layout, watch;
 for(let i=0;i<30;i++){
  try{
-  [html,script,layout,watch]=await Promise.all(["/dashboard?layoutcheck="+Date.now(),"/script.js?v=354","/voice-stage-layout.js?v=9","/watch-feature-youtube-v1.js?layout=14"].map(url=>fetch(root+url,{cache:"no-store"}).then(r=>r.text())));
-  if(html.includes("script.js?v=354")&&html.includes("voice-stage-layout.js?v=9")&&html.includes("watch-feature-youtube-v1.js?layout=14")&&html.includes("voice-dock-fix.css?v=34")&&script.includes("if (serverView && !serverView.hidden)")&&layout.includes("layoutCardInternals")&&watch.includes("One title belongs in the header"))break;
+  [html,script,layout,watch]=await Promise.all(["/dashboard?layoutcheck="+Date.now(),"/script.js?v=354","/voice-stage-layout.js?v=10","/watch-feature-youtube-v1.js?layout=14"].map(url=>fetch(root+url,{cache:"no-store"}).then(r=>r.text())));
+  if(html.includes("script.js?v=354")&&html.includes("voice-stage-layout.js?v=10")&&html.includes("watch-feature-youtube-v1.js?layout=14")&&html.includes("voice-dock-fix.css?v=34")&&script.includes("if (serverView && !serverView.hidden)")&&layout.includes("layoutCardInternals")&&watch.includes("One title belongs in the header"))break;
  }catch{}
  if(i===29)throw Error("Production layout release not available");
  await new Promise(r=>setTimeout(r,4000));
@@ -105,6 +105,8 @@ for(const viewport of cases){
   assert.ok(within(data.caption.caption,data.caption.card),JSON.stringify(data.caption));console.log("Distinct title/content rows and intentional member/caption overlays",viewport.width,viewport.height,JSON.stringify(data.media.map(x=>({id:x.id,headerHeight:x.header.h,screenHeight:x.screen.h,placeholder:x.empty?.button.h}))));
  }
 
+ const stageGeo=await page.locator("#createdServerVoiceStage").evaluate(stage=>{const c=getComputedStyle(stage);return {available:stage.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight)};});
+ if(viewport.width>=1441&&!viewport.tablet){const w=Math.min(467,Math.max(220,Math.floor((stageGeo.available-24)/3)));viewport.card=[w,Math.max(180,Math.round(w*293/467))];}
  const measure=()=>page.evaluate(()=>[...document.querySelectorAll("[data-fixture-card]")].map(e=>{let r=e.getBoundingClientRect();return {id:e.dataset.fixtureCard,x:r.x,y:r.y,w:r.width,h:r.height,position:getComputedStyle(e).position};}));
  const verify=(boxes,expandedIndex=-1)=>{
   assert.equal(boxes.length,6);for(let i=0;i<boxes.length;i++){
@@ -115,13 +117,22 @@ for(const viewport of cases){
   }
  };
  await page.waitForFunction(()=>document.querySelector('[data-fixture-card="0"]').style.position==="relative"&&[1,2,4].every(i=>{const h=document.querySelector('[data-fixture-card="'+i+'"] > .dl-watch-voice-title');return h?.style.display&&(h.getBoundingClientRect().height>0);}),undefined,{timeout:5000});
- let boxes=await measure();verify(boxes);await verifyInternals();assert.equal(await page.locator("#createdServerVoiceStage").getAttribute("data-voice-size"),viewport.card[0]===467?"large":viewport.card[0]===165?"small":"compact");assert.equal(await page.getByRole("combobox",{name:"Voice card layout"}).count(),0);console.log("Automatic space-fit cards",viewport.width,viewport.height,JSON.stringify(boxes));
+ // Verify uneven normal clusters center in both axes; exercise 1–4 cards.
+ for(const count of [1,2,3,4]){
+  await page.evaluate(count=>{const stage=document.querySelector("#createdServerVoiceStage");[...stage.querySelectorAll(":scope > [data-fixture-card]")].forEach((c,i)=>c.hidden=i>=count);DiamondVoiceStageLayout.refresh(stage);},count);
+  await page.waitForTimeout(80);
+  const centered=await page.locator("#createdServerVoiceStage").evaluate(stage=>{const r=stage.getBoundingClientRect(),css=getComputedStyle(stage),p={left:parseFloat(css.paddingLeft),right:parseFloat(css.paddingRight),top:parseFloat(css.paddingTop),bottom:parseFloat(css.paddingBottom)},cards=[...stage.querySelectorAll(":scope > [data-fixture-card]:not([hidden])")].map(c=>{const b=c.getBoundingClientRect();return {x:b.x,y:b.y,right:b.right,bottom:b.bottom,h:b.height};});const rows=[];for(const b of cards){let row=rows.find(x=>Math.abs(x[0].y-b.y)<2);if(!row)rows.push(row=[]);row.push(b);}return {center:(r.left+p.left+r.right-p.right)/2,centerY:(r.top+p.top+r.bottom-p.bottom)/2,rows:rows.map(row=>(Math.min(...row.map(b=>b.x))+Math.max(...row.map(b=>b.right)))/2),groupY:(Math.min(...cards.map(b=>b.y))+Math.max(...cards.map(b=>b.bottom)))/2,groupHeight:Math.max(...cards.map(b=>b.bottom))-Math.min(...cards.map(b=>b.y)),availableHeight:r.height-p.top-p.bottom};});
+  assert.ok(centered.rows.every(x=>Math.abs(x-centered.center)<=2),JSON.stringify(centered));if(centered.groupHeight<=centered.availableHeight-2)assert.ok(Math.abs(centered.groupY-centered.centerY)<=2,JSON.stringify(centered));
+  console.log("Centered normal cluster",viewport.width,count,JSON.stringify(centered));
+ }
+ await page.evaluate(()=>{const stage=document.querySelector("#createdServerVoiceStage");stage.querySelectorAll(":scope > [data-fixture-card]").forEach(c=>c.hidden=false);DiamondVoiceStageLayout.refresh(stage);});await page.waitForTimeout(80);
+ let boxes=await measure();verify(boxes);await verifyInternals();assert.equal(await page.locator("#createdServerVoiceStage").getAttribute("data-voice-size"),viewport.width>=1441&&!viewport.tablet?"large":viewport.card[0]===165?"small":"compact");assert.equal(await page.getByRole("combobox",{name:"Voice card layout"}).count(),0);console.log("Automatic space-fit cards",viewport.width,viewport.height,JSON.stringify(boxes));
  if(!mobile&&viewport.card[0]===180&&!viewport.tablet){const geo=await page.locator("#createdServerVoiceStage").evaluate(stage=>{const c=getComputedStyle(stage);return {gap:parseFloat(c.columnGap),available:stage.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight)};});assert.ok(Math.abs(geo.gap-geo.available*.01)<=1);assert.ok(Math.abs(boxes[1].x-boxes[0].x-boxes[0].w-geo.gap)<=.5);const other=boxes.find(b=>b.y>boxes[0].y);if(other)assert.ok(Math.abs(other.y-boxes[0].y-boxes[0].h-geo.gap)<=.5);console.log("Laptop exact 1% card spacing",viewport.width,JSON.stringify(geo));}
  await page.locator('[data-fixture-card="2"]').evaluate(el=>el.classList.add("dl-media-expanded"));
  await page.waitForFunction(()=>document.querySelector('[data-fixture-card="2"]').style.gridColumn==="1 / -1");
  boxes=await measure();verify(boxes,2);await verifyInternals();assert.ok(boxes[2].y+boxes[2].h<=Math.min(...boxes.filter((_,i)=>i!==2).map(x=>x.y))+.5);
  const featured=await page.locator("#createdServerVoiceStage").evaluate(stage=>{const c=getComputedStyle(stage),r=stage.getBoundingClientRect();const media=stage.querySelector(".dl-media-expanded video");const dock=document.querySelector("[data-fixture-dock]");return {available:stage.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight),height:stage.clientHeight,bottom:r.bottom,scrollWidth:stage.scrollWidth,clientWidth:stage.clientWidth,viewport:innerHeight,dockTop:dock?.getBoundingClientRect().top,mediaFit:media?getComputedStyle(media).objectFit:null};});
- assert.ok(Math.abs(boxes[2].w-featured.available)<=1,JSON.stringify(featured));assert.ok(featured.scrollWidth<=featured.clientWidth+1,JSON.stringify(featured));assert.equal(featured.mediaFit,"contain");assert.ok(Math.abs(featured.bottom-(featured.dockTop?featured.dockTop-8:featured.viewport-8))<=16,JSON.stringify(featured));if(viewport.card[0]===467)assert.equal(boxes[2].h,900);else assert.ok(boxes[2].h>=featured.height-viewport.card[1]-55,JSON.stringify(featured));console.log("Full-width full-height featured media",viewport.width,JSON.stringify(featured));
+ assert.ok(Math.abs(boxes[2].w-featured.available)<=1,JSON.stringify(featured));assert.ok(featured.scrollWidth<=featured.clientWidth+1,JSON.stringify(featured));assert.equal(featured.mediaFit,"contain");assert.ok(Math.abs(featured.bottom-(featured.dockTop?featured.dockTop-8:featured.viewport-8))<=16,JSON.stringify(featured));assert.ok(boxes[2].h>=Math.min(900,featured.height-viewport.card[1]-55),JSON.stringify(featured));console.log("Full-width full-height featured media",viewport.width,JSON.stringify(featured));
  console.log("Expanded cards",viewport.width,JSON.stringify(boxes));
  const viewportBounds=await page.evaluate(()=>({innerWidth,visualWidth:visualViewport?.width,scale:visualViewport?.scale,documentWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,dashboardWidth:document.querySelector(".dashboard").getBoundingClientRect().width,cut:[...document.querySelectorAll(".dashboard > main,.created-server-chat-header,.created-server-identity,#createdServerVoiceStage")].map(e=>({name:e.id||e.className,width:e.scrollWidth,client:e.clientWidth}))}));assert.ok(viewportBounds.documentWidth<=viewport.width+1&&viewportBounds.bodyWidth<=viewport.width+1,JSON.stringify(viewportBounds));assert.equal(viewportBounds.scale,1);console.log("No root horizontal overflow or forced zoom",viewport.width,JSON.stringify(viewportBounds));
  // Simulate a late shared activity and removal while a card is expanded.
@@ -130,7 +141,7 @@ for(const viewport of cases){
  let all=await measure();for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++){const a=all[i],b=all[j];assert.ok(a.x+a.w<=b.x+.5||b.x+b.w<=a.x+.5||a.y+a.h<=b.y+.5||b.y+b.h<=a.y+.5);}
  await page.locator('[data-fixture-card="6"]').evaluate(el=>el.remove());
  await page.locator('[data-fixture-card="2"]').evaluate(el=>el.classList.remove("dl-media-expanded"));
- await page.waitForFunction(()=>document.querySelector('[data-fixture-card="2"]').style.gridColumn==="auto");
+ await page.waitForFunction(()=>document.querySelector('[data-fixture-card="2"]').style.gridColumn!=="1 / -1");
  verify(await measure());
  // Each direct member, Watch, screen-share and social tile uses the same featured geometry.
  for(const index of [0,1,3,4,5]){
@@ -139,7 +150,7 @@ for(const viewport of cases){
   await page.waitForFunction(i=>document.querySelector('[data-fixture-card="'+i+'"]').style.gridColumn==="1 / -1",index);
   const expanded=await measure();verify(expanded,index);await verifyInternals();assert.ok(Math.abs(expanded[index].w-featured.available)<=1);
   await tile.evaluate(el=>el.classList.remove("dl-media-expanded"));
-  await page.waitForFunction(i=>document.querySelector('[data-fixture-card="'+i+'"]').style.gridColumn==="auto",index);
+  await page.waitForFunction(i=>document.querySelector('[data-fixture-card="'+i+'"]').style.gridColumn!=="1 / -1",index);
  }
  // Exercise every visible native scroll surface without changing overflow rules.
  const scrollStyles=await page.evaluate(()=>[...document.querySelectorAll("*")].filter(el=>el.getClientRects().length&&((el.scrollHeight>el.clientHeight+2&&["auto","scroll"].includes(getComputedStyle(el).overflowY))||(el.scrollWidth>el.clientWidth+2&&["auto","scroll"].includes(getComputedStyle(el).overflowX)))).map(el=>({id:el.id||el.className,width:getComputedStyle(el).scrollbarWidth,pseudo:getComputedStyle(el,"::-webkit-scrollbar").display})));
