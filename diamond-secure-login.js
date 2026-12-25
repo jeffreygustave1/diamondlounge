@@ -13,7 +13,7 @@ function legacy(){
 async function run(){
  const params=new URLSearchParams(location.search),callback=params.get("diamond_secure_callback")==="1";
  const ready=await request("readiness").catch(()=>({enabled:false}));
- if(!ready.enabled&&!callback){legacy();return;}
+ if((!ready.enabled||(!ready.loginDefault&&params.get("diamond_secure_pilot")!=="1"))&&!callback){legacy();return;}
  if(!ready.enabled&&callback){status.textContent="DIAMOND sign-in is temporarily unavailable. Please try again.";return;}
  if(callback){
   try{

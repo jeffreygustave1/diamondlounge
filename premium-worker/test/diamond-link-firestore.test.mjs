@@ -32,3 +32,11 @@ test("REST challenge owner and exact updateTime prevent double consumption",asyn
  const pair=await Promise.all([store.consumeChallenge("a","uid",10),store.consumeChallenge("a","uid",10)]);
  assert.equal(pair.filter(Boolean).length,1);
 });
+test("legacy bearer bridge only reserves deterministic UIDs and never resolves a mapped account",async()=>{
+ const store=makeAdapter();
+ assert.equal(await store.reserveLegacy({subjectHash:"a",legacyUid:"legacy-a"}),"legacy-a");
+ await assert.rejects(store.bindExclusive({subjectHash:"a",uid:"existing"}),/collision/);
+ await store.bindExclusive({subjectHash:"b",uid:"existing"});
+ await assert.rejects(store.reserveLegacy({subjectHash:"b",legacyUid:"legacy-b"}),/collision/);
+ assert.equal(await store.resolveOrReserve({subjectHash:"b",legacyUid:"legacy-b"}),"existing");
+});

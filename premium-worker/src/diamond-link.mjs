@@ -8,6 +8,7 @@ const hash=async text=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA
 const random=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,"0")).join("");
 const challengeOf=async text=>btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(text))))).replace(/=+$/,"").replace(/\+/g,"-").replace(/\//g,"_");
 const die=(code)=>{throw Object.assign(new Error(code),{code});};
+export const diamondSubjectHash=hash;
 export const legacyDiamondUid=async sub=>"d_"+(await hash("diamond-id:"+sub)).slice(0,40);
 function validSubject(s){return typeof s==="string"&&s.length>0&&s.length<=255;}
 export function createLinkService({store,verifyFirebase,exchangeAndVerify,verifyExistingUid,clientId,issuer,authorizationUrl,redirectUri,loginRedirectUri=redirectUri,now=()=>Date.now()}) {

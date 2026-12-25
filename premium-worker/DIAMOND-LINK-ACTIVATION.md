@@ -91,3 +91,65 @@ activate before this review. The branch contains actual RSA/Ed25519 synthetic
 signed two-identity tests, atomic REST race tests and browser fixtures, but real
 issuer registration, Firestore/admin integration, internal secrets/rate binding
 and real account verification remain activation gates.
+
+## Revised additive rollout (supersedes the earlier blanket legacy disable plan)
+
+Exact staged public client ID:
+d11ad08b6574ac9636e6fbe66fad5ba7abe349db68ff3399b7464fcefa1f92bf.
+Cloud registry branch authorizes only this ID and the two exact callbacks;
+Bot migration stages this ID disabled. Existing four clients remain untouched.
+Do not activate the new client, callback, grants, or any real member link until
+reviewed. Coordinate separate Site Chat migration numbering.
+
+1. Prepare Worker/Pages version with all link flags off and normal sign-in
+   unchanged. Existing Firebase Worker secret names FIREBASE_API_KEY and
+   FIREBASE_SERVICE_ACCOUNT_JSON were confirmed via provider metadata, but
+   their IAM scope and write permission remain unknown (secret values unread).
+   A private, default-disabled operator-only probe was added. Only a high-entropy
+   DIAMOND_SECURE_LINK_PREFLIGHT_SECRET and separate
+   DIAMOND_SECURE_LINK_PREFLIGHT_ENABLED=1 can call
+   POST /diamond-identity/internal/link-preflight. It uses synthetic nonexistent
+   UID and Firestore document names and IAM testIamPermissions; outputs only
+   capability booleans and missing permission names. Run on a reviewed isolated
+   Worker version with inherited credentials, then retire the preflight flag.
+   The existing project must match the service credential project. Required
+   firebaseauth.users.get and datastore.entities get/create/update/delete.
+   A missing permission or failed probe blocks activation; do not grant
+   broad administrator roles.
+2. Verify Firestore emulator rules with the actual rules file and synthetic
+   auth fixtures, real service API permissions, free usage limits and a
+   disposable deployment. Current machine lacks Java/Firestore emulator and
+   real service credential values; synthetic signed and atomic REST tests pass.
+   New collection rules explicitly deny all clients; existing rules have no
+   recursive broad match. Add an operator-approved bounded cleanup for expired
+   abandoned challenge records; no billable TTL service without approval.
+3. Once private service binding and ingress secret are set and rate limiter
+   capacity is verified, deploy the compatible legacy reservation code first.
+   Enable DIAMOND_SECURE_LINK_RESERVE_LEGACY=1; it continues existing bearer
+   sign-in, but may only reserve/mint exactly its own old deterministic UID.
+   It never resolves a mapped nonlegacy UID. Existing same mapping uses two
+   bounded reads and no writes; first-time subject uses atomic two-document
+   reservation. Verify actual legacy sign-in with a synthetic test account and
+   record deployed effective time in DIAMOND_SECURE_LINK_LEGACY_RESERVED_SINCE.
+   Drain at least 1 hour from that time before binding any different existing UID.
+   No blanket rejection of all existing sign-ins during drain.
+4. Register reviewed exact two callback paths, enable the new client only after
+   issuer/gateway review, and set DIAMOND_SECURE_LINK_CLIENT_ID to the registered
+   ID. Set DIAMOND_SECURE_LINK_READY=1 but leave DIAMOND_SECURE_LOGIN_DEFAULT unset;
+   existing sign-in remains default, and only explicit
+   /login.html?diamond_secure_pilot=1 selects new server-managed flow. Verify
+   successful new public sign-in/callback with a disposable identity, wrong
+   callback/nonce/audience, replay, normal login preserving UID and legacy login
+   continuity. Do not require repeated sign-in or force all users to switch.
+5. Set DIAMOND_SECURE_LOGIN_DEFAULT=1 only after successful real pilot.
+   New sign-in becomes normal default; old cached clients can still mint old
+   deterministic UIDs, never mapped nonlegacy UIDs. For such a mapped member
+   old cached sign-in returns an explicit secure-login-required error, not a
+   different account or unsafe fallback.
+6. Only after reviewed founder role continuity and 1h legacy reservation drain,
+   set DIAMOND_SECURE_LINK_BIND_READY=1. The server independently checks readiness,
+   compatible reservation active, new default active and elapsed timestamp
+   before enabling links. Existing Firebase account value and native login
+   remain; an already separate legacy DIAMOND Lounge member cannot silently
+   merge. After links exist, rollback can set the bind gate off but must retain
+   registry-backed normal sign-in and deterministic-only legacy reservation.

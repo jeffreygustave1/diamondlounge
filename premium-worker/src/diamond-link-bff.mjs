@@ -2,6 +2,7 @@ import {createLinkService} from "./diamond-link.mjs";
 import {createFirestoreLinkStore} from "./diamond-link-firestore.mjs";
 import {firebaseOwnerVerifier,cloudCodeVerifier,CLOUD_URL,CLOUD_ISSUER} from "./diamond-link-verifiers.mjs";
 const site="https://diamond-lounge.pages.dev";
+const REVIEWED_CLIENT_ID="d11ad08b6574ac9636e6fbe66fad5ba7abe349db68ff3399b7464fcefa1f92bf";
 const linkRedirect=site+"/account-linking.html?diamond_link_callback=1";
 const loginRedirect=site+"/login.html?diamond_secure_callback=1";
 const cookieName="__Host-diamond-login";
@@ -9,7 +10,7 @@ const random=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toSt
 const response=(data,status=200,cookie)=>new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store","X-Content-Type-Options":"nosniff",...(cookie?{"Set-Cookie":cookie}:{})}});
 const cookie=value=>cookieName+"="+value+"; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age="+(value?300:0);
 const getBinding=req=>req.headers.get("Cookie")?.split(";").map(x=>x.trim()).find(x=>x.startsWith(cookieName+"="))?.slice(cookieName.length+1);
-export function secureLinkHandler({store,verifyFirebase,exchangeAndVerify,verifyExistingUid,clientId,mint,linkEnabled=true,now=()=>Date.now()}){
+export function secureLinkHandler({store,verifyFirebase,exchangeAndVerify,verifyExistingUid,clientId,mint,linkEnabled=true,loginDefault=true,now=()=>Date.now()}){
  const svc=createLinkService({store,verifyFirebase,exchangeAndVerify,verifyExistingUid,clientId,issuer:CLOUD_ISSUER,authorizationUrl:CLOUD_URL+"/authorize",redirectUri:linkRedirect,loginRedirectUri:loginRedirect,now});
  return async (req,action)=>{
   if(req.method!=="POST"||req.headers.get("Origin")!==site||!/^application\/json(?:;|$)/i.test(req.headers.get("Content-Type")||""))return response({error:"invalid_request"},403);
@@ -21,7 +22,7 @@ export function secureLinkHandler({store,verifyFirebase,exchangeAndVerify,verify
   const firebaseToken=(req.headers.get("Authorization")||"").match(/^Bearer ([-\w.]+)$/)?.[1];
   try{
    switch(action){
-    case "readiness":return response({enabled:true,linkEnabled});
+    case "readiness":return response({enabled:true,linkEnabled,loginDefault});
     case "status":{
       if(!linkEnabled)return response({enabled:true,linkEnabled:false},503);
       const owner=await verifyFirebase(firebaseToken);
@@ -42,11 +43,15 @@ export function secureLinkHandler({store,verifyFirebase,exchangeAndVerify,verify
  };
 }
 export function productionSecureHandler(env,{dbToken,verifyExistingUid,mint}){
- if(env.DIAMOND_SECURE_LINK_READY!=="1"||!env.DIAMOND_SECURE_LINK_CLIENT_ID||!env.FIREBASE_PROJECT_ID||!env.FIREBASE_API_KEY||!env.DIAMOND_SECURE_LINK_BRIDGE_SECRET||typeof env.DIAMOND_SECURE_LINK_RATE_LIMITER?.limit!=="function")return async()=>response({enabled:false,error:"secure_identity_unavailable"},503);
+ if(env.DIAMOND_SECURE_LINK_READY!=="1"||env.DIAMOND_SECURE_LINK_CLIENT_ID!==REVIEWED_CLIENT_ID||!env.FIREBASE_PROJECT_ID||!env.FIREBASE_API_KEY||!env.DIAMOND_SECURE_LINK_BRIDGE_SECRET||typeof env.DIAMOND_SECURE_LINK_RATE_LIMITER?.limit!=="function")return async()=>response({enabled:false,error:"secure_identity_unavailable"},503);
  const handler=secureLinkHandler({
   store:createFirestoreLinkStore({project:env.FIREBASE_PROJECT_ID,token:dbToken}),
   verifyFirebase:firebaseOwnerVerifier({project:env.FIREBASE_PROJECT_ID,apiKey:env.FIREBASE_API_KEY}),
-  exchangeAndVerify:cloudCodeVerifier(),verifyExistingUid,mint,clientId:env.DIAMOND_SECURE_LINK_CLIENT_ID,linkEnabled:env.DIAMOND_SECURE_LINK_BIND_READY==="1"
+  exchangeAndVerify:cloudCodeVerifier(),verifyExistingUid,mint,clientId:env.DIAMOND_SECURE_LINK_CLIENT_ID,
+  loginDefault:env.DIAMOND_SECURE_LOGIN_DEFAULT==="1",
+  // Require the compatible legacy bridge to have operated with reservation for
+  // a full hour before links can leave the deterministic UID namespace.
+  linkEnabled:env.DIAMOND_SECURE_LINK_BIND_READY==="1"&&env.DIAMOND_SECURE_LINK_RESERVE_LEGACY==="1"&&env.DIAMOND_SECURE_LOGIN_DEFAULT==="1"&&Number.isFinite(Date.parse(env.DIAMOND_SECURE_LINK_LEGACY_RESERVED_SINCE))&&Date.now()-Date.parse(env.DIAMOND_SECURE_LINK_LEGACY_RESERVED_SINCE)>=3600000
  });
  return async(req,action)=>{
   const supplied=req.headers.get("X-Diamond-Link-Ingress")||"",secret=env.DIAMOND_SECURE_LINK_BRIDGE_SECRET;

@@ -32,6 +32,19 @@ export function createFirestoreLinkStore({project,token,fetcher=fetch}){
       return {uid,nonce:read(doc,"nonce"),verifier:read(doc,"verifier"),expiresAt:Number(doc.fields.expiresAt.integerValue)};
     },
     bindExclusive:bind,
+    // Compatibility bridge may only reserve its pre-existing deterministic UID.
+    // Never resolve a mapped nonlegacy UID from bearer-token-only sign-in.
+    async reserveLegacy({subjectHash,legacyUid,diamondId}){
+      const current=await get("diamondLinkSubjects",subjectHash);
+      if(current){
+        if(read(current,"uid")!==legacyUid)throw Error("diamond_link_collision");
+        const reverse=await get("diamondLinkUids",legacyUid);
+        if(read(reverse,"subjectHash")!==subjectHash)throw Error("registry integrity mismatch");
+        return legacyUid;
+      }
+      await bind({subjectHash,uid:legacyUid,diamondId});
+      return legacyUid;
+    },
     async linkedIdForUid(uid){
       const reverse=await get("diamondLinkUids",uid);
       if(!reverse)return "";
