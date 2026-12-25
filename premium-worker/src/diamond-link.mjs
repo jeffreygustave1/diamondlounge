@@ -54,8 +54,9 @@ export function createLinkService({store,verifyFirebase,exchangeAndVerify,verify
     await store.bindExclusive({subjectHash,uid,diamondId:id.diamondId});
     return {linked:true};
   }
-  async function confirm({firebaseToken,approval}){
+  async function confirm({firebaseToken,approval,allowedUid}){
     const proof=await owner(firebaseToken),uid=proof.uid;
+    if(allowedUid&&uid!==allowedUid)die("link_confirmation_not_available");
     if(!/^[0-9a-f]{64}$/.test(approval||""))die("invalid_callback");
     const record=await store.consumeChallenge(await hash(approval),"approval:"+uid,now());
     if(!record||record.uid!=="approval:"+uid||record.expiresAt<=now()||!/^[0-9a-f]{64}$/.test(record.subjectHash||"")||!/^d_[0-9a-f]{40}$/.test(record.legacyUid||"")||!/^[-A-Za-z0-9._]{3,32}$/.test(record.diamondId||""))die("invalid_or_replayed_challenge");

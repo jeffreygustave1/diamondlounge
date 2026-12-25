@@ -1,6 +1,7 @@
 import {probeLinkCredentials} from "./diamond-link-preflight.mjs";
 import {createFirestoreLinkStore} from "./diamond-link-firestore.mjs";
 import {diamondSubjectHash,legacyDiamondUid} from "./diamond-link.mjs";
+import {verifiedOwnerLinkClaim} from "./diamond-link-owner.mjs";
 import {productionSecureHandler} from "./diamond-link-bff.mjs";
 // Cloudflare Worker: DIAMOND LOUNGE premium checkout + Stripe webhook.
 // Bind STRIPE_SECRET, STRIPE_WEBHOOK_SECRET, FIREBASE_API_KEY, FIREBASE_SERVICE_ACCOUNT_JSON as secrets.
@@ -50,10 +51,10 @@ async function patchFirestore(env,path,fields,mask){
  if(!r.ok)throw new Error("Could not update profile record");return await r.json();
 }
 function addCalendarMonths(date,months){const result=new Date(date),day=result.getDate();result.setDate(1);result.setMonth(result.getMonth()+months);result.setDate(Math.min(day,new Date(result.getFullYear(),result.getMonth()+1,0).getDate()));return result;}
-async function mintLinkedDiamondToken(env,uid,id){
+async function mintLinkedDiamondToken(env,uid,id,ownerClaims={}){
  const sa=JSON.parse(env.FIREBASE_SERVICE_ACCOUNT_JSON),now=Math.floor(Date.now()/1000);
  const enc=value=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(value)))).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");
- const unsigned=enc({alg:"RS256",typ:"JWT"})+"."+enc({iss:sa.client_email,sub:sa.client_email,aud:"https://identitytoolkit.googleapis.com/google.identity.identitytoolkit.v1.IdentityToolkit",iat:now,exp:now+3600,uid,claims:{diamondId:id.diamondId,diamondSub:id.sub,identityProvider:"diamond",diamondAccountVerified:true,diamondDeviceVerified:id.deviceVerified===true}});
+ const unsigned=enc({alg:"RS256",typ:"JWT"})+"."+enc({iss:sa.client_email,sub:sa.client_email,aud:"https://identitytoolkit.googleapis.com/google.identity.identitytoolkit.v1.IdentityToolkit",iat:now,exp:now+3600,uid,claims:{diamondId:id.diamondId,diamondSub:id.sub,identityProvider:"diamond",diamondAccountVerified:true,diamondDeviceVerified:id.deviceVerified===true,...ownerClaims}});
  const der=Uint8Array.from(atob(sa.private_key.replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s/g,"")),c=>c.charCodeAt(0));
  const key=await crypto.subtle.importKey("pkcs8",der,{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["sign"]);
  const sig=await crypto.subtle.sign("RSASSA-PKCS1-v1_5",key,new TextEncoder().encode(unsigned));
@@ -68,8 +69,16 @@ async function internalLinkPreflight(req,env){
  return json(result,200,{"Cache-Control":"no-store"});
 }
 async function secureDiamondRoute(req,env,action){
- let dbAccess;const handler=productionSecureHandler(env,{
-  dbToken:()=>dbAccess??=googleAccessToken(env),
+ let dbAccess;const dbToken=()=>dbAccess??=googleAccessToken(env);
+ const inspectOwnerBinding=data=>createFirestoreLinkStore({project:env.FIREBASE_PROJECT_ID,token:dbToken}).inspectBinding(data);
+ const lookupOwner=async uid=>{
+  const token=await googleAccessToken(env,"https://www.googleapis.com/auth/identitytoolkit");
+  const r=await fetch("https://identitytoolkit.googleapis.com/v1/projects/"+encodeURIComponent(env.FIREBASE_PROJECT_ID)+"/accounts:lookup",{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({localId:[uid]}),redirect:"manual",cache:"no-store"});
+  if(!r.ok)throw Error("owner lookup unavailable");
+  const result=await r.json();return result.users?.length===1?result.users[0]:null;
+ };
+ const handler=productionSecureHandler(env,{
+  dbToken,
   verifyExistingUid:async uid=>{
    const token=await googleAccessToken(env,"https://www.googleapis.com/auth/identitytoolkit");
    const r=await fetch("https://identitytoolkit.googleapis.com/v1/projects/"+encodeURIComponent(env.FIREBASE_PROJECT_ID)+"/accounts:lookup",{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({localId:[uid]}),redirect:"manual",cache:"no-store"});
@@ -78,7 +87,7 @@ async function secureDiamondRoute(req,env,action){
    const result=await r.json();
    return !!result.users?.length||!!await firestoreDoc(env,"users/"+encodeURIComponent(uid));
   },
-  mint:(uid,id)=>mintLinkedDiamondToken(env,uid,id)
+  mint:async(uid,id)=>mintLinkedDiamondToken(env,uid,id,await verifiedOwnerLinkClaim({uid,subjectHash:await diamondSubjectHash(id.sub),lookupOwner,inspectBinding:inspectOwnerBinding}))
  });
  return handler(req,action);
 }

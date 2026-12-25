@@ -1,3 +1,4 @@
+import {isVerifiedOriginalGoogleOwner,LOUNGE_OWNER_UID} from "./diamond-link-owner.mjs";
 /* Pinned server-side JWT verification; no key URL or claim is trusted from JWT. */
 const decoder=new TextDecoder();
 const bytes=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")+"=".repeat((4-s.length%4)%4)),c=>c.charCodeAt(0));
@@ -44,6 +45,8 @@ export function firebaseOwnerVerifier({project,apiKey,fetcher=fetch,now=()=>Date
   const lookup=await getJson("https://identitytoolkit.googleapis.com/v1/accounts:lookup?key="+encodeURIComponent(apiKey),fetcher,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({idToken:token})});
   const u=lookup.users?.length===1?lookup.users[0]:null;
   if(!u||u.localId!==claims.sub||u.disabled===true||!/^\d+$/.test(String(u.validSince))||Number(u.validSince)>claims.auth_time)failure();
+  // An owner link must begin and be confirmed using the original Google login.
+  if(requireRecent&&claims.sub===LOUNGE_OWNER_UID&&(claims.firebase.sign_in_provider!=="google.com"||!isVerifiedOriginalGoogleOwner(u,claims.sub)))failure();
   return {uid:claims.sub,authTime:claims.auth_time*1000,anonymous:false,disabled:false,...(claims.identityProvider==="diamond"&&claims.diamondAccountVerified===true&&typeof claims.diamondSub==="string"?{diamondSub:claims.diamondSub}:{})};
  };
 }
