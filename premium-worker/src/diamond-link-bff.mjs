@@ -1,0 +1,63 @@
+import {createLinkService} from "./diamond-link.mjs";
+import {createFirestoreLinkStore} from "./diamond-link-firestore.mjs";
+import {firebaseOwnerVerifier,cloudCodeVerifier,CLOUD_URL,CLOUD_ISSUER} from "./diamond-link-verifiers.mjs";
+const site="https://diamond-lounge.pages.dev";
+const linkRedirect=site+"/account-linking.html?diamond_link_callback=1";
+const loginRedirect=site+"/login.html?diamond_secure_callback=1";
+const cookieName="__Host-diamond-login";
+const random=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,"0")).join("");
+const response=(data,status=200,cookie)=>new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store","X-Content-Type-Options":"nosniff",...(cookie?{"Set-Cookie":cookie}:{})}});
+const cookie=value=>cookieName+"="+value+"; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age="+(value?300:0);
+const getBinding=req=>req.headers.get("Cookie")?.split(";").map(x=>x.trim()).find(x=>x.startsWith(cookieName+"="))?.slice(cookieName.length+1);
+export function secureLinkHandler({store,verifyFirebase,exchangeAndVerify,verifyExistingUid,clientId,mint,linkEnabled=true,now=()=>Date.now()}){
+ const svc=createLinkService({store,verifyFirebase,exchangeAndVerify,verifyExistingUid,clientId,issuer:CLOUD_ISSUER,authorizationUrl:CLOUD_URL+"/authorize",redirectUri:linkRedirect,loginRedirectUri:loginRedirect,now});
+ return async (req,action)=>{
+  if(req.method!=="POST"||req.headers.get("Origin")!==site||!/^application\/json(?:;|$)/i.test(req.headers.get("Content-Type")||""))return response({error:"invalid_request"},403);
+  let body;const reader=req.body?.getReader();
+  try{if(!reader)throw Error("body");let length=0,raw="";const dec=new TextDecoder();
+   for(;;){const {value,done}=await reader.read();if(done)break;length+=value.byteLength;if(length>8192)throw Error("limit");raw+=dec.decode(value,{stream:true});}
+   body=JSON.parse(raw+dec.decode());
+  }catch{return response({error:"invalid_request"},400);}finally{await reader?.cancel().catch(()=>{});}
+  const firebaseToken=(req.headers.get("Authorization")||"").match(/^Bearer ([-\w.]+)$/)?.[1];
+  try{
+   switch(action){
+    case "readiness":return response({enabled:true,linkEnabled});
+    case "status":{
+      if(!linkEnabled)return response({enabled:true,linkEnabled:false},503);
+      const owner=await verifyFirebase(firebaseToken);
+      const id=await store.linkedIdForUid(owner.uid);
+      return response({enabled:true,linked:!!id,diamondId:id});
+    }
+    case "link-start":return linkEnabled?response(await svc.start(firebaseToken)):response({error:"secure_identity_unavailable"},503);
+    case "link-complete":return linkEnabled?response(await svc.complete({firebaseToken,state:body.state,code:body.code})):response({error:"secure_identity_unavailable"},503);
+    case "login-start":{const binding=random();return response(await svc.startLogin(binding),200,cookie(binding));}
+    case "login-complete":{
+      const {uid,id}=await svc.completeLogin({binding:getBinding(req),state:body.state,code:body.code});
+      // Mint only after atomic subject reservation. Preserve existing Firebase UID.
+      return response({customToken:await mint(uid,id),diamondId:id.diamondId,accountVerified:true,deviceVerified:id.deviceVerified===true},200,cookie(""));
+    }
+    default:return response({error:"unknown_operation"},404);
+   }
+  }catch(e){const c=e.code||e.message;const known=["fresh_firebase_reauthentication_required","invalid_or_replayed_challenge","diamond_account_already_has_lounge_identity","diamond_link_collision","invalid_identity_proof","invalid_callback","invalid_diamond_proof","invalid_browser_binding"];return response({error:known.includes(c)?c:"secure_identity_unavailable"},known.includes(c)?(c.includes("collision")||c.includes("already_has")?409:401):503);}
+ };
+}
+export function productionSecureHandler(env,{dbToken,verifyExistingUid,mint}){
+ if(env.DIAMOND_SECURE_LINK_READY!=="1"||!env.DIAMOND_SECURE_LINK_CLIENT_ID||!env.FIREBASE_PROJECT_ID||!env.FIREBASE_API_KEY||!env.DIAMOND_SECURE_LINK_BRIDGE_SECRET||typeof env.DIAMOND_SECURE_LINK_RATE_LIMITER?.limit!=="function")return async()=>response({enabled:false,error:"secure_identity_unavailable"},503);
+ const handler=secureLinkHandler({
+  store:createFirestoreLinkStore({project:env.FIREBASE_PROJECT_ID,token:dbToken}),
+  verifyFirebase:firebaseOwnerVerifier({project:env.FIREBASE_PROJECT_ID,apiKey:env.FIREBASE_API_KEY}),
+  exchangeAndVerify:cloudCodeVerifier(),verifyExistingUid,mint,clientId:env.DIAMOND_SECURE_LINK_CLIENT_ID,linkEnabled:env.DIAMOND_SECURE_LINK_BIND_READY==="1"
+ });
+ return async(req,action)=>{
+  const supplied=req.headers.get("X-Diamond-Link-Ingress")||"",secret=env.DIAMOND_SECURE_LINK_BRIDGE_SECRET;
+  let mismatch=supplied.length^secret.length;for(let i=0;i<secret.length;i++)mismatch|=(supplied.charCodeAt(i)||0)^secret.charCodeAt(i);
+  if(mismatch)return response({error:"invalid_request"},403);
+  if(action!=="readiness"){
+   const key=req.headers.get("X-Diamond-Link-Rate-Key")||"";
+   if(!/^[0-9a-f]{64}$/.test(key))return response({error:"invalid_request"},403);
+   const decision=await env.DIAMOND_SECURE_LINK_RATE_LIMITER.limit({key});
+   if(!decision.success)return response({error:"try_again_later"},429);
+  }
+  return handler(req,action);
+ };
+}

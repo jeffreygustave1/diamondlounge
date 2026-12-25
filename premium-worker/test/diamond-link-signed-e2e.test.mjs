@@ -1,0 +1,61 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {secureLinkHandler} from "../src/diamond-link-bff.mjs";
+import {cloudCodeVerifier,firebaseOwnerVerifier,CLOUD_URL,CLOUD_ISSUER} from "../src/diamond-link-verifiers.mjs";
+const site="https://diamond-lounge.pages.dev",clock=1700000000000,now=()=>clock;
+const firebase=await crypto.subtle.generateKey({name:"RSASSA-PKCS1-v1_5",modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:"SHA-256"},true,["sign","verify"]);
+const diamond=await crypto.subtle.generateKey("Ed25519",true,["sign","verify"]);
+const googleJwk={...await crypto.subtle.exportKey("jwk",firebase.publicKey),kid:"google",alg:"RS256"};
+const diamondJwk={...await crypto.subtle.exportKey("jwk",diamond.publicKey),kid:"diamond",alg:"EdDSA"};
+async function jwt(key,alg,kid,claims){const enc=x=>Buffer.from(JSON.stringify(x)).toString("base64url");const input=enc({alg,kid})+"."+enc(claims);const sig=await crypto.subtle.sign(alg==="RS256"?"RSASSA-PKCS1-v1_5":"Ed25519",key,new TextEncoder().encode(input));return input+"."+Buffer.from(sig).toString("base64url");}
+const base={iat:clock/1000,exp:clock/1000+180};
+const ftoken=(uid,extra={})=>jwt(firebase.privateKey,"RS256","google",{...base,sub:uid,iss:"https://securetoken.google.com/lounge-fixture",aud:"lounge-fixture",auth_time:clock/1000,firebase:{sign_in_provider:"google.com"},...extra});
+function setup(){
+ const codes=new Map(),records=new Map(),subjects=new Map(),uids=new Map();
+ const minted=[];let revoked=false;
+ const store={async createChallenge(k,v){records.set(k,v)},async consumeChallenge(k,u,t){const r=records.get(k);if(r?.uid!==u||r.expiresAt<=t)return;records.delete(k);return r},async linkedIdForUid(u){return uids.get(u)?.diamondId||""},async bindExclusive({subjectHash,uid,diamondId}){if((subjects.has(subjectHash)&&subjects.get(subjectHash)!==uid)||(uids.has(uid)&&uids.get(uid).subjectHash!==subjectHash))throw Error("diamond_link_collision");subjects.set(subjectHash,uid);uids.set(uid,{subjectHash,diamondId})},async resolveOrReserve({subjectHash,legacyUid,diamondId}){if(subjects.has(subjectHash))return subjects.get(subjectHash);await this.bindExclusive({subjectHash,uid:legacyUid,diamondId});return legacyUid}};
+ const fetcher=async(url,opts)=>{
+  if(url.startsWith("https://www.googleapis.com/service_accounts/"))return Response.json({keys:[googleJwk]});
+  if(url.startsWith("https://identitytoolkit.googleapis.com/")){const token=JSON.parse(opts.body).idToken;return Response.json({users:[{localId:JSON.parse(Buffer.from(token.split(".")[1],"base64url").toString()).sub,validSince:String(clock/1000+(revoked?1:0))}]});}
+  if(url===CLOUD_URL+"/keys")return Response.json({keys:[diamondJwk]});
+  if(url===CLOUD_URL+"/token"){const req=new URLSearchParams(opts.body),record=codes.get(req.get("code"));if(!record)return Response.json({}, {status:401});codes.delete(req.get("code"));
+   const sha=Buffer.from(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(req.get("code_verifier")))).toString("base64url");assert.equal(sha,record.challenge);assert.equal(req.get("redirect_uri"),record.redirect);
+   const claims={...base,iss:CLOUD_ISSUER,aud:"verified-client",nonce:record.nonce,sub:record.sub,"https://diamondbot.pages.dev/claims/diamond_account_verified":true,...record.extra};
+   return Response.json({access_token:record.sub,id_token:await jwt(diamond.privateKey,"EdDSA","diamond",claims)});
+  }
+  if(url===CLOUD_URL+"/userinfo"){const sub=opts.headers.Authorization.slice(7);return Response.json({sub,preferred_username:"member","https://diamondbot.pages.dev/claims/diamond_account_verified":true});}
+  throw Error("unexpected network "+url);
+ };
+ const handle=secureLinkHandler({store,now,clientId:"verified-client",verifyFirebase:firebaseOwnerVerifier({project:"lounge-fixture",apiKey:"fixture",fetcher,now}),exchangeAndVerify:cloudCodeVerifier({fetcher,now}),verifyExistingUid:async()=>false,mint:async(uid,id)=>{minted.push({uid,sub:id.sub});return "signed-custom-fixture"}});
+ const request=async(action,body={},token="",cookie="")=>handle(new Request(site+"/api/diamond-identity/secure/"+action,{method:"POST",headers:{Origin:site,"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{}),...(cookie?{Cookie:cookie}:{})},body:JSON.stringify(body)}),action);
+ async function start(action,token,sub,extra={}){const r=await request(action,{},token);assert.equal(r.status,200);const url=new URL((await r.json()).authorizationUrl),p=url.searchParams;const code="code"+codes.size+Math.random();codes.set(code,{sub,extra,nonce:p.get("nonce"),challenge:p.get("code_challenge"),redirect:p.get("redirect_uri")});return {state:p.get("state"),code,cookie:r.headers.get("Set-Cookie")?.split(";")[0]};}
+ return {request,start,minted,revoke:()=>{revoked=true}};
+}
+test("signed two-identity link, nonce PKCE callback, later login preserves existing UID",async()=>{
+ const f=setup(),owner=await ftoken("existing-google-uid"),other=await ftoken("other-google-uid");
+ const link=await f.start("link-start",owner,"diamond-subject");
+ assert.equal((await f.request("link-complete",link,other)).status,401);
+ assert.equal((await f.request("link-complete",link,owner)).status,200);
+ assert.equal((await f.request("link-complete",link,owner)).status,401);
+ assert.deepEqual(await (await f.request("status",{},owner)).json(),{enabled:true,linked:true,diamondId:"member"});
+ const login=await f.start("login-start","","diamond-subject");
+ assert.equal((await f.request("login-complete",login,"","__Host-diamond-login="+"a".repeat(64))).status,401);
+ assert.equal((await f.request("login-complete",login,"",login.cookie)).status,200);
+ assert.deepEqual(f.minted,[{uid:"existing-google-uid",sub:"diamond-subject"}]);
+ const conflict=await f.start("link-start",other,"diamond-subject");assert.equal((await f.request("link-complete",conflict,other)).status,409);
+});
+test("reject wrong audience, stale/revoked Firebase owner, and wrong signed DIAMOND nonce",async()=>{
+ const f=setup(),owner=await ftoken("existing");
+ assert.equal((await f.request("link-start",{},await ftoken("existing",{aud:"other-project"}))).status,401);
+ assert.equal((await f.request("link-start",{},await ftoken("existing",{auth_time:clock/1000-301}))).status,401);
+ const bad=await f.start("link-start",owner,"subject",{nonce:"wrong"});
+ assert.equal((await f.request("link-complete",bad,owner)).status,401);
+ const wrong=await f.start("link-start",owner,"subject",{aud:"unrelated-client"});
+ assert.equal((await f.request("link-complete",wrong,owner)).status,401);
+ f.revoke();assert.equal((await f.request("link-start",{},owner)).status,401);
+});
+test("an already authenticated DIAMOND identity cannot attach a different subject",async()=>{
+ const f=setup(),owner=await ftoken("existing",{identityProvider:"diamond",diamondAccountVerified:true,diamondSub:"first-subject"});
+ const link=await f.start("link-start",owner,"second-subject");
+ assert.equal((await f.request("link-complete",link,owner)).status,409);
+});

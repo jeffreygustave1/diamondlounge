@@ -65,7 +65,7 @@
         });
       })();
     </script>
-    <script src="https://diamondcloud.pages.dev/diamond-identity.js?v=cloud-2" data-client-id="2zX1FarFbtg1dn5mgru4acm0cFGOSXvn" data-button-id="diamondIdButton" data-status-id="diamondIdStatus" data-redirect-uri="https://diamond-lounge.pages.dev/login.html?diamond_auth_callback=1" data-firebase-bridge-url="/api/diamond-identity/firebase-token"></script>
+    <script type="module" src="/diamond-secure-login.js?v=1"></script>
     <script type="module">
         import { auth, db } from "./firebase.js";
         import { signInWithEmailAndPassword, sendPasswordResetEmail, GoogleAuthProvider, signInWithPopup, RecaptchaVerifier, signInWithPhoneNumber, signInAnonymously, signInWithCustomToken, updateProfile } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
@@ -142,7 +142,7 @@ const requestedRedirect = new URLSearchParams(window.location.search).get("redir
                     throw new Error("Firebase could not confirm the verified DIAMOND ID.");
                 }
                 const displayName = String(event.detail.name || event.detail.diamondId || "DIAMOND Member").slice(0, 30);
-                await updateProfile(credential.user, { displayName });
+                if (!event.detail.secureLinkedIdentity || !(await getDoc(doc(db,"users",credential.user.uid))).exists()) await updateProfile(credential.user, { displayName });
                 await ensureProfile(credential.user);
                 window.location.assign(postAuthDestination());
             } catch (error) {
