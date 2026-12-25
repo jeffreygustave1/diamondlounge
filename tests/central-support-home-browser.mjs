@@ -1,0 +1,20 @@
+import assert from "node:assert/strict";
+import {chromium} from "playwright";
+import {readFileSync,existsSync,statSync} from "node:fs";
+import {resolve,extname} from "node:path";
+const repo=resolve(new URL("../",import.meta.url).pathname),aiRepo=process.env.DIAMONDAI_SUPPORT_TEST_ROOT;
+if(!aiRepo)throw Error("Set DIAMONDAI_SUPPORT_TEST_ROOT to reviewed central Support checkout.");
+const loungeOrigin="https://diamond-lounge.pages.dev",aiOrigin="https://diamondchat.pages.dev",apiOrigin="https://diamond-support-ai.jeffreygustave1.workers.dev";
+const source=readFileSync(resolve(repo,"diamond-support-worker.js"),"utf8");const {default:loungeWorker}=await import("data:text/javascript;base64,"+Buffer.from(source).toString("base64"));
+const {default:core}=await import(new URL("file://"+resolve(aiRepo,"workers/diamond-core/worker.js")));
+const types={".html":"text/html",".js":"text/javascript",".css":"text/css",".gif":"image/gif",".png":"image/png",".svg":"image/svg+xml",".json":"application/json"};
+let sent=[],prompts=[];const env={ASSISTANT:{fetch:(path,init)=>core.fetch(new Request(path,init),{AI:{run:async(model,options)=>{prompts.push(options);return {response:"Fixture verified support reply"}}}})}};
+const browser=await chromium.launch({headless:true});
+try{for(const mobile of [false,true]){
+ const ctx=await browser.newContext({viewport:mobile?{width:390,height:844}:{width:1366,height:900},isMobile:mobile,hasTouch:mobile});
+ await ctx.route("**/*",async route=>{const request=route.request(),url=new URL(request.url());if(url.origin===apiOrigin){assert.equal(url.pathname,"/support");if(request.method()==="POST")sent.push({body:request.postDataJSON(),headers:await request.allHeaders()});const response=await loungeWorker.fetch(new Request(request.url(),{method:request.method(),headers:await request.allHeaders(),...(request.method()==="POST"?{body:request.postData()}: {})}),env);return route.fulfill({status:response.status,headers:Object.fromEntries(response.headers),body:Buffer.from(await response.arrayBuffer())});}
+ if(![loungeOrigin,aiOrigin].includes(url.origin))return route.abort();const base=url.origin===loungeOrigin?repo:aiRepo,p=url.pathname==="/"?"index.html":url.pathname==="/api/brand-logo"?"diamondchat-original.gif":url.pathname.slice(1);const file=resolve(base,p);if(!file.startsWith(base+"/")||!existsSync(file)||!statSync(file).isFile())return route.fulfill({status:404,body:""});return route.fulfill({contentType:types[extname(file)]||"application/octet-stream",body:readFileSync(file)});
+ });
+ const page=await ctx.newPage();page.setDefaultTimeout(10000);await page.goto(loungeOrigin+"/",{waitUntil:"domcontentloaded"});await page.locator("#landingSupportOpen").click();await page.locator("#landingSupportMessages").getByText("This guest conversation is not saved.",{exact:false}).waitFor();await page.locator("#landingSupportInput").fill("How can I sign in?");await page.locator("#landingSupportInput").press("Enter");await page.locator("#landingSupportMessages").getByText("Fixture verified support reply",{exact:true}).waitFor();assert.equal(await page.locator("#landingSupportPanel").getAttribute("data-diamondchat-engine"),"diamond-core");assert.equal(sent.at(-1).body.message,"How can I sign in?");assert.deepEqual(Object.keys(sent.at(-1).body).sort(),["history","message"]);assert.equal(sent.at(-1).headers.cookie,undefined);assert.equal(sent.at(-1).headers.authorization,undefined);assert.match(JSON.stringify(prompts.at(-1)),/AI help assistant presented by Diamond Support/);assert.match(JSON.stringify(prompts.at(-1)),/Diamond Lounge signed-out homepage/);assert.match(JSON.stringify(prompts.at(-1)),/RESPONSE MODE \(precise\)/);await page.locator("#landingSupportClose").click();assert.ok(await page.locator("#landingSupportBackdrop").isHidden());await ctx.close();console.log(mobile?"Mobile signed-out homepage reaches canonical Core Support role":"Desktop signed-out homepage reaches canonical Core Support role");}
+ assert.equal(sent.length,2);assert.equal(prompts.length,2);
+}finally{await browser.close()}
