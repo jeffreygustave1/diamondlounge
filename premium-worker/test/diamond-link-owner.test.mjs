@@ -18,7 +18,7 @@ test("owner proof fails closed if Google provider changed, account disabled, ema
  await assert.rejects(verifiedOwnerLinkClaim({...inputs,inspectBinding:async()=>{throw Error("collision")}}),/collision/);
  await assert.rejects(verifiedOwnerLinkClaim({...inputs,subjectHash:"invalid"}),/owner link proof unavailable/);
 });
-import {mintLinkedDiamondToken} from "../src/index.js";
+import {mintLinkedDiamondToken} from "../src/diamond-link-owner.mjs";
 import {diamondSubjectHash} from "../src/diamond-link.mjs";
 test("actual Firebase custom token signs exact linked owner UID and only reviewed owner claim",async()=>{
  const pair=await crypto.subtle.generateKey({name:"RSASSA-PKCS1-v1_5",modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:"SHA-256"},true,["sign","verify"]);
