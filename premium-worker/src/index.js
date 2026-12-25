@@ -53,11 +53,15 @@ async function diamondIdentityFirebaseToken(req,env){
  let body={};try{body=await req.json()}catch{return json({error:"Invalid request"},400)}
  const accessToken=String(body.accessToken||"");
  if(!/^[A-Za-z0-9_-]{24,256}$/.test(accessToken))return json({error:"A valid DIAMOND access token is required"},400);
- const profileResponse=await fetch("https://diamondbot.pages.dev/api/auth/oauth2/userinfo",{headers:{Authorization:"Bearer "+accessToken},cf:{cacheTtl:0}});
+ const profileResponse=await fetch("https://diamondbot.pages.dev/api/auth/oauth2/userinfo",{headers:{Authorization:"Bearer "+accessToken},cf:{cacheTtl:0},redirect:"error"});
  if(!profileResponse.ok)return json({error:"DIAMOND could not verify this account. Sign in again."},401);
  const profile=await profileResponse.json();
- const sub=String(profile.sub||""),diamondId=String(profile["https://diamondbot.pages.dev/claims/diamond_id"]||profile.preferred_username||"");
+ const sub=typeof profile?.sub==="string"&&profile.sub.length<=256?profile.sub:"",rawId=profile?.["https://diamondbot.pages.dev/claims/diamond_id"]||profile?.preferred_username,diamondId=typeof rawId==="string"?rawId:"";
  if(!sub||!/^[A-Za-z0-9._-]{3,32}$/.test(diamondId))return json({error:"This DIAMOND account does not have a valid DIAMOND ID."},401);
+ const accountClaim="https://diamondbot.pages.dev/claims/diamond_account_verified",deviceClaim="https://diamondbot.pages.dev/claims/diamond_device_verified";
+ for(const claim of [accountClaim,deviceClaim])if(Object.hasOwn(profile,claim)&&typeof profile[claim]!=="boolean")return json({error:"DIAMOND verification assertion is invalid."},401,{...cors(origin,env),"Cache-Control":"no-store"});
+ if(profile[deviceClaim]===true&&Object.hasOwn(profile,accountClaim)&&profile[accountClaim]!==true)return json({error:"DIAMOND verification assertions conflict."},401,{...cors(origin,env),"Cache-Control":"no-store"});
+ if(profile[accountClaim]!==true)return json({ok:true,accountVerified:false,deviceVerified:profile[deviceClaim]===true,diamondId,name:String(profile.name||diamondId)},200,{...cors(origin,env),"Cache-Control":"no-store"});
  const sa=JSON.parse(env.FIREBASE_SERVICE_ACCOUNT_JSON);
  const now=Math.floor(Date.now()/1000);
  const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("diamond-id:"+sub));
@@ -71,7 +75,7 @@ async function diamondIdentityFirebaseToken(req,env){
    iat:now,
    exp:now+3600,
    uid,
-   claims:{diamondId,diamondSub:sub,identityProvider:"diamond"}
+   claims:{diamondId,diamondSub:sub,identityProvider:"diamond",diamondAccountVerified:true,diamondDeviceVerified:profile[deviceClaim]===true}
  });
  const unsigned=header+"."+payload;
  const privateKey=sa.private_key.replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s/g,"");
@@ -79,7 +83,7 @@ async function diamondIdentityFirebaseToken(req,env){
  const key=await crypto.subtle.importKey("pkcs8",der,{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["sign"]);
  const signature=await crypto.subtle.sign("RSASSA-PKCS1-v1_5",key,new TextEncoder().encode(unsigned));
  const customToken=unsigned+"."+btoa(String.fromCharCode(...new Uint8Array(signature))).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");
- return json({customToken,diamondId,name:String(profile.name||diamondId),firebaseUid:uid},200,{...cors(origin,env),"Cache-Control":"no-store"});
+ return json({customToken,diamondId,accountVerified:true,deviceVerified:profile[deviceClaim]===true,name:String(profile.name||diamondId),firebaseUid:uid},200,{...cors(origin,env),"Cache-Control":"no-store"});
 }
 async function changeName(req,env){
  const auth=req.headers.get("Authorization")||"";if(!auth.startsWith("Bearer "))return json({error:"Sign in required"},401);

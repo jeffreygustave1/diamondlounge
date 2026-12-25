@@ -9,11 +9,13 @@ const serviceAccount = {
   private_key: privateKeyPem,
 };
 const originalFetch = globalThis.fetch;
+const accountClaim="https://diamondbot.pages.dev/claims/diamond_account_verified",deviceClaim="https://diamondbot.pages.dev/claims/diamond_device_verified";
+let fixtureProfile={sub:"test-central-subject-01",preferred_username:"DiamondMember01",[accountClaim]:true,[deviceClaim]:true};
 globalThis.fetch = async (input, init) => {
   if (String(input) === "https://diamondbot.pages.dev/api/auth/oauth2/userinfo") {
     const token = new Headers(init?.headers).get("Authorization") || "";
     if (token === "Bearer " + "I".repeat(40)) {
-      return new Response(JSON.stringify({ sub: "test-central-subject-01", preferred_username: "DiamondMember01" }), {
+      return new Response(JSON.stringify(fixtureProfile), {
         status: 200,
         headers: { "content-type": "application/json" },
       });
@@ -54,6 +56,7 @@ assert.equal(payload.uid, result.firebaseUid);
 assert.equal(payload.claims.diamondId, "DiamondMember01");
 assert.equal(payload.claims.diamondSub, "test-central-subject-01");
 assert.equal(payload.claims.identityProvider, "diamond");
+assert.equal(payload.claims.diamondAccountVerified,true);assert.equal(payload.claims.diamondDeviceVerified,true);
 assert.ok(!("email" in payload.claims));
 
 const validSignature = verify(
@@ -85,4 +88,8 @@ const invalidIssuerToken = await worker.fetch(new Request(request.url, {
 }), env);
 assert.equal(invalidIssuerToken.status, 401);
 
-console.log("Diamond Lounge DIAMOND-to-Firebase custom-token signing, stable UID, custom claims, recovery-email privacy and origin checks passed.");
+console.log("Diamond Lounge DIAMOND-to-Firebase custom-token signing, stable UID, custom claims, recovery-email privacy and origin checks passed.");for(const profile of [{sub:"test-central-subject-01",preferred_username:"DiamondMember01"},{sub:"test-central-subject-01",preferred_username:"DiamondMember01",[accountClaim]:false,[deviceClaim]:false}]){
+ fixtureProfile=profile;
+ const unverified=await worker.fetch(new Request("https://premium-worker.test/diamond-identity/firebase-token",{method:"POST",headers:{Origin:env.SITE_URL,"content-type":"application/json"},body:JSON.stringify({accessToken:"I".repeat(40)})}),env);
+ assert.equal(unverified.status,200);const value=await unverified.json();assert.equal(value.accountVerified,false);assert.equal(value.customToken,undefined);
+}
