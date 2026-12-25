@@ -8,7 +8,7 @@
   const form=document.getElementById("landingSupportForm");
   const input=document.getElementById("landingSupportInput");
   if(!panel||!backdrop||!openButton||!messagesEl||!form||!input)return;
-  const endpoint="https://diamond-support-ai.jeffreygustave1.workers.dev/diamondchat";
+  const endpoint="https://diamond-support-ai.jeffreygustave1.workers.dev/support";
   const history=[];
   let branches;function branchManager(){return branches ||= window.DiamondLoungeConversationBranches?.create(messagesEl,{getState:()=>history,setState:state=>{history.splice(0,history.length,...state);},isBusy:()=>busy});}
   let busy=false,started=false,previousFocus=null;
@@ -21,7 +21,7 @@
   }
   function start(){
     if(started)return;started=true;
-    addMessage("Welcome to Diamond Lounge. I'm Diamond 💎. I can help with signing in, creating an account, password resets, and getting started. What can I help you with?");
+    addMessage("Welcome to Diamond Lounge. I'm Diamond 💎, your Diamond Support assistant. I can help with signing in, account recovery, and getting started. This guest conversation is not saved. Never share passwords or verification codes.");
   }
   function positionPanel(){
     if(!openButton||!panel)return;
@@ -68,11 +68,11 @@
     const spokenTurn=composer?.captureReply();busy=true;input.disabled=true;
     const waiting=addMessage("Diamond is here with you…","assistant",{actions:false});
     try{
-      const prior=history.slice(-8,-1).map(m=>({role:m.role,content:m.content.slice(0,1200)}));
-      const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:value.slice(0,1500),history:prior,surface:"public-home",client_time:{captured_at:new Date().toISOString(),time_zone:Intl.DateTimeFormat().resolvedOptions().timeZone||""}})});
+      const prior=history.slice(-7,-1).map(m=>({role:m.role,content:m.content.slice(0,1200)}));
+      const response=await fetch(endpoint,{method:"POST",credentials:"omit",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:value.slice(0,1500),history:prior})});
       const data=await response.json().catch(()=>({}));
       if(!response.ok)throw new Error(data.error||("DiamondChat returned HTTP "+response.status));
-      if(data.assistant!=="DiamondChat"||data.engine!=="diamond-core"||!data.version||!String(data.answer||"").trim())throw new Error("Could not verify the shared DiamondChat response.");
+      if(data.assistant!=="Diamond Support"||data.role!=="diamond-support"||data.engine!=="diamond-core"||!data.version||!String(data.answer||"").trim())throw new Error("Could not verify the shared Diamond Support response.");
       panel.dataset.diamondchatEngine=data.engine;panel.dataset.diamondchatVersion=data.version;
       waiting.remove();
       const reply=String(data.answer);

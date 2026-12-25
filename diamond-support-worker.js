@@ -1,5 +1,5 @@
 // Diamond Lounge AI agent backend. Free Cloudflare Workers AI + resilient dual-provider web search.
-const BUILD_VERSION = "diamond-support-shared-core-v23-diamond-identity-2026-12-24";
+const BUILD_VERSION = "diamond-support-shared-core-v24-canonical-support-2026-12-25";
 const SYSTEM_PROMPT = `You are DIAMOND, the original DiamondChat assistant embedded in Diamond Lounge, providing helpful support when asked. Your personal name is Diamond, not DiamondChat or Diamond Support. Be capable, thoughtful, technically precise, resourceful, and conversational. You can explain, investigate, reason, troubleshoot, plan, compare, calculate, code, write, teach, brainstorm, and help users make decisions. Aim for expert-level usefulness, not generic filler.
 
 STYLE AND MEDIA CAPABILITIES
@@ -78,6 +78,7 @@ export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
     const allowed = env.ALLOWED_ORIGIN || "https://diamond-lounge.pages.dev";
+    if(new URL(request.url).pathname==="/support")return publicDiamondSupport(request,env,origin);
     if (request.method === "OPTIONS") {
       if (allowed !== "*" && origin !== allowed) return json({ error: "Origin not allowed." }, 403, origin, allowed);
       return new Response(null, { status: 204, headers: cors(origin, allowed) });
@@ -298,6 +299,51 @@ export default {
   }
 };
 
+
+// The signed-out homepage is a guest adapter to the exact Support role owned
+// by Diamond Core. No duplicate persona, identity cookie, account access, or
+// free-to-paid fallback is used. Browser CORS alone is not an abuse barrier;
+// apply conservative bounded per-isolate limits in addition to provider quotas.
+const PUBLIC_SUPPORT_ORIGIN="https://diamond-lounge.pages.dev";
+let supportRateSalt=null;
+const supportRate=new Map();let supportWindow=-1,supportCount=0;
+async function supportRateAllowed(request){
+ // Cloudflare permits randomness only during a request, not Worker startup.
+ supportRateSalt??=crypto.randomUUID();
+ const window=Math.floor(Date.now()/60000);if(window!==supportWindow){supportWindow=window;supportCount=0;supportRate.clear()}
+ if(supportCount>=60)return false;
+ // CF supplies this header at its trusted edge. Never forward or log it.
+ const ip=(request.headers.get("CF-Connecting-IP")||"anonymous").slice(0,80);
+ const key=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(supportRateSalt+":"+ip))),x=>x.toString(16).padStart(2,"0")).join("");
+ const count=supportRate.get(key)||0;if(supportCount>=60||count>=8||!supportRate.has(key)&&supportRate.size>=128)return false;
+ supportRate.set(key,count+1);supportCount++;return true;
+}
+async function readPublicSupport(request){
+ const max=32000;if(Number(request.headers.get("Content-Length")||0)>max||!request.body)throw Error("Invalid support request size");
+ const reader=request.body.getReader(),decoder=new TextDecoder();let size=0,text="";
+ try{while(true){const part=await reader.read();if(part.done)break;size+=part.value.byteLength;if(size>max)throw Error("Invalid support request size");text+=decoder.decode(part.value,{stream:true})}text+=decoder.decode();return JSON.parse(text)}finally{await reader.cancel().catch(()=>{})}
+}
+async function publicDiamondSupport(request,env,origin){
+ const headers={"Cache-Control":"no-store","Content-Type":"application/json","Vary":"Origin","X-Content-Type-Options":"nosniff"};
+ const send=(value,status=200)=>Response.json(value,{status,headers});
+ if(origin!==PUBLIC_SUPPORT_ORIGIN||new URL(request.url).search)return send({error:"Origin not allowed."},403);
+ headers["Access-Control-Allow-Origin"]=PUBLIC_SUPPORT_ORIGIN;headers["Access-Control-Allow-Methods"]="POST, OPTIONS";headers["Access-Control-Allow-Headers"]="Content-Type";
+ if(request.method==="OPTIONS")return new Response(null,{status:204,headers});
+ if(request.method!=="POST")return send({error:"POST required."},405);
+ if(typeof env.ASSISTANT?.fetch!=="function")return send({error:"Diamond Support is temporarily unavailable."},503);
+ let body;try{body=await readPublicSupport(request)}catch{return send({error:"Invalid support request."},400)}
+ const message=typeof body?.message==="string"?body.message.trim():"";if(!message||message.length>1500)return send({error:"Enter a message of up to 1,500 characters."},400);
+ const history=(Array.isArray(body.history)?body.history:[]).filter(x=>x&&["user","assistant"].includes(x.role)&&typeof x.content==="string").slice(-6).map(x=>({role:x.role,content:x.content.slice(0,1200)}));
+ if(!await supportRateAllowed(request))return send({error:"Please wait before sending another support message."},429);
+ try{
+   const upstream=await env.ASSISTANT.fetch("https://diamond-core-internal/support",{method:"POST",headers:{"content-type":"application/json","x-diamond-support-surface":"diamond-lounge-public"},body:JSON.stringify({message,history})});
+   if(!upstream.ok)return send({error:"Diamond Support is temporarily unavailable. Please try again."},upstream.status===429?429:503);
+   if(upstream.headers.get("X-Diamond-Support-Role")!=="diamond-support")return send({error:"The shared Diamond Support service has not been verified."},503);
+   const data=await upstream.json();const answer=typeof data.answer==="string"?data.answer.trim().slice(0,8000):"";
+   if(!answer||data.engine!=="diamond-core"||typeof data.version!=="string"||!data.version)return send({error:"Diamond Support returned an invalid shared-engine response."},502);
+   return send({assistant:"Diamond Support",role:"diamond-support",answer,engine:data.engine,version:data.version,mode:data.mode,requestId:data.requestId});
+ }catch{return send({error:"Diamond Support is temporarily unavailable."},503)}
+}
 
 async function diamondChatReply(request, env, origin, allowed) {
   // All requests are protected by the existing Worker origin and method gates.
