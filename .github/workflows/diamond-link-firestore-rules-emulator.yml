@@ -5,6 +5,7 @@ on:
       - firestore.rules
       - tests/diamond-link-firestore-rules-emulator.mjs
       - tests/diamond-link-owner-rules-emulator.mjs
+      - tests/diamond-link-firestore-rest-emulator.mjs
       - "premium-worker/**"
       - .github/workflows/diamond-link-firestore-rules-emulator.yml
   workflow_dispatch:
@@ -25,6 +26,6 @@ jobs:
           java-version: '25'
       - run: npm install --no-save firebase-tools @firebase/rules-unit-testing firebase
       - name: Verify actual source rules in disposable local emulator
-        run: npx firebase emulators:exec --config tests/fixtures/watch-firebase-emulator.json --only firestore --project demo-diamond-link-registry "node --test --test-concurrency=1 tests/diamond-link-firestore-rules-emulator.mjs tests/diamond-link-owner-rules-emulator.mjs"
+        run: npx firebase emulators:exec --config tests/fixtures/watch-firebase-emulator.json --only firestore --project demo-diamond-link-registry "node --test --test-concurrency=1 tests/diamond-link-firestore-rules-emulator.mjs tests/diamond-link-owner-rules-emulator.mjs tests/diamond-link-firestore-rest-emulator.mjs"
       - name: Verify signed synthetic linking and race/rollback gates
         run: node --test premium-worker/test/*.test.mjs

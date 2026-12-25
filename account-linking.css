@@ -18,3 +18,17 @@
 .dl-link-settings .method button:not(:disabled):hover, .dl-linked-methods-action:hover { background:rgba(217,190,141,.10); }
 .dl-link-settings .method :focus-visible,.dl-linked-methods-action:focus-visible { outline:2px solid #b89559; outline-offset:3px; }
 .dl-link-settings [hidden] { display:none !important; }
+
+/* DIAMOND connection and existing-account confirmation are one glass card. */
+.dl-link-settings .dl-diamond-link-card { background:linear-gradient(145deg,rgba(235,214,171,.075),rgba(255,255,255,.02));border-color:rgba(217,190,141,.36); }
+.dl-link-settings .dl-diamond-link-brand { display:flex;align-items:center;gap:12px;text-align:left; }
+.dl-link-settings .dl-diamond-link-brand h3,.dl-link-settings .dl-diamond-link-brand p { margin:0; }
+.dl-link-settings .dl-diamond-link-mark { display:grid;place-items:center;flex:0 0 42px;height:42px;border:1px solid rgba(217,190,141,.4);border-radius:50%;font-size:27px;color:inherit;background:rgba(217,190,141,.06); }
+.dl-link-settings .dl-diamond-link-subtitle { font-size:.8rem;opacity:.8;line-height:1.4; }
+.dl-link-settings .dl-diamond-continue { display:block;width:100%;font-weight:600;text-align:center;background:rgba(217,190,141,.12);border-color:rgba(217,190,141,.55); }
+.dl-link-settings .dl-diamond-reauth { margin-top:14px;padding:14px;border:1px solid rgba(217,190,141,.28);border-radius:13px;background:rgba(217,190,141,.035);text-align:left; }
+.dl-link-settings .dl-diamond-reauth h4 { margin:0 0 8px;font-size:1rem; }
+.dl-link-settings .dl-diamond-reauth p { margin:0 0 12px;font-size:.88rem;line-height:1.55; }
+.dl-link-settings .dl-diamond-reauth label { display:block;font-size:.88rem; }
+.dl-link-settings .dl-diamond-cancel { display:block;margin:10px auto 0;padding:8px 14px;background:transparent;font-size:.82rem; }
+.dl-link-settings .dl-diamond-link-mark img { width:34px;height:34px;object-fit:contain; }

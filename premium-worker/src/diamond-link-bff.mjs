@@ -35,7 +35,7 @@ export function secureLinkHandler({store,verifyFirebase,exchangeAndVerify,verify
       if(!linkEnabled&&!checkEnabled)return response({enabled:true,linkEnabled:false},503);
       const owner=await verifyFirebase(firebaseToken,{requireRecent:false});
       const id=await store.linkedIdForUid(owner.uid);
-      return response({enabled:true,linked:!!id,diamondId:id,needsReauth:!Number.isFinite(owner.authTime)||now()-owner.authTime>300000});
+      return response({enabled:true,linked:!!id,diamondId:id,needsReauth:owner.requiresOriginalGoogle===true||!Number.isFinite(owner.authTime)||now()-owner.authTime>300000,reauthMethod:owner.reauthMethod||"original-provider-required"});
     }
     case "link-check-start":return checkEnabled?response(await svc.startCheck(firebaseToken)):response({error:"secure_identity_unavailable"},503);
     case "link-check-complete":return checkEnabled?response(await svc.completeCheck({firebaseToken,state:body.state,code:body.code})):response({error:"secure_identity_unavailable"},503);
@@ -51,7 +51,7 @@ export function secureLinkHandler({store,verifyFirebase,exchangeAndVerify,verify
     }
     default:return response({error:"unknown_operation"},404);
    }
-  }catch(e){const c=e.code||e.message;const known=["fresh_firebase_reauthentication_required","invalid_or_replayed_challenge","link_confirmation_not_available","diamond_account_already_has_lounge_identity","diamond_link_collision","invalid_identity_proof","invalid_callback","diamond_code_exchange_failed","invalid_diamond_proof","invalid_browser_binding"];return response({error:known.includes(c)?c:"secure_identity_unavailable"},known.includes(c)?(c==="link_confirmation_not_available"?403:c.includes("collision")||c.includes("already_has")?409:401):503);}
+  }catch(e){const c=e.code||e.message;const known=["fresh_firebase_reauthentication_required","invalid_or_replayed_challenge","link_challenge_expired","link_confirmation_not_available","diamond_account_already_has_lounge_identity","diamond_link_collision","invalid_identity_proof","invalid_callback","diamond_code_exchange_failed","invalid_diamond_proof","invalid_browser_binding"];return response({error:known.includes(c)?c:"secure_identity_unavailable"},known.includes(c)?(c==="link_confirmation_not_available"?403:c.includes("collision")||c.includes("already_has")?409:401):503);}
  };
 }
 export function productionSecureHandler(env,{dbToken,verifyExistingUid,mint}){
