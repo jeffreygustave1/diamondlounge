@@ -1,3 +1,4 @@
+import {LOUNGE_OWNER_UID} from "./diamond-link-owner.mjs";
 import {createLinkService} from "./diamond-link.mjs";
 import {createFirestoreLinkStore} from "./diamond-link-firestore.mjs";
 import {firebaseOwnerVerifier,cloudCodeVerifier,CLOUD_URL,CLOUD_ISSUER} from "./diamond-link-verifiers.mjs";
@@ -10,7 +11,7 @@ const random=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toSt
 const response=(data,status=200,cookie)=>new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store","X-Content-Type-Options":"nosniff",...(cookie?{"Set-Cookie":cookie}:{})}});
 const cookie=value=>cookieName+"="+value+"; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age="+(value?300:0);
 const getBinding=req=>req.headers.get("Cookie")?.split(";").map(x=>x.trim()).find(x=>x.startsWith(cookieName+"="))?.slice(cookieName.length+1);
-export function secureLinkHandler({store,verifyFirebase,exchangeAndVerify,verifyExistingUid,clientId,mint,linkEnabled=true,checkEnabled=false,loginDefault=true,directLinkEnabled=false,now=()=>Date.now()}){
+export function secureLinkHandler({store,verifyFirebase,exchangeAndVerify,verifyExistingUid,clientId,mint,linkEnabled=true,checkEnabled=false,loginDefault=true,directLinkEnabled=false,bindOwnerOnly=false,now=()=>Date.now()}){
  const svc=createLinkService({store,verifyFirebase,exchangeAndVerify,verifyExistingUid,clientId,issuer:CLOUD_ISSUER,authorizationUrl:CLOUD_URL+"/authorize",redirectUri:linkRedirect,loginRedirectUri:loginRedirect,now});
  return async (req,action)=>{
   if(req.method!=="POST"||req.headers.get("Origin")!==site||!/^application\/json(?:;|$)/i.test(req.headers.get("Content-Type")||""))return response({error:"invalid_request"},403);
@@ -22,7 +23,14 @@ export function secureLinkHandler({store,verifyFirebase,exchangeAndVerify,verify
   const firebaseToken=(req.headers.get("Authorization")||"").match(/^Bearer ([-\w.]+)$/)?.[1];
   try{
    switch(action){
-    case "readiness":return response({enabled:true,linkEnabled,checkEnabled,loginDefault});
+    case "readiness":{
+      let canLink=linkEnabled;
+      if(canLink&&bindOwnerOnly){
+       canLink=false;
+       if(firebaseToken)try{canLink=(await verifyFirebase(firebaseToken,{requireRecent:false})).uid===LOUNGE_OWNER_UID;}catch{}
+      }
+      return response({enabled:true,linkEnabled:canLink,checkEnabled,loginDefault});
+    }
     case "status":{
       if(!linkEnabled&&!checkEnabled)return response({enabled:true,linkEnabled:false},503);
       const owner=await verifyFirebase(firebaseToken,{requireRecent:false});
@@ -31,9 +39,9 @@ export function secureLinkHandler({store,verifyFirebase,exchangeAndVerify,verify
     }
     case "link-check-start":return checkEnabled?response(await svc.startCheck(firebaseToken)):response({error:"secure_identity_unavailable"},503);
     case "link-check-complete":return checkEnabled?response(await svc.completeCheck({firebaseToken,state:body.state,code:body.code})):response({error:"secure_identity_unavailable"},503);
-    case "link-confirm":return linkEnabled?response(await svc.confirm({firebaseToken,approval:body.approval})):response({error:"secure_identity_unavailable"},503);
-    case "link-start":return linkEnabled&&directLinkEnabled?response(await svc.start(firebaseToken)):response({error:"secure_identity_unavailable"},503);
-    case "link-complete":return linkEnabled&&directLinkEnabled?response(await svc.complete({firebaseToken,state:body.state,code:body.code})):response({error:"secure_identity_unavailable"},503);
+    case "link-confirm":return linkEnabled?response(await svc.confirm({firebaseToken,approval:body.approval,allowedUid:bindOwnerOnly?LOUNGE_OWNER_UID:undefined})):response({error:"secure_identity_unavailable"},503);
+    case "link-start":return linkEnabled&&directLinkEnabled&&!bindOwnerOnly?response(await svc.start(firebaseToken)):response({error:"secure_identity_unavailable"},503);
+    case "link-complete":return linkEnabled&&directLinkEnabled&&!bindOwnerOnly?response(await svc.complete({firebaseToken,state:body.state,code:body.code})):response({error:"secure_identity_unavailable"},503);
     case "login-start":{if(!loginDefault)return response({error:"secure_identity_unavailable"},503);const binding=random();return response(await svc.startLogin(binding),200,cookie(binding));}
     case "login-complete":{
       if(!loginDefault)return response({error:"secure_identity_unavailable"},503);
@@ -43,11 +51,13 @@ export function secureLinkHandler({store,verifyFirebase,exchangeAndVerify,verify
     }
     default:return response({error:"unknown_operation"},404);
    }
-  }catch(e){const c=e.code||e.message;const known=["fresh_firebase_reauthentication_required","invalid_or_replayed_challenge","diamond_account_already_has_lounge_identity","diamond_link_collision","invalid_identity_proof","invalid_callback","invalid_diamond_proof","invalid_browser_binding"];return response({error:known.includes(c)?c:"secure_identity_unavailable"},known.includes(c)?(c.includes("collision")||c.includes("already_has")?409:401):503);}
+  }catch(e){const c=e.code||e.message;const known=["fresh_firebase_reauthentication_required","invalid_or_replayed_challenge","link_confirmation_not_available","diamond_account_already_has_lounge_identity","diamond_link_collision","invalid_identity_proof","invalid_callback","invalid_diamond_proof","invalid_browser_binding"];return response({error:known.includes(c)?c:"secure_identity_unavailable"},known.includes(c)?(c==="link_confirmation_not_available"?403:c.includes("collision")||c.includes("already_has")?409:401):503);}
  };
 }
 export function productionSecureHandler(env,{dbToken,verifyExistingUid,mint}){
  if(env.DIAMOND_SECURE_LINK_READY!=="1"||env.DIAMOND_SECURE_LINK_CLIENT_ID!==REVIEWED_CLIENT_ID||!env.FIREBASE_PROJECT_ID||!env.FIREBASE_API_KEY||!env.DIAMOND_SECURE_LINK_BRIDGE_SECRET||typeof env.DIAMOND_SECURE_LINK_RATE_LIMITER?.limit!=="function")return async()=>response({enabled:false,error:"secure_identity_unavailable"},503);
+ const bindOwnerOnly=env.DIAMOND_SECURE_LINK_BIND_OWNER_ONLY!=="0";
+ const bindReady=env.DIAMOND_SECURE_LINK_CHECK_READY==="1"&&env.DIAMOND_SECURE_LINK_BIND_READY==="1"&&env.DIAMOND_SECURE_LINK_REGISTRY_REQUIRED==="1"&&env.DIAMOND_SECURE_LINK_RESERVE_LEGACY==="1"&&env.DIAMOND_SECURE_LOGIN_DEFAULT==="1"&&Number.isFinite(Date.parse(env.DIAMOND_SECURE_LINK_LEGACY_RESERVED_SINCE))&&Date.now()-Date.parse(env.DIAMOND_SECURE_LINK_LEGACY_RESERVED_SINCE)>=3600000;
  const handler=secureLinkHandler({
   store:createFirestoreLinkStore({project:env.FIREBASE_PROJECT_ID,token:dbToken}),
   verifyFirebase:firebaseOwnerVerifier({project:env.FIREBASE_PROJECT_ID,apiKey:env.FIREBASE_API_KEY}),
@@ -56,13 +66,13 @@ export function productionSecureHandler(env,{dbToken,verifyExistingUid,mint}){
   checkEnabled:env.DIAMOND_SECURE_LINK_CHECK_READY==="1"&&env.DIAMOND_SECURE_LINK_RESERVE_LEGACY==="1"&&Number.isFinite(Date.parse(env.DIAMOND_SECURE_LINK_LEGACY_RESERVED_SINCE))&&Date.now()-Date.parse(env.DIAMOND_SECURE_LINK_LEGACY_RESERVED_SINCE)>=3600000,
   // Require the compatible legacy bridge to have operated with reservation for
   // a full hour before links can leave the deterministic UID namespace.
-  linkEnabled:env.DIAMOND_SECURE_LINK_CHECK_READY==="1"&&env.DIAMOND_SECURE_LINK_BIND_READY==="1"&&env.DIAMOND_SECURE_LINK_REGISTRY_REQUIRED==="1"&&env.DIAMOND_SECURE_LINK_RESERVE_LEGACY==="1"&&env.DIAMOND_SECURE_LOGIN_DEFAULT==="1"&&Number.isFinite(Date.parse(env.DIAMOND_SECURE_LINK_LEGACY_RESERVED_SINCE))&&Date.now()-Date.parse(env.DIAMOND_SECURE_LINK_LEGACY_RESERVED_SINCE)>=3600000
+  linkEnabled:bindReady,bindOwnerOnly
  });
  return async(req,action)=>{
   const supplied=req.headers.get("X-Diamond-Link-Ingress")||"",secret=env.DIAMOND_SECURE_LINK_BRIDGE_SECRET;
   let mismatch=supplied.length^secret.length;for(let i=0;i<secret.length;i++)mismatch|=(supplied.charCodeAt(i)||0)^secret.charCodeAt(i);
   if(mismatch)return response({error:"invalid_request"},403);
-  if(action!=="readiness"){
+  if(action!=="readiness"||(bindReady&&bindOwnerOnly&&req.headers.get("Authorization"))){
    const key=req.headers.get("X-Diamond-Link-Rate-Key")||"";
    if(!/^[0-9a-f]{64}$/.test(key))return response({error:"invalid_request"},403);
    const decision=await env.DIAMOND_SECURE_LINK_RATE_LIMITER.limit({key});

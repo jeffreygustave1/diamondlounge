@@ -18,6 +18,11 @@ async function secureAccountRequest(action,body={}){
  const token=await user?.getIdToken();const r=await fetch("/api/diamond-identity/secure/"+action,{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{})},body:JSON.stringify(body)});const value=await r.json();if(!r.ok)throw Error(value.error||"secure_identity_unavailable");return value;
 }
 let linkChecked=false,needsDiamondReauth=false,checkMode=false,checkedApproval="",approvalDeadline=0;
+// Restore security-sensitive settings from the network after a BFCache return,
+// but never discard a pending one-time approval or callback in progress.
+window.addEventListener("pageshow",event=>{
+ if(event.persisted&&!checkedApproval&&!new URL(location.href).searchParams.has("diamond_link_callback"))location.reload();
+});
 function displayLinked(id){
  const control=document.getElementById("linkDiamond"),message=document.getElementById("diamondMethodStatus"),list=document.getElementById("providerList");
  control.disabled=true;control.textContent="DIAMOND ID linked";message.textContent="DIAMOND ID connected to this Lounge account: "+id+"@Diamond.com";

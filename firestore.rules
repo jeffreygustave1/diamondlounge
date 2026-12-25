@@ -12,9 +12,24 @@ service cloud.firestore {
     function isDiamondLoungeOwner() {
       return request.auth != null
         && request.auth.uid == 'NlOxj6tdInP9SMKcYIUtz1MeZ2z2'
-        && request.auth.token.email == 'jeffreygustave1@gmail.com'
-        && request.auth.token.email_verified == true
-        && request.auth.token.firebase.sign_in_provider == 'google.com';
+        && (
+          (request.auth.token.get('email', '') == 'jeffreygustave1@gmail.com'
+            && request.auth.token.get('email_verified', false) == true
+            && request.auth.token.firebase.sign_in_provider == 'google.com')
+          || isVerifiedDiamondOwnerLink()
+        );
+    }
+    function isVerifiedDiamondOwnerLink() {
+      let ownerUid = request.auth.uid;
+      let linkHash = request.auth.token.get('diamondLoungeOwnerLink', '');
+      let reverseLink = /databases/$(database)/documents/diamondLinkUids/$(ownerUid);
+      let forwardLink = /databases/$(database)/documents/diamondLinkSubjects/$(linkHash);
+      return request.auth.token.firebase.sign_in_provider == 'custom'
+        && request.auth.token.get('identityProvider', '') == 'diamond'
+        && request.auth.token.get('diamondAccountVerified', false) == true
+        && linkHash is string && linkHash.matches('^[0-9a-f]{64}$')
+        && exists(reverseLink) && get(reverseLink).data.subjectHash == linkHash
+        && exists(forwardLink) && get(forwardLink).data.uid == ownerUid;
     }
     function hasCustomizationCollectionEntitlement() {
       let entitlementPath = /databases/$(database)/documents/premiumEntitlements/$(request.auth.uid);

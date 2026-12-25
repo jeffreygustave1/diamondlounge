@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import {LOUNGE_OWNER_UID} from "../src/diamond-link-owner.mjs";
 import {secureLinkHandler} from "../src/diamond-link-bff.mjs";
 import {cloudCodeVerifier,firebaseOwnerVerifier,CLOUD_URL,CLOUD_ISSUER} from "../src/diamond-link-verifiers.mjs";
 const site="https://diamond-lounge.pages.dev",clock=1700000000000,now=()=>clock;
@@ -16,7 +17,7 @@ function setup({linkEnabled=true,checkEnabled=false,loginDefault=true}={}){
  const store={async createChallenge(k,v){records.set(k,v)},async consumeChallenge(k,u,t){const r=records.get(k);if(r?.uid!==u||r.expiresAt<=t)return;records.delete(k);return r},async linkedIdForUid(u){return uids.get(u)?.diamondId||""},async inspectBinding({subjectHash,uid}){const a=subjects.get(subjectHash),b=uids.get(uid);if(!a&&!b)return {linked:false};if(a===uid&&b?.subjectHash===subjectHash)return {linked:true};throw Error("diamond_link_collision")},async bindExclusive({subjectHash,uid,diamondId}){if((subjects.has(subjectHash)&&subjects.get(subjectHash)!==uid)||(uids.has(uid)&&uids.get(uid).subjectHash!==subjectHash))throw Error("diamond_link_collision");subjects.set(subjectHash,uid);uids.set(uid,{subjectHash,diamondId})},async resolveOrReserve({subjectHash,legacyUid,diamondId}){if(subjects.has(subjectHash))return subjects.get(subjectHash);await this.bindExclusive({subjectHash,uid:legacyUid,diamondId});return legacyUid}};
  const fetcher=async(url,opts)=>{
   if(url.startsWith("https://www.googleapis.com/service_accounts/"))return Response.json({keys:[googleJwk]});
-  if(url.startsWith("https://identitytoolkit.googleapis.com/")){const token=JSON.parse(opts.body).idToken;return Response.json({users:[{localId:JSON.parse(Buffer.from(token.split(".")[1],"base64url").toString()).sub,validSince:String(clock/1000+(revoked?1:-3600))}]});}
+  if(url.startsWith("https://identitytoolkit.googleapis.com/")){const token=JSON.parse(opts.body).idToken;return Response.json({users:[{localId:JSON.parse(Buffer.from(token.split(".")[1],"base64url").toString()).sub,email:"jeffreygustave1@gmail.com",emailVerified:true,providerUserInfo:[{providerId:"google.com",email:"jeffreygustave1@gmail.com"}],validSince:String(clock/1000+(revoked?1:-3600))}]});}
   if(url===CLOUD_URL+"/keys")return Response.json({keys:[diamondJwk]});
   if(url===CLOUD_URL+"/token"){const req=new URLSearchParams(opts.body),record=codes.get(req.get("code"));if(!record)return Response.json({}, {status:401});codes.delete(req.get("code"));
    const sha=Buffer.from(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(req.get("code_verifier")))).toString("base64url");assert.equal(sha,record.challenge);assert.equal(req.get("redirect_uri"),record.redirect);
@@ -65,3 +66,19 @@ test("older verified session may view own link status but cannot initiate a new 
 test("check-only pilot verifies both accounts without binding or minting; explicit later confirmation reuses proof once",async()=>{const f=setup({linkEnabled:false,checkEnabled:true,loginDefault:false}),owner=await ftoken("existing-google-uid"),other=await ftoken("other-google-uid");const check=await f.start("link-check-start",owner,"diamond-subject");assert.equal((await f.request("login-start")).status,503);assert.equal((await f.request("link-complete",check,owner)).status,503);const result=await f.request("link-check-complete",check,owner);assert.equal(result.status,200);const verified=await result.json();assert.equal(verified.eligible,true);assert.equal(verified.verified,true);assert.match(verified.approval,/^[a-f0-9]{64}$/);assert.equal(f.minted.length,0);assert.equal((await(await f.request("status",{},owner)).json()).linked,false);assert.equal((await f.request("link-confirm",{approval:verified.approval},owner)).status,503);f.setGates({linkEnabled:true,checkEnabled:true,loginDefault:true});assert.equal((await f.request("link-confirm",{approval:verified.approval},other)).status,401);assert.equal((await f.request("link-confirm",{approval:verified.approval},owner)).status,200);assert.equal((await f.request("link-confirm",{approval:verified.approval},owner)).status,401);assert.equal((await(await f.request("status",{},owner)).json()).linked,true);const login=await f.start("login-start","","diamond-subject");assert.equal((await f.request("login-complete",login,"",login.cookie)).status,200);assert.deepEqual(f.minted,[{uid:"existing-google-uid",sub:"diamond-subject"}]);});
 
 test("two eligible checks cannot race to merge different Lounge accounts",async()=>{const f=setup({linkEnabled:false,checkEnabled:true,loginDefault:false}),a=await ftoken("google-a"),b=await ftoken("google-b");const first=await f.start("link-check-start",a,"same-subject"),second=await f.start("link-check-start",b,"same-subject");const x=await(await f.request("link-check-complete",first,a)).json(),y=await(await f.request("link-check-complete",second,b)).json();assert.equal(x.eligible,true);assert.equal(y.eligible,true);f.setGates({linkEnabled:true,checkEnabled:true,loginDefault:true});assert.equal((await f.request("link-confirm",{approval:x.approval},a)).status,200);assert.equal((await f.request("link-confirm",{approval:y.approval},b)).status,409);assert.equal(f.minted.length,0);});
+
+test("owner-only binding gate allows general checks but only original verified Google founder may confirm",async()=>{
+ const f=setup({linkEnabled:false,checkEnabled:true,loginDefault:false}),owner=await ftoken(LOUNGE_OWNER_UID),other=await ftoken("another-google");
+ const x=await f.start("link-check-start",owner,"founder-subject"),y=await f.start("link-check-start",other,"other-subject");
+ const a=await(await f.request("link-check-complete",x,owner)).json(),b=await(await f.request("link-check-complete",y,other)).json();
+ assert.equal(a.eligible,true);assert.equal(b.eligible,true);assert.equal(f.minted.length,0);
+ f.setGates({linkEnabled:true,checkEnabled:true,loginDefault:true,bindOwnerOnly:true});
+ assert.equal((await(await f.request("readiness")).json()).linkEnabled,false);
+ assert.equal((await(await f.request("readiness",{},other)).json()).linkEnabled,false);
+ assert.equal((await(await f.request("readiness",{},owner)).json()).linkEnabled,true);
+ const denied=await f.request("link-confirm",{approval:b.approval},other);assert.equal(denied.status,403);
+ assert.equal((await f.request("link-confirm",{approval:a.approval},await ftoken(LOUNGE_OWNER_UID,{firebase:{sign_in_provider:"password"}}))).status,401);
+ assert.equal((await f.request("link-confirm",{approval:a.approval},owner)).status,200);
+ assert.equal((await(await f.request("status",{},other)).json()).linked,false);
+ const login=await f.start("login-start","","founder-subject");assert.equal((await f.request("login-complete",login,"",login.cookie)).status,200);assert.deepEqual(f.minted,[{uid:LOUNGE_OWNER_UID,sub:"founder-subject"}]);
+});
