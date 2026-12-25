@@ -53,7 +53,7 @@ async function diamondIdentityFirebaseToken(req,env){
  let body={};try{body=await req.json()}catch{return json({error:"Invalid request"},400)}
  const accessToken=String(body.accessToken||"");
  if(!/^[A-Za-z0-9_-]{24,256}$/.test(accessToken))return json({error:"A valid DIAMOND access token is required"},400);
- const profileResponse=await fetch("https://diamondbot.pages.dev/api/auth/oauth2/userinfo",{headers:{Authorization:"Bearer "+accessToken},cf:{cacheTtl:0},redirect:"error"});
+ const profileResponse=await fetch("https://diamondbot.pages.dev/api/auth/oauth2/userinfo",{headers:{Authorization:"Bearer "+accessToken},cf:{cacheTtl:0},redirect:"manual"});
  if(!profileResponse.ok)return json({error:"DIAMOND could not verify this account. Sign in again."},401);
  const profile=await profileResponse.json();
  const sub=typeof profile?.sub==="string"&&profile.sub.length<=256?profile.sub:"",rawId=profile?.["https://diamondbot.pages.dev/claims/diamond_id"]||profile?.preferred_username,diamondId=typeof rawId==="string"?rawId:"";
