@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import {chromium} from "playwright";
 const root="https://diamond-lounge.pages.dev";
-let html,adapter,queue,canonical;
+let html,adapter,queue,canonical,accountHeader,accountAdapter;
 for(let i=0;i<30;i++){
  try{
-  [html,adapter,queue,canonical]=await Promise.all([root+"/dashboard?watchdog="+Date.now(),root+"/watchdog-lounge-mount.mjs",root+"/watchdog-review.mjs","https://diamondchat.pages.dev/diamond-watchdog.js"].map(u=>fetch(u,{cache:"no-store"}).then(r=>r.text())));
-  if(html.includes("voice-dock-fix.css?v=34")&&canonical.includes("display:inline-flex!important;flex:0 0 auto!important;flex-direction:row")&&html.includes("watchdog.js?v=27")&&html.includes("loungeSupportWatchdog")&&html.includes("loungeAssistantWatchdog")&&adapter.includes("monitor.addLauncher")&&canonical.includes("defaultDisplayMode"))break;
+  [html,adapter,queue,canonical,accountHeader,accountAdapter]=await Promise.all([root+"/dashboard?watchdog="+Date.now(),root+"/watchdog-lounge-mount.mjs",root+"/watchdog-review.mjs","https://diamondchat.pages.dev/diamond-watchdog.js","https://diamondchat.pages.dev/diamond-account-header.js",root+"/lounge-ai-account-header.js?v=1"].map(u=>fetch(u,{cache:"no-store"}).then(r=>r.text())));
+  if(html.includes("lounge-ai-account-header.js?v=1")&&accountHeader.includes("DiamondAccountHeader")&&html.includes("voice-dock-fix.css?v=34")&&canonical.includes("display:inline-flex!important;flex:0 0 auto!important;flex-direction:row")&&html.includes("watchdog.js?v=27")&&html.includes("loungeSupportWatchdog")&&html.includes("loungeAssistantWatchdog")&&adapter.includes("monitor.addLauncher")&&canonical.includes("defaultDisplayMode"))break;
  }catch{}
  if(i===29)throw Error("Wait for canonical Watchdog release");
  await new Promise(r=>setTimeout(r,4000));
@@ -21,7 +21,7 @@ try{
   // No real member account, Firebase, backend diagnostics, media, or external send.
   await page.route("**/*",route=>route.request().resourceType()==="image"&&route.request().url().startsWith("https://diamondchat.pages.dev/")?route.continue():route.abort());
   await page.setContent(markup,{waitUntil:"load"});for(const source of css)await page.addStyleTag({content:source});
-  await page.addScriptTag({content:canonical});
+  await page.addScriptTag({content:canonical});await page.addScriptTag({content:accountHeader});await page.evaluate(()=>{window.open=(url)=>{window.fixtureAccountUrl=url;}});await page.addScriptTag({content:accountAdapter});
   await page.addScriptTag({content:queue.replaceAll("export ","")+"\nconst MARKER=WATCHDOG_MARKER;\n"+adapter.replace(/^import .*?;\n/m,"").replaceAll("export ","")+"\nwindow.mountFixtureWatchdog=mountLoungeWatchdog;"});
   await page.evaluate(()=>{
    document.querySelectorAll(".dashboard > main > section").forEach(x=>x.hidden=true);
@@ -30,10 +30,10 @@ try{
    window.openDiamondSupportConversation=()=>{support.hidden=false};window.closeDiamondAssistantForWatchdog=()=>{document.querySelector("#diamondAssistantPanel").hidden=true;return true;};
    window.fixtureMonitor=window.mountFixtureWatchdog({auth:window.fixtureAuth,subscribe:cb=>{window.fixtureAuthCallback=cb;cb(window.fixtureAuth.currentUser);}});
   });
-  const support=page.locator("#loungeSupportWatchdog"),radial=page.locator("#loungeAssistantWatchdog");
+  const support=page.locator("#loungeSupportWatchdog"),radial=page.locator("#loungeAssistantWatchdog");const aiAccount=page.locator("#supportBotView").getByRole("button",{name:"Open guest account menu"});await aiAccount.click();await page.getByRole("dialog",{name:"DIAMOND account"}).getByRole("button",{name:"Sign in"}).click();assert.match(await page.evaluate(()=>window.fixtureAccountUrl),/diamondchat\.pages\.dev\/\?account=signin/);
   assert.ok(await support.isHidden());assert.ok(await radial.isHidden());assert.equal(await support.isDisabled(),true);
   await page.evaluate(()=>{window.fixtureAuth.currentUser={uid:"synthetic-member",isAnonymous:false};window.fixtureAuthCallback(window.fixtureAuth.currentUser);});
-  await support.waitFor({state:"visible"});assert.ok(await support.evaluate(el=>el.classList.contains("dw-stacked")));assert.deepEqual(await support.locator(".dw-wordmark > span").allTextContents(),["DIAMOND","WATCHDOG"]);
+  await support.waitFor({state:"visible"});assert.ok(await aiAccount.isVisible());assert.ok(await support.evaluate(el=>el.classList.contains("dw-stacked")));assert.deepEqual(await support.locator(".dw-wordmark > span").allTextContents(),["DIAMOND","WATCHDOG"]);
   const viewportWidth=await page.evaluate(()=>visualViewport.width);const geometry=await support.evaluate(el=>{const header=el.closest("header").getBoundingClientRect(),r=el.getBoundingClientRect(),title=el.closest("header").querySelector(".chat-header-main").getBoundingClientRect();return {x:r.x,right:r.right,w:r.width,h:r.height,headerLeft:header.left,headerRight:header.right,headerBottom:header.bottom,buttonBottom:r.bottom,titleRight:title.right,src:el.querySelector("img")?.src};});
   console.log("Initial support geometry",width,JSON.stringify(geometry));
   assert.match(geometry.src,/diamond-watchdog\.gif/);assert.ok(geometry.w>=44&&geometry.w<=geometry.headerRight-geometry.headerLeft);assert.ok(geometry.right<=viewportWidth+1);assert.ok(geometry.right<=geometry.headerRight+1&&geometry.x>=geometry.titleRight-1,JSON.stringify(geometry));assert.ok(geometry.x>geometry.headerLeft+50,JSON.stringify(geometry));assert.ok(geometry.headerBottom-geometry.buttonBottom>=0&&geometry.headerBottom-geometry.buttonBottom<=16,JSON.stringify(geometry));
