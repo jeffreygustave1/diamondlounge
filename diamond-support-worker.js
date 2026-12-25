@@ -305,9 +305,11 @@ export default {
 // free-to-paid fallback is used. Browser CORS alone is not an abuse barrier;
 // apply conservative bounded per-isolate limits in addition to provider quotas.
 const PUBLIC_SUPPORT_ORIGIN="https://diamond-lounge.pages.dev";
-const supportRateSalt=crypto.randomUUID();
+let supportRateSalt=null;
 const supportRate=new Map();let supportWindow=-1,supportCount=0;
 async function supportRateAllowed(request){
+ // Cloudflare permits randomness only during a request, not Worker startup.
+ supportRateSalt??=crypto.randomUUID();
  const window=Math.floor(Date.now()/60000);if(window!==supportWindow){supportWindow=window;supportCount=0;supportRate.clear()}
  if(supportCount>=60)return false;
  // CF supplies this header at its trusted edge. Never forward or log it.
