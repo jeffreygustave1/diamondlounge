@@ -8,11 +8,13 @@ test("read-only preflight checks three capability surfaces without accessing liv
   if(url.includes("identitytoolkit.googleapis.com")){assert.match(JSON.parse(opts.body).localId[0],/^diamond-link-preflight-[a-f0-9]{48}$/);return Response.json({users:[]});}
   assert.match(url,/:testIamPermissions$/);assert.deepEqual(JSON.parse(opts.body).permissions,REQUIRED_LINK_PERMISSIONS);return Response.json({permissions:REQUIRED_LINK_PERMISSIONS});
  }});
- assert.deepEqual(result,{sameServiceProject:true,firestoreRead:true,firebaseAdminLookup:true,iamCapabilities:true,missingPermissions:[]});assert.equal(calls.length,3);
+ assert.deepEqual(result,{sameServiceProject:true,firestoreRead:true,firebaseAdminLookup:true,iamCapabilities:true,iamChecked:true,missingPermissions:[],diagnostics:{firestore:"http_404",firebaseAdmin:"http_200",iam:"http_200"}});assert.equal(calls.length,3);
 });
 test("preflight fails closed without same project, read access or verified permissions",async()=>{
  let calls=0;const wrong=await probeLinkCredentials({project:"fixture",serviceProject:"other",token:async()=>"",fetcher:async()=>{calls++;throw Error()}});
  assert.equal(wrong.sameServiceProject,false);assert.equal(calls,0);
  const denied=await probeLinkCredentials({project:"fixture",serviceProject:"fixture",token:async()=>"",fetcher:async()=>new Response("",{status:403})});
- assert.equal(denied.firestoreRead,false);assert.equal(denied.firebaseAdminLookup,false);assert.equal(denied.iamCapabilities,false);
+ assert.equal(denied.firestoreRead,false);assert.equal(denied.firebaseAdminLookup,false);assert.equal(denied.iamCapabilities,false);assert.equal(denied.iamChecked,false);assert.equal(denied.missingPermissions,null);assert.deepEqual(denied.diagnostics,{firestore:"http_403",firebaseAdmin:"http_403",iam:"http_403"});
 });
+
+test("token exchange failure is distinguished from provider IAM denial without raw response",async()=>{const error=Object.assign(new Error("private"),{probeStatus:"token_http_400:invalid_grant"});const x=await probeLinkCredentials({project:"fixture",serviceProject:"fixture",token:async()=>{throw error;},fetcher:async()=>{throw Error("must not fetch");}});assert.deepEqual(x.diagnostics,{firestore:"token_http_400:invalid_grant",firebaseAdmin:"token_http_400:invalid_grant",iam:"token_http_400:invalid_grant"});assert.equal(x.iamChecked,false);});
