@@ -1,0 +1,25 @@
+name: Verified DIAMOND ID presentation
+on:
+  push:
+    paths:
+      - 'diamond-id-display.js'
+      - 'tests/diamond-id-display*'
+      - '.github/workflows/diamond-id-display.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  id-display:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          node --test tests/diamond-id-display.test.mjs
+          node --check script.js
+          npm install --no-save playwright
+          npx playwright install chromium
+          node tests/diamond-id-display-browser.mjs

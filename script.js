@@ -1,4 +1,5 @@
 import { auth, db } from "./firebase.js";
+import { readOwnDiamondIdLabel, renderDiamondIdLabel } from "./diamond-id-display.js?v=1";
 
 import {
     onAuthStateChanged,
@@ -1032,7 +1033,23 @@ window.openTextChannel = openTextChannel;
 // AUTHENTICATION AND USER PROFILE SETUP
 // ==================================================
 
+let ownDiamondIdLabel = "";
+let diamondIdDisplayVersion = 0;
+function refreshOwnDiamondIdDisplay(user) {
+    const version = ++diamondIdDisplayVersion;
+    ownDiamondIdLabel = "";
+    renderDiamondIdLabel(document.getElementById("profileDiamondId"), "");
+    if (user?.isAnonymous !== false) return;
+    void readOwnDiamondIdLabel(user, auth).then(label => {
+        if (version !== diamondIdDisplayVersion || auth.currentUser !== user) return;
+        ownDiamondIdLabel = label;
+        renderDiamondIdLabel(document.getElementById("profileDiamondId"), label);
+        const handle=document.querySelector("#dlDmMemberProfile [data-own-diamond-id]");
+        if (handle && label) handle.textContent=label;
+    });
+}
 onAuthStateChanged(auth, async (user) => {
+    refreshOwnDiamondIdDisplay(user);
     if (!user) {
         currentUser=null;
         document.dispatchEvent(new Event("diamond-lounge-auth-changed"));
@@ -2172,7 +2189,10 @@ async function openDmMemberProfile(member) {
     name.textContent = member.fullName || member.displayName || "Member";
     const handle = document.createElement("p");
     handle.className = "dl-dm-profile-handle";
-    handle.textContent = member.username ? "@" + member.username.replace(/^@/, "") : "Diamond Lounge member";
+    const ownVerifiedProfile = member.uid === currentUser?.uid && viewerMember;
+    if (ownVerifiedProfile) handle.dataset.ownDiamondId = "";
+    handle.textContent = (ownVerifiedProfile && ownDiamondIdLabel) ||
+        (member.username ? "@" + member.username.replace(/^@/, "") : "Diamond Lounge member");
     const status = document.createElement("p");
     status.className = "dl-dm-profile-status";
     status.textContent = "Loading profile…";
@@ -2379,7 +2399,8 @@ async function openDmMemberProfile(member) {
         }
         name.textContent = String(data.fullName || data.displayName || member.fullName || member.displayName || "Member");
         const username = String(data.username || data.handle || member.username || "").trim();
-        handle.textContent = username ? "@" + username.replace(/^@/, "") : "Diamond Lounge member";
+        handle.textContent = (ownVerifiedProfile && ownDiamondIdLabel) ||
+            (username ? "@" + username.replace(/^@/, "") : "Diamond Lounge member");
         const profileBadges = Array.isArray(data.badges) ? data.badges : [];
         profileBadges.slice(0, 4).forEach(value => {
             const badge = document.createElement("span");

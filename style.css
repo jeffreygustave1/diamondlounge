@@ -18900,3 +18900,8 @@ body.dl-assistant-background-locked>#diamondAssistantPanel{
 /* Modal input lock only: preserve dashboard columns and visibility. */
 html.dl-assistant-background-locked,body.dl-assistant-background-locked{overflow:hidden!important;overscroll-behavior:none!important}
 body.dl-assistant-background-locked>:not(#diamondAssistantPanel):not(#diamondAssistantTouchShield){pointer-events:none!important;user-select:none!important}
+
+/* Verified DIAMOND IDs are account labels, not editable Lounge handles. */
+.own-diamond-account-id,.dl-dm-profile-handle { overflow-wrap:anywhere; max-width:100%; }
+.own-diamond-account-id { color:inherit; font-size:.875rem; line-height:1.4; margin:.3rem 0; user-select:text; }
+.own-diamond-account-id[hidden] { display:none !important; }
