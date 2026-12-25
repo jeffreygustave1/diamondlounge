@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" class="dl-login-document">
 <head>
+<link rel="preconnect" href="https://diamondcloud.pages.dev">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#101114">
@@ -64,7 +65,7 @@
         });
       })();
     </script>
-    <script src="https://diamondbot.pages.dev/diamond-identity.js?v=diamond-id-20261222-4" data-client-id="2zX1FarFbtg1dn5mgru4acm0cFGOSXvn" data-button-id="diamondIdButton" data-status-id="diamondIdStatus" data-redirect-uri="https://diamond-lounge.pages.dev/login.html?diamond_auth_callback=1" data-firebase-bridge-url="https://diamond-lounge-premium.jeffreygustave1.workers.dev/diamond-identity/firebase-token"></script>
+    <script src="https://diamondcloud.pages.dev/diamond-identity.js?v=cloud-2" data-client-id="2zX1FarFbtg1dn5mgru4acm0cFGOSXvn" data-button-id="diamondIdButton" data-status-id="diamondIdStatus" data-redirect-uri="https://diamond-lounge.pages.dev/login.html?diamond_auth_callback=1" data-firebase-bridge-url="https://diamond-lounge-premium.jeffreygustave1.workers.dev/diamond-identity/firebase-token"></script>
     <script type="module">
         import { auth, db } from "./firebase.js";
         import { signInWithEmailAndPassword, sendPasswordResetEmail, GoogleAuthProvider, signInWithPopup, RecaptchaVerifier, signInWithPhoneNumber, signInAnonymously, signInWithCustomToken, updateProfile } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
@@ -190,5 +191,5 @@ forgotPasswordLink.addEventListener("click",async event=>{event.preventDefault()
             }
         });
     </script>
-</body>
+<script>if(new URLSearchParams(location.search).get('diamond_signup')==='1' && window.DiamondIdentity){history.replaceState(null,'','/login.html');window.DiamondIdentity.signIn({create:true}).catch(()=>document.getElementById('diamondIdStatus').textContent='Please select Continue with DIAMOND.');}</script></body>
 </html>
