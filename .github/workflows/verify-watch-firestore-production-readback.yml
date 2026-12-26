@@ -1,21 +1,28 @@
-name: Verify restored Firestore rules (read-only)
+name: DIAMOND Lounge voice-code rules controlled release
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - .github/workflows/verify-watch-firestore-production-readback.yml
+    inputs:
+      mode:
+        description: Read only, or activate exact reviewed rules only after native build approval
+        required: true
+        default: read-only
+        type: choice
+        options:
+          - read-only
+          - activate
 permissions:
   contents: read
+concurrency:
+  group: diamond-lounge-controlled-firestore-rules-release
+  cancel-in-progress: false
 jobs:
-  compare-release:
+  verified-rules:
+    if: github.ref == 'refs/heads/review/voice-code-rules-release-20261226'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - name: Authenticate for rules readback only
-        id: google
-        uses: google-github-actions/auth@v2
+      - uses: google-github-actions/auth@v2
         with:
           project_id: diamond-lounge-7caf6
           credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
@@ -23,38 +30,20 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-save google-auth-library
-      - name: Compare active rules source with restored repository path
+      - name: Compare and optionally activate exact rules
+        env:
+          RELEASE_MODE: ${{ inputs.mode }}
         run: |
-          READBACK_TOKEN=$(node --input-type=module -e "import { GoogleAuth } from 'google-auth-library'; const auth = new GoogleAuth({scopes:['https://www.googleapis.com/auth/cloud-platform']}); console.log(await auth.getAccessToken());")
+          set -euo pipefail
+          READBACK_TOKEN=$(node --input-type=module -e "import { GoogleAuth } from 'google-auth-library';const a=new GoogleAuth({scopes:['https://www.googleapis.com/auth/cloud-platform']});console.log(await a.getAccessToken())")
           echo "::add-mask::$READBACK_TOKEN"
           export READBACK_TOKEN
-          python3 - <<'PY'
-          import os, json, hashlib, pathlib, time, urllib.request
-          project = "diamond-lounge-7caf6"
-          base = "https://firebaserules.googleapis.com/v1/"
-          headers = {"Authorization": "Bearer " + os.environ["READBACK_TOKEN"]}
-          def get(name):
-              if not name.startswith("projects/" + project + "/"):
-                  raise RuntimeError("Unexpected project in rules release")
-              with urllib.request.urlopen(urllib.request.Request(base + name, headers=headers), timeout=20) as response:
-                  return json.load(response)
-          def digest(source):
-              return hashlib.sha256(source.replace("\r\n", "\n").strip().encode()).hexdigest()
-          expected = digest(pathlib.Path("firestore.rules").read_text())
-          for i in range(12):
-              release = get("projects/" + project + "/releases/cloud.firestore")
-              active = get(release["rulesetName"])
-              files = active.get("source", {}).get("files", [])
-              if len(files) != 1:
-                  raise RuntimeError("Unexpected active rules source file count")
-              actual = digest(files[0]["content"])
-              if actual == expected:
-                  print("VERIFIED restored production Firestore rule source matches repository exactly after newline normalization.")
-                  print("Active release:", release.get("name"), "ruleset:", release["rulesetName"], "updated:", release.get("updateTime"))
-                  print("Source SHA256:", actual)
-                  break
-              if i == 11:
-                  print("Expected SHA256:", expected, "active SHA256:", actual)
-                  raise SystemExit("Active production rules differ from restored source")
-              time.sleep(8)
-          PY
+          python3 .diamond-release/voice-code-rules.py "$RELEASE_MODE" .diamond-release/voice-code-candidate.rules
+      - name: Preserve exact prior source and observed pointers
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: diamond-lounge-rules-readback
+          path: rules-readback/
+          if-no-files-found: error
+          retention-days: 3
