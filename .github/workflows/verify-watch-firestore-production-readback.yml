@@ -10,6 +10,11 @@ on:
         options:
           - read-only
           - activate
+          - rollback
+      candidate_ruleset:
+        description: Exact candidate ruleset pointer, required only for rollback
+        required: false
+        type: string
 permissions:
   contents: read
 concurrency:
@@ -33,12 +38,17 @@ jobs:
       - name: Compare and optionally activate exact rules
         env:
           RELEASE_MODE: ${{ inputs.mode }}
+          ROLLBACK_RULESET: ${{ inputs.candidate_ruleset }}
         run: |
           set -euo pipefail
           READBACK_TOKEN=$(node --input-type=module -e "import { GoogleAuth } from 'google-auth-library';const a=new GoogleAuth({scopes:['https://www.googleapis.com/auth/cloud-platform']});console.log(await a.getAccessToken())")
           echo "::add-mask::$READBACK_TOKEN"
           export READBACK_TOKEN
-          python3 .diamond-release/voice-code-rules.py "$RELEASE_MODE" .diamond-release/voice-code-candidate.rules
+          if [ "$RELEASE_MODE" = rollback ]; then
+            python3 .diamond-release/voice-code-rules.py rollback "$ROLLBACK_RULESET"
+          else
+            python3 .diamond-release/voice-code-rules.py "$RELEASE_MODE" .diamond-release/voice-code-candidate.rules
+          fi
       - name: Preserve exact prior source and observed pointers
         if: always()
         uses: actions/upload-artifact@v4

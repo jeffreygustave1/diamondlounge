@@ -277,14 +277,18 @@ service cloud.firestore {
       let server = /databases/$(database)/documents/servers/$(sid);
       let member = /databases/$(database)/documents/servers/$(sid)/members/$(uid);
       let s = get(server).data;
-      return s.ownerUid == uid || (uid in s.memberUids
-          && get(member).data.permissions.hasAny(['*', 'manageInvites']));
+      return !exists(/databases/$(database)/documents/servers/$(sid)/bans/$(uid))
+        && (s.ownerUid == uid || (uid in s.memberUids
+          && get(member).data.permissions.hasAny(['*', 'manageInvites'])));
+    }
+    function validPrivateVoiceTarget(v) {
+      let channel = get(/databases/$(database)/documents/servers/$(v.serverId)/channels/$(v.channelId)).data;
+      return channel.type == 'voice' && channel.name == v.channelName
+        && voiceRoomOwnerOrInviter(v.serverId, v.createdBy);
     }
     function validVoiceTarget(v) {
-      let channel = /databases/$(database)/documents/servers/$(v.serverId)/channels/$(v.channelId);
       return (v.serverId == 'default' && v.channelId in ['general-voice','music-lounge','afk'])
-        || (v.serverId != 'default' && get(channel).data.type == 'voice'
-          && voiceRoomOwnerOrInviter(v.serverId, v.createdBy));
+        || (v.serverId != 'default' && validPrivateVoiceTarget(v));
     }
     function validVoiceJoin(sid, marker) {
       let code = marker.split(':')[1];
@@ -293,6 +297,11 @@ service cloud.firestore {
       return isMemberAccount() && validVoiceCode(code) && voiceCodeGrant(request.auth.uid,code)
         && v.serverId == sid && voiceCodeActive(v) && validVoiceTarget(v)
         && !exists(/databases/$(database)/documents/servers/$(sid)/bans/$(request.auth.uid));
+    }
+    function mayConsumeServerJoinRequest(sid) {
+      let proof = get(/databases/$(database)/documents/servers/$(sid)/joinRequests/$(request.auth.uid)).data;
+      return proof.uid == request.auth.uid
+        && (!proof.inviteCode.matches('^voice:.*') || validVoiceJoin(sid, proof.inviteCode));
     }
     match /voiceCodeAttempts/{uid} {
       allow get: if request.auth != null && request.auth.uid == uid;
@@ -318,11 +327,13 @@ service cloud.firestore {
           && (resource.data.serverId == 'default' || isMemberAccount())));
       allow list: if false;
       allow create: if isMemberAccount() && validVoiceCode(code)
-        && request.resource.data.keys().hasOnly(['code','serverId','channelId','createdBy','createdAt'])
+        && request.resource.data.keys().hasOnly(['code','serverId','channelId','channelName','createdBy','createdAt'])
         && request.resource.data.code == code && request.resource.data.createdBy == request.auth.uid
         && request.resource.data.createdAt == request.time
         && request.resource.data.serverId is string && request.resource.data.serverId.size() <= 128
         && request.resource.data.channelId is string && request.resource.data.channelId.size() <= 128
+        && (request.resource.data.serverId == 'default' || (request.resource.data.channelName is string
+          && request.resource.data.channelName.size() > 0 && request.resource.data.channelName.size() <= 40))
         && validVoiceTarget(request.resource.data)
         && getAfter(/databases/$(database)/documents/voiceCodeCreation/$(request.auth.uid)).data.code == code
         && getAfter(/databases/$(database)/documents/voiceCodeCreation/$(request.auth.uid)).data.at == request.time;
@@ -376,10 +387,7 @@ service cloud.firestore {
           && !(request.auth.uid in resource.data.memberUids)
           && request.resource.data.memberUids.size() == resource.data.memberUids.size() + 1
           && request.resource.data.memberUids.hasAll(resource.data.memberUids)
-          && exists(/databases/$(database)/documents/servers/$(serverId)/joinRequests/$(request.auth.uid))
-          && get(/databases/$(database)/documents/servers/$(serverId)/joinRequests/$(request.auth.uid)).data.uid == request.auth.uid
-          && (!get(/databases/$(database)/documents/servers/$(serverId)/joinRequests/$(request.auth.uid)).data.inviteCode.matches('^voice:.*')
-            || validVoiceJoin(serverId,get(/databases/$(database)/documents/servers/$(serverId)/joinRequests/$(request.auth.uid)).data.inviteCode))
+          && mayConsumeServerJoinRequest(serverId)
         )
       );
       allow delete: if request.auth != null && resource.data.ownerUid == request.auth.uid;
