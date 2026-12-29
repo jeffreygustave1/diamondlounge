@@ -116,3 +116,60 @@ html body .dl-watch-youtube-launch .dl-watch-launch-controls{
 @container watch-launch (min-width:900px) and (min-height:350px){
  html body .dl-watch-youtube-launch .dl-watch-launch-controls{width:100%!important;max-width:860px!important;align-self:center!important;}
 }
+
+/* Keep the YouTube launch area visible until results or the player take over. */
+html body .dl-watch-youtube-launch.dl-watch-source-video .dl-watch-youtube-launch-body .dl-watch-launch-surface {
+  min-height: 100% !important;
+}
+
+html body .dl-watch-youtube-launch.dl-watch-source-video .dl-watch-youtube-launch-body .dl-watch-launch-controls {
+  order: 0 !important;
+}
+
+html body .dl-watch-source-video .dl-watch-youtube-launch-body:not(.dl-watch-has-results) .dl-watch-launch-visual {
+  display: flex !important;
+  background: radial-gradient(ellipse at center, #ff00331a, transparent 75%) !important;
+}
+
+html body .dl-watch-youtube-launch.dl-watch-source-video .dl-watch-launch-mark {
+  width: clamp(34px, 20cqw, 100px) !important;
+  height: auto !important;
+  min-height: 0 !important;
+  aspect-ratio: 16 / 11 !important;
+  border: 0;
+  border-radius: 26% !important;
+  color: #fff !important;
+  background: #e9002d !important;
+  font: clamp(14px, 7cqw, 35px) / 1 system-ui, sans-serif !important;
+}
+
+@container watch-launch (max-width: 230px) {
+  html body .dl-watch-source-video .dl-watch-youtube-launch-body .dl-watch-launch-visual {
+    flex: 0 0 auto !important;
+    min-height: 28px !important;
+    padding: 0;
+  }
+}
+
+@container watch-launch (min-width: 231px) and (max-height: 310px) {
+  html body .dl-watch-source-video .dl-watch-youtube-launch-body:not(.dl-watch-has-results) .dl-watch-launch-surface {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) !important;
+  }
+
+  html body .dl-watch-source-video .dl-watch-youtube-launch-body:not(.dl-watch-has-results) .dl-watch-launch-controls {
+    justify-content: center !important;
+  }
+}
+
+/* Reserve the player toolbar row in expanded cards. */
+html body :is(#loungeVoiceStage, #createdServerVoiceStage) .dl-watch-source-video .dl-watch-video-screen > .dl-official-media-body {
+  display: grid !important;
+  grid-template-rows: 36px minmax(0, 1fr);
+}
+
+html body :is(#loungeVoiceStage, #createdServerVoiceStage) .dl-watch-source-video .dl-official-media-body > .dl-official-media-frame {
+  position: static !important;
+  inset: auto !important;
+  height: 100% !important;
+}
